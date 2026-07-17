@@ -1,0 +1,51 @@
+
+import { Link, useLocation } from "wouter"
+import { LayoutDashboard, Package, PlusCircle, Settings } from "lucide-react"
+import { cn } from "@/lib/utils"
+
+const navItems = [
+  { href: "/dashboard", label: "홈", icon: LayoutDashboard, exact: true },
+  { href: "/dashboard/items", label: "내 물건", icon: Package },
+  { href: "/dashboard/register", label: "등록", icon: PlusCircle },
+  { href: "/dashboard/settings", label: "설정", icon: Settings },
+]
+
+export function MobileNav() {
+  const [pathname] = useLocation()
+
+  const isActive = (href: string, exact?: boolean) => {
+    if (exact) return pathname === href
+    return pathname.startsWith(href)
+  }
+
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-card border-t border-border safe-area-inset-bottom">
+      <div className="flex items-center justify-around px-2 py-2">
+        {navItems.map((item) => {
+          const active = isActive(item.href, item.exact)
+          const Icon = item.icon
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex flex-col items-center gap-1 px-4 py-2 rounded-2xl min-w-[60px] transition-all",
+                active
+                  ? "text-primary"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <div className={cn(
+                "flex h-10 w-10 items-center justify-center rounded-2xl transition-all",
+                active && "bg-primary/10"
+              )}>
+                <Icon className={cn("h-5 w-5", active && "text-primary")} />
+              </div>
+              <span className={cn("text-[10px] font-medium", active && "text-primary")}>{item.label}</span>
+            </Link>
+          )
+        })}
+      </div>
+    </nav>
+  )
+}
