@@ -1,0 +1,98 @@
+import { supabase } from "@/lib/supabase"
+import type { Message, MessageConversation, MessageSenderType } from "@/types"
+
+export const MAX_MESSAGE_LENGTH = 1000
+
+interface MessageRow {
+  id: string
+  sender_type: MessageSenderType
+  message: string
+  created_at: string
+}
+
+interface ConversationRow {
+  item_id: string
+  item_name: string
+  latest_message: string
+  latest_sender_type: MessageSenderType
+  latest_message_at: string
+}
+
+function rowToMessage(row: MessageRow): Message {
+  return {
+    id: row.id,
+    senderType: row.sender_type,
+    message: row.message,
+    createdAt: row.created_at,
+  }
+}
+
+function validateMessage(message: string): string {
+  const trimmed = message.trim()
+  if (!trimmed) throw new Error("메시지를 입력해주세요.")
+  if (trimmed.length > MAX_MESSAGE_LENGTH) {
+    throw new Error(`메시지는 ${MAX_MESSAGE_LENGTH}자 이내로 입력해주세요.`)
+  }
+  return trimmed
+}
+
+function publicRpcError(): Error {
+  return new Error("메시지를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.")
+}
+
+export async function fetchPublicMessagesByQrToken(qrToken: string): Promise<Message[]> {
+  const { data, error } = await supabase.rpc("get_public_messages_by_qr_token", {
+    p_qr_token: qrToken,
+  })
+
+  if (error) throw publicRpcError()
+  return ((data ?? []) as MessageRow[]).map(rowToMessage)
+}
+
+export async function sendFinderMessage(qrToken: string, message: string): Promise<Message> {
+  const trimmed = validateMessage(message)
+  const { data, error } = await supabase.rpc("send_finder_message", {
+    p_qr_token: qrToken,
+    p_message: trimmed,
+  })
+
+  if (error) throw publicRpcError()
+  const row = (data as MessageRow[] | null)?.[0]
+  if (!row) throw publicRpcError()
+  return rowToMessage(row)
+}
+
+export async function fetchOwnerMessageConversations(): Promise<MessageConversation[]> {
+  const { data, error } = await supabase.rpc("get_owner_message_conversations")
+  if (error) throw new Error("메시지 목록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.")
+
+  return ((data ?? []) as ConversationRow[]).map((row) => ({
+    itemId: row.item_id,
+    itemName: row.item_name,
+    latestMessage: row.latest_message,
+    latestSenderType: row.latest_sender_type,
+    latestMessageAt: row.latest_message_at,
+  }))
+}
+
+export async function fetchOwnerMessages(itemId: string): Promise<Message[]> {
+  const { data, error } = await supabase.rpc("get_owner_messages", {
+    p_item_id: itemId,
+  })
+
+  if (error) throw new Error("대화 내용을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.")
+  return ((data ?? []) as MessageRow[]).map(rowToMessage)
+}
+
+export async function sendOwnerMessage(itemId: string, message: string): Promise<Message> {
+  const trimmed = validateMessage(message)
+  const { data, error } = await supabase.rpc("send_owner_message", {
+    p_item_id: itemId,
+    p_message: trimmed,
+  })
+
+  if (error) throw new Error("메시지를 보내지 못했습니다. 잠시 후 다시 시도해주세요.")
+  const row = (data as MessageRow[] | null)?.[0]
+  if (!row) throw new Error("메시지를 보내지 못했습니다. 잠시 후 다시 시도해주세요.")
+  return rowToMessage(row)
+}

@@ -57,6 +57,23 @@ export interface PublicItem {
   imageUrl?: string
 }
 
+export type MessageSenderType = "finder" | "owner"
+
+export interface Message {
+  id: string
+  senderType: MessageSenderType
+  message: string
+  createdAt: string
+}
+
+export interface MessageConversation {
+  itemId: string
+  itemName: string
+  latestMessage: string
+  latestSenderType: MessageSenderType
+  latestMessageAt: string
+}
+
 export interface RegisterItemForm {
   name: string
   description?: string

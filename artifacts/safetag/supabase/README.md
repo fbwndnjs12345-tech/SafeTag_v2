@@ -60,10 +60,25 @@ QR codes encode `{origin}/scan/{qr_token}` — the origin is resolved at
 runtime from `window.location.origin` (or `VITE_APP_URL` if set), so it
 automatically matches wherever the app is currently running/deployed.
 
+## 5. Enable messaging
+
+Run `messaging.sql` once in the Supabase SQL Editor (safe to re-run). It uses
+the existing `scans` and `messages` tables to provide:
+
+- unauthenticated finder messages from `/scan/:qrToken/contact`
+- public conversation history scoped to the active QR token
+- authenticated owner conversation lists and message history at
+  `/dashboard/messages`
+- authenticated owner replies limited to their own items
+
+The messaging RPCs return only sender labels, message text, and timestamps.
+They never return owner email addresses, user IDs, or authentication data.
+Finder messages are accepted only for valid active QR tokens. Messages are
+trimmed and limited to 1,000 characters, and the UI prevents empty or
+duplicate in-flight submissions.
+
 ## Not implemented yet (by design)
 
-- Actual messaging on the "주인에게 연락하기" flow (`/scan/:qrToken/contact`
-  is a placeholder page confirming the item, not a working message thread)
 - Notification delivery (push/email)
 - Editing an existing item (the "수정" menu item links to the register page
   but the form doesn't yet load/update an existing item)

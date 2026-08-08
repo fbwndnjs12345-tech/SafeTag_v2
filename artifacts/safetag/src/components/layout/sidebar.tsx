@@ -1,7 +1,7 @@
 
 import { Link, useLocation } from "wouter"
 import {
-  LayoutDashboard, Package, PlusCircle, Settings, QrCode,
+  LayoutDashboard, Package, PlusCircle, Settings, QrCode, MessageCircle,
   ChevronLeft, ChevronRight, LogOut, Bell, Tag,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -14,6 +14,7 @@ import { useState } from "react"
 const navItems = [
   { href: "/dashboard", label: "대시보드", icon: LayoutDashboard, exact: true },
   { href: "/dashboard/items", label: "내 물건", icon: Package },
+  { href: "/dashboard/messages", label: "메시지", icon: MessageCircle },
   { href: "/dashboard/register", label: "물건 등록", icon: PlusCircle },
   { href: "/dashboard/settings", label: "설정", icon: Settings },
 ]

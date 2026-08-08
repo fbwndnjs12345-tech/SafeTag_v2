@@ -13,6 +13,14 @@ import {
   type CreateItemInput,
 } from "@/lib/items"
 import type { ItemStatus } from "@/constants"
+import { useQuery as useMessageQuery, useMutation as useMessageMutation } from "@tanstack/react-query"
+import {
+  fetchPublicMessagesByQrToken,
+  sendFinderMessage,
+  fetchOwnerMessageConversations,
+  fetchOwnerMessages,
+  sendOwnerMessage,
+} from "@/lib/messages"
 
 const ITEMS_KEY = ["items"] as const
 
@@ -44,6 +52,63 @@ export function usePublicItem(qrToken: string | undefined) {
     queryFn: () => fetchPublicItemByQrToken(qrToken as string),
     enabled: !!qrToken,
     retry: false,
+  })
+}
+
+export function usePublicMessages(qrToken: string | undefined) {
+  return useMessageQuery({
+    queryKey: ["public-messages", qrToken],
+    queryFn: () => fetchPublicMessagesByQrToken(qrToken as string),
+    enabled: !!qrToken,
+    retry: false,
+  })
+}
+
+export function useSendFinderMessage(qrToken: string | undefined) {
+  const queryClient = useQueryClient()
+  return useMessageMutation({
+    mutationFn: (message: string) => {
+      if (!qrToken) throw new Error("유효하지 않은 QR 코드입니다.")
+      return sendFinderMessage(qrToken, message)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["public-messages", qrToken] })
+    },
+  })
+}
+
+export function useOwnerMessageConversations() {
+  const { user } = useAuth()
+  return useMessageQuery({
+    queryKey: ["owner-message-conversations", user?.id],
+    queryFn: fetchOwnerMessageConversations,
+    enabled: !!user,
+    refetchOnWindowFocus: true,
+  })
+}
+
+export function useOwnerMessages(itemId: string | undefined) {
+  const { user } = useAuth()
+  return useMessageQuery({
+    queryKey: ["owner-messages", user?.id, itemId],
+    queryFn: () => fetchOwnerMessages(itemId as string),
+    enabled: !!user && !!itemId,
+    retry: false,
+    refetchOnWindowFocus: true,
+  })
+}
+
+export function useSendOwnerMessage(itemId: string | undefined) {
+  const queryClient = useQueryClient()
+  return useMessageMutation({
+    mutationFn: (message: string) => {
+      if (!itemId) throw new Error("대화를 선택해주세요.")
+      return sendOwnerMessage(itemId, message)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["owner-messages"] })
+      queryClient.invalidateQueries({ queryKey: ["owner-message-conversations"] })
+    },
   })
 }
 

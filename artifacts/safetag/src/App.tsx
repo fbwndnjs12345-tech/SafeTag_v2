@@ -15,6 +15,7 @@ import DashboardItemQrPage from '@/pages/dashboard-item-qr';
 import DashboardSettingsPage from '@/pages/dashboard-settings';
 import ScanPage from '@/pages/scan';
 import ScanContactPage from '@/pages/scan-contact';
+import DashboardMessagesPage from '@/pages/dashboard-messages';
 import DashboardLayout from '@/components/layout/dashboard-layout';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
 
@@ -60,6 +61,9 @@ function Router() {
       <Route path="/scan/:qrToken" component={ScanPage} />
       <Route path="/dashboard">
         <DashboardRoute component={DashboardHomePage} />
+      </Route>
+      <Route path="/dashboard/messages">
+        <DashboardRoute component={DashboardMessagesPage} />
       </Route>
       <Route path="/dashboard/items">
         <DashboardRoute component={DashboardItemsPage} />
