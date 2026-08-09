@@ -62,20 +62,25 @@ automatically matches wherever the app is currently running/deployed.
 
 ## 5. Enable messaging
 
-Run `messaging.sql` once in the Supabase SQL Editor (safe to re-run). It uses
-the existing `scans` and `messages` tables to provide:
+Run `messaging.sql` in the Supabase SQL Editor (safe to re-run). If an earlier
+version of the messaging migration was already applied, run this updated file
+again so the private finder conversation-token security model is installed. It
+uses the existing `scans` and `messages` tables and adds only a
+`scans.conversation_token` column plus messaging RPCs to provide:
 
 - unauthenticated finder messages from `/scan/:qrToken/contact`
-- public conversation history scoped to the active QR token
+- private finder conversation history scoped to a server-generated,
+  browser-persisted conversation token
 - authenticated owner conversation lists and message history at
   `/dashboard/messages`
-- authenticated owner replies limited to their own items
+- authenticated owner replies limited to their own conversation
 
 The messaging RPCs return only sender labels, message text, and timestamps.
 They never return owner email addresses, user IDs, or authentication data.
-Finder messages are accepted only for valid active QR tokens. Messages are
-trimmed and limited to 1,000 characters, and the UI prevents empty or
-duplicate in-flight submissions.
+Finder messages are accepted only for valid active QR tokens and a matching
+private conversation token. The QR token alone cannot read or write
+conversation history. Messages are trimmed and limited to 1,000 characters,
+and the UI prevents empty or duplicate in-flight submissions.
 
 ## Not implemented yet (by design)
 

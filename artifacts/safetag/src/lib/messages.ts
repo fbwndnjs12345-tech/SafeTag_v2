@@ -2,6 +2,7 @@ import { supabase } from "@/lib/supabase"
 import type { Message, MessageConversation, MessageSenderType } from "@/types"
 
 export const MAX_MESSAGE_LENGTH = 1000
+const FINDER_CONVERSATION_STORAGE_PREFIX = "safetag:finder-conversation:"
 
 interface MessageRow {
   id: string
@@ -11,6 +12,7 @@ interface MessageRow {
 }
 
 interface ConversationRow {
+  conversation_id: string
   item_id: string
   item_name: string
   latest_message: string
@@ -40,23 +42,76 @@ function publicRpcError(): Error {
   return new Error("메시지를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.")
 }
 
-export async function fetchPublicMessagesByQrToken(qrToken: string): Promise<Message[]> {
-  const { data, error } = await supabase.rpc("get_public_messages_by_qr_token", {
+function isUuid(value: string | null | undefined): value is string {
+  return !!value && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
+}
+
+function finderConversationStorageKey(qrToken: string) {
+  return `${FINDER_CONVERSATION_STORAGE_PREFIX}${qrToken}`
+}
+
+export function getStoredFinderConversationToken(qrToken: string): string | null {
+  try {
+    const token = window.localStorage.getItem(finderConversationStorageKey(qrToken))
+    if (isUuid(token)) return token
+    if (token) window.localStorage.removeItem(finderConversationStorageKey(qrToken))
+  } catch {
+    // The in-memory token returned by the start RPC still keeps the current
+    // page usable when browser storage is unavailable.
+  }
+  return null
+}
+
+export function storeFinderConversationToken(qrToken: string, token: string) {
+  try {
+    window.localStorage.setItem(finderConversationStorageKey(qrToken), token)
+  } catch {
+    // Normal browsers use localStorage; storage failures should not crash the
+    // contact page or reveal any database details.
+  }
+}
+
+export async function startFinderConversation(qrToken: string): Promise<string> {
+  if (!isUuid(qrToken)) throw new Error("유효하지 않은 QR 코드입니다.")
+
+  const { data, error } = await supabase.rpc("start_finder_conversation", {
     p_qr_token: qrToken,
+  })
+
+  if (error) throw new Error("대화를 시작하지 못했습니다. QR 코드를 다시 확인해주세요.")
+  const token = (data as Array<{ conversation_token: string }> | null)?.[0]?.conversation_token
+  if (!isUuid(token)) throw new Error("대화를 시작하지 못했습니다. QR 코드를 다시 확인해주세요.")
+  return token
+}
+
+export async function fetchPublicMessagesByConversation(
+  qrToken: string,
+  conversationToken: string,
+): Promise<Message[]> {
+  if (!isUuid(qrToken) || !isUuid(conversationToken)) throw publicRpcError()
+
+  const { data, error } = await supabase.rpc("get_public_messages_by_conversation", {
+    p_qr_token: qrToken,
+    p_conversation_token: conversationToken,
   })
 
   if (error) throw publicRpcError()
   return ((data ?? []) as MessageRow[]).map(rowToMessage)
 }
 
-export async function sendFinderMessage(qrToken: string, message: string): Promise<Message> {
+export async function sendFinderMessage(
+  qrToken: string,
+  conversationToken: string,
+  message: string,
+): Promise<Message> {
   const trimmed = validateMessage(message)
   const { data, error } = await supabase.rpc("send_finder_message", {
     p_qr_token: qrToken,
+    p_conversation_token: conversationToken,
     p_message: trimmed,
   })
 
-  if (error) throw publicRpcError()
+  if (error) throw new Error("메시지를 보내지 못했습니다. 잠시 후 다시 시도해주세요.")
   const row = (data as MessageRow[] | null)?.[0]
   if (!row) throw publicRpcError()
   return rowToMessage(row)
@@ -67,6 +122,7 @@ export async function fetchOwnerMessageConversations(): Promise<MessageConversat
   if (error) throw new Error("메시지 목록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.")
 
   return ((data ?? []) as ConversationRow[]).map((row) => ({
+    conversationId: row.conversation_id,
     itemId: row.item_id,
     itemName: row.item_name,
     latestMessage: row.latest_message,
@@ -75,19 +131,19 @@ export async function fetchOwnerMessageConversations(): Promise<MessageConversat
   }))
 }
 
-export async function fetchOwnerMessages(itemId: string): Promise<Message[]> {
+export async function fetchOwnerMessages(conversationId: string): Promise<Message[]> {
   const { data, error } = await supabase.rpc("get_owner_messages", {
-    p_item_id: itemId,
+    p_conversation_id: conversationId,
   })
 
   if (error) throw new Error("대화 내용을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.")
   return ((data ?? []) as MessageRow[]).map(rowToMessage)
 }
 
-export async function sendOwnerMessage(itemId: string, message: string): Promise<Message> {
+export async function sendOwnerMessage(conversationId: string, message: string): Promise<Message> {
   const trimmed = validateMessage(message)
   const { data, error } = await supabase.rpc("send_owner_message", {
-    p_item_id: itemId,
+    p_conversation_id: conversationId,
     p_message: trimmed,
   })
 

@@ -1,12 +1,18 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { ArrowLeft, CheckCircle2, Loader2, MessageCircle, Tag } from "lucide-react"
 import { Link, useParams } from "wouter"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
-import { usePublicItem, usePublicMessages, useSendFinderMessage } from "@/hooks/use-items"
+import {
+  useFinderConversationToken,
+  usePublicItem,
+  usePublicMessages,
+  useSendFinderMessage,
+} from "@/hooks/use-items"
 import { MAX_MESSAGE_LENGTH } from "@/lib/messages"
+import type { Message } from "@/types"
 
 function InvalidQrState() {
   return (
@@ -43,10 +49,40 @@ function formatMessageDate(dateString: string) {
 export default function ScanContactPage() {
   const { qrToken } = useParams<{ qrToken: string }>()
   const { data: item, isLoading: itemLoading, isError: itemError } = usePublicItem(qrToken)
-  const { data: messages = [], isLoading: messagesLoading } = usePublicMessages(qrToken)
-  const sendMutation = useSendFinderMessage(qrToken)
+  const conversation = useFinderConversationToken(qrToken, !!qrToken && !!item && !itemLoading && !itemError)
+  const { data: publicMessages, isLoading: messagesLoading, isError: messagesError } = usePublicMessages(
+    qrToken,
+    conversation.conversationToken,
+  )
+  const messages = publicMessages ?? []
+  const sendMutation = useSendFinderMessage(qrToken, conversation.conversationToken)
   const [draft, setDraft] = useState("")
   const [sent, setSent] = useState(false)
+  const messageListRef = useRef<HTMLDivElement>(null)
+  const stickToBottomRef = useRef(true)
+  const hasLoadedMessagesRef = useRef(false)
+
+  const handleMessageScroll = () => {
+    const element = messageListRef.current
+    if (!element) return
+    stickToBottomRef.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80
+  }
+
+  useEffect(() => {
+    hasLoadedMessagesRef.current = false
+    stickToBottomRef.current = true
+  }, [conversation.conversationToken])
+
+  useEffect(() => {
+    const element = messageListRef.current
+    if (!element || messagesLoading || !messages.length) return
+    const shouldScroll = !hasLoadedMessagesRef.current || stickToBottomRef.current
+    hasLoadedMessagesRef.current = true
+    if (!shouldScroll) return
+    requestAnimationFrame(() => {
+      element.scrollTop = element.scrollHeight
+    })
+  }, [messages, messagesLoading])
 
   if (itemLoading) {
     return (
@@ -130,19 +166,27 @@ export default function ScanContactPage() {
               </p>
             </div>
 
-            {messagesLoading ? (
+            {conversation.isStarting || messagesLoading ? (
               <div className="space-y-3">
                 <Skeleton className="h-14 w-3/4 rounded-2xl" />
                 <Skeleton className="ml-auto h-14 w-3/4 rounded-2xl" />
               </div>
+            ) : conversation.startError || messagesError ? (
+              <p className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">
+                대화를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.
+              </p>
             ) : messages.length > 0 ? (
-              <div className="space-y-3 rounded-2xl bg-muted/50 p-4">
+              <div
+                ref={messageListRef}
+                onScroll={handleMessageScroll}
+                className="max-h-[min(46vh,28rem)] space-y-3 overflow-y-auto overscroll-contain rounded-2xl bg-muted/50 p-4 touch-pan-y"
+              >
                 {messages.map((message) => (
                   <div key={message.id} className={message.senderType === "owner" ? "text-right" : "text-left"}>
                     <p className="mb-1 text-xs font-medium text-muted-foreground">
                       {message.senderType === "owner" ? "주인" : "나"}
                     </p>
-                    <p className="inline-block max-w-[90%] rounded-2xl bg-background px-3 py-2 text-left text-sm leading-relaxed shadow-sm">
+                    <p className="inline-block max-w-[90%] break-words whitespace-pre-wrap rounded-2xl bg-background px-3 py-2 text-left text-sm leading-relaxed shadow-sm">
                       {message.message}
                     </p>
                     <p className="mt-1 text-[11px] text-muted-foreground">{formatMessageDate(message.createdAt)}</p>
@@ -189,7 +233,7 @@ export default function ScanContactPage() {
                 <Button
                   size="lg"
                   onClick={handleSend}
-                  disabled={sendMutation.isPending || !draft.trim()}
+                  disabled={sendMutation.isPending || !draft.trim() || !conversation.conversationToken}
                   className="w-full gap-2"
                 >
                   {sendMutation.isPending ? <Loader2 className="animate-spin" /> : <MessageCircle />}

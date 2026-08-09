@@ -1,77 +1,54 @@
 -- SafeTag messaging feature
 -- ---------------------------------------------------------------------------
--- Additive only. This migration uses the existing `scans` and `messages`
--- tables from schema.sql. It does not alter tables, columns, auth, storage,
--- existing RLS policies, or the public QR lookup RPC.
+-- Additive messaging migration. This uses the existing `scans` and `messages`
+-- tables from schema.sql and adds only a private conversation token to scans.
+-- It does not alter auth, storage, items, the public item lookup RPC, or
+-- unrelated RLS policies.
 --
--- Run once in the Supabase SQL Editor. Every statement is safe to re-run.
--- The RPCs intentionally return only message data and never owner identity.
+-- Run this file in the Supabase SQL Editor after the existing messaging.sql
+-- has been applied. It is safe to re-run.
+--
+-- QR tokens identify public items only. Finder conversation access requires
+-- the separate server-generated `conversation_token` stored on a scan row.
 -- ---------------------------------------------------------------------------
 
--- A message thread is represented by a scan row for the item. Finder
--- messages have a null sender_id; owner replies use the authenticated user's
--- id. This helper is not exposed to client roles.
-create or replace function public.ensure_message_scan(p_item_id uuid)
-returns uuid
-language plpgsql
-security definer
-set search_path = public
-as $fn$
-declare
-  v_scan_id uuid;
-begin
-  select s.id
-    into v_scan_id
-    from public.scans s
-   where s.item_id = p_item_id
-     and s.scanned_by is null
-   order by s.created_at asc
-   limit 1;
+-- Each finder conversation gets its own unpredictable server-generated token.
+-- Existing scans are backfilled so existing message rows remain addressable
+-- by authenticated owners, but no old public conversation access is retained.
+alter table public.scans
+  add column if not exists conversation_token uuid default gen_random_uuid();
 
-  if v_scan_id is null then
-    insert into public.scans (item_id, scanned_by)
-    values (p_item_id, null)
-    returning id into v_scan_id;
-  end if;
+update public.scans
+   set conversation_token = gen_random_uuid()
+ where conversation_token is null;
 
-  return v_scan_id;
-end;
-$fn$;
+alter table public.scans
+  alter column conversation_token set default gen_random_uuid(),
+  alter column conversation_token set not null;
 
-revoke all on function public.ensure_message_scan(uuid) from public;
+create unique index if not exists scans_conversation_token_uidx
+  on public.scans (conversation_token);
 
--- Finder: send a message without authentication for a valid active QR token.
-create or replace function public.send_finder_message(
-  p_qr_token uuid,
-  p_message text
-)
+-- Remove the old QR-only public read function and old finder sender signature.
+-- QR token alone must never authorize conversation history or message writes.
+drop function if exists public.get_public_messages_by_qr_token(uuid);
+drop function if exists public.send_finder_message(uuid, text);
+
+-- Return a fresh private conversation credential for a valid active QR item.
+create or replace function public.start_finder_conversation(p_qr_token uuid)
 returns table (
-  id uuid,
-  sender_type text,
-  message text,
-  created_at timestamptz
+  conversation_token uuid
 )
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, pg_temp
 as $fn$
 declare
   v_item_id uuid;
-  v_scan_id uuid;
-  v_message text;
+  v_conversation_token uuid;
 begin
   if p_qr_token is null then
     raise exception 'INVALID_QR_TOKEN';
-  end if;
-
-  v_message := btrim(coalesce(p_message, ''));
-
-  if char_length(v_message) = 0 then
-    raise exception 'EMPTY_MESSAGE';
-  end if;
-
-  if char_length(v_message) > 1000 then
-    raise exception 'MESSAGE_TOO_LONG';
   end if;
 
   select i.id
@@ -84,7 +61,60 @@ begin
     raise exception 'INVALID_OR_INACTIVE_QR';
   end if;
 
-  v_scan_id := public.ensure_message_scan(v_item_id);
+  v_conversation_token := gen_random_uuid();
+
+  insert into public.scans (item_id, scanned_by, conversation_token)
+  values (v_item_id, null, v_conversation_token);
+
+  return query select v_conversation_token;
+end;
+$fn$;
+
+-- Finder: send only to the private conversation represented by both tokens.
+create or replace function public.send_finder_message(
+  p_qr_token uuid,
+  p_conversation_token uuid,
+  p_message text
+)
+returns table (
+  id uuid,
+  sender_type text,
+  message text,
+  created_at timestamptz
+)
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $fn$
+declare
+  v_scan_id uuid;
+  v_message text;
+begin
+  if p_qr_token is null or p_conversation_token is null then
+    raise exception 'INVALID_CONVERSATION';
+  end if;
+
+  v_message := btrim(coalesce(p_message, ''));
+
+  if char_length(v_message) = 0 then
+    raise exception 'EMPTY_MESSAGE';
+  end if;
+
+  if char_length(v_message) > 1000 then
+    raise exception 'MESSAGE_TOO_LONG';
+  end if;
+
+  select s.id
+    into v_scan_id
+    from public.scans s
+    join public.items i on i.id = s.item_id
+   where i.qr_token = p_qr_token
+     and i.qr_active = true
+     and s.conversation_token = p_conversation_token;
+
+  if v_scan_id is null then
+    raise exception 'INVALID_CONVERSATION';
+  end if;
 
   return query
   insert into public.messages (scan_id, sender_id, content)
@@ -97,9 +127,10 @@ begin
 end;
 $fn$;
 
--- Finder: read only the conversation for a valid active QR token.
-create or replace function public.get_public_messages_by_qr_token(
-  p_qr_token uuid
+-- Finder: read only the private conversation identified by both tokens.
+create or replace function public.get_public_messages_by_conversation(
+  p_qr_token uuid,
+  p_conversation_token uuid
 )
 returns table (
   id uuid,
@@ -109,7 +140,7 @@ returns table (
 )
 language sql
 security definer
-set search_path = public
+set search_path = public, pg_temp
 stable
 as $fn$
   select
@@ -122,14 +153,18 @@ as $fn$
   join public.items i on i.id = s.item_id
   where i.qr_token = p_qr_token
     and i.qr_active = true
+    and s.conversation_token = p_conversation_token
   order by m.created_at asc, m.id asc;
 $fn$;
 
--- Owner: list only conversations belonging to the authenticated owner's
--- items. A conversation is identified by item_id, even though the existing
--- messages table stores its relationship through scans.
+-- Owner: list every conversation belonging to the authenticated owner's
+-- items. The scan id is an owner-only conversation selector; it is never
+-- returned by the public finder RPCs.
+drop function if exists public.get_owner_message_conversations();
+
 create or replace function public.get_owner_message_conversations()
 returns table (
+  conversation_id uuid,
   item_id uuid,
   item_name text,
   latest_message text,
@@ -138,21 +173,22 @@ returns table (
 )
 language sql
 security definer
-set search_path = public
+set search_path = public, pg_temp
 stable
 as $fn$
   select
+    s.id,
     i.id,
     i.name,
     latest.content,
     case when latest.sender_id is null then 'finder' else 'owner' end::text,
     latest.created_at
-  from public.items i
+  from public.scans s
+  join public.items i on i.id = s.item_id
   cross join lateral (
     select m.content, m.sender_id, m.created_at
     from public.messages m
-    join public.scans s on s.id = m.scan_id
-    where s.item_id = i.id
+    where m.scan_id = s.id
     order by m.created_at desc, m.id desc
     limit 1
   ) latest
@@ -160,8 +196,10 @@ as $fn$
   order by latest.created_at desc;
 $fn$;
 
--- Owner: read the full history for one of the authenticated owner's items.
-create or replace function public.get_owner_messages(p_item_id uuid)
+-- Owner: read the full history for one authenticated owner's conversation.
+drop function if exists public.get_owner_messages(uuid);
+
+create or replace function public.get_owner_messages(p_conversation_id uuid)
 returns table (
   id uuid,
   sender_type text,
@@ -170,7 +208,7 @@ returns table (
 )
 language sql
 security definer
-set search_path = public
+set search_path = public, pg_temp
 stable
 as $fn$
   select
@@ -181,14 +219,16 @@ as $fn$
   from public.messages m
   join public.scans s on s.id = m.scan_id
   join public.items i on i.id = s.item_id
-  where i.id = p_item_id
+  where s.id = p_conversation_id
     and i.user_id = auth.uid()
   order by m.created_at asc, m.id asc;
 $fn$;
 
 -- Owner: reply only to a conversation for an item they own.
+drop function if exists public.send_owner_message(uuid, text);
+
 create or replace function public.send_owner_message(
-  p_item_id uuid,
+  p_conversation_id uuid,
   p_message text
 )
 returns table (
@@ -199,14 +239,13 @@ returns table (
 )
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, pg_temp
 as $fn$
 declare
-  v_scan_id uuid;
   v_message text;
 begin
-  if p_item_id is null then
-    raise exception 'INVALID_ITEM';
+  if p_conversation_id is null then
+    raise exception 'INVALID_CONVERSATION';
   end if;
 
   v_message := btrim(coalesce(p_message, ''));
@@ -221,18 +260,17 @@ begin
 
   if not exists (
     select 1
-    from public.items i
-    where i.id = p_item_id
+    from public.scans s
+    join public.items i on i.id = s.item_id
+    where s.id = p_conversation_id
       and i.user_id = auth.uid()
   ) then
-    raise exception 'UNAUTHORIZED_ITEM';
+    raise exception 'UNAUTHORIZED_CONVERSATION';
   end if;
-
-  v_scan_id := public.ensure_message_scan(p_item_id);
 
   return query
   insert into public.messages (scan_id, sender_id, content)
-  values (v_scan_id, auth.uid(), v_message)
+  values (p_conversation_id, auth.uid(), v_message)
   returning
     public.messages.id,
     'owner'::text,
@@ -241,14 +279,16 @@ begin
 end;
 $fn$;
 
-revoke all on function public.send_finder_message(uuid, text) from public;
-revoke all on function public.get_public_messages_by_qr_token(uuid) from public;
+revoke all on function public.start_finder_conversation(uuid) from public;
+revoke all on function public.send_finder_message(uuid, uuid, text) from public;
+revoke all on function public.get_public_messages_by_conversation(uuid, uuid) from public;
 revoke all on function public.get_owner_message_conversations() from public;
 revoke all on function public.get_owner_messages(uuid) from public;
 revoke all on function public.send_owner_message(uuid, text) from public;
 
-grant execute on function public.send_finder_message(uuid, text) to anon, authenticated;
-grant execute on function public.get_public_messages_by_qr_token(uuid) to anon, authenticated;
+grant execute on function public.start_finder_conversation(uuid) to anon, authenticated;
+grant execute on function public.send_finder_message(uuid, uuid, text) to anon, authenticated;
+grant execute on function public.get_public_messages_by_conversation(uuid, uuid) to anon, authenticated;
 grant execute on function public.get_owner_message_conversations() to authenticated;
 grant execute on function public.get_owner_messages(uuid) to authenticated;
 grant execute on function public.send_owner_message(uuid, text) to authenticated;

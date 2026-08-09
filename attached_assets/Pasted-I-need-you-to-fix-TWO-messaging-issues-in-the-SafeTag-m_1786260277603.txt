@@ -1,0 +1,208 @@
+I need you to fix TWO messaging issues in the SafeTag messaging feature.
+
+IMPORTANT:
+Do not rewrite the working messaging system unnecessarily.
+First inspect the current implementation, especially:
+- artifacts/safetag/supabase/messaging.sql
+- artifacts/safetag/src/lib/messages.ts
+- artifacts/safetag/src/pages/scan-contact.tsx
+- artifacts/safetag/src/pages/dashboard-messages.tsx
+- artifacts/safetag/src/App.tsx
+- artifacts/safetag/src/types/index.ts
+
+==================================================
+ISSUE 1 — CONVERSATION PRIVACY / SECURITY
+==================================================
+
+The current public conversation access is insecure because the QR token can be used to retrieve conversation history.
+
+The current behavior must NOT remain:
+
+QR token
+→ get_public_messages_by_qr_token(qr_token)
+→ entire conversation
+
+This means another person who scans the same QR could potentially see someone else's previous messages.
+
+Fix this by implementing PRIVATE FINDER CONVERSATIONS.
+
+Required security model:
+
+QR token:
+- ONLY identifies the public item.
+- It must NOT authorize access to an existing conversation.
+
+Private conversation token:
+- A unique, cryptographically random, unpredictable token for each finder conversation.
+- Must NOT be derived from the QR token.
+- Must NOT be the same for every finder of the same item.
+- Must be stored client-side so normal page refreshes preserve the conversation.
+- Prefer localStorage for the normal browser experience.
+
+Expected behavior:
+
+Finder A:
+QR → Contact → starts conversation
+→ receives private conversation token
+→ token stored in browser
+→ Finder A can read/write only Finder A's conversation.
+
+Finder A refreshes:
+→ same private conversation token is recovered
+→ conversation remains visible.
+
+Finder B scans the exact same QR:
+→ Finder B must receive a different private conversation token/conversation
+→ Finder B MUST NOT see Finder A's messages.
+
+Owner:
+→ authenticated owner can see all conversations belonging to their own item(s)
+→ owner can reply to each conversation.
+
+Finder A:
+→ can see the owner's reply in Finder A's conversation.
+
+Finder B:
+→ cannot see Finder A's conversation.
+
+SECURITY REQUIREMENTS:
+
+1. QR token alone must NEVER be sufficient to read a finder conversation.
+2. Finder conversation reads must require the private conversation/session token.
+3. Finder message sends must be scoped to that private conversation.
+4. Owner access must continue to be authenticated and restricted to the owner of the item.
+5. Do not expose:
+   - owner email
+   - owner user ID
+   - phone number
+   - authentication information
+   - private item information
+6. Use cryptographically secure random tokens.
+7. Do not put sensitive owner information into the finder token.
+8. Do not rely only on frontend checks. The Supabase RPC/database authorization must enforce the conversation boundary.
+9. Do not simply hide messages in the UI. Unauthorized conversations must be rejected by the backend.
+10. If the existing get_public_messages_by_qr_token RPC is insecure under this model, replace/remove its ability to expose conversation history and create the appropriate secure RPC(s).
+
+NORMAL BROWSER BEHAVIOR:
+
+- Refreshing the page must preserve the finder conversation.
+- Returning to the same QR in the same browser should reuse the existing private conversation when appropriate.
+- Do not require finder login.
+- Do not require phone verification.
+- Do not require email verification.
+
+OPTIONAL RECOVERY:
+
+You may implement an optional recovery link/token for users who want to preserve access across browsers/devices, but this MUST NOT be required for normal use.
+
+Do NOT force users to save a link.
+
+If implementing a recovery link:
+- It must use a separate unpredictable secret.
+- Possession of the recovery link should be treated as possession of the conversation access credential.
+- Do not expose QR token as the recovery credential.
+
+IMPORTANT:
+Preserve the existing scans/messages relationship if possible.
+Make the change additive and safe.
+Do not modify unrelated functionality.
+
+==================================================
+ISSUE 2 — MESSAGING UI GROWS INDEFINITELY
+==================================================
+
+Fix the messaging conversation UI so the page does NOT grow indefinitely when many messages exist.
+
+Apply this to BOTH:
+- finder contact/conversation page
+- owner dashboard conversation view
+
+Requirements:
+
+1. The message list must have a fixed/max height and its own vertical scrolling area.
+2. The overall page must remain a normal contained layout instead of growing indefinitely with every message.
+3. On initial conversation load, scroll the message container to the newest message.
+4. When a new message is sent and the user is already near the bottom, automatically scroll to the newest message.
+5. If the user is reading older messages further up, do NOT forcibly jump them to the bottom.
+6. Keep the message input/composer visible and accessible below the scrollable message area.
+7. Make the layout responsive for mobile and desktop.
+8. Make sure long messages wrap correctly and do not break the layout.
+9. The message scroll container must work correctly on touch/mobile devices.
+10. Do not make the entire browser page the chat scroll area; only the message list should scroll.
+
+==================================================
+DO NOT MODIFY
+==================================================
+
+Do NOT modify unrelated parts of the application.
+
+Do NOT modify:
+- authentication / Google login
+- storage
+- item registration
+- item editing
+- item deletion
+- item activation/deactivation
+- QR generation
+- existing public item lookup RPC
+- unrelated RLS policies
+- dashboard item management
+- existing schema unless absolutely required for the private conversation security model
+
+Do not change the visual design unnecessarily.
+
+==================================================
+VERIFICATION — MUST TEST
+==================================================
+
+After implementation, verify all of these:
+
+SECURITY TEST:
+
+1. Finder A scans QR.
+2. Finder A sends "A의 메시지".
+3. Finder A can see their own conversation.
+4. Finder A refreshes the page.
+5. Finder A still sees the conversation.
+6. Finder B uses the SAME QR.
+7. Finder B must NOT see "A의 메시지".
+8. Finder B starts their own conversation.
+9. Owner logs in.
+10. Owner can see Finder A's conversation.
+11. Owner can see Finder B's conversation.
+12. Owner replies to Finder A.
+13. Finder A can see the owner's reply.
+14. Finder B cannot see Finder A's conversation.
+
+UI TEST:
+
+1. Create/send enough messages to make the conversation long.
+2. Confirm the overall page does NOT grow indefinitely.
+3. Confirm only the message list scrolls.
+4. Confirm the composer remains visible.
+5. Confirm initial load goes to the newest message.
+6. Confirm sending a new message scrolls to the bottom when the user is already near the bottom.
+7. Scroll upward into older messages.
+8. Receive/send a new message.
+9. Confirm the UI does NOT forcibly jump away from the older messages.
+10. Verify mobile and desktop layouts.
+
+TYPECHECK / BUILD:
+
+Run:
+pnpm exec tsc --noEmit
+
+Then run the appropriate production build using the project's required environment variables.
+
+Finally report:
+
+1. Exact files changed.
+2. Exact database/RPC functions added, removed, or modified.
+3. Explain how Finder A and Finder B are isolated.
+4. Explain how refresh persistence works.
+5. Explain whether an optional recovery link was implemented.
+6. Confirm that QR token alone cannot read conversation history.
+7. Confirm the message list now scrolls independently.
+8. Confirm TypeScript/build verification results.
+
+Do not claim the security fix is complete unless the backend/RPC authorization actually enforces the private conversation boundary.

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link } from "wouter"
 import { ArrowLeft, Clock, MessageCircle, Send, UserRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -33,7 +33,7 @@ function MessageBubble({ message }: { message: Message }) {
           <span>{isOwner ? "나" : "습득자"}</span>
         </div>
         <div
-          className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+          className={`break-words whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed ${
             isOwner ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md bg-muted"
           }`}
         >
@@ -45,15 +45,38 @@ function MessageBubble({ message }: { message: Message }) {
   )
 }
 
-function ConversationPanel({ itemId, itemName }: { itemId: string; itemName: string }) {
+function ConversationPanel({ conversationId, itemName }: { conversationId: string; itemName: string }) {
   const { toast } = useToast()
   const [draft, setDraft] = useState("")
-  const { data: messages = [], isLoading, isError } = useOwnerMessages(itemId)
-  const sendMutation = useSendOwnerMessage(itemId)
+  const { data: ownerMessages, isLoading, isError } = useOwnerMessages(conversationId)
+  const messages = ownerMessages ?? []
+  const sendMutation = useSendOwnerMessage(conversationId)
+  const messageListRef = useRef<HTMLDivElement>(null)
+  const stickToBottomRef = useRef(true)
+  const hasLoadedMessagesRef = useRef(false)
 
   useEffect(() => {
     setDraft("")
-  }, [itemId])
+    hasLoadedMessagesRef.current = false
+    stickToBottomRef.current = true
+  }, [conversationId])
+
+  const handleMessageScroll = () => {
+    const element = messageListRef.current
+    if (!element) return
+    stickToBottomRef.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80
+  }
+
+  useEffect(() => {
+    const element = messageListRef.current
+    if (!element || isLoading || !messages.length) return
+    const shouldScroll = !hasLoadedMessagesRef.current || stickToBottomRef.current
+    hasLoadedMessagesRef.current = true
+    if (!shouldScroll) return
+    requestAnimationFrame(() => {
+      element.scrollTop = element.scrollHeight
+    })
+  }, [messages, isLoading])
 
   const handleSend = async () => {
     try {
@@ -69,15 +92,19 @@ function ConversationPanel({ itemId, itemName }: { itemId: string; itemName: str
   }
 
   return (
-    <Card className="flex min-h-[560px] flex-col overflow-hidden">
+    <Card className="flex h-[min(72vh,44rem)] min-h-[32rem] flex-col overflow-hidden">
       <CardHeader className="border-b border-border">
         <CardTitle className="flex items-center gap-2 text-lg">
           <MessageCircle className="h-5 w-5 text-primary" />
           {itemName}
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-5 p-5">
-        <div className="flex-1 space-y-5 overflow-y-auto">
+      <CardContent className="flex min-h-0 flex-1 flex-col gap-5 p-5">
+        <div
+          ref={messageListRef}
+          onScroll={handleMessageScroll}
+          className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain touch-pan-y"
+        >
           {isLoading ? (
             <div className="space-y-4">
               <Skeleton className="h-16 w-3/4 rounded-2xl" />
@@ -127,17 +154,19 @@ function ConversationPanel({ itemId, itemName }: { itemId: string; itemName: str
 
 export default function DashboardMessagesPage() {
   const { data: conversations = [], isLoading, isError } = useOwnerMessageConversations()
-  const [selectedItemId, setSelectedItemId] = useState<string>()
-  const selectedConversation = conversations.find((conversation) => conversation.itemId === selectedItemId)
+  const [selectedConversationId, setSelectedConversationId] = useState<string>()
+  const selectedConversation = conversations.find(
+    (conversation) => conversation.conversationId === selectedConversationId,
+  )
 
   useEffect(() => {
-    if (!selectedItemId && conversations.length > 0) {
-      setSelectedItemId(conversations[0].itemId)
+    if (!selectedConversationId && conversations.length > 0) {
+      setSelectedConversationId(conversations[0].conversationId)
     }
-    if (selectedItemId && !selectedConversation) {
-      setSelectedItemId(conversations[0]?.itemId)
+    if (selectedConversationId && !selectedConversation) {
+      setSelectedConversationId(conversations[0]?.conversationId)
     }
-  }, [conversations, selectedConversation, selectedItemId])
+  }, [conversations, selectedConversation, selectedConversationId])
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 animate-fade-in">
@@ -190,12 +219,12 @@ export default function DashboardMessagesPage() {
             </CardHeader>
             <CardContent className="space-y-2 p-2">
               {conversations.map((conversation) => {
-                const isSelected = conversation.itemId === selectedItemId
+                const isSelected = conversation.conversationId === selectedConversationId
                 return (
                   <button
                     key={conversation.itemId}
                     type="button"
-                    onClick={() => setSelectedItemId(conversation.itemId)}
+                    onClick={() => setSelectedConversationId(conversation.conversationId)}
                     className={`w-full rounded-2xl p-3 text-left transition-colors ${
                       isSelected ? "bg-primary/10" : "hover:bg-muted"
                     }`}
@@ -218,7 +247,10 @@ export default function DashboardMessagesPage() {
           </Card>
 
           {selectedConversation && (
-            <ConversationPanel itemId={selectedConversation.itemId} itemName={selectedConversation.itemName} />
+            <ConversationPanel
+              conversationId={selectedConversation.conversationId}
+              itemName={selectedConversation.itemName}
+            />
           )}
         </div>
       )}

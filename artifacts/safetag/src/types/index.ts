@@ -67,6 +67,7 @@ export interface Message {
 }
 
 export interface MessageConversation {
+  conversationId: string
   itemId: string
   itemName: string
   latestMessage: string
