@@ -1,4 +1,4 @@
-import { useParams, Link } from "wouter"
+import { useLocation, useParams, Link } from "wouter"
 import { Package, ImageOff, MessageCircle, Tag } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -32,6 +32,7 @@ function ScanShell({ children }: { children: React.ReactNode }) {
 /** Public, unauthenticated item page reached by scanning an item's QR code. */
 export default function ScanPage() {
   const { qrToken } = useParams<{ qrToken: string }>()
+  const [, navigate] = useLocation()
   const { data: item, isLoading, isError } = usePublicItem(qrToken)
 
   if (isLoading) {
@@ -105,12 +106,14 @@ export default function ScanPage() {
             </p>
           )}
 
-          <Link href={`/scan/${qrToken}/contact`}>
-            <Button size="lg" className="w-full gap-2 font-semibold h-12 rounded-2xl">
-              <MessageCircle className="h-4 w-4" />
-              주인에게 연락하기
-            </Button>
-          </Link>
+          <Button
+            size="lg"
+            className="w-full gap-2 font-semibold h-12 rounded-2xl"
+            onClick={() => navigate(`/scan/${qrToken}/contact`)}
+          >
+            <MessageCircle className="h-4 w-4" />
+            주인에게 연락하기
+          </Button>
 
           <p className="text-center text-xs text-muted-foreground">
             SafeTag는 개인정보를 공개하지 않고 안전하게 연결해드립니다.
