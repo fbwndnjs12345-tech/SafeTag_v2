@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react"
 import { Link } from "wouter"
 import { ArrowLeft, Clock, MessageCircle, Send, UserRound } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/hooks/use-toast"
@@ -25,33 +25,46 @@ function formatMessageDate(dateString: string) {
 
 function MessageBubble({ message }: { message: Message }) {
   const isOwner = message.senderType === "owner"
+
   return (
     <div className={`flex ${isOwner ? "justify-end" : "justify-start"}`}>
-      <div className={`max-w-[85%] space-y-1 ${isOwner ? "items-end" : "items-start"}`}>
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+      <div className={`flex max-w-[86%] flex-col gap-1 ${isOwner ? "items-end" : "items-start"}`}>
+        <div className="flex items-center gap-1.5 px-1 text-[11px] font-medium text-muted-foreground">
           {!isOwner && <UserRound className="h-3 w-3" />}
           <span>{isOwner ? "나" : "습득자"}</span>
+          <span className="text-muted-foreground/60">·</span>
+          <span>{formatMessageDate(message.createdAt)}</span>
         </div>
         <div
-          className={`break-words whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-            isOwner ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md bg-muted"
+          className={`break-words whitespace-pre-wrap px-4 py-3 text-sm leading-relaxed shadow-sm ${
+            isOwner
+              ? "rounded-2xl rounded-br-md bg-primary text-primary-foreground"
+              : "rounded-2xl rounded-bl-md border border-primary/10 bg-primary/10 text-foreground"
           }`}
         >
           {message.message}
         </div>
-        <p className="text-[11px] text-muted-foreground">{formatMessageDate(message.createdAt)}</p>
       </div>
     </div>
   )
 }
 
-function ConversationPanel({ conversationId, itemName }: { conversationId: string; itemName: string }) {
+function ConversationPanel({
+  conversationId,
+  itemName,
+  onBack,
+}: {
+  conversationId: string
+  itemName: string
+  onBack?: () => void
+}) {
   const { toast } = useToast()
   const [draft, setDraft] = useState("")
   const { data: ownerMessages, isLoading, isError } = useOwnerMessages(conversationId)
   const messages = ownerMessages ?? []
   const sendMutation = useSendOwnerMessage(conversationId)
   const messageListRef = useRef<HTMLDivElement>(null)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
   const stickToBottomRef = useRef(true)
   const hasLoadedMessagesRef = useRef(false)
 
@@ -60,6 +73,13 @@ function ConversationPanel({ conversationId, itemName }: { conversationId: strin
     hasLoadedMessagesRef.current = false
     stickToBottomRef.current = true
   }, [conversationId])
+
+  useEffect(() => {
+    const textarea = textareaRef.current
+    if (!textarea) return
+    textarea.style.height = "auto"
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 144)}px`
+  }, [draft])
 
   const handleMessageScroll = () => {
     const element = messageListRef.current
@@ -70,9 +90,11 @@ function ConversationPanel({ conversationId, itemName }: { conversationId: strin
   useEffect(() => {
     const element = messageListRef.current
     if (!element || isLoading || !messages.length) return
+
     const shouldScroll = !hasLoadedMessagesRef.current || stickToBottomRef.current
     hasLoadedMessagesRef.current = true
     if (!shouldScroll) return
+
     requestAnimationFrame(() => {
       element.scrollTop = element.scrollHeight
     })
@@ -92,31 +114,44 @@ function ConversationPanel({ conversationId, itemName }: { conversationId: strin
   }
 
   return (
-    <Card className="flex h-[min(72vh,44rem)] min-h-[32rem] flex-col overflow-hidden">
-      <CardHeader className="border-b border-border">
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <MessageCircle className="h-5 w-5 text-primary" />
-          {itemName}
+    <Card className="flex h-[calc(100dvh-11rem)] min-h-[25rem] flex-col overflow-hidden md:h-[min(72vh,44rem)] md:min-h-[32rem]">
+      <CardHeader className="shrink-0 border-b border-border px-4 py-3 md:px-5 md:py-4">
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-lg px-1 py-1 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:hidden"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            메시지
+          </button>
+        )}
+        <CardTitle className="flex min-w-0 items-center gap-2 text-base md:text-lg">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <MessageCircle className="h-4 w-4" />
+          </span>
+          <span className="truncate">{itemName}</span>
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col gap-5 p-5">
+      <CardContent className="flex min-h-0 flex-1 flex-col gap-3 p-3 md:gap-5 md:p-5">
         <div
           ref={messageListRef}
           onScroll={handleMessageScroll}
-          className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain touch-pan-y"
+          className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain rounded-2xl bg-muted/35 px-3 py-4 touch-pan-y md:px-4"
         >
           {isLoading ? (
             <div className="space-y-4">
               <Skeleton className="h-16 w-3/4 rounded-2xl" />
               <Skeleton className="ml-auto h-16 w-3/4 rounded-2xl" />
+              <Skeleton className="h-12 w-1/2 rounded-2xl" />
             </div>
           ) : isError ? (
             <p className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">
               대화 내용을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.
             </p>
           ) : messages.length === 0 ? (
-            <div className="flex h-full min-h-40 flex-col items-center justify-center gap-3 text-center">
-              <MessageCircle className="h-8 w-8 text-muted-foreground/50" />
+            <div className="flex h-full min-h-40 flex-col items-center justify-center gap-2 text-center">
+              <MessageCircle className="h-8 w-8 text-muted-foreground/45" />
               <p className="text-sm text-muted-foreground">아직 메시지가 없습니다.</p>
             </div>
           ) : (
@@ -124,25 +159,34 @@ function ConversationPanel({ conversationId, itemName }: { conversationId: strin
           )}
         </div>
 
-        <div className="space-y-2 border-t border-border pt-4">
+        <div className="shrink-0 space-y-2 border-t border-border pt-3 md:pt-4">
           <Textarea
+            ref={textareaRef}
             value={draft}
             maxLength={MAX_MESSAGE_LENGTH}
             onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault()
+                if (draft.trim() && !sendMutation.isPending) void handleSend()
+              }
+            }}
             placeholder="습득자에게 메시지를 입력하세요."
             aria-label="답장 메시지"
             disabled={sendMutation.isPending}
+            className="min-h-[76px] max-h-36 overflow-y-auto rounded-2xl px-3.5 py-3 md:min-h-[84px]"
           />
           <div className="flex items-center justify-between gap-3">
-            <span className="text-xs text-muted-foreground">
+            <span className="text-xs tabular-nums text-muted-foreground">
               {draft.length}/{MAX_MESSAGE_LENGTH}
             </span>
             <Button
+              size="sm"
               onClick={handleSend}
               disabled={sendMutation.isPending || !draft.trim()}
-              className="gap-2"
+              className="min-h-10 gap-1.5 rounded-xl px-3.5"
             >
-              <Send className="h-4 w-4" />
+              <Send className="h-3.5 w-3.5" />
               {sendMutation.isPending ? "보내는 중..." : "보내기"}
             </Button>
           </div>
@@ -155,31 +199,45 @@ function ConversationPanel({ conversationId, itemName }: { conversationId: strin
 export default function DashboardMessagesPage() {
   const { data: conversations = [], isLoading, isError } = useOwnerMessageConversations()
   const [selectedConversationId, setSelectedConversationId] = useState<string>()
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches,
+  )
   const selectedConversation = conversations.find(
     (conversation) => conversation.conversationId === selectedConversationId,
   )
 
   useEffect(() => {
-    if (!selectedConversationId && conversations.length > 0) {
+    const mediaQuery = window.matchMedia("(min-width: 768px)")
+    const handleMediaChange = () => setIsDesktop(mediaQuery.matches)
+    handleMediaChange()
+    mediaQuery.addEventListener?.("change", handleMediaChange)
+    return () => mediaQuery.removeEventListener?.("change", handleMediaChange)
+  }, [])
+
+  useEffect(() => {
+    if (isDesktop && !selectedConversationId && conversations.length > 0) {
       setSelectedConversationId(conversations[0].conversationId)
     }
     if (selectedConversationId && !selectedConversation) {
-      setSelectedConversationId(conversations[0]?.conversationId)
+      setSelectedConversationId(isDesktop ? conversations[0]?.conversationId : undefined)
     }
-  }, [conversations, selectedConversation, selectedConversationId])
+  }, [conversations, isDesktop, selectedConversation, selectedConversationId])
+
+  const showingMobileConversation = !isDesktop && !!selectedConversation
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 animate-fade-in">
-      <div className="flex items-start justify-between gap-4">
+    <div className="mx-auto flex min-h-[calc(100dvh-7rem)] max-w-6xl flex-col gap-4 animate-fade-in md:gap-6">
+      <div className={`items-start justify-between gap-4 ${showingMobileConversation ? "hidden md:flex" : "flex"}`}>
         <div>
           <p className="text-sm text-muted-foreground">습득자와 안전하게 연락하세요</p>
           <h1 className="mt-1 text-2xl font-extrabold md:text-3xl">메시지</h1>
         </div>
-        <Link href="/dashboard">
-          <Button variant="outline" size="sm" className="gap-2">
-            <ArrowLeft className="h-4 w-4" />
-            대시보드
-          </Button>
+        <Link
+          href="/dashboard"
+          className="inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-input bg-background px-3 text-sm font-semibold shadow-sm transition-colors hover:bg-muted"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          대시보드
         </Link>
       </div>
 
@@ -190,9 +248,10 @@ export default function DashboardMessagesPage() {
           </CardContent>
         </Card>
       ) : isLoading ? (
-        <div className="grid gap-6 lg:grid-cols-[minmax(240px,0.8fr)_minmax(0,1.5fr)]">
+        <div className="grid gap-6 md:grid-cols-[minmax(240px,0.8fr)_minmax(0,1.5fr)]">
           <Card className="p-4">
             <div className="space-y-3">
+              <Skeleton className="h-16 w-full rounded-2xl" />
               <Skeleton className="h-16 w-full rounded-2xl" />
               <Skeleton className="h-16 w-full rounded-2xl" />
             </div>
@@ -212,12 +271,12 @@ export default function DashboardMessagesPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[minmax(240px,0.8fr)_minmax(0,1.5fr)]">
-          <Card className="h-fit overflow-hidden">
-            <CardHeader className="border-b border-border px-4 py-4">
+        <div className="grid min-h-0 flex-1 gap-4 md:grid-cols-[minmax(240px,0.8fr)_minmax(0,1.5fr)] md:gap-6">
+          <Card className={`h-fit overflow-hidden ${showingMobileConversation ? "hidden md:block" : "block"}`}>
+            <CardHeader className="border-b border-border px-4 py-3.5">
               <CardTitle className="text-base">대화 목록</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2 p-2">
+            <CardContent className="space-y-1.5 p-2">
               {conversations.map((conversation) => {
                 const isSelected = conversation.conversationId === selectedConversationId
                 return (
@@ -225,8 +284,10 @@ export default function DashboardMessagesPage() {
                     key={conversation.itemId}
                     type="button"
                     onClick={() => setSelectedConversationId(conversation.conversationId)}
-                    className={`w-full rounded-2xl p-3 text-left transition-colors ${
-                      isSelected ? "bg-primary/10" : "hover:bg-muted"
+                    className={`w-full rounded-2xl border p-3 text-left transition-colors ${
+                      isSelected
+                        ? "border-primary/20 bg-primary/10"
+                        : "border-transparent hover:bg-muted"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -250,6 +311,7 @@ export default function DashboardMessagesPage() {
             <ConversationPanel
               conversationId={selectedConversation.conversationId}
               itemName={selectedConversation.itemName}
+              onBack={() => setSelectedConversationId(undefined)}
             />
           )}
         </div>

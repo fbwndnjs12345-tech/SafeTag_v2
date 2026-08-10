@@ -18,8 +18,8 @@ function InvalidQrState() {
   return (
     <Card className="w-full max-w-md rounded-3xl shadow-soft-lg">
       <CardContent className="flex flex-col items-center gap-4 p-10 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-destructive/10 text-destructive text-3xl">
-          ❌
+        <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-destructive/10 text-destructive">
+          <Tag className="h-7 w-7" />
         </div>
         <h1 className="text-lg font-bold leading-relaxed">
           이 QR 코드는 존재하지 않거나
@@ -29,8 +29,11 @@ function InvalidQrState() {
         <p className="text-sm text-muted-foreground">
           QR코드를 다시 확인하거나 물건 주인에게 문의해주세요.
         </p>
-        <Link href="/landing" className="mt-2">
-          <Button variant="outline" size="sm">SafeTag 알아보기</Button>
+        <Link
+          href="/landing"
+          className="mt-2 inline-flex h-9 items-center justify-center rounded-xl border border-input bg-background px-3 text-sm font-semibold shadow-sm transition-colors hover:bg-muted"
+        >
+          SafeTag 알아보기
         </Link>
       </CardContent>
     </Card>
@@ -46,6 +49,31 @@ function formatMessageDate(dateString: string) {
   })
 }
 
+function FinderMessageBubble({ message }: { message: Message }) {
+  const isOwner = message.senderType === "owner"
+
+  return (
+    <div className={`flex ${isOwner ? "justify-end" : "justify-start"}`}>
+      <div className={`flex max-w-[90%] flex-col gap-1 ${isOwner ? "items-end" : "items-start"}`}>
+        <div className="flex items-center gap-1.5 px-1 text-[11px] font-medium text-muted-foreground">
+          <span>{isOwner ? "주인" : "나"}</span>
+          <span className="text-muted-foreground/60">·</span>
+          <span>{formatMessageDate(message.createdAt)}</span>
+        </div>
+        <p
+          className={`break-words whitespace-pre-wrap px-3.5 py-2.5 text-left text-sm leading-relaxed shadow-sm ${
+            isOwner
+              ? "rounded-2xl rounded-br-md bg-primary text-primary-foreground"
+              : "rounded-2xl rounded-bl-md border border-primary/10 bg-background text-foreground"
+          }`}
+        >
+          {message.message}
+        </p>
+      </div>
+    </div>
+  )
+}
+
 export default function ScanContactPage() {
   const { qrToken } = useParams<{ qrToken: string }>()
   const { data: item, isLoading: itemLoading, isError: itemError } = usePublicItem(qrToken)
@@ -59,6 +87,7 @@ export default function ScanContactPage() {
   const [draft, setDraft] = useState("")
   const [sent, setSent] = useState(false)
   const messageListRef = useRef<HTMLDivElement>(null)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
   const stickToBottomRef = useRef(true)
   const hasLoadedMessagesRef = useRef(false)
 
@@ -74,11 +103,20 @@ export default function ScanContactPage() {
   }, [conversation.conversationToken])
 
   useEffect(() => {
+    const textarea = textareaRef.current
+    if (!textarea) return
+    textarea.style.height = "auto"
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 144)}px`
+  }, [draft])
+
+  useEffect(() => {
     const element = messageListRef.current
     if (!element || messagesLoading || !messages.length) return
+
     const shouldScroll = !hasLoadedMessagesRef.current || stickToBottomRef.current
     hasLoadedMessagesRef.current = true
     if (!shouldScroll) return
+
     requestAnimationFrame(() => {
       element.scrollTop = element.scrollHeight
     })
@@ -86,8 +124,8 @@ export default function ScanContactPage() {
 
   if (itemLoading) {
     return (
-      <div className="min-h-screen bg-muted/40">
-        <div className="flex items-center justify-center gap-2 py-6">
+      <div className="min-h-[100dvh] bg-muted/40">
+        <div className="flex items-center justify-center gap-2 py-5">
           <div className="h-8 w-8 rounded-xl bg-primary" />
           <span className="text-lg font-bold tracking-tight">SafeTag</span>
         </div>
@@ -104,10 +142,10 @@ export default function ScanContactPage() {
 
   if (itemError || !item) {
     return (
-      <div className="min-h-screen bg-muted/40">
-        <div className="flex items-center justify-center gap-2 py-6">
+      <div className="min-h-[100dvh] bg-muted/40">
+        <div className="flex items-center justify-center gap-2 py-5">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary">
-            <Tag className="h-4 w-4 text-white" />
+            <Tag className="h-4 w-4 text-primary-foreground" />
           </div>
           <span className="text-lg font-bold tracking-tight">SafeTag</span>
         </div>
@@ -129,24 +167,25 @@ export default function ScanContactPage() {
   }
 
   return (
-    <div className="min-h-screen bg-muted/40">
-      <div className="flex items-center justify-center gap-2 py-6">
+    <div className="min-h-[100dvh] bg-muted/40">
+      <div className="flex items-center justify-center gap-2 py-4 md:py-5">
         <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary">
-          <Tag className="h-4 w-4 text-white" />
+          <Tag className="h-4 w-4 text-primary-foreground" />
         </div>
         <span className="text-lg font-bold tracking-tight">SafeTag</span>
       </div>
 
-      <main className="mx-auto w-full max-w-md space-y-4 px-4 pb-10">
-        <Link href={`/scan/${qrToken}`} className="inline-flex">
-          <Button variant="ghost" size="sm" className="gap-2 px-2">
-            <ArrowLeft className="h-4 w-4" />
-            물건 정보로 돌아가기
-          </Button>
+      <main className="mx-auto w-full max-w-md space-y-3 px-4 pb-6 md:space-y-4 md:pb-10">
+        <Link
+          href={`/scan/${qrToken}`}
+          className="inline-flex h-9 items-center justify-center gap-2 rounded-xl px-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-background/70 hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          물건 정보로 돌아가기
         </Link>
 
         <Card className="rounded-3xl shadow-soft-lg">
-          <CardContent className="space-y-5 p-6">
+          <CardContent className="space-y-4 p-4 md:space-y-5 md:p-6">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                 <MessageCircle className="h-5 w-5" />
@@ -166,37 +205,31 @@ export default function ScanContactPage() {
               </p>
             </div>
 
-            {conversation.isStarting || messagesLoading ? (
-              <div className="space-y-3">
-                <Skeleton className="h-14 w-3/4 rounded-2xl" />
-                <Skeleton className="ml-auto h-14 w-3/4 rounded-2xl" />
-              </div>
-            ) : conversation.startError || messagesError ? (
-              <p className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">
-                대화를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.
-              </p>
-            ) : messages.length > 0 ? (
-              <div
-                ref={messageListRef}
-                onScroll={handleMessageScroll}
-                className="max-h-[min(46vh,28rem)] space-y-3 overflow-y-auto overscroll-contain rounded-2xl bg-muted/50 p-4 touch-pan-y"
-              >
-                {messages.map((message) => (
-                  <div key={message.id} className={message.senderType === "owner" ? "text-right" : "text-left"}>
-                    <p className="mb-1 text-xs font-medium text-muted-foreground">
-                      {message.senderType === "owner" ? "주인" : "나"}
-                    </p>
-                    <p className="inline-block max-w-[90%] break-words whitespace-pre-wrap rounded-2xl bg-background px-3 py-2 text-left text-sm leading-relaxed shadow-sm">
-                      {message.message}
-                    </p>
-                    <p className="mt-1 text-[11px] text-muted-foreground">{formatMessageDate(message.createdAt)}</p>
-                  </div>
-                ))}
-              </div>
-            ) : null}
+            <div
+              ref={messageListRef}
+              onScroll={handleMessageScroll}
+              className="max-h-[min(40dvh,24rem)] min-h-[7rem] space-y-3 overflow-y-auto overscroll-contain rounded-2xl bg-muted/50 p-3.5 touch-pan-y md:p-4"
+            >
+              {conversation.isStarting || messagesLoading ? (
+                <div className="space-y-3">
+                  <Skeleton className="h-14 w-3/4 rounded-2xl" />
+                  <Skeleton className="ml-auto h-14 w-3/4 rounded-2xl" />
+                </div>
+              ) : conversation.startError || messagesError ? (
+                <p className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">
+                  대화를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.
+                </p>
+              ) : messages.length > 0 ? (
+                messages.map((message) => <FinderMessageBubble key={message.id} message={message} />)
+              ) : (
+                <div className="flex h-full min-h-24 items-center justify-center text-center text-sm text-muted-foreground">
+                  첫 메시지를 보내 대화를 시작해보세요.
+                </div>
+              )}
+            </div>
 
             {sent && (
-              <div className="flex items-start gap-3 rounded-2xl bg-success/10 p-4 text-sm text-success">
+              <div className="flex items-start gap-3 rounded-2xl bg-success/10 p-3.5 text-sm text-success">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                 <div>
                   <p className="font-semibold">메시지가 전송되었습니다.</p>
@@ -213,8 +246,9 @@ export default function ScanContactPage() {
               </p>
             )}
 
-            <div className="space-y-2">
+            <div className="space-y-2 border-t border-border pt-3 md:pt-4">
               <Textarea
+                ref={textareaRef}
                 value={draft}
                 maxLength={MAX_MESSAGE_LENGTH}
                 onChange={(event) => {
@@ -222,21 +256,30 @@ export default function ScanContactPage() {
                   setSent(false)
                   sendMutation.reset()
                 }}
-                placeholder="메시지를 입력하세요. 예: 물건을 발견했습니다."
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                    event.preventDefault()
+                    if (draft.trim() && !sendMutation.isPending && conversation.conversationToken) {
+                      void handleSend()
+                    }
+                  }
+                }}
+                placeholder="주인에게 메시지를 입력하세요."
                 aria-label="주인에게 보낼 메시지"
                 disabled={sendMutation.isPending}
+                className="min-h-[76px] max-h-36 overflow-y-auto rounded-2xl px-3.5 py-3 md:min-h-[84px]"
               />
               <div className="flex items-center justify-between gap-3">
-                <span className="text-xs text-muted-foreground">
+                <span className="text-xs tabular-nums text-muted-foreground">
                   {draft.length}/{MAX_MESSAGE_LENGTH}
                 </span>
                 <Button
-                  size="lg"
+                  size="sm"
                   onClick={handleSend}
                   disabled={sendMutation.isPending || !draft.trim() || !conversation.conversationToken}
-                  className="w-full gap-2"
+                  className="min-h-10 gap-1.5 rounded-xl px-3.5"
                 >
-                  {sendMutation.isPending ? <Loader2 className="animate-spin" /> : <MessageCircle />}
+                  {sendMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <MessageCircle className="h-3.5 w-3.5" />}
                   {sendMutation.isPending ? "보내는 중..." : "메시지 보내기"}
                 </Button>
               </div>
