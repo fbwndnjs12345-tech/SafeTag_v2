@@ -10,6 +10,7 @@ out-tsc
 
 # dependencies
 node_modules
+.pnpm-store/
 
 # IDEs and editors
 /.idea
@@ -47,3 +48,8 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Local environment variables and secrets
+.env
+.env.*
+!.env.example

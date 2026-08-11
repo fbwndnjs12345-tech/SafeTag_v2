@@ -4,13 +4,13 @@ This app talks to Supabase directly from the browser via `@supabase/supabase-js`
 (see `src/lib/supabase.ts`). There is no custom backend involved in auth or
 these tables — Supabase Auth + Postgres + RLS handle it.
 
-## 1. Configure secrets
+## 1. Configure environment variables
 
-The app reads two Replit Secrets and exposes them to the client bundle at
-build time (see `vite.config.ts`):
+Vite exposes `VITE_*` values to the client bundle at build time. For local
+development, create `artifacts/safetag/.env.local` from `.env.example` and set:
 
-- `SUPABASE_URL` — your project's URL (Settings → API → Project URL)
-- `SUPABASE_ANON_KEY` — the **anon/public** key (Settings → API → Project API keys)
+- `VITE_SUPABASE_URL` — your project's URL (Settings → API → Project URL)
+- `VITE_SUPABASE_ANON_KEY` — the **anon/public** key (Settings → API → Project API keys)
 
 Never put the `service_role` key in this app — it must never reach the browser.
 
