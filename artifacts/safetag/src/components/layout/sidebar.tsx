@@ -2,7 +2,7 @@
 import { Link, useLocation } from "wouter"
 import {
   LayoutDashboard, Package, PlusCircle, Settings, QrCode, MessageCircle,
-  ChevronLeft, ChevronRight, LogOut, Bell, Tag,
+  ChevronLeft, ChevronRight, LogOut, Bell,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/hooks/use-auth"
@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { useState } from "react"
+import { SafeTagLogo } from "@/components/ui/safetag-logo"
 
 const navItems = [
   { href: "/dashboard", label: "대시보드", icon: LayoutDashboard, exact: true },
@@ -40,9 +41,7 @@ export function Sidebar() {
     >
       {/* Logo */}
       <div className={cn("flex items-center gap-3 p-5 border-b border-border", collapsed && "justify-center px-3")}>
-        <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary shrink-0">
-          <Tag className="h-5 w-5 text-white" />
-        </div>
+        <SafeTagLogo className="h-9 w-9 rounded-2xl bg-background p-1 shadow-sm shrink-0" />
         {!collapsed && (
           <span className="text-xl font-bold text-foreground">SafeTag</span>
         )}

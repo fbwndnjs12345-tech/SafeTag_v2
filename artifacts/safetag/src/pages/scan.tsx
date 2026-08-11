@@ -1,20 +1,19 @@
 import { useLocation, useParams, Link } from "wouter"
-import { Package, ImageOff, MessageCircle, Tag } from "lucide-react"
+import { Package, ImageOff, MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ITEM_CATEGORIES, ITEM_STATUSES } from "@/constants"
 import { usePublicItem } from "@/hooks/use-items"
+import { SafeTagLogo } from "@/components/ui/safetag-logo"
 
 const categoryLabel = (cat: string) => ITEM_CATEGORIES.find((c) => c.value === cat)?.label ?? cat
 
 function ScanBrandHeader() {
   return (
     <div className="flex items-center justify-center gap-2 py-6">
-      <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary">
-        <Tag className="h-4 w-4 text-white" />
-      </div>
+      <SafeTagLogo className="h-8 w-8 rounded-xl bg-background p-1 shadow-sm" />
       <span className="text-lg font-bold tracking-tight">SafeTag</span>
     </div>
   )

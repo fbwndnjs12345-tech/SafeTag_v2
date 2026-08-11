@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { ArrowLeft, CheckCircle2, Loader2, MessageCircle, Tag } from "lucide-react"
+import { ArrowLeft, CheckCircle2, Loader2, MessageCircle } from "lucide-react"
 import { Link, useParams } from "wouter"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -13,14 +13,13 @@ import {
 } from "@/hooks/use-items"
 import { MAX_MESSAGE_LENGTH } from "@/lib/messages"
 import type { Message } from "@/types"
+import { SafeTagLogo } from "@/components/ui/safetag-logo"
 
 function InvalidQrState() {
   return (
     <Card className="w-full max-w-md rounded-3xl shadow-soft-lg">
       <CardContent className="flex flex-col items-center gap-4 p-10 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-destructive/10 text-destructive">
-          <Tag className="h-7 w-7" />
-        </div>
+        <SafeTagLogo className="h-16 w-16 rounded-3xl bg-background p-1 shadow-sm" />
         <h1 className="text-lg font-bold leading-relaxed">
           이 QR 코드는 존재하지 않거나
           <br />
@@ -126,7 +125,7 @@ export default function ScanContactPage() {
     return (
       <div className="min-h-[100dvh] bg-muted/40">
         <div className="flex items-center justify-center gap-2 py-5">
-          <div className="h-8 w-8 rounded-xl bg-primary" />
+          <SafeTagLogo className="h-8 w-8 rounded-xl bg-background p-1 shadow-sm" />
           <span className="text-lg font-bold tracking-tight">SafeTag</span>
         </div>
         <div className="flex justify-center px-4 pb-10">
@@ -144,9 +143,7 @@ export default function ScanContactPage() {
     return (
       <div className="min-h-[100dvh] bg-muted/40">
         <div className="flex items-center justify-center gap-2 py-5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary">
-            <Tag className="h-4 w-4 text-primary-foreground" />
-          </div>
+          <SafeTagLogo className="h-8 w-8 rounded-xl bg-background p-1 shadow-sm" />
           <span className="text-lg font-bold tracking-tight">SafeTag</span>
         </div>
         <div className="flex items-center justify-center px-4 pb-10">
@@ -169,9 +166,7 @@ export default function ScanContactPage() {
   return (
     <div className="min-h-[100dvh] bg-muted/40">
       <div className="flex items-center justify-center gap-2 py-4 md:py-5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary">
-          <Tag className="h-4 w-4 text-primary-foreground" />
-        </div>
+        <SafeTagLogo className="h-8 w-8 rounded-xl bg-background p-1 shadow-sm" />
         <span className="text-lg font-bold tracking-tight">SafeTag</span>
       </div>
 

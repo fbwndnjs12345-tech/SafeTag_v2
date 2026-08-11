@@ -1,6 +1,6 @@
 
 import { useLocation } from "wouter"
-import { Bell, Search, Menu, Tag } from "lucide-react"
+import { Bell, Search, Menu } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { useAuth } from "@/hooks/use-auth"
@@ -9,6 +9,7 @@ import {
   DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
+import { SafeTagLogo } from "@/components/ui/safetag-logo"
 
 interface TopNavProps {
   title?: string
@@ -28,9 +29,7 @@ export function TopNav({ title }: TopNavProps) {
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-card/80 backdrop-blur-md px-4 md:px-6">
       {/* Mobile logo */}
       <div className="flex items-center gap-3 md:hidden">
-        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary">
-          <Tag className="h-4 w-4 text-white" />
-        </div>
+        <SafeTagLogo className="h-8 w-8 rounded-xl bg-background p-1 shadow-sm" />
         <span className="text-lg font-bold">SafeTag</span>
       </div>
 

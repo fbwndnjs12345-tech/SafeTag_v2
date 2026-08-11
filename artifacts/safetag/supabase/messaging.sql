@@ -45,17 +45,19 @@ set search_path = public, pg_temp
 as $fn$
 declare
   v_item_id uuid;
+  v_item_name text;
+  v_owner_id uuid;
   v_conversation_token uuid;
 begin
   if p_qr_token is null then
     raise exception 'INVALID_QR_TOKEN';
   end if;
 
-  select i.id
-    into v_item_id
-    from public.items i
-   where i.qr_token = p_qr_token
-     and i.qr_active = true;
+  select i.id, i.name, i.user_id
+    into v_item_id, v_item_name, v_owner_id
+  from public.items i
+  where i.qr_token = p_qr_token
+    and i.qr_active = true;
 
   if v_item_id is null then
     raise exception 'INVALID_OR_INACTIVE_QR';
@@ -65,6 +67,15 @@ begin
 
   insert into public.scans (item_id, scanned_by, conversation_token)
   values (v_item_id, null, v_conversation_token);
+
+  insert into public.notifications (user_id, item_id, type, title, body)
+  values (
+    v_owner_id,
+    v_item_id,
+    'scan',
+    'QR 코드가 스캔되었습니다',
+    v_item_name || '의 QR 코드가 스캔되었습니다.'
+  );
 
   return query select v_conversation_token;
 end;

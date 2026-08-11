@@ -1,11 +1,12 @@
 import { useState } from "react"
 import { Link, Redirect } from "wouter"
-import { Tag, ArrowLeft, ShieldCheck, Loader2 } from "lucide-react"
+import { ArrowLeft, ShieldCheck, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { useAuth } from "@/hooks/use-auth"
+import { SafeTagLogo } from "@/components/ui/safetag-logo"
 
 export default function LoginPage() {
   const { user, loading, signInWithGoogle } = useAuth()
@@ -30,9 +31,7 @@ export default function LoginPage() {
       {/* Left: decorative panel (desktop) */}
       <div className="hidden lg:flex flex-col w-[480px] bg-primary p-10 relative overflow-hidden">
         <div className="flex items-center gap-3 relative z-10">
-          <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-white/20">
-            <Tag className="h-5 w-5 text-white" />
-          </div>
+          <SafeTagLogo className="h-9 w-9 rounded-2xl bg-background p-1 shadow-sm" />
           <span className="text-xl font-bold text-white">SafeTag</span>
         </div>
 
@@ -87,9 +86,7 @@ export default function LoginPage() {
           <div className="w-full max-w-sm space-y-8">
             {/* Logo (mobile) */}
             <div className="lg:hidden flex flex-col items-center gap-3">
-              <div className="flex h-14 w-14 items-center justify-center rounded-3xl bg-primary">
-                <Tag className="h-7 w-7 text-white" />
-              </div>
+              <SafeTagLogo className="h-14 w-14 rounded-3xl bg-background p-1 shadow-soft-lg" />
               <span className="text-2xl font-bold">SafeTag</span>
             </div>
 
