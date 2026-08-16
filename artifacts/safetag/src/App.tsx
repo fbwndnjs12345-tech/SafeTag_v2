@@ -22,6 +22,7 @@ import { LegalDocumentPage } from '@/pages/legal-document';
 import { privacyDocument, termsDocument } from '@/pages/legal-documents';
 import DashboardLayout from '@/components/layout/dashboard-layout';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
+import { LanguageProvider } from '@/lib/language';
 
 const queryClient = new QueryClient();
 
@@ -44,5 +45,5 @@ function Router() { return <Switch>
   <Route path="/dashboard/settings"><DashboardRoute component={DashboardSettingsPage} /></Route>
   <Route component={NotFound} />
 </Switch>; }
-function App() { useEffect(() => { const handleLegalLinkClick = (event: MouseEvent) => { if (!window.location.pathname.startsWith('/dashboard/settings')) return; const target = event.target as HTMLElement | null; const button = target?.closest('button'); if (button?.textContent?.replace(/\s+/g, '').includes('개인정보처리방침')) { event.preventDefault(); window.history.pushState({}, '', '/privacy'); window.dispatchEvent(new PopStateEvent('popstate')); } }; document.addEventListener('click', handleLegalLinkClick); return () => document.removeEventListener('click', handleLegalLinkClick); }, []); return <QueryClientProvider client={queryClient}><ThemeProvider attribute="class" defaultTheme="light" enableSystem><AuthProvider><TooltipProvider><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><Router /></WouterRouter><Toaster /></TooltipProvider></AuthProvider></ThemeProvider></QueryClientProvider>; }
+function App() { useEffect(() => { const handleLegalLinkClick = (event: MouseEvent) => { if (!window.location.pathname.startsWith('/dashboard/settings')) return; const target = event.target as HTMLElement | null; const button = target?.closest('button'); if (button?.textContent?.replace(/\s+/g, '').includes('개인정보처리방침')) { event.preventDefault(); window.history.pushState({}, '', '/privacy'); window.dispatchEvent(new PopStateEvent('popstate')); } }; document.addEventListener('click', handleLegalLinkClick); return () => document.removeEventListener('click', handleLegalLinkClick); }, []); return <QueryClientProvider client={queryClient}><ThemeProvider attribute="class" defaultTheme="light" enableSystem><AuthProvider><LanguageProvider><TooltipProvider><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><Router /></WouterRouter><Toaster /></TooltipProvider></LanguageProvider></AuthProvider></ThemeProvider></QueryClientProvider>; }
 export default App;
