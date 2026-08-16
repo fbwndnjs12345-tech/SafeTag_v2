@@ -69,7 +69,9 @@ begin
     '새 메시지가 도착했습니다',
     v_item_name || '에 새 메시지가 도착했습니다.\n\n' || new.content
   )
-  on conflict (message_id) do nothing;
+  -- `message_id` is protected by a partial unique index. Include the same
+  -- predicate in the conflict target so PostgreSQL can infer that index.
+  on conflict (message_id) where message_id is not null do nothing;
 
   return new;
 end;
@@ -120,7 +122,8 @@ begin
     'QR 코드가 스캔되었습니다',
     v_item_name || '의 QR 코드가 스캔되었습니다.'
   )
-  on conflict (scan_id) do nothing;
+  -- `scan_id` is also protected by a partial unique index.
+  on conflict (scan_id) where scan_id is not null do nothing;
 
   return new;
 end;
