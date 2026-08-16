@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link, Redirect } from "wouter"
-import { ArrowLeft, ShieldCheck, Loader2, Apple } from "lucide-react"
+import { ArrowLeft, ShieldCheck, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
@@ -9,14 +9,13 @@ import { useAuth } from "@/hooks/use-auth"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 
 export default function LoginPage() {
-  const { user, loading, signInWithGoogle, signInWithKakao, signInWithApple, signInWithNaver } = useAuth()
-  const [isSigningIn, setIsSigningIn] = useState<"google" | "kakao" | "apple" | "naver" | null>(null)
+  const { user, loading, signInWithGoogle, signInWithKakao, signInWithNaver } = useAuth()
+  const [isSigningIn, setIsSigningIn] = useState<"google" | "kakao" | "naver" | null>(null)
 
   if (!loading && user) return <Redirect to="/dashboard" />
 
   const handleGoogleSignIn = async () => { setIsSigningIn("google"); try { await signInWithGoogle() } finally { setIsSigningIn(null) } }
   const handleKakaoSignIn = async () => { setIsSigningIn("kakao"); try { await signInWithKakao() } finally { setIsSigningIn(null) } }
-  const handleAppleSignIn = async () => { setIsSigningIn("apple"); try { await signInWithApple() } finally { setIsSigningIn(null) } }
   const handleNaverSignIn = async () => { setIsSigningIn("naver"); try { await signInWithNaver() } finally { setIsSigningIn(null) } }
 
   return (
@@ -61,10 +60,6 @@ export default function LoginPage() {
                 {isSigningIn === "kakao" ? <Loader2 className="h-5 w-5 animate-spin" /> : <span className="h-5 w-5 rounded-full bg-[#191919] text-[#FEE500] flex items-center justify-center text-[11px] font-black leading-none">K</span>}
                 {isSigningIn === "kakao" ? "로그인 중..." : "카카오로 계속하기"}
               </Button>
-              <Button type="button" className="w-full h-12 gap-3 rounded-2xl text-sm font-semibold border-2 border-black bg-black text-white hover:bg-black/90 transition-all dark:border-white dark:bg-white dark:text-black dark:hover:bg-white/90" onClick={handleAppleSignIn} disabled={isSigningIn !== null}>
-                {isSigningIn === "apple" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Apple className="h-5 w-5 fill-current" />}
-                {isSigningIn === "apple" ? "로그인 중..." : "Apple로 계속하기"}
-              </Button>
               <Button type="button" className="w-full h-12 gap-3 rounded-2xl text-sm font-semibold border-2 border-[#03C75A] bg-[#03C75A] text-white hover:bg-[#03C75A]/90 hover:border-[#03C75A]/90 transition-all" onClick={handleNaverSignIn} disabled={isSigningIn !== null}>
                 {isSigningIn === "naver" ? <Loader2 className="h-5 w-5 animate-spin" /> : <span className="h-5 w-5 rounded-sm bg-white text-[#03C75A] flex items-center justify-center text-xs font-black leading-none">N</span>}
                 {isSigningIn === "naver" ? "로그인 중..." : "네이버로 계속하기"}
@@ -72,7 +67,7 @@ export default function LoginPage() {
             </div>
 
             <div className="relative"><div className="absolute inset-0 flex items-center"><Separator /></div><div className="relative flex justify-center text-xs uppercase"><span className="bg-background px-3 text-muted-foreground">또는</span></div></div>
-            <div className="space-y-3"><div className="rounded-2xl border border-border p-4 bg-muted/30"><p className="text-sm text-center text-muted-foreground">이메일 로그인은 곧 지원됩니다.<br />지금은 Google, 카카오, Apple 또는 네이버 로그인을 이용해주세요.</p></div></div>
+            <div className="space-y-3"><div className="rounded-2xl border border-border p-4 bg-muted/30"><p className="text-sm text-center text-muted-foreground">이메일 로그인은 곧 지원됩니다.<br />지금은 Google, 카카오 또는 네이버 로그인을 이용해주세요.</p></div></div>
             <p className="text-xs text-muted-foreground text-center leading-relaxed">로그인하면 SafeTag의{" "}<Link href="/terms" className="underline hover:text-foreground transition-colors">이용약관</Link>{" "}및{" "}<Link href="/privacy" className="underline hover:text-foreground transition-colors">개인정보처리방침</Link>에 동의하는 것으로 간주됩니다.</p>
             <div className="flex items-center justify-center gap-4 pt-2"><div className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5 text-success" /><span>보안 연결</span></div><div className="h-3 w-px bg-border" /><div className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5 text-success" /><span>개인정보 보호</span></div></div>
           </div>
