@@ -1,20 +1,31 @@
--- SafeTag message notification migration
+-- SafeTag notification event migration
 -- ---------------------------------------------------------------------------
--- When an anonymous finder sends a message, create exactly one in-app
--- notification for the owner of the scanned item.
+-- Creates exactly one owner notification for each anonymous finder message
+-- and each QR scan event.
 --
--- This is intentionally additive: it does not change the messaging RPCs,
--- message UI, QR flow, or notification UI. Apply after schema.sql and
--- messaging.sql.
+-- Apply after schema.sql and the updated messaging.sql.
+-- This is database-side logic only: it does not change message/QR UI,
+-- authentication, RLS policies, or the notification UI.
 -- ---------------------------------------------------------------------------
 
+-- One notification per message and one notification per scan.
 alter table public.notifications
   add column if not exists message_id uuid references public.messages (id) on delete cascade;
+
+alter table public.notifications
+  add column if not exists scan_id uuid references public.scans (id) on delete cascade;
 
 create unique index if not exists notifications_message_id_uidx
   on public.notifications (message_id)
   where message_id is not null;
 
+create unique index if not exists notifications_scan_id_uidx
+  on public.notifications (scan_id)
+  where scan_id is not null;
+
+-- ---------------------------------------------------------------------------
+-- Finder message -> item owner notification
+-- ---------------------------------------------------------------------------
 create or replace function public.notify_item_owner_of_finder_message()
 returns trigger
 language plpgsql
@@ -69,3 +80,54 @@ create trigger notify_item_owner_of_finder_message
 after insert on public.messages
 for each row
 execute function public.notify_item_owner_of_finder_message();
+
+-- ---------------------------------------------------------------------------
+-- QR scan -> item owner notification
+-- ---------------------------------------------------------------------------
+create or replace function public.notify_item_owner_of_scan()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $fn$
+declare
+  v_owner_id uuid;
+  v_item_name text;
+begin
+  select i.user_id, i.name
+    into v_owner_id, v_item_name
+  from public.items i
+  where i.id = new.item_id;
+
+  -- A deleted/invalid item cannot produce a notification.
+  if v_owner_id is null then
+    return new;
+  end if;
+
+  insert into public.notifications (
+    user_id,
+    item_id,
+    scan_id,
+    type,
+    title,
+    body
+  )
+  values (
+    v_owner_id,
+    new.item_id,
+    new.id,
+    'scan',
+    'QR 코드가 스캔되었습니다',
+    v_item_name || '의 QR 코드가 스캔되었습니다.'
+  )
+  on conflict (scan_id) do nothing;
+
+  return new;
+end;
+$fn$;
+
+drop trigger if exists notify_item_owner_of_scan on public.scans;
+create trigger notify_item_owner_of_scan
+after insert on public.scans
+for each row
+execute function public.notify_item_owner_of_scan();
