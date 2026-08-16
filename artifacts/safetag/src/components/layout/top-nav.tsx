@@ -1,13 +1,14 @@
-
 import { useLocation } from "wouter"
-import { Bell, Search, Menu } from "lucide-react"
+import { Bell, Search, Menu, Clock } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { useAuth } from "@/hooks/use-auth"
+import { useNotifications } from "@/hooks/use-notifications"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 
@@ -15,10 +16,27 @@ interface TopNavProps {
   title?: string
 }
 
+function formatNotificationDate(dateStr: string) {
+  const date = new Date(dateStr)
+  const now = new Date()
+  const diff = now.getTime() - date.getTime()
+  const minutes = Math.floor(diff / 60000)
+  const hours = Math.floor(diff / 3600000)
+  const days = Math.floor(diff / 86400000)
+
+  if (minutes < 1) return "방금 전"
+  if (minutes < 60) return `${minutes}분 전`
+  if (hours < 24) return `${hours}시간 전`
+  if (days < 7) return `${days}일 전`
+  return date.toLocaleDateString("ko-KR", { month: "short", day: "numeric" })
+}
+
 export function TopNav({ title }: TopNavProps) {
   const { user, signOut } = useAuth()
   const [, navigate] = useLocation()
+  const { data: notifications = [], isLoading: isNotificationsLoading } = useNotifications()
   const displayName = (user?.user_metadata?.full_name as string | undefined) ?? user?.email ?? "사용자"
+  const unreadCount = notifications.filter((notification) => !notification.read).length
 
   const handleSignOut = async () => {
     await signOut()
@@ -42,10 +60,71 @@ export function TopNav({ title }: TopNavProps) {
       <div className="flex items-center gap-2 ml-auto">
         <ThemeToggle />
 
-        <Button variant="ghost" size="icon" className="relative rounded-xl" aria-label="알림">
-          <Bell className="h-5 w-5" />
-          <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-destructive border-2 border-background" />
-        </Button>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="ghost" size="icon" className="relative rounded-xl" aria-label="알림">
+              <Bell className="h-5 w-5" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[9px] font-bold text-white border-2 border-background">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" sideOffset={8} className="w-[calc(100vw-2rem)] max-w-sm p-0">
+            <div className="border-b border-border px-4 py-3">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold">알림</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    내 물건과 관련된 알림입니다.
+                  </p>
+                </div>
+                {unreadCount > 0 && (
+                  <span className="text-xs font-medium text-primary">읽지 않음 {unreadCount}</span>
+                )}
+              </div>
+            </div>
+
+            <div className="max-h-[min(60vh,420px)] overflow-y-auto">
+              {isNotificationsLoading ? (
+                <div className="px-4 py-8 text-center text-sm text-muted-foreground">알림을 불러오는 중...</div>
+              ) : notifications.length === 0 ? (
+                <div className="px-4 py-10 text-center">
+                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-muted">
+                    <Bell className="h-5 w-5 text-muted-foreground" />
+                  </div>
+                  <p className="mt-3 text-sm font-medium">새로운 알림이 없습니다.</p>
+                  <p className="mt-1 text-xs text-muted-foreground">QR 스캔 등의 활동이 생기면 여기에 표시됩니다.</p>
+                </div>
+              ) : (
+                notifications.map((notification) => (
+                  <div
+                    key={notification.id}
+                    className={`flex items-start gap-3 border-b border-border px-4 py-3 last:border-b-0 ${!notification.read ? "bg-primary/5" : ""}`}
+                  >
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <Bell className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold">{notification.title}</p>
+                      {notification.body && (
+                        <p className="mt-0.5 break-words text-xs leading-relaxed text-muted-foreground">
+                          {notification.body}
+                        </p>
+                      )}
+                      <div className="mt-1.5 flex items-center gap-1 text-[11px] text-muted-foreground">
+                        <Clock className="h-3 w-3" />
+                        <span>{formatNotificationDate(notification.createdAt)}</span>
+                      </div>
+                    </div>
+                    {!notification.read && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary" aria-label="읽지 않음" />}
+                  </div>
+                ))
+              )}
+            </div>
+          </PopoverContent>
+        </Popover>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
