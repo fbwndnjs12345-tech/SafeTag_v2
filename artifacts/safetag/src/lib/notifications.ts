@@ -1,5 +1,8 @@
 import { supabase } from "@/lib/supabase"
 
+const MESSAGE_NOTIFICATION_TITLE = "새 메시지가 도착했습니다"
+const MESSAGE_NOTIFICATION_BODY = "새 메시지를 확인해보세요."
+
 export interface Notification {
   id: string
   itemId: string | null
@@ -20,6 +23,25 @@ interface NotificationRow {
   created_at: string
 }
 
+function normalizeNotificationText(value: string): string {
+  return value
+    .replace(/\\+n|\/n/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+}
+
+export function getNotificationDisplayTitle(notification: Pick<Notification, "type" | "title">): string {
+  if (notification.type === "message") return MESSAGE_NOTIFICATION_TITLE
+  return normalizeNotificationText(notification.title)
+}
+
+export function getNotificationDisplayBody(notification: Pick<Notification, "type" | "body">): string | null {
+  if (notification.type === "message") return MESSAGE_NOTIFICATION_BODY
+  if (!notification.body) return null
+  const normalized = normalizeNotificationText(notification.body)
+  return normalized || null
+}
+
 export async function fetchNotifications(): Promise<Notification[]> {
   const { data, error } = await supabase
     .from("notifications")
@@ -32,8 +54,8 @@ export async function fetchNotifications(): Promise<Notification[]> {
     id: row.id,
     itemId: row.item_id,
     type: row.type,
-    title: row.title,
-    body: row.body,
+    title: getNotificationDisplayTitle(row),
+    body: getNotificationDisplayBody(row),
     read: row.read,
     createdAt: row.created_at,
   }))
