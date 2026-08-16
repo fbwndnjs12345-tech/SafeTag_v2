@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Link, useLocation } from "wouter"
+import { Link } from "wouter"
 import { QrCode, MoreVertical, Pencil, Trash2, Eye, PlusCircle, Search, Package, ImageOff } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -53,14 +53,13 @@ function ItemCardSkeleton() {
 }
 
 export default function ItemsPage() {
-  const [location] = useLocation()
   const { data: items = [], isLoading, isError } = useItems()
   const deleteItem = useDeleteItem()
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
   const [categoryFilter, setCategoryFilter] = useState("all")
   const [deleteId, setDeleteId] = useState<string | null>(null)
-  const editId = new URLSearchParams(location.split("?")[1] ?? "").get("edit")
+  const editId = new URLSearchParams(window.location.search).get("edit")
 
   if (editId) return <DashboardEditItemPage itemId={editId} />
 
