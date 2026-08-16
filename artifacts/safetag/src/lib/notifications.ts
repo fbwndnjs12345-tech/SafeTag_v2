@@ -38,3 +38,21 @@ export async function fetchNotifications(): Promise<Notification[]> {
     createdAt: row.created_at,
   }))
 }
+
+export async function markNotificationAsRead(notificationId: string): Promise<void> {
+  const { error } = await supabase
+    .from("notifications")
+    .update({ read: true })
+    .eq("id", notificationId)
+
+  if (error) throw new Error(error.message)
+}
+
+export async function markAllNotificationsAsRead(): Promise<void> {
+  const { error } = await supabase
+    .from("notifications")
+    .update({ read: true })
+    .eq("read", false)
+
+  if (error) throw new Error(error.message)
+}
