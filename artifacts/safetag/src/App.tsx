@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -60,6 +61,22 @@ function Router() {
 }
 
 function App() {
+  useEffect(() => {
+    const handleLegalLinkClick = (event: MouseEvent) => {
+      if (!window.location.pathname.startsWith('/dashboard/settings')) return;
+      const target = event.target as HTMLElement | null;
+      const button = target?.closest('button');
+      if (button?.textContent?.replace(/\s+/g, '').includes('개인정보처리방침')) {
+        event.preventDefault();
+        window.history.pushState({}, '', '/privacy');
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      }
+    };
+
+    document.addEventListener('click', handleLegalLinkClick);
+    return () => document.removeEventListener('click', handleLegalLinkClick);
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
