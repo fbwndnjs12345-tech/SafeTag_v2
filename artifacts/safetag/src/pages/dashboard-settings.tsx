@@ -1,5 +1,4 @@
-
-import { useState } from "react"
+import { useRef, useState } from "react"
 import {
   User, Mail, Bell, Shield, Globe, Moon, LogOut,
   Camera, ChevronRight, Smartphone, Lock, HelpCircle,
@@ -21,6 +20,8 @@ import {
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { useAuth } from "@/hooks/use-auth"
 import { useToast } from "@/hooks/use-toast"
+import { updateCurrentProfile } from "@/lib/profile"
+import { validateImageFile } from "@/lib/image"
 
 interface SettingRow {
   icon: React.ElementType
@@ -38,6 +39,9 @@ export default function SettingsPage() {
   const authAvatarUrl = user?.user_metadata?.avatar_url as string | undefined
   const [name, setName] = useState(authName)
   const [email] = useState(user?.email ?? "")
+  const [avatarFile, setAvatarFile] = useState<File | null>(null)
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
+  const avatarInputRef = useRef<HTMLInputElement>(null)
   const [notifications, setNotifications] = useState({
     email: true,
     push: true,
@@ -47,18 +51,34 @@ export default function SettingsPage() {
   const [showDeleteAccount, setShowDeleteAccount] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
 
+  const handleAvatarSelect = (file: File | undefined) => {
+    if (!file) return
+    const validationError = validateImageFile(file)
+    if (validationError) {
+      toast({ title: "아바타를 변경할 수 없습니다.", description: validationError, variant: "destructive" })
+      return
+    }
+    setAvatarFile(file)
+    const previewUrl = URL.createObjectURL(file)
+    setAvatarPreview((previous) => {
+      if (previous) URL.revokeObjectURL(previous)
+      return previewUrl
+    })
+  }
+
   const handleSaveProfile = async () => {
     setIsSaving(true)
     try {
-      // Supabase's Google-linked accounts manage the display name via the provider;
-      // full profile editing (writing to a `users` table) is a follow-up beyond this task.
-      await new Promise((r) => setTimeout(r, 800))
+      const profile = await updateCurrentProfile(name, avatarFile)
+      setName(profile.fullName)
+      setAvatarFile(null)
+      setAvatarPreview(null)
       toast({ title: "프로필이 저장되었습니다." })
     } catch (error) {
       console.error("Failed to save profile", error)
       toast({
         title: "저장에 실패했습니다.",
-        description: "잠시 후 다시 시도해주세요.",
+        description: error instanceof Error ? error.message : "잠시 후 다시 시도해주세요.",
         variant: "destructive",
       })
     } finally {
@@ -144,10 +164,22 @@ export default function SettingsPage() {
           <div className="flex items-center gap-4">
             <div className="relative">
               <Avatar className="h-20 w-20 text-2xl">
-                <AvatarImage src={authAvatarUrl} />
+                <AvatarImage src={avatarPreview ?? authAvatarUrl} />
                 <AvatarFallback>{name.slice(0, 2)}</AvatarFallback>
               </Avatar>
-              <button className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white shadow-soft hover:bg-primary/90 transition-colors">
+              <input
+                ref={avatarInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={(event) => handleAvatarSelect(event.target.files?.[0])}
+              />
+              <button
+                type="button"
+                aria-label="아바타 변경"
+                className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white shadow-soft hover:bg-primary/90 transition-colors"
+                onClick={() => avatarInputRef.current?.click()}
+              >
                 <Camera className="h-3.5 w-3.5" />
               </button>
             </div>

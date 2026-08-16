@@ -2,7 +2,7 @@ import { useLocation } from "wouter"
 import { useQueryClient } from "@tanstack/react-query"
 import { Bell, Check, Clock } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useAuth } from "@/hooks/use-auth"
 import { useNotifications } from "@/hooks/use-notifications"
 import { markAllNotificationsAsRead, markNotificationAsRead, type Notification } from "@/lib/notifications"
@@ -39,6 +39,7 @@ export function TopNav({ title }: TopNavProps) {
   const queryClient = useQueryClient()
   const { data: notifications = [], isLoading: isNotificationsLoading } = useNotifications()
   const displayName = (user?.user_metadata?.full_name as string | undefined) ?? user?.email ?? "사용자"
+  const avatarUrl = user?.user_metadata?.avatar_url as string | undefined
   const unreadCount = notifications.filter((notification) => !notification.read).length
 
   const updateNotificationCache = (updater: (notification: Notification) => Notification) => {
@@ -165,6 +166,7 @@ export function TopNav({ title }: TopNavProps) {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="rounded-xl">
               <Avatar className="h-8 w-8">
+                <AvatarImage src={avatarUrl} />
                 <AvatarFallback>{displayName.slice(0, 2)}</AvatarFallback>
               </Avatar>
             </Button>
