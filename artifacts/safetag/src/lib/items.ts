@@ -114,7 +114,7 @@ export interface DashboardActivityItem { id: string; type: "scan" | "notificatio
 function scanRowToActivity(row: ScanRow, itemName: string): DashboardActivityItem { return { id: `scan:${row.id}`, type: "scan", itemId: row.item_id, itemName, message: row.note?.trim() || "QR 코드가 스캔되었습니다.", createdAt: row.created_at } }
 function notificationRowToActivity(row: NotificationRow, itemName: string): DashboardActivityItem { return { id: `notification:${row.id}`, type: "notification", itemId: row.item_id, itemName, message: row.body?.trim() || row.title, createdAt: row.created_at } }
 
-export async function fetchDashboardActivity(limit = 5): Promise<DashboardActivityItem[]> {
+export async function fetchDashboardActivity(limit?: number): Promise<DashboardActivityItem[]> {
   let scansQuery = supabase.from("scans").select("id, item_id, location, note, created_at").order("created_at", { ascending: false })
   let notificationsQuery = supabase.from("notifications").select("id, item_id, type, title, body, read, created_at").order("created_at", { ascending: false })
   if (limit !== undefined) {
@@ -137,5 +137,6 @@ export async function fetchDashboardActivity(limit = 5): Promise<DashboardActivi
     ...(scans as ScanRow[]).map((row) => scanRowToActivity(row, itemNameById.get(row.item_id) ?? "등록된 물건")),
     ...((notifications as NotificationRow[]).map((row) => notificationRowToActivity(row, row.item_id ? itemNameById.get(row.item_id) ?? "등록된 물건" : "알림"))),
   ]
-  return activity.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit)
+  const sortedActivity = activity.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+  return limit === undefined ? sortedActivity : sortedActivity.slice(0, limit)
 }
