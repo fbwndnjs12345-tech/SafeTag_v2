@@ -11,6 +11,7 @@ import LandingPage from '@/pages/landing';
 import LoginPage from '@/pages/login';
 import DashboardHomePage from '@/pages/dashboard-home';
 import DashboardItemsPage from '@/pages/dashboard-items';
+import DashboardActivityPage from '@/pages/dashboard-activity';
 import DashboardRegisterPage from '@/pages/dashboard-register';
 import DashboardItemQrPage from '@/pages/dashboard-item-qr';
 import DashboardSettingsPage from '@/pages/dashboard-settings';
@@ -36,6 +37,7 @@ function Router() { return <Switch>
   <Route path="/scan/:qrToken" component={ScanPage} />
   <Route path="/dashboard"><DashboardRoute component={DashboardHomePage} /></Route>
   <Route path="/dashboard/messages"><DashboardRoute component={DashboardMessagesPage} /></Route>
+  <Route path="/dashboard/activity"><DashboardRoute component={DashboardActivityPage} /></Route>
   <Route path="/dashboard/items"><DashboardRoute component={DashboardItemsPage} /></Route>
   <Route path="/dashboard/register"><DashboardRoute component={DashboardRegisterPage} /></Route>
   <Route path="/dashboard/items/:id/qr"><DashboardRoute component={DashboardItemQrPage} /></Route>
