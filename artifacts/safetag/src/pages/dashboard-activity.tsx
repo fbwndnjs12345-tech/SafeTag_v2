@@ -1,0 +1,107 @@
+import { useQuery } from "@tanstack/react-query"
+import { Link } from "wouter"
+import { ArrowLeft, Bell, Clock, Scan } from "lucide-react"
+import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+import { EmptyState } from "@/components/ui/feedback"
+import { useAuth } from "@/hooks/use-auth"
+import { fetchDashboardActivity } from "@/lib/items"
+
+function getActivityIcon(type: string) {
+  return type === "scan"
+    ? { icon: Scan, color: "bg-primary/10 text-primary" }
+    : { icon: Bell, color: "bg-warning/10 text-warning" }
+}
+
+function formatDate(dateStr: string) {
+  const date = new Date(dateStr)
+  return date.toLocaleString("ko-KR", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+}
+
+export default function DashboardActivityPage() {
+  const { user } = useAuth()
+  const { data: activity = [], isLoading, isError } = useQuery({
+    queryKey: ["dashboard-activity-all", user?.id],
+    queryFn: () => fetchDashboardActivity(),
+    enabled: !!user,
+  })
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6 animate-fade-in">
+      <div className="flex items-center gap-3">
+        <Link href="/dashboard">
+          <Button variant="ghost" size="icon" aria-label="대시보드로 돌아가기">
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+        </Link>
+        <div>
+          <h1 className="text-2xl font-extrabold">전체 활동</h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">내 물건과 관련된 전체 활동 내역입니다.</p>
+        </div>
+      </div>
+
+      {isError && (
+        <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+          활동 내역을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.
+        </div>
+      )}
+
+      {isLoading ? (
+        <Card>
+          <CardContent className="p-0">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div key={index} className={`flex items-start gap-4 p-4 ${index < 5 ? "border-b border-border" : ""}`}>
+                <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Skeleton className="h-4 w-2/3" />
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-3 w-32" />
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      ) : activity.length === 0 ? (
+        <Card>
+          <CardContent className="p-8">
+            <EmptyState
+              icon={<Bell className="h-8 w-8" />}
+              title="아직 활동 내역이 없습니다."
+              description="QR 스캔이나 알림 같은 실제 활동이 생기면 여기에 표시됩니다."
+            />
+          </CardContent>
+        </Card>
+      ) : (
+        <Card>
+          <CardContent className="p-0">
+            {activity.map((entry, index) => {
+              const { icon: Icon, color } = getActivityIcon(entry.type)
+              return (
+                <div key={entry.id} className={`flex items-start gap-4 p-4 sm:p-5 ${index < activity.length - 1 ? "border-b border-border" : ""}`}>
+                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${color}`}>
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold">{entry.itemName}</p>
+                    <p className="mt-1 text-sm text-muted-foreground break-words">{entry.message}</p>
+                    <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
+                      <Clock className="h-3 w-3" />
+                      <span>{formatDate(entry.createdAt)}</span>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  )
+}
