@@ -12,7 +12,6 @@ import LoginPage from '@/pages/login';
 import DashboardHomePage from '@/pages/dashboard-home';
 import DashboardItemsPage from '@/pages/dashboard-items';
 import DashboardRegisterPage from '@/pages/dashboard-register';
-import DashboardEditItemPage from '@/pages/dashboard-edit-item';
 import DashboardItemQrPage from '@/pages/dashboard-item-qr';
 import DashboardSettingsPage from '@/pages/dashboard-settings';
 import ScanPage from '@/pages/scan';
@@ -25,9 +24,8 @@ import { AuthProvider, useAuth } from '@/hooks/use-auth';
 
 const queryClient = new QueryClient();
 
-function FullScreenLoader() { return <div className="min-h-screen w-full flex items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>; }
+function FullScreenLoader() { return <div className="min-h-screen w-full flex items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /> </div>; }
 function DashboardRoute({ component: Component }: { component: React.ComponentType }) { const { user, loading } = useAuth(); if (loading) return <FullScreenLoader />; if (!user) return <Redirect to="/login" />; return <DashboardLayout><Component /></DashboardLayout>; }
-function DashboardRegisterOrEditPage() { return new URLSearchParams(window.location.search).has('edit') ? <DashboardEditItemPage /> : <DashboardRegisterPage />; }
 function Router() { return <Switch>
   <Route path="/"><Redirect to="/landing" /></Route>
   <Route path="/landing" component={LandingPage} />
@@ -39,7 +37,7 @@ function Router() { return <Switch>
   <Route path="/dashboard"><DashboardRoute component={DashboardHomePage} /></Route>
   <Route path="/dashboard/messages"><DashboardRoute component={DashboardMessagesPage} /></Route>
   <Route path="/dashboard/items"><DashboardRoute component={DashboardItemsPage} /></Route>
-  <Route path="/dashboard/register"><DashboardRoute component={DashboardRegisterOrEditPage} /></Route>
+  <Route path="/dashboard/register"><DashboardRoute component={DashboardRegisterPage} /></Route>
   <Route path="/dashboard/items/:id/qr"><DashboardRoute component={DashboardItemQrPage} /></Route>
   <Route path="/dashboard/settings"><DashboardRoute component={DashboardSettingsPage} /></Route>
   <Route component={NotFound} />
