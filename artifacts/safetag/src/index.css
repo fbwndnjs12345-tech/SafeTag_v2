@@ -70,6 +70,8 @@
     font-family: "Pretendard Variable", "Pretendard", "Inter", sans-serif;
     letter-spacing: -0.02em;
     line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -81,6 +83,7 @@
   button {
     font-weight: 600;
     letter-spacing: -0.02em;
+    white-space: nowrap;
   }
 }
 
