@@ -16,6 +16,8 @@ import DashboardSettingsPage from '@/pages/dashboard-settings';
 import ScanPage from '@/pages/scan';
 import ScanContactPage from '@/pages/scan-contact';
 import DashboardMessagesPage from '@/pages/dashboard-messages';
+import { LegalDocumentPage } from '@/pages/legal-document';
+import { privacyDocument, termsDocument } from '@/pages/legal-documents';
 import DashboardLayout from '@/components/layout/dashboard-layout';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
 
@@ -29,54 +31,29 @@ function FullScreenLoader() {
   );
 }
 
-/** Wraps dashboard pages with the dashboard chrome and gates them behind authentication. */
 function DashboardRoute({ component: Component }: { component: React.ComponentType }) {
   const { user, loading } = useAuth();
-
-  if (loading) {
-    return <FullScreenLoader />;
-  }
-
-  if (!user) {
-    return <Redirect to="/login" />;
-  }
-
-  return (
-    <DashboardLayout>
-      <Component />
-    </DashboardLayout>
-  );
+  if (loading) return <FullScreenLoader />;
+  if (!user) return <Redirect to="/login" />;
+  return <DashboardLayout><Component /></DashboardLayout>;
 }
 
 function Router() {
   return (
     <Switch>
-      <Route path="/">
-        <Redirect to="/landing" />
-      </Route>
+      <Route path="/"><Redirect to="/landing" /></Route>
       <Route path="/landing" component={LandingPage} />
       <Route path="/login" component={LoginPage} />
-      {/* Public QR scan flow — no login required. */}
+      <Route path="/terms"><LegalDocumentPage document={termsDocument} /></Route>
+      <Route path="/privacy"><LegalDocumentPage document={privacyDocument} /></Route>
       <Route path="/scan/:qrToken/contact" component={ScanContactPage} />
       <Route path="/scan/:qrToken" component={ScanPage} />
-      <Route path="/dashboard">
-        <DashboardRoute component={DashboardHomePage} />
-      </Route>
-      <Route path="/dashboard/messages">
-        <DashboardRoute component={DashboardMessagesPage} />
-      </Route>
-      <Route path="/dashboard/items">
-        <DashboardRoute component={DashboardItemsPage} />
-      </Route>
-      <Route path="/dashboard/register">
-        <DashboardRoute component={DashboardRegisterPage} />
-      </Route>
-      <Route path="/dashboard/items/:id/qr">
-        <DashboardRoute component={DashboardItemQrPage} />
-      </Route>
-      <Route path="/dashboard/settings">
-        <DashboardRoute component={DashboardSettingsPage} />
-      </Route>
+      <Route path="/dashboard"><DashboardRoute component={DashboardHomePage} /></Route>
+      <Route path="/dashboard/messages"><DashboardRoute component={DashboardMessagesPage} /></Route>
+      <Route path="/dashboard/items"><DashboardRoute component={DashboardItemsPage} /></Route>
+      <Route path="/dashboard/register"><DashboardRoute component={DashboardRegisterPage} /></Route>
+      <Route path="/dashboard/items/:id/qr"><DashboardRoute component={DashboardItemQrPage} /></Route>
+      <Route path="/dashboard/settings"><DashboardRoute component={DashboardSettingsPage} /></Route>
       <Route component={NotFound} />
     </Switch>
   );
