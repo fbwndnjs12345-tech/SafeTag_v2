@@ -112,7 +112,10 @@ export async function setQrActive(id: string, active: boolean): Promise<Item> { 
 
 export interface DashboardActivityItem { id: string; type: "scan" | "notification"; itemId: string | null; itemName: string; message: string; createdAt: string }
 function scanRowToActivity(row: ScanRow, itemName: string): DashboardActivityItem { return { id: `scan:${row.id}`, type: "scan", itemId: row.item_id, itemName, message: row.note?.trim() || "QR 코드가 스캔되었습니다.", createdAt: row.created_at } }
-function notificationRowToActivity(row: NotificationRow, itemName: string): DashboardActivityItem { return { id: `notification:${row.id}`, type: "notification", itemId: row.item_id, itemName, message: row.body?.trim() || row.title, createdAt: row.created_at } }
+function notificationRowToActivity(row: NotificationRow, itemName: string): DashboardActivityItem {
+  const message = row.type === "message" ? "새 메시지가 도착했습니다" : row.body?.trim() || row.title
+  return { id: `notification:${row.id}`, type: "notification", itemId: row.item_id, itemName, message, createdAt: row.created_at }
+}
 
 export async function fetchDashboardActivity(limit?: number): Promise<DashboardActivityItem[]> {
   let scansQuery = supabase.from("scans").select("id, item_id, location, note, created_at").order("created_at", { ascending: false })

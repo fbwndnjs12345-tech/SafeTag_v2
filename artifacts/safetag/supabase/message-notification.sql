@@ -68,7 +68,7 @@ begin
       new.id,
       'message',
       '새 메시지가 도착했습니다',
-      v_item_name || '에 새 메시지가 도착했습니다.\n\n' || new.content
+      '새 메시지를 확인해보세요.'
     )
     -- `message_id` is protected by a partial unique index. Include the same
     -- predicate in the conflict target so PostgreSQL can infer that index.
