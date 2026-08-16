@@ -11,6 +11,7 @@ interface AuthContextValue {
   signInWithGoogle: () => Promise<void>
   signInWithKakao: () => Promise<void>
   signInWithApple: () => Promise<void>
+  signInWithNaver: () => Promise<void>
   signOut: () => Promise<void>
 }
 
@@ -96,6 +97,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  const signInWithNaver = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "custom:naver",
+      options: {
+        redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}dashboard`,
+      },
+    })
+    if (error) {
+      console.error("Naver sign-in failed", error)
+      toast({ title: "네이버 로그인에 실패했습니다.", description: "네이버 로그인을 시작하지 못했습니다.", variant: "destructive" })
+    }
+  }
+
   const signOut = async () => {
     const { error } = await supabase.auth.signOut()
     if (error) {
@@ -105,7 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, signInWithGoogle, signInWithKakao, signInWithApple, signOut }}>
+    <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, signInWithGoogle, signInWithKakao, signInWithApple, signInWithNaver, signOut }}>
       {children}
     </AuthContext.Provider>
   )
