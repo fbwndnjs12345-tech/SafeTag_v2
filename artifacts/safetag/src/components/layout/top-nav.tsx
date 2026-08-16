@@ -1,5 +1,5 @@
 import { useLocation } from "wouter"
-import { Bell, Search, Menu, Clock } from "lucide-react"
+import { Bell, Clock } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { useAuth } from "@/hooks/use-auth"
@@ -45,18 +45,15 @@ export function TopNav({ title }: TopNavProps) {
 
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-card/80 backdrop-blur-md px-4 md:px-6">
-      {/* Mobile logo */}
       <div className="flex items-center gap-3 md:hidden">
         <SafeTagLogo className="h-8 w-8 rounded-xl bg-background p-1 shadow-sm" />
         <span className="text-lg font-bold">SafeTag</span>
       </div>
 
-      {/* Desktop title */}
       {title && (
         <h1 className="hidden md:block text-lg font-bold text-foreground">{title}</h1>
       )}
 
-      {/* Right side actions */}
       <div className="flex items-center gap-2 ml-auto">
         <ThemeToggle />
 
@@ -76,9 +73,7 @@ export function TopNav({ title }: TopNavProps) {
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="text-sm font-semibold">알림</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    내 물건과 관련된 알림입니다.
-                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">내 물건과 관련된 알림입니다.</p>
                 </div>
                 {unreadCount > 0 && (
                   <span className="text-xs font-medium text-primary">읽지 않음 {unreadCount}</span>
@@ -109,9 +104,7 @@ export function TopNav({ title }: TopNavProps) {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold">{notification.title}</p>
                       {notification.body && (
-                        <p className="mt-0.5 break-words text-xs leading-relaxed text-muted-foreground">
-                          {notification.body}
-                        </p>
+                        <p className="mt-0.5 break-words text-xs leading-relaxed text-muted-foreground">{notification.body}</p>
                       )}
                       <div className="mt-1.5 flex items-center gap-1 text-[11px] text-muted-foreground">
                         <Clock className="h-3 w-3" />
@@ -143,12 +136,7 @@ export function TopNav({ title }: TopNavProps) {
             <DropdownMenuItem onClick={() => navigate("/dashboard")}>대시보드</DropdownMenuItem>
             <DropdownMenuItem onClick={() => navigate("/dashboard/settings")}>설정</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={handleSignOut}
-              className="text-destructive focus:text-destructive"
-            >
-              로그아웃
-            </DropdownMenuItem>
+            <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">로그아웃</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
