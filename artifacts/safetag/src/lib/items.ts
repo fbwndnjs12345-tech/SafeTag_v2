@@ -113,4 +113,29 @@ export async function setQrActive(id: string, active: boolean): Promise<Item> { 
 export interface DashboardActivityItem { id: string; type: "scan" | "notification"; itemId: string | null; itemName: string; message: string; createdAt: string }
 function scanRowToActivity(row: ScanRow, itemName: string): DashboardActivityItem { return { id: `scan:${row.id}`, type: "scan", itemId: row.item_id, itemName, message: row.note?.trim() || "QR 코드가 스캔되었습니다.", createdAt: row.created_at } }
 function notificationRowToActivity(row: NotificationRow, itemName: string): DashboardActivityItem { return { id: `notification:${row.id}`, type: "notification", itemId: row.item_id, itemName, message: row.body?.trim() || row.title, createdAt: row.created_at } }
-export async function fetchDashboardActivity(): Promise<DashboardActivityItem[]> { const [scansResult, notificationsResult, itemsResult] = await Promise.all([supabase.from("scans").select("id, item_id, location, note, created_at").order("created_at", { ascending: false }).limit(5), supabase.from("notifications").select("id, item_id, type, title, body, read, created_at").order("created_at", { ascending: false }).limit(5), supabase.from("items").select("id, name")]); const scans = scansResult.data ?? []; const notifications = notificationsResult.data ?? []; const items = itemsResult.data ?? []; if (scansResult.error) throw new Error(scansResult.error.message); if (notificationsResult.error) throw new Error(notificationsResult.error.message); if (itemsResult.error) throw new Error(itemsResult.error.message); const itemNameById = new Map(items.map((item) => [item.id, item.name] as const)); const activity = [...(scans as ScanRow[]).map((row) => scanRowToActivity(row, itemNameById.get(row.item_id) ?? "등록된 물건")), ...((notifications as NotificationRow[]).map((row) => notificationRowToActivity(row, row.item_id ? itemNameById.get(row.item_id) ?? "등록된 물건" : "알림")))]; return activity.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5) }
+
+export async function fetchDashboardActivity(limit = 5): Promise<DashboardActivityItem[]> {
+  let scansQuery = supabase.from("scans").select("id, item_id, location, note, created_at").order("created_at", { ascending: false })
+  let notificationsQuery = supabase.from("notifications").select("id, item_id, type, title, body, read, created_at").order("created_at", { ascending: false })
+  if (limit !== undefined) {
+    scansQuery = scansQuery.limit(limit)
+    notificationsQuery = notificationsQuery.limit(limit)
+  }
+  const [scansResult, notificationsResult, itemsResult] = await Promise.all([
+    scansQuery,
+    notificationsQuery,
+    supabase.from("items").select("id, name"),
+  ])
+  const scans = scansResult.data ?? []
+  const notifications = notificationsResult.data ?? []
+  const items = itemsResult.data ?? []
+  if (scansResult.error) throw new Error(scansResult.error.message)
+  if (notificationsResult.error) throw new Error(notificationsResult.error.message)
+  if (itemsResult.error) throw new Error(itemsResult.error.message)
+  const itemNameById = new Map(items.map((item) => [item.id, item.name] as const))
+  const activity = [
+    ...(scans as ScanRow[]).map((row) => scanRowToActivity(row, itemNameById.get(row.item_id) ?? "등록된 물건")),
+    ...((notifications as NotificationRow[]).map((row) => notificationRowToActivity(row, row.item_id ? itemNameById.get(row.item_id) ?? "등록된 물건" : "알림"))),
+  ]
+  return activity.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit)
+}
