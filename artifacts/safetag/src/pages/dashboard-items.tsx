@@ -19,6 +19,7 @@ const categoryLabel = (cat: string) => ITEM_CATEGORIES.find((c) => c.value === c
 const dateLabel = (iso: string) => new Date(iso).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" })
 
 function ItemCard({ item, onDelete }: { item: Item; onDelete: (id: string) => void }) {
+  const [, setLocation] = useLocation()
   const statusInfo = ITEM_STATUSES[item.status]
   const badgeVariant: "success" | "destructive" | "default" = item.status === "active" ? "success" : item.status === "lost" ? "destructive" : "default"
   return (
@@ -31,7 +32,7 @@ function ItemCard({ item, onDelete }: { item: Item; onDelete: (id: string) => vo
             <DropdownMenuContent align="end" className="w-44">
               <DropdownMenuItem asChild><Link href={`/dashboard/items/${item.id}/qr`} className="gap-2 cursor-pointer"><Eye className="h-4 w-4" />자세히 보기</Link></DropdownMenuItem>
               <DropdownMenuItem asChild><Link href={`/dashboard/items/${item.id}/qr`} className="gap-2 cursor-pointer"><QrCode className="h-4 w-4" />QR 보기</Link></DropdownMenuItem>
-              <DropdownMenuItem asChild><Link href={`/dashboard/items?edit=${item.id}`} className="gap-2 cursor-pointer"><Pencil className="h-4 w-4" />수정</Link></DropdownMenuItem>
+              <DropdownMenuItem className="gap-2 cursor-pointer" onSelect={() => setLocation(`/dashboard/items?edit=${item.id}`)}><Pencil className="h-4 w-4" />수정</DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem className="gap-2 cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10" onClick={() => onDelete(item.id)}><Trash2 className="h-4 w-4" />삭제</DropdownMenuItem>
             </DropdownMenuContent>
