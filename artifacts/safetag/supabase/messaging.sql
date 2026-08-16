@@ -29,12 +29,23 @@ alter table public.scans
 create unique index if not exists scans_conversation_token_uidx
   on public.scans (conversation_token);
 
+-- Notifications created by the scan event are keyed to the scan itself so
+-- one scan can produce at most one owner notification.
+alter table public.notifications
+  add column if not exists scan_id uuid references public.scans (id) on delete cascade;
+
+create unique index if not exists notifications_scan_id_uidx
+  on public.notifications (scan_id)
+  where scan_id is not null;
+
 -- Remove the old QR-only public read function and old finder sender signature.
 -- QR token alone must never authorize conversation history or message writes.
 drop function if exists public.get_public_messages_by_qr_token(uuid);
 drop function if exists public.send_finder_message(uuid, text);
 
 -- Return a fresh private conversation credential for a valid active QR item.
+-- The scan notification itself is created by the scans INSERT trigger in
+-- message-notification.sql so the event has one canonical notification path.
 create or replace function public.start_finder_conversation(p_qr_token uuid)
 returns table (
   conversation_token uuid
@@ -45,16 +56,14 @@ set search_path = public, pg_temp
 as $fn$
 declare
   v_item_id uuid;
-  v_item_name text;
-  v_owner_id uuid;
   v_conversation_token uuid;
 begin
   if p_qr_token is null then
     raise exception 'INVALID_QR_TOKEN';
   end if;
 
-  select i.id, i.name, i.user_id
-    into v_item_id, v_item_name, v_owner_id
+  select i.id
+    into v_item_id
   from public.items i
   where i.qr_token = p_qr_token
     and i.qr_active = true;
@@ -67,15 +76,6 @@ begin
 
   insert into public.scans (item_id, scanned_by, conversation_token)
   values (v_item_id, null, v_conversation_token);
-
-  insert into public.notifications (user_id, item_id, type, title, body)
-  values (
-    v_owner_id,
-    v_item_id,
-    'scan',
-    'QR 코드가 스캔되었습니다',
-    v_item_name || '의 QR 코드가 스캔되었습니다.'
-  );
 
   return query select v_conversation_token;
 end;
