@@ -122,18 +122,10 @@ export async function createItem(input: CreateItemInput): Promise<Item> {
 
   onProgress?.("saving", 90)
 
-  // The `userId` passed in by the caller ultimately comes from the cached
-  // `session.user.id` held in React context. That session can be stale
-  // (e.g. right after sign-in, a token refresh race, or a stale
-  // localStorage session) and does not necessarily match the user the
-  // Supabase server currently authenticates requests as — which is exactly
-  // what the `items_user_id_fkey`/RLS checks are validated against. To
-  // guarantee `user_id` is never wrong, re-derive it from the server via
-  // `supabase.auth.getUser()` right before the insert and use that value,
-  // never the caller-supplied `userId`.
+  // Always resolve the ID from the current Supabase Auth session instead of
+  // trusting a caller-supplied ID. This guarantees items.user_id is the real
+  // auth.users.id used by the FK and RLS policies.
   const { data: userData, error: userError } = await supabase.auth.getUser()
-
-  console.log("[createItem] supabase.auth.getUser() ->", { user: userData?.user, error: userError })
 
   if (userError || !userData?.user) {
     throw new Error(userError?.message ?? "로그인이 필요합니다.")
@@ -141,11 +133,13 @@ export async function createItem(input: CreateItemInput): Promise<Item> {
 
   const authUserId = userData.user.id
 
-  if (authUserId !== userId) {
-    console.warn(
-      "[createItem] caller-supplied userId did not match supabase.auth.getUser() id; using the auth id.",
-      { callerUserId: userId, authUserId },
-    )
+  // Recover/create the public.users row if a user was created before the
+  // auth trigger was available. The function is SECURITY DEFINER and only
+  // creates the row for auth.uid(); it never accepts an arbitrary user ID.
+  const { error: profileError } = await supabase.rpc("ensure_current_user_profile")
+
+  if (profileError) {
+    throw new Error(profileError.message)
   }
 
   const insertPayload = {
@@ -157,13 +151,7 @@ export async function createItem(input: CreateItemInput): Promise<Item> {
     image_url: imageUrl ?? null,
   }
 
-  console.log("[createItem] session.user.id ->", userId)
-  console.log("[createItem] resolved user_id (from auth.getUser()) ->", authUserId)
-  console.log("[createItem] insert payload ->", insertPayload)
-
   const { data, error } = await supabase.from("items").insert(insertPayload).select("*").single()
-
-  console.log("[createItem] supabase insert error ->", error)
 
   if (error) throw new Error(error.message)
   onProgress?.("saving", 100)
