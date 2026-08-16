@@ -1,0 +1,40 @@
+import { supabase } from "@/lib/supabase"
+
+export interface Notification {
+  id: string
+  itemId: string | null
+  type: string
+  title: string
+  body: string | null
+  read: boolean
+  createdAt: string
+}
+
+interface NotificationRow {
+  id: string
+  item_id: string | null
+  type: string
+  title: string
+  body: string | null
+  read: boolean
+  created_at: string
+}
+
+export async function fetchNotifications(): Promise<Notification[]> {
+  const { data, error } = await supabase
+    .from("notifications")
+    .select("id, item_id, type, title, body, read, created_at")
+    .order("created_at", { ascending: false })
+
+  if (error) throw new Error(error.message)
+
+  return ((data ?? []) as NotificationRow[]).map((row) => ({
+    id: row.id,
+    itemId: row.item_id,
+    type: row.type,
+    title: row.title,
+    body: row.body,
+    read: row.read,
+    createdAt: row.created_at,
+  }))
+}
