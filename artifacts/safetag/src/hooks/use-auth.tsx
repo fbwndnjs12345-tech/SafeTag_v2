@@ -9,6 +9,7 @@ interface AuthContextValue {
   /** True while the initial session is being loaded from Supabase. */
   loading: boolean
   signInWithGoogle: () => Promise<void>
+  signInWithKakao: () => Promise<void>
   signOut: () => Promise<void>
 }
 
@@ -76,6 +77,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  const signInWithKakao = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "kakao",
+      options: {
+        // Reuse the exact same callback flow as Google so Supabase creates the session
+        // and the existing AuthProvider/dashboard routing handles the rest.
+        redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}dashboard`,
+      },
+    })
+    if (error) {
+      console.error("Kakao sign-in failed", error)
+      toast({
+        title: "카카오 로그인에 실패했습니다.",
+        description: error.message,
+        variant: "destructive",
+      })
+    }
+  }
+
   const signOut = async () => {
     const { error } = await supabase.auth.signOut()
     if (error) {
@@ -95,6 +115,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user: session?.user ?? null,
         loading,
         signInWithGoogle,
+        signInWithKakao,
         signOut,
       }}
     >
