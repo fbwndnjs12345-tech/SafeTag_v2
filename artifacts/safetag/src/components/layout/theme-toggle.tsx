@@ -1,4 +1,3 @@
-
 import { Moon, Sun } from "lucide-react"
 import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
@@ -10,7 +9,7 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       size="icon"
-      className="rounded-xl"
+      className="hidden rounded-xl md:inline-flex"
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
       aria-label="테마 전환"
     >
