@@ -53,25 +53,30 @@ begin
     return new;
   end if;
 
-  insert into public.notifications (
-    user_id,
-    item_id,
-    message_id,
-    type,
-    title,
-    body
-  )
-  values (
-    v_owner_id,
-    v_item_id,
-    new.id,
-    'message',
-    '새 메시지가 도착했습니다',
-    v_item_name || '에 새 메시지가 도착했습니다.\n\n' || new.content
-  )
-  -- `message_id` is protected by a partial unique index. Include the same
-  -- predicate in the conflict target so PostgreSQL can infer that index.
-  on conflict (message_id) where message_id is not null do nothing;
+  begin
+    insert into public.notifications (
+      user_id,
+      item_id,
+      message_id,
+      type,
+      title,
+      body
+    )
+    values (
+      v_owner_id,
+      v_item_id,
+      new.id,
+      'message',
+      '새 메시지가 도착했습니다',
+      v_item_name || '에 새 메시지가 도착했습니다.\n\n' || new.content
+    )
+    -- `message_id` is protected by a partial unique index. Include the same
+    -- predicate in the conflict target so PostgreSQL can infer that index.
+    on conflict (message_id) where message_id is not null do nothing;
+  exception when others then
+    -- Notification creation must never roll back the original message.
+    null;
+  end;
 
   return new;
 end;
@@ -106,24 +111,29 @@ begin
     return new;
   end if;
 
-  insert into public.notifications (
-    user_id,
-    item_id,
-    scan_id,
-    type,
-    title,
-    body
-  )
-  values (
-    v_owner_id,
-    new.item_id,
-    new.id,
-    'scan',
-    'QR 코드가 스캔되었습니다',
-    v_item_name || '의 QR 코드가 스캔되었습니다.'
-  )
-  -- `scan_id` is also protected by a partial unique index.
-  on conflict (scan_id) where scan_id is not null do nothing;
+  begin
+    insert into public.notifications (
+      user_id,
+      item_id,
+      scan_id,
+      type,
+      title,
+      body
+    )
+    values (
+      v_owner_id,
+      new.item_id,
+      new.id,
+      'scan',
+      'QR 코드가 스캔되었습니다',
+      v_item_name || '의 QR 코드가 스캔되었습니다.'
+    )
+    -- `scan_id` is also protected by a partial unique index.
+    on conflict (scan_id) where scan_id is not null do nothing;
+  exception when others then
+    -- Notification creation must never roll back the original scan.
+    null;
+  end;
 
   return new;
 end;
