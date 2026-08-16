@@ -1,9 +1,11 @@
 import { useLocation } from "wouter"
-import { Bell, Clock } from "lucide-react"
+import { useQueryClient } from "@tanstack/react-query"
+import { Bell, Check, Clock } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { useAuth } from "@/hooks/use-auth"
 import { useNotifications } from "@/hooks/use-notifications"
+import { markAllNotificationsAsRead, markNotificationAsRead, type Notification } from "@/lib/notifications"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -34,9 +36,43 @@ function formatNotificationDate(dateStr: string) {
 export function TopNav({ title }: TopNavProps) {
   const { user, signOut } = useAuth()
   const [, navigate] = useLocation()
+  const queryClient = useQueryClient()
   const { data: notifications = [], isLoading: isNotificationsLoading } = useNotifications()
   const displayName = (user?.user_metadata?.full_name as string | undefined) ?? user?.email ?? "사용자"
   const unreadCount = notifications.filter((notification) => !notification.read).length
+
+  const updateNotificationCache = (updater: (notification: Notification) => Notification) => {
+    queryClient.setQueryData<Notification[]>(["notifications", user?.id], (current = []) =>
+      current.map((notification) => updater(notification)),
+    )
+  }
+
+  const handleMarkAsRead = async (notificationId: string) => {
+    const notification = notifications.find((item) => item.id === notificationId)
+    if (!notification || notification.read) return
+
+    updateNotificationCache((item) => item.id === notificationId ? { ...item, read: true } : item)
+    try {
+      await markNotificationAsRead(notificationId)
+    } catch {
+      updateNotificationCache((item) => item.id === notificationId ? { ...item, read: false } : item)
+    }
+  }
+
+  const handleMarkAllAsRead = async () => {
+    if (unreadCount === 0) return
+
+    const previous = notifications
+    queryClient.setQueryData<Notification[]>(["notifications", user?.id], (current = []) =>
+      current.map((notification) => ({ ...notification, read: true })),
+    )
+
+    try {
+      await markAllNotificationsAsRead()
+    } catch {
+      queryClient.setQueryData<Notification[]>(["notifications", user?.id], previous)
+    }
+  }
 
   const handleSignOut = async () => {
     await signOut()
@@ -50,9 +86,7 @@ export function TopNav({ title }: TopNavProps) {
         <span className="text-lg font-bold">SafeTag</span>
       </div>
 
-      {title && (
-        <h1 className="hidden md:block text-lg font-bold text-foreground">{title}</h1>
-      )}
+      {title && <h1 className="hidden md:block text-lg font-bold text-foreground">{title}</h1>}
 
       <div className="flex items-center gap-2 ml-auto">
         <ThemeToggle />
@@ -76,9 +110,15 @@ export function TopNav({ title }: TopNavProps) {
                   <p className="mt-0.5 text-xs text-muted-foreground">내 물건과 관련된 알림입니다.</p>
                 </div>
                 {unreadCount > 0 && (
-                  <span className="text-xs font-medium text-primary">읽지 않음 {unreadCount}</span>
+                  <Button variant="ghost" size="sm" className="h-7 gap-1 px-2 text-xs text-primary" onClick={handleMarkAllAsRead}>
+                    <Check className="h-3.5 w-3.5" />
+                    모두 읽음
+                  </Button>
                 )}
               </div>
+              {unreadCount > 0 && (
+                <p className="mt-1 text-xs font-medium text-primary">읽지 않음 {unreadCount}</p>
+              )}
             </div>
 
             <div className="max-h-[min(60vh,420px)] overflow-y-auto">
@@ -94,9 +134,11 @@ export function TopNav({ title }: TopNavProps) {
                 </div>
               ) : (
                 notifications.map((notification) => (
-                  <div
+                  <button
                     key={notification.id}
-                    className={`flex items-start gap-3 border-b border-border px-4 py-3 last:border-b-0 ${!notification.read ? "bg-primary/5" : ""}`}
+                    type="button"
+                    onClick={() => void handleMarkAsRead(notification.id)}
+                    className={`flex w-full items-start gap-3 border-b border-border px-4 py-3 text-left last:border-b-0 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${!notification.read ? "bg-primary/5" : ""}`}
                   >
                     <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                       <Bell className="h-4 w-4" />
@@ -112,7 +154,7 @@ export function TopNav({ title }: TopNavProps) {
                       </div>
                     </div>
                     {!notification.read && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary" aria-label="읽지 않음" />}
-                  </div>
+                  </button>
                 ))
               )}
             </div>
