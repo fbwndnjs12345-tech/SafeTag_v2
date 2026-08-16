@@ -31,7 +31,32 @@ export async function downloadQrPng(qrToken: string, itemName: string, highRes =
   triggerDownload(dataUrl, `safetag-qr-${itemName}${highRes ? "-hd" : ""}.png`)
 }
 
-/** Downloads a print-friendly A4 PDF with a large centered QR and item label. */
+/** Renders the item name with the browser's Unicode font support for Korean PDF output. */
+function renderItemNameDataUrl(itemName: string): string {
+  const canvas = document.createElement("canvas")
+  canvas.width = 1600
+  canvas.height = 180
+  const context = canvas.getContext("2d")
+  if (!context) throw new Error("Unable to create canvas context")
+
+  context.clearRect(0, 0, canvas.width, canvas.height)
+  context.fillStyle = "#000000"
+  context.textAlign = "center"
+  context.textBaseline = "middle"
+
+  let fontSize = 72
+  do {
+    context.font = `700 ${fontSize}px sans-serif`
+    fontSize -= 2
+  } while (context.measureText(itemName).width > canvas.width - 40 && fontSize >= 28)
+
+  context.font = `700 ${Math.max(fontSize, 28)}px sans-serif`
+  context.fillText(itemName, canvas.width / 2, canvas.height / 2)
+
+  return canvas.toDataURL("image/png")
+}
+
+/** Downloads a print-friendly A4 PDF containing only the QR code and item name. */
 export async function downloadQrPdf(qrToken: string, itemName: string) {
   const dataUrl = await generateQrDataUrl(qrToken, 1024)
 
@@ -45,17 +70,10 @@ export async function downloadQrPdf(qrToken: string, itemName: string) {
 
   pdf.addImage(dataUrl, "PNG", x, y, qrSize, qrSize)
 
-  pdf.setFontSize(18)
-  pdf.setFont("helvetica", "bold")
-  pdf.text(itemName, pageWidth / 2, y + qrSize + 15, { align: "center" })
-
-  pdf.setFontSize(11)
-  pdf.setFont("helvetica", "normal")
-  pdf.setTextColor(100)
-  pdf.text("SafeTag로 보호되는 물건입니다.", pageWidth / 2, y + qrSize + 23, { align: "center" })
-  pdf.text("QR코드를 스캔하면 개인정보 없이 소유자에게 연락할 수 있습니다.", pageWidth / 2, y + qrSize + 29, {
-    align: "center",
-  })
+  const nameDataUrl = renderItemNameDataUrl(itemName)
+  const nameWidth = 150
+  const nameHeight = 17
+  pdf.addImage(nameDataUrl, "PNG", (pageWidth - nameWidth) / 2, y + qrSize + 10, nameWidth, nameHeight)
 
   pdf.save(`safetag-qr-${itemName}.pdf`)
 }
