@@ -9,8 +9,8 @@ import { useAuth } from "@/hooks/use-auth"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 
 export default function LoginPage() {
-  const { user, loading, signInWithGoogle } = useAuth()
-  const [isSigningIn, setIsSigningIn] = useState(false)
+  const { user, loading, signInWithGoogle, signInWithKakao } = useAuth()
+  const [isSigningIn, setIsSigningIn] = useState<"google" | "kakao" | null>(null)
 
   // Already authenticated -- no reason to show the login screen.
   if (!loading && user) {
@@ -18,11 +18,20 @@ export default function LoginPage() {
   }
 
   const handleGoogleSignIn = async () => {
-    setIsSigningIn(true)
+    setIsSigningIn("google")
     try {
       await signInWithGoogle()
     } finally {
-      setIsSigningIn(false)
+      setIsSigningIn(null)
+    }
+  }
+
+  const handleKakaoSignIn = async () => {
+    setIsSigningIn("kakao")
+    try {
+      await signInWithKakao()
+    } finally {
+      setIsSigningIn(null)
     }
   }
 
@@ -97,15 +106,15 @@ export default function LoginPage() {
               </p>
             </div>
 
-            {/* Google Login */}
+            {/* Social Login */}
             <div className="space-y-3">
               <Button
                 variant="outline"
                 className="w-full h-12 gap-3 rounded-2xl text-sm font-semibold border-2 hover:border-primary/30 hover:bg-primary/5 transition-all"
                 onClick={handleGoogleSignIn}
-                disabled={isSigningIn}
+                disabled={isSigningIn !== null}
               >
-                {isSigningIn ? (
+                {isSigningIn === "google" ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
                 ) : (
                   /* Google icon */
@@ -116,7 +125,23 @@ export default function LoginPage() {
                     <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
                   </svg>
                 )}
-                {isSigningIn ? "로그인 중..." : "Google로 계속하기"}
+                {isSigningIn === "google" ? "로그인 중..." : "Google로 계속하기"}
+              </Button>
+
+              <Button
+                type="button"
+                className="w-full h-12 gap-3 rounded-2xl text-sm font-semibold border-2 border-[#FEE500] bg-[#FEE500] text-[#191919] hover:bg-[#FEE500]/90 hover:border-[#FEE500]/90 transition-all"
+                onClick={handleKakaoSignIn}
+                disabled={isSigningIn !== null}
+              >
+                {isSigningIn === "kakao" ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : (
+                  <span className="h-5 w-5 rounded-full bg-[#191919] text-[#FEE500] flex items-center justify-center text-[11px] font-black leading-none">
+                    K
+                  </span>
+                )}
+                {isSigningIn === "kakao" ? "로그인 중..." : "카카오로 계속하기"}
               </Button>
             </div>
 
@@ -135,7 +160,7 @@ export default function LoginPage() {
                 <p className="text-sm text-center text-muted-foreground">
                   이메일 로그인은 곧 지원됩니다.
                   <br />
-                  지금은 Google 로그인을 이용해주세요.
+                  지금은 Google 또는 카카오 로그인을 이용해주세요.
                 </p>
               </div>
             </div>
