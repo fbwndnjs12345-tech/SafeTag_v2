@@ -85,7 +85,7 @@ export default function DashboardPage() {
   const { data: items = [], isLoading: isItemsLoading } = useItems()
   const { data: activity = [], isLoading: isActivityLoading } = useQuery({
     queryKey: ["dashboard-activity", user?.id],
-    queryFn: fetchDashboardActivity,
+    queryFn: () => fetchDashboardActivity(5),
     enabled: !!user,
   })
 
@@ -224,9 +224,11 @@ export default function DashboardPage() {
         <div className="space-y-4 lg:col-span-2">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold">최근 활동</h2>
-            <Button variant="ghost" size="sm" className="gap-1 text-xs text-muted-foreground">
-              전체 보기 <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
+            <Link href="/dashboard/activity">
+              <Button variant="ghost" size="sm" className="gap-1 text-xs text-muted-foreground">
+                전체 보기 <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </Link>
           </div>
 
           {isActivityLoading ? (
