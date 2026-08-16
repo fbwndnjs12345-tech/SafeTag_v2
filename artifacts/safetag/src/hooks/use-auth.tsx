@@ -10,7 +10,6 @@ interface AuthContextValue {
   loading: boolean
   signInWithGoogle: () => Promise<void>
   signInWithKakao: () => Promise<void>
-  signInWithApple: () => Promise<void>
   signInWithNaver: () => Promise<void>
   signOut: () => Promise<void>
 }
@@ -84,19 +83,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const signInWithApple = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "apple",
-      options: {
-        redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}dashboard`,
-      },
-    })
-    if (error) {
-      console.error("Apple sign-in failed", error)
-      toast({ title: "Apple 로그인에 실패했습니다.", description: "Apple 로그인을 시작하지 못했습니다.", variant: "destructive" })
-    }
-  }
-
   const signInWithNaver = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "custom:naver",
@@ -119,7 +105,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, signInWithGoogle, signInWithKakao, signInWithApple, signInWithNaver, signOut }}>
+    <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, signInWithGoogle, signInWithKakao, signInWithNaver, signOut }}>
       {children}
     </AuthContext.Provider>
   )
