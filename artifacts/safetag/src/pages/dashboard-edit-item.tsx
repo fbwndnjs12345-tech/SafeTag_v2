@@ -16,6 +16,15 @@ import { ITEM_CATEGORIES, ITEM_STATUSES, ACCEPTED_IMAGE_TYPES, type ItemCategory
 import { validateImageFile } from "@/lib/image"
 import { useItem, useUpdateItem } from "@/hooks/use-items"
 
+type FormData = {
+  name: string
+  description?: string
+  category: string
+  brand?: string
+  color?: string
+  status: string
+}
+
 const formSchema = z.object({
   name: z.string().min(1, "물건 이름을 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
   description: z.string().max(300, "최대 300자 이내로 입력해주세요.").optional(),
@@ -25,11 +34,9 @@ const formSchema = z.object({
   status: z.string().min(1, "상태를 선택해주세요."),
 })
 
-type FormData = z.infer<typeof formSchema>
-
-export default function EditItemPage() {
+export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }) {
   const [, navigate] = useLocation()
-  const itemId = new URLSearchParams(window.location.search).get("edit") ?? undefined
+  const itemId = itemIdProp ?? new URLSearchParams(window.location.search).get("edit") ?? undefined
   const { data: item, isLoading, isError } = useItem(itemId)
   const updateItem = useUpdateItem()
   const [photoFile, setPhotoFile] = useState<File | null>(null)
@@ -44,7 +51,15 @@ export default function EditItemPage() {
 
   useEffect(() => {
     if (!item) return
-    reset({ name: item.name, description: item.description, category: item.category, brand: item.brand ?? "", color: item.color ?? "", status: item.status })
+    reset({
+      name: item.name,
+      description: item.description,
+      category: item.category,
+      brand: item.brand ?? "",
+      color: item.color ?? "",
+      status: item.status,
+    })
+    setPhotoFile(null)
     setPhotoPreview(item.imageUrl ?? null)
   }, [item, reset])
 
