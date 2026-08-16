@@ -10,6 +10,7 @@ interface AuthContextValue {
   loading: boolean
   signInWithGoogle: () => Promise<void>
   signInWithKakao: () => Promise<void>
+  signInWithApple: () => Promise<void>
   signOut: () => Promise<void>
 }
 
@@ -23,8 +24,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let mounted = true
 
-    // Load whatever session already exists (persisted in localStorage by supabase-js,
-    // or present in the URL right after an OAuth redirect).
     supabase.auth
       .getSession()
       .then(({ data, error }) => {
@@ -46,7 +45,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setLoading(false)
       })
 
-    // Keep session state in sync across sign-in, sign-out, and token refresh events.
     const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
       if (!mounted) return
       setSession(newSession)
@@ -63,17 +61,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        // Send users straight back into the dashboard once Google + Supabase finish the handshake.
         redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}dashboard`,
       },
     })
     if (error) {
       console.error("Google sign-in failed", error)
-      toast({
-        title: "로그인에 실패했습니다.",
-        description: error.message,
-        variant: "destructive",
-      })
+      toast({ title: "로그인에 실패했습니다.", description: "Google 로그인을 시작하지 못했습니다.", variant: "destructive" })
     }
   }
 
@@ -81,18 +74,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "kakao",
       options: {
-        // Reuse the exact same callback flow as Google so Supabase creates the session
-        // and the existing AuthProvider/dashboard routing handles the rest.
         redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}dashboard`,
       },
     })
     if (error) {
       console.error("Kakao sign-in failed", error)
-      toast({
-        title: "카카오 로그인에 실패했습니다.",
-        description: error.message,
-        variant: "destructive",
-      })
+      toast({ title: "카카오 로그인에 실패했습니다.", description: "카카오 로그인을 시작하지 못했습니다.", variant: "destructive" })
+    }
+  }
+
+  const signInWithApple = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "apple",
+      options: {
+        redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}dashboard`,
+      },
+    })
+    if (error) {
+      console.error("Apple sign-in failed", error)
+      toast({ title: "Apple 로그인에 실패했습니다.", description: "Apple 로그인을 시작하지 못했습니다.", variant: "destructive" })
     }
   }
 
@@ -100,25 +100,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.signOut()
     if (error) {
       console.error("Sign-out failed", error)
-      toast({
-        title: "로그아웃에 실패했습니다.",
-        description: error.message,
-        variant: "destructive",
-      })
+      toast({ title: "로그아웃에 실패했습니다.", description: error.message, variant: "destructive" })
     }
   }
 
   return (
-    <AuthContext.Provider
-      value={{
-        session,
-        user: session?.user ?? null,
-        loading,
-        signInWithGoogle,
-        signInWithKakao,
-        signOut,
-      }}
-    >
+    <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, signInWithGoogle, signInWithKakao, signInWithApple, signOut }}>
       {children}
     </AuthContext.Provider>
   )
@@ -126,8 +113,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth() {
   const ctx = useContext(AuthContext)
-  if (!ctx) {
-    throw new Error("useAuth must be used within an AuthProvider")
-  }
+  if (!ctx) throw new Error("useAuth must be used within an AuthProvider")
   return ctx
 }
