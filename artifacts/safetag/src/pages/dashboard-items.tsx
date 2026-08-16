@@ -1,5 +1,6 @@
 import { useState } from "react"
-import { Link, useLocation, useSearch } from "wouter"
+import { Link, useLocation } from "wouter"
+import { useSearch as useBrowserSearch } from "wouter/use-browser-location"
 import { QrCode, MoreVertical, Pencil, Trash2, Eye, PlusCircle, Search, Package, ImageOff } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -54,8 +55,7 @@ function ItemCardSkeleton() {
 }
 
 export default function ItemsPage() {
-  const [location] = useLocation()
-  const searchQuery = useSearch()
+  const searchQuery = useBrowserSearch()
   const { data: items = [], isLoading, isError } = useItems()
   const deleteItem = useDeleteItem()
   const [search, setSearch] = useState("")
