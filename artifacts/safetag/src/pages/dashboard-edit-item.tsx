@@ -16,15 +16,6 @@ import { ITEM_CATEGORIES, ITEM_STATUSES, ACCEPTED_IMAGE_TYPES, type ItemCategory
 import { validateImageFile } from "@/lib/image"
 import { useItem, useUpdateItem } from "@/hooks/use-items"
 
-type FormData = {
-  name: string
-  description?: string
-  category: string
-  brand?: string
-  color?: string
-  status: string
-}
-
 const formSchema = z.object({
   name: z.string().min(1, "물건 이름을 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
   description: z.string().max(300, "최대 300자 이내로 입력해주세요.").optional(),
@@ -33,6 +24,8 @@ const formSchema = z.object({
   color: z.string().max(20, "최대 20자 이내로 입력해주세요.").optional(),
   status: z.string().min(1, "상태를 선택해주세요."),
 })
+
+type FormData = z.infer<typeof formSchema>
 
 export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }) {
   const [, navigate] = useLocation()
