@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { Link, useLocation } from "wouter"
 import {
-  ArrowLeft, Upload, X, ImagePlus, CheckCircle2,
+  Upload, X, ImagePlus, CheckCircle2,
   Package, Tag, Palette, FileText, Type, Info, QrCode,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -174,12 +174,7 @@ export default function RegisterPage() {
 
   return (
     <div className="max-w-2xl mx-auto animate-fade-in">
-      <div className="flex items-center gap-3 mb-6">
-        <Link href="/dashboard/items">
-          <Button variant="ghost" size="icon" className="rounded-xl">
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-        </Link>
+      <div className="mb-6">
         <div>
           <h1 className="text-2xl font-extrabold">물건 등록</h1>
           <p className="text-sm text-muted-foreground">새 물건에 QR 태그를 달아보세요</p>
