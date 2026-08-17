@@ -11,7 +11,7 @@
     --popover: 0 0% 100%; --popover-foreground: 222 47% 7%; --primary: 221 83% 53%; --primary-foreground: 0 0% 100%;
     --secondary: 210 40% 96%; --secondary-foreground: 222 47% 11%; --muted: 210 40% 96%; --muted-foreground: 215 16% 47%;
     --accent: 210 40% 94%; --accent-foreground: 222 47% 11%; --destructive: 0 84% 60%; --destructive-foreground: 0 0% 100%;
-    --success: 142 71% 45%; --success-foreground: 0 0% 100%; --warning: 38 92% 50%; --warning-foreground: 0 0% 100%;
+    --success: 142 71% 45%; --success-foreground: 0 0% 100%; --warning: 38 92% 50%; --warning-foreground: 38 92% 50%;
     --border: 214 32% 91%; --input: 214 32% 91%; --ring: 221 83% 53%; --radius: 1rem;
   }
   .dark {
@@ -43,6 +43,7 @@
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes scale-in { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
 @keyframes hero-fade-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
 .hero-text > * { animation: hero-fade-in 0.7s cubic-bezier(0.22,1,0.36,1) forwards; opacity: 0; }
