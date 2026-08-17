@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { ArrowLeft, ChevronRight, Search, Mail, HelpCircle } from "lucide-react"
+import { ChevronRight, Search, Mail, HelpCircle } from "lucide-react"
 import { Link } from "wouter"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Card, CardContent } from "@/components/ui/card"
@@ -77,9 +77,8 @@ export default function HelpPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border/60 bg-background/80 backdrop-blur-xl">
-        <div className="container mx-auto flex h-16 max-w-4xl items-center justify-between px-4 md:px-6">
-          <Link href="/landing" className="flex items-center gap-2.5"><SafeTagLogo className="h-9 w-9 rounded-2xl bg-background p-1 shadow-sm" /><span className="text-xl font-bold tracking-tight">SafeTag</span></Link>
-          <Link href="/landing" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"><ArrowLeft className="h-4 w-4" /> 홈으로</Link>
+        <div className="container mx-auto flex h-16 max-w-4xl items-center px-4 md:px-6">
+          <div className="flex items-center gap-2.5"><SafeTagLogo className="h-9 w-9 rounded-2xl bg-background p-1 shadow-sm" /><span className="text-xl font-bold tracking-tight">SafeTag</span></div>
         </div>
       </header>
 
@@ -99,7 +98,13 @@ export default function HelpPage() {
           {filteredCategories.length === 0 && <Card><CardContent className="py-12 text-center text-sm text-muted-foreground">검색 결과가 없습니다.</CardContent></Card>}
         </div>
 
-        <Card className="mt-10 border-primary/20 bg-primary/5"><CardContent className="flex flex-col items-center gap-4 p-7 text-center md:p-9"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-background text-primary shadow-sm"><Mail className="h-5 w-5" /></div><div className="space-y-1.5"><h2 className="text-lg font-bold">신고가 필요하신가요?</h2><p className="text-sm text-muted-foreground">SafeTag에서 신고가 필요한 문제나 콘텐츠를 발견했다면 알려주세요.</p></div><Button asChild><Link href="/contact">신고하기</Link></Button></CardContent></Card>
+        <Card className="mt-10 border-primary/20 bg-primary/5"><CardContent className="flex flex-col items-center gap-4 p-7 text-center md:p-9"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-background text-primary shadow-sm"><Mail className="h-5 w-5" /></div><div className="space-y-1.5"><h2 className="text-lg font-bold">신고가 필요하신가요?</h2><p className="text-sm text-muted-foreground">SafeTag에서 신고가 필요한 문제나 콘텐츠를 발견했다면 알려주세요.</p></div><Button asChild><a href="/contact" target="_blank" rel="noopener noreferrer">신고하기</a></Button></CardContent></Card>
+
+        <div className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+          <a href="/terms" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-foreground">이용약관</a>
+          <a href="/privacy" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-foreground">개인정보 처리방침</a>
+          <a href="/contact" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-foreground">신고하기</a>
+        </div>
       </main>
     </div>
   )
