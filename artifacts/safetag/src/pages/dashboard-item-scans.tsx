@@ -11,7 +11,7 @@ import { useItem } from "@/hooks/use-items"
 import { deleteOwnedScan, fetchItemScans, updateOwnedScanLocation, type ScanRecord } from "@/lib/scans"
 
 declare global {
-  interface Window { google?: any }
+  interface Window { kakao?: any }
 }
 
 const formatDateTime = (iso: string) => new Date(iso).toLocaleString("ko-KR", {
@@ -20,28 +20,35 @@ const formatDateTime = (iso: string) => new Date(iso).toLocaleString("ko-KR", {
 
 const formatAccuracy = (accuracy: number | null) => accuracy == null ? "정확도 정보 없음" : `위치 정확도 약 ${Math.round(accuracy)}m`
 
-let googleMapsPromise: Promise<any> | null = null
-function loadGoogleMaps() {
-  const key = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined
-  if (!key) return Promise.reject(new Error("VITE_GOOGLE_MAPS_API_KEY가 설정되지 않았습니다."))
-  if (window.google?.maps) return Promise.resolve(window.google.maps)
-  if (googleMapsPromise) return googleMapsPromise
-  googleMapsPromise = new Promise((resolve, reject) => {
-    const existing = document.querySelector('script[data-safetag-google-maps]') as HTMLScriptElement | null
+let kakaoMapsPromise: Promise<any> | null = null
+function loadKakaoMaps() {
+  const key = import.meta.env.VITE_KAKAO_MAPS_API_KEY as string | undefined
+  if (!key) return Promise.reject(new Error("VITE_KAKAO_MAPS_API_KEY가 설정되지 않았습니다."))
+  if (window.kakao?.maps) return Promise.resolve(window.kakao.maps)
+  if (kakaoMapsPromise) return kakaoMapsPromise
+  kakaoMapsPromise = new Promise((resolve, reject) => {
+    const finish = () => {
+      if (!window.kakao?.maps?.load) { reject(new Error("Kakao Map SDK를 불러오지 못했습니다.")); return }
+      window.kakao.maps.load(() => resolve(window.kakao.maps))
+    }
+    const existing = document.querySelector('script[data-safetag-kakao-maps]') as HTMLScriptElement | null
     if (existing) {
-      existing.addEventListener("load", () => resolve(window.google.maps), { once: true })
-      existing.addEventListener("error", () => reject(new Error("Google Maps를 불러오지 못했습니다.")), { once: true })
+      if (window.kakao?.maps?.load) finish()
+      else {
+        existing.addEventListener("load", finish, { once: true })
+        existing.addEventListener("error", () => reject(new Error("Kakao Map SDK를 불러오지 못했습니다.")), { once: true })
+      }
       return
     }
     const script = document.createElement("script")
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&loading=async&v=weekly&libraries=geocoding,marker`
+    script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(key)}&autoload=false&libraries=services`
     script.async = true
-    script.dataset.safetagGoogleMaps = "true"
-    script.onload = () => resolve(window.google.maps)
-    script.onerror = () => reject(new Error("Google Maps를 불러오지 못했습니다."))
+    script.dataset.safetagKakaoMaps = "true"
+    script.onload = finish
+    script.onerror = () => reject(new Error("Kakao Map SDK를 불러오지 못했습니다."))
     document.head.appendChild(script)
   })
-  return googleMapsPromise
+  return kakaoMapsPromise
 }
 
 export default function DashboardItemScansPage() {
@@ -85,9 +92,11 @@ export default function DashboardItemScansPage() {
   const reverseGeocode = useCallback(async (position: { lat: number; lng: number }) => {
     if (!geocoderRef.current) return null
     return await new Promise<string | null>((resolve) => {
-      geocoderRef.current.geocode({ location: position }, (results: any[], status: string) => {
-        if (status === "OK" && results?.[0]) resolve(results[0].formatted_address)
-        else resolve(null)
+      const coords = new window.kakao.maps.LatLng(position.lat, position.lng)
+      geocoderRef.current.coord2Address(coords.getLng(), coords.getLat(), (result: any[], status: number) => {
+        if (status === window.kakao.maps.services.Status.OK && result?.[0]) {
+          resolve(result[0].road_address?.address_name ?? result[0].address?.address_name ?? null)
+        } else resolve(null)
       })
     })
   }, [])
@@ -95,30 +104,21 @@ export default function DashboardItemScansPage() {
   useEffect(() => {
     if (!mapRef.current || itemLoading || itemError || !item) return
     let cancelled = false
-    void loadGoogleMaps().then(async (maps) => {
+    void loadKakaoMaps().then((maps) => {
       if (cancelled || !mapRef.current) return
       const center = locatedScans[locatedScans.length - 1]
       const map = new maps.Map(mapRef.current, {
-        center: center ? { lat: center.latitude, lng: center.longitude } : { lat: 37.5665, lng: 126.9780 },
-        zoom: center ? 14 : 7,
-        mapTypeControl: false,
-        streetViewControl: false,
-        fullscreenControl: false,
-        styles: document.documentElement.classList.contains("dark") ? [
-          { elementType: "geometry", stylers: [{ color: "#1f2937" }] },
-          { elementType: "labels.text.fill", stylers: [{ color: "#cbd5e1" }] },
-          { elementType: "labels.text.stroke", stylers: [{ color: "#1f2937" }] },
-          { featureType: "water", elementType: "geometry", stylers: [{ color: "#111827" }] },
-        ] : undefined,
+        center: center ? new maps.LatLng(center.latitude, center.longitude) : new maps.LatLng(37.5665, 126.9780),
+        level: center ? 5 : 12,
       })
       mapInstance.current = map
-      geocoderRef.current = new maps.Geocoder()
+      geocoderRef.current = new maps.services.Geocoder()
       if (locatedScans.length > 1) {
         const bounds = new maps.LatLngBounds()
-        locatedScans.forEach((scan) => bounds.extend({ lat: scan.latitude, lng: scan.longitude }))
-        map.fitBounds(bounds, 48)
+        locatedScans.forEach((scan) => bounds.extend(new maps.LatLng(scan.latitude, scan.longitude)))
+        map.setBounds(bounds, 48, 48, 48, 48)
       }
-    }).catch((error) => { if (!cancelled) setMapError(error instanceof Error ? error.message : "Google Maps를 불러오지 못했습니다.") })
+    }).catch((error) => { if (!cancelled) setMapError(error instanceof Error ? error.message : "Kakao Map을 불러오지 못했습니다.") })
     return () => { cancelled = true }
   }, [item, itemError, itemLoading, locatedScans])
 
@@ -137,25 +137,23 @@ export default function DashboardItemScansPage() {
 
   useEffect(() => {
     const map = mapInstance.current
-    if (!map || !window.google?.maps) return
+    if (!map || !window.kakao?.maps) return
     markersRef.current.forEach((marker) => marker.setMap(null))
     markersRef.current = []
     locatedScans.forEach((scan) => {
-      const marker = new window.google.maps.Marker({
-        map,
-        position: { lat: scan.latitude, lng: scan.longitude },
-        label: { text: String(sequenceById.get(scan.id) ?? ""), color: "#ffffff", fontWeight: "700" },
-        title: `QR 스캔 ${sequenceById.get(scan.id) ?? ""}`,
-      })
-      marker.addListener("click", () => { setSelectedId(scan.id); setSelectedAddress(scan.location ?? addresses[scan.id] ?? null) })
+      const position = new window.kakao.maps.LatLng(scan.latitude, scan.longitude)
+      const number = sequenceById.get(scan.id) ?? ""
+      const content = `<div style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#111827;color:#fff;font-size:12px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.22);">${number}</div>`
+      const marker = new window.kakao.maps.CustomOverlay({ map, position, content, yAnchor: 1 })
+      window.kakao.maps.event.addListener(marker, "click", () => { setSelectedId(scan.id); setSelectedAddress(scan.location ?? addresses[scan.id] ?? null) })
       markersRef.current.push(marker)
     })
   }, [locatedScans, sequenceById, addresses])
 
   useEffect(() => {
     const map = mapInstance.current
-    if (!map || !window.google?.maps || !selectedScan || selectedScan.latitude == null || selectedScan.longitude == null) return
-    map.panTo({ lat: selectedScan.latitude, lng: selectedScan.longitude })
+    if (!map || !window.kakao?.maps || !selectedScan || selectedScan.latitude == null || selectedScan.longitude == null) return
+    map.panTo(new window.kakao.maps.LatLng(selectedScan.latitude, selectedScan.longitude))
   }, [selectedScan])
 
   useEffect(() => {
@@ -163,28 +161,30 @@ export default function DashboardItemScansPage() {
     setPendingPosition({ lat: editingScan.latitude, lng: editingScan.longitude })
     setSelectedId(editingScan.id)
     const map = mapInstance.current
-    if (!map || !window.google?.maps) return
-    if (mapClickListenerRef.current) window.google.maps.event.removeListener(mapClickListenerRef.current)
-    mapClickListenerRef.current = map.addListener("click", (event: any) => {
+    if (!map || !window.kakao?.maps) return
+    if (mapClickListenerRef.current) window.kakao.maps.event.removeListener(mapClickListenerRef.current)
+    mapClickListenerRef.current = window.kakao.maps.event.addListener(map, "click", (event: any) => {
       if (!event.latLng) return
-      setPendingPosition({ lat: event.latLng.lat(), lng: event.latLng.lng() })
+      setPendingPosition({ lat: event.latLng.getLat(), lng: event.latLng.getLng() })
     })
     return () => {
-      if (mapClickListenerRef.current) window.google.maps.event.removeListener(mapClickListenerRef.current)
+      if (mapClickListenerRef.current) window.kakao.maps.event.removeListener(mapClickListenerRef.current)
       mapClickListenerRef.current = null
     }
   }, [editId, editingScan])
 
   useEffect(() => {
     const map = mapInstance.current
-    if (!map || !window.google?.maps) return
+    if (!map || !window.kakao?.maps) return
     if (editMarkerRef.current) editMarkerRef.current.setMap(null)
     if (editId && pendingPosition) {
-      editMarkerRef.current = new window.google.maps.Marker({ map, position: pendingPosition, draggable: true, title: "수정할 위치" })
-      editMarkerRef.current.addListener("dragend", (event: any) => {
-        if (event.latLng) setPendingPosition({ lat: event.latLng.lat(), lng: event.latLng.lng() })
+      const marker = new window.kakao.maps.Marker({ map, position: new window.kakao.maps.LatLng(pendingPosition.lat, pendingPosition.lng), draggable: true, title: "수정할 위치" })
+      window.kakao.maps.event.addListener(marker, "dragend", () => {
+        const position = marker.getPosition()
+        setPendingPosition({ lat: position.getLat(), lng: position.getLng() })
       })
-      map.panTo(pendingPosition)
+      editMarkerRef.current = marker
+      map.panTo(new window.kakao.maps.LatLng(pendingPosition.lat, pendingPosition.lng))
     }
     return () => { if (editMarkerRef.current) { editMarkerRef.current.setMap(null); editMarkerRef.current = null } }
   }, [editId, pendingPosition])
