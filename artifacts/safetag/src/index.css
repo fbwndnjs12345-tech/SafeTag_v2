@@ -20,13 +20,13 @@
     --popover: 222 30% 11%; --popover-foreground: 210 25% 96%; --primary: 221 83% 62%; --primary-foreground: 0 0% 100%;
     --secondary: 222 28% 14%; --secondary-foreground: 210 25% 96%; --muted: 222 28% 14%; --muted-foreground: 215 18% 70%;
     --accent: 222 28% 16%; --accent-foreground: 210 25% 96%; --destructive: 0 65% 54%; --destructive-foreground: 0 0% 100%;
-    --success: 142 65% 46%; --success-foreground: 0 0% 100%; --warning: 38 88% 54%; --warning-foreground: 0 0% 100%;
-    --border: 217 24% 20%; --input: 217 24% 20%; --ring: 221 83% 62%;
+    --success: 142 65% 46%; --success-foreground: 0 0% 100%; --warning: 38 88% 54%; --warning-foreground: 38 88% 54%; --border: 217 24% 20%; --input: 217 24% 20%; --ring: 221 83% 62%;
   }
 }
 
 @layer base {
   * { @apply border-border; }
+  html, body, #root { min-width: 0; width: 100%; }
   body { @apply bg-background text-foreground antialiased; font-family: "Pretendard Variable", "Pretendard", "Inter", sans-serif; letter-spacing: -0.02em; line-height: 1.5; word-break: keep-all; overflow-wrap: break-word; }
   h1,h2,h3,h4,h5,h6 { font-family: "Pretendard Variable", "Pretendard", "Inter", sans-serif; font-weight: 700; letter-spacing: -0.02em; }
   button { font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
@@ -40,6 +40,7 @@
   .animate-scale-in { animation: scale-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
   .glass { @apply bg-white/80 backdrop-blur-md border border-white/20; }
   .dark .glass { @apply bg-card/80 backdrop-blur-md border border-border; }
+  .safe-area-inset-bottom { padding-bottom: env(safe-area-inset-bottom); }
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
@@ -51,7 +52,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{@apply bg-transparent}::-webkit-scrollbar-thumb{@apply bg-border rounded-full}::-webkit-scrollbar-thumb:hover{@apply bg-muted-foreground/30}
 
 @media (max-width: 767px) {
-  html, body { overflow-x: hidden; }
+  html, body { overflow-x: hidden; min-height: 100dvh; }
   main { min-width: 0; }
   main > div { min-width: 0; }
   main > div[class*="max-w-6xl"] { gap: 1.25rem; }
