@@ -6,6 +6,7 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/hooks/use-auth"
+import { useItems } from "@/hooks/use-items"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -24,6 +25,7 @@ export function Sidebar() {
   const [pathname] = useLocation()
   const [collapsed, setCollapsed] = useState(false)
   const { user } = useAuth()
+  const { data: items = [], isLoading: isItemsLoading } = useItems()
   const displayName = (user?.user_metadata?.full_name as string | undefined) ?? user?.email ?? "사용자"
   const avatarUrl = user?.user_metadata?.avatar_url as string | undefined
 
@@ -68,7 +70,7 @@ export function Sidebar() {
               <Icon className="h-5 w-5 shrink-0" />
               {!collapsed && <span>{item.label}</span>}
               {!collapsed && item.label === "내 물건" && (
-                <Badge variant="muted" className="ml-auto text-xs py-0.5 px-2">6</Badge>
+                <Badge variant="muted" className="ml-auto text-xs py-0.5 px-2">{isItemsLoading ? "…" : items.length}</Badge>
               )}
             </Link>
           )
