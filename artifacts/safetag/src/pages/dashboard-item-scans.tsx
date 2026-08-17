@@ -66,11 +66,17 @@ export default function DashboardItemScansPage() {
   const [saving, setSaving] = useState(false)
   const [mapError, setMapError] = useState<string | null>(null)
   const [addresses, setAddresses] = useState<Record<string, string>>({})
+  const [mapReady, setMapReady] = useState(false)
   const mapRef = useRef<HTMLDivElement | null>(null)
   const mapInstance = useRef<any>(null)
   const markersRef = useRef<any[]>([])
   const mapDragStartListenerRef = useRef<any>(null)
   const mapDragListenerRef = useRef<any>(null)
+  const mapPointerDownListenerRef = useRef<any>(null)
+  const mapPointerMoveListenerRef = useRef<any>(null)
+  const mapPointerUpListenerRef = useRef<any>(null)
+  const mapPointerStartRef = useRef<{ x: number; y: number } | null>(null)
+  const mapWasDraggedRef = useRef(false)
   const lastMapDragAtRef = useRef(0)
   const mapBoundsRef = useRef<any>(null)
   const geocoderRef = useRef<any>(null)
@@ -105,6 +111,8 @@ export default function DashboardItemScansPage() {
   useEffect(() => {
     if (!mapRef.current || itemLoading || itemError || !item) return
     let cancelled = false
+    setMapReady(false)
+    mapInstance.current = null
     void loadKakaoMaps().then((maps) => {
       if (cancelled || !mapRef.current) return
       const center = locatedScans[locatedScans.length - 1]
@@ -115,6 +123,18 @@ export default function DashboardItemScansPage() {
       map.setMaxLevel(13)
       mapInstance.current = map
       geocoderRef.current = new maps.services.Geocoder()
+      setMapReady(true)
+
+      const clampMapCenter = () => {
+        const allowedBounds = mapBoundsRef.current
+        if (!allowedBounds) return
+        const centerPosition = map.getCenter()
+        const southWest = allowedBounds.getSouthWest()
+        const northEast = allowedBounds.getNorthEast()
+        const clampedLat = Math.min(Math.max(centerPosition.getLat(), southWest.getLat()), northEast.getLat())
+        const clampedLng = Math.min(Math.max(centerPosition.getLng(), southWest.getLng()), northEast.getLng())
+        if (clampedLat !== centerPosition.getLat() || clampedLng !== centerPosition.getLng()) map.setCenter(new maps.LatLng(clampedLat, clampedLng))
+      }
 
       if (locatedScans.length > 0) {
         const bounds = new maps.LatLngBounds()
@@ -138,36 +158,47 @@ export default function DashboardItemScansPage() {
           mapBoundsRef.current = restrictedBounds
           map.setBounds(restrictedBounds, 48, 48, 48, 48)
         }
-        const clampMapCenter = () => {
-          const allowedBounds = mapBoundsRef.current
-          if (!allowedBounds) return
-          const center = map.getCenter()
-          const southWest = allowedBounds.getSouthWest()
-          const northEast = allowedBounds.getNorthEast()
-          const clampedLat = Math.min(Math.max(center.getLat(), southWest.getLat()), northEast.getLat())
-          const clampedLng = Math.min(Math.max(center.getLng(), southWest.getLng()), northEast.getLng())
-          if (clampedLat !== center.getLat() || clampedLng !== center.getLng()) map.setCenter(new maps.LatLng(clampedLat, clampedLng))
-        }
         mapDragStartListenerRef.current = maps.event.addListener(map, "dragstart", () => {
+          mapWasDraggedRef.current = true
           lastMapDragAtRef.current = Date.now()
           setSelectedId(null)
         })
         mapDragListenerRef.current = maps.event.addListener(map, "dragend", () => {
+          mapWasDraggedRef.current = true
           lastMapDragAtRef.current = Date.now()
           clampMapCenter()
         })
-      } else mapBoundsRef.current = null
+      } else {
+        mapBoundsRef.current = null
+      }
+
+      mapPointerDownListenerRef.current = maps.event.addListener(map, "mousedown", (event: any) => {
+        const point = event?.point
+        mapPointerStartRef.current = point ? { x: point.x, y: point.y } : null
+        mapWasDraggedRef.current = false
+      })
+      mapPointerMoveListenerRef.current = maps.event.addListener(map, "mousemove", (event: any) => {
+        const start = mapPointerStartRef.current
+        const point = event?.point
+        if (!start || !point) return
+        if (Math.hypot(point.x - start.x, point.y - start.y) >= 6) mapWasDraggedRef.current = true
+      })
+      mapPointerUpListenerRef.current = maps.event.addListener(map, "mouseup", () => {
+        mapPointerStartRef.current = null
+      })
     }).catch((error) => { if (!cancelled) setMapError(error instanceof Error ? error.message : "Kakao Map을 불러오지 못했습니다.") })
     return () => {
       cancelled = true
+      setMapReady(false)
+      markersRef.current.forEach((marker) => marker.setMap(null))
+      markersRef.current = []
+      mapInstance.current = null
       if (window.kakao?.maps) {
-        if (mapDragStartListenerRef.current) {
-          window.kakao.maps.event.removeListener(mapDragStartListenerRef.current)
-          mapDragStartListenerRef.current = null
-        }
-        if (mapDragListenerRef.current) {
-          window.kakao.maps.event.removeListener(mapDragListenerRef.current)
-          mapDragListenerRef.current = null
+        for (const ref of [mapDragStartListenerRef, mapDragListenerRef, mapPointerDownListenerRef, mapPointerMoveListenerRef, mapPointerUpListenerRef]) {
+          if (ref.current) {
+            window.kakao.maps.event.removeListener(ref.current)
+            ref.current = null
+          }
         }
       }
     }
@@ -188,7 +219,7 @@ export default function DashboardItemScansPage() {
 
   useEffect(() => {
     const map = mapInstance.current
-    if (!map || !window.kakao?.maps) return
+    if (!mapReady || !map || !window.kakao?.maps) return
     markersRef.current.forEach((marker) => marker.setMap(null))
     markersRef.current = []
     locatedScans.forEach((scan) => {
@@ -197,12 +228,12 @@ export default function DashboardItemScansPage() {
       const content = `<div style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#111827;color:#fff;font-size:12px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;">${number}</div>`
       const marker = new window.kakao.maps.CustomOverlay({ map, position, content, yAnchor: 1, clickable: true })
       window.kakao.maps.event.addListener(marker, "click", () => {
-        if (Date.now() - lastMapDragAtRef.current < 300) return
+        if (mapWasDraggedRef.current) return
         setSelectedId(scan.id)
       })
       markersRef.current.push(marker)
     })
-  }, [locatedScans, sequenceById, addresses])
+  }, [mapReady, locatedScans, sequenceById])
 
   useEffect(() => {
     const map = mapInstance.current
