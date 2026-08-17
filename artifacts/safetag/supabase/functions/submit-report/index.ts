@@ -44,9 +44,12 @@ function isValidEmail(value: string) {
 }
 
 function getClientIp(req: Request) {
-  const forwarded = req.headers.get("x-forwarded-for")
-  if (forwarded) return forwarded.split(",")[0].trim()
-  return req.headers.get("cf-connecting-ip") ?? req.headers.get("x-real-ip") ?? "unknown"
+  return (
+    req.headers.get("cf-connecting-ip")?.trim() ||
+    req.headers.get("x-real-ip")?.trim() ||
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "unknown"
+  )
 }
 
 function checkRateLimit(ip: string) {
@@ -99,14 +102,6 @@ Deno.serve(async (req: Request) => {
   const contentLength = Number(req.headers.get("content-length") ?? "0")
   if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
     return json({ error: "request_too_large" }, 413, cors)
-  }
-
-  const ip = getClientIp(req)
-  if (!checkRateLimit(ip)) {
-    return json({ error: "rate_limited", message: "잠시 후 다시 시도해주세요." }, 429, {
-      ...cors,
-      "retry-after": "3600",
-    })
   }
 
   let body: Record<string, unknown>
@@ -169,6 +164,14 @@ Deno.serve(async (req: Request) => {
       console.error("report auth validation failed", error)
       return json({ error: "authorization_validation_failed" }, 401, cors)
     }
+  }
+
+  const ip = getClientIp(req)
+  if (!checkRateLimit(ip)) {
+    return json({ error: "rate_limited", message: "잠시 후 다시 시도해주세요." }, 429, {
+      ...cors,
+      "retry-after": "3600",
+    })
   }
 
   const resendApiKey = Deno.env.get("RESEND_API_KEY")
