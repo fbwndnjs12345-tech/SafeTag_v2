@@ -24,7 +24,12 @@ import ScanPage from '@/pages/scan';
 import ScanContactPage from '@/pages/scan-contact';
 import DashboardMessagesPage from '@/pages/dashboard-messages';
 import AdminLoginPage from '@/pages/admin-login';
-import AdminHomePage from '@/pages/admin-home';
+import AdminDashboardPage from '@/pages/admin-dashboard';
+import AdminUsersPage from '@/pages/admin-users';
+import AdminItemsPage from '@/pages/admin-items';
+import AdminScansPage from '@/pages/admin-scans';
+import AdminMessagesPage from '@/pages/admin-messages';
+import AdminSettingsPage from '@/pages/admin-settings';
 import { LegalDocumentPage } from '@/pages/legal-document';
 import { privacyDocument, termsDocument } from '@/pages/legal-documents';
 import DashboardLayout from '@/components/layout/dashboard-layout';
@@ -70,7 +75,7 @@ function AdminLoginRoute() {
   return <AdminAuthProvider><AdminLoginPage /></AdminAuthProvider>;
 }
 
-function AdminProtectedRoute() {
+function AdminProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const { user, loading, isAdmin, signOut } = useAdminAuth();
   const [denyingAccess, setDenyingAccess] = useState(false);
 
@@ -85,11 +90,11 @@ function AdminProtectedRoute() {
   if (loading || denyingAccess) return <FullScreenLoader />;
   if (!user) return <Redirect to="/admin/login" />;
   if (!isAdmin) return <FullScreenLoader />;
-  return <AdminHomePage />;
+  return <Component />;
 }
 
-function AdminRoute() {
-  return <AdminAuthProvider><AdminProtectedRoute /></AdminAuthProvider>;
+function AdminRoute({ component: Component }: { component: React.ComponentType }) {
+  return <AdminAuthProvider><AdminProtectedRoute component={Component} /></AdminAuthProvider>;
 }
 
 function Router() { return <Switch>
@@ -104,7 +109,12 @@ function Router() { return <Switch>
   <Route path="/scan/:qrToken/contact" component={ScanContactPage} />
   <Route path="/scan/:qrToken" component={ScanPage} />
   <Route path="/admin/login" component={AdminLoginRoute} />
-  <Route path="/admin" component={AdminRoute} />
+  <Route path="/admin/users"><AdminRoute component={AdminUsersPage} /></Route>
+  <Route path="/admin/items"><AdminRoute component={AdminItemsPage} /></Route>
+  <Route path="/admin/scans"><AdminRoute component={AdminScansPage} /></Route>
+  <Route path="/admin/messages"><AdminRoute component={AdminMessagesPage} /></Route>
+  <Route path="/admin/settings"><AdminRoute component={AdminSettingsPage} /></Route>
+  <Route path="/admin"><AdminRoute component={AdminDashboardPage} /></Route>
   <Route path="/dashboard"><DashboardRoute component={DashboardHomePage} /></Route>
   <Route path="/dashboard/messages"><DashboardRoute component={DashboardMessagesPage} /></Route>
   <Route path="/dashboard/activity"><DashboardRoute component={DashboardActivityPage} /></Route>
@@ -127,9 +137,7 @@ function App() {
       else if (text?.includes('도움말및지원')) { event.preventDefault(); window.history.pushState({}, '', '/help'); window.dispatchEvent(new PopStateEvent('popstate')); }
     };
     document.addEventListener('click', handleLegalLinkClick);
-    return () => {
-      document.removeEventListener('click', handleLegalLinkClick);
-    };
+    return () => { document.removeEventListener('click', handleLegalLinkClick); };
   }, []);
   return <QueryClientProvider client={queryClient}><ThemeProvider attribute="class" defaultTheme="light" enableSystem><AuthProvider><LanguageProvider><TooltipProvider><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><Router /></WouterRouter><Toaster /></TooltipProvider></LanguageProvider></AuthProvider></ThemeProvider></QueryClientProvider>;
 }
