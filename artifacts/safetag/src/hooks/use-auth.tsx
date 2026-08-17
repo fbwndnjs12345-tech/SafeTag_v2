@@ -8,6 +8,7 @@ interface AuthContextValue {
   user: SupabaseUser | null
   /** True while the initial Supabase auth state is being restored. */
   loading: boolean
+  refreshSession: () => Promise<Session | null>
   signInWithGoogle: () => Promise<void>
   signInWithKakao: () => Promise<void>
   signInWithNaver: () => Promise<void>
@@ -23,54 +24,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let mounted = true
-    let initialAuthStateReceived = false
 
-    // Supabase emits INITIAL_SESSION after it has finished restoring the
-    // persisted session and processing any auth URL. Use that event as the
-    // authoritative end of auth initialization instead of racing it against
-    // getSession(). This is important for OAuth redirects, where getSession()
-    // can briefly return null before the URL/session restoration completes.
     const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
       if (!mounted) return
-
       setSession(newSession)
-
       if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "SIGNED_OUT") {
-        initialAuthStateReceived = true
         setLoading(false)
       }
     })
-
-    // Keep getSession() only as a fallback for environments where the initial
-    // auth event is not delivered. It never turns loading off while the
-    // Supabase auth listener is still initializing, avoiding the dashboard
-    // route guard redirecting to /login during OAuth session restoration.
-    const loadSessionFallback = async () => {
-      try {
-        const { data, error } = await supabase.auth.getSession()
-        if (!mounted || initialAuthStateReceived) return
-
-        if (error) {
-          console.error("Failed to load Supabase session", error)
-          setSession(null)
-          return
-        }
-
-        setSession(data.session ?? null)
-      } catch (error) {
-        if (!mounted || initialAuthStateReceived) return
-        console.error("Unexpected error loading Supabase session", error)
-        setSession(null)
-      }
-    }
-
-    void loadSessionFallback()
 
     return () => {
       mounted = false
       listener.subscription.unsubscribe()
     }
   }, [])
+
+  const refreshSession = async () => {
+    const { data, error } = await supabase.auth.getSession()
+    if (error) {
+      console.error("Failed to refresh Supabase session", error)
+      return null
+    }
+
+    setSession(data.session ?? null)
+    return data.session ?? null
+  }
 
   const signInWithGoogle = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
@@ -107,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
     if (error) {
       console.error("Naver sign-in failed", error)
-      toast({ title: "로그인에 실패했습니다.", description: "네이버 로그인을 시작하지 못했습니다.", variant: "destructive" })
+      toast({ title: "로그인에 실패했습니다.", description: "로그인을 시작하지 못했습니다.", variant: "destructive" })
     }
   }
 
@@ -120,7 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, signInWithGoogle, signInWithKakao, signInWithNaver, signOut }}>
+    <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, refreshSession, signInWithGoogle, signInWithKakao, signInWithNaver, signOut }}>
       {children}
     </AuthContext.Provider>
   )
