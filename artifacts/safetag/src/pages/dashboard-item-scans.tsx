@@ -245,7 +245,6 @@ export default function DashboardItemScansPage() {
       markerContent.textContent = String(number)
       markerContent.addEventListener("click", (event) => {
         event.stopPropagation()
-        if (mapWasDraggedRef.current) return
         setSelectedId(scan.id)
       })
       const marker = new window.kakao.maps.CustomOverlay({ map, position, content: markerContent, yAnchor: 1, clickable: true })
