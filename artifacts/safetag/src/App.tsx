@@ -44,59 +44,20 @@ function DashboardRoute({ component: Component }: { component: React.ComponentTy
   const { user, session, loading, onboardingCompleted, refreshSession } = useAuth();
   const [checkingSession, setCheckingSession] = useState(false);
   const [sessionCheckComplete, setSessionCheckComplete] = useState(false);
-
-  useEffect(() => {
-    let mounted = true;
-    if (loading || user || sessionCheckComplete) return;
-    setCheckingSession(true);
-    const recoverSession = async () => {
-      try { await refreshSession(); } finally {
-        if (mounted) { setCheckingSession(false); setSessionCheckComplete(true); }
-      }
-    };
-    void recoverSession();
-    return () => { mounted = false; };
-  }, [loading, user, sessionCheckComplete, refreshSession]);
-
+  useEffect(() => { let mounted = true; if (loading || user || sessionCheckComplete) return; setCheckingSession(true); const recoverSession = async () => { try { await refreshSession(); } finally { if (mounted) { setCheckingSession(false); setSessionCheckComplete(true); } } }; void recoverSession(); return () => { mounted = false; }; }, [loading, user, sessionCheckComplete, refreshSession]);
   if (loading || checkingSession || (session && onboardingCompleted === null)) return <FullScreenLoader />;
   if (!user) return <Redirect to="/login" />;
   if (!onboardingCompleted) return <Redirect to="/signup" />;
   return <DashboardLayout><Component /></DashboardLayout>;
 }
-function SignupRoute() {
-  const { user, loading, onboardingCompleted } = useAuth();
-  if (loading) return <FullScreenLoader />;
-  if (!user) return <Redirect to="/login" />;
-  if (onboardingCompleted) return <Redirect to="/dashboard" />;
-  return <SignupPage />;
-}
-
-function AdminLoginRoute() {
-  return <AdminAuthProvider><AdminLoginPage /></AdminAuthProvider>;
-}
-
+function SignupRoute() { const { user, loading, onboardingCompleted } = useAuth(); if (loading) return <FullScreenLoader />; if (!user) return <Redirect to="/login" />; if (onboardingCompleted) return <Redirect to="/dashboard" />; return <SignupPage />; }
+function AdminLoginRoute() { return <AdminAuthProvider><AdminLoginPage /></AdminAuthProvider>; }
 function AdminProtectedRoute({ component: Component }: { component: React.ComponentType }) {
-  const { user, loading, isAdmin, signOut } = useAdminAuth();
-  const [denyingAccess, setDenyingAccess] = useState(false);
-
-  useEffect(() => {
-    if (loading || !user || isAdmin || denyingAccess) return;
-    setDenyingAccess(true);
-    void signOut().finally(() => {
-      window.location.assign(`${import.meta.env.BASE_URL}admin/login?error=not_admin`);
-    });
-  }, [loading, user, isAdmin, denyingAccess, signOut]);
-
-  if (loading || denyingAccess) return <FullScreenLoader />;
-  if (!user) return <Redirect to="/admin/login" />;
-  if (!isAdmin) return <FullScreenLoader />;
-  return <Component />;
+  const { user, loading, isAdmin, signOut } = useAdminAuth(); const [denyingAccess, setDenyingAccess] = useState(false);
+  useEffect(() => { if (loading || !user || isAdmin || denyingAccess) return; setDenyingAccess(true); void signOut().finally(() => { window.location.assign(`${import.meta.env.BASE_URL}admin/login?error=not_admin`); }); }, [loading, user, isAdmin, denyingAccess, signOut]);
+  if (loading || denyingAccess) return <FullScreenLoader />; if (!user) return <Redirect to="/admin/login" />; if (!isAdmin) return <FullScreenLoader />; return <Component />;
 }
-
-function AdminRoute({ component: Component }: { component: React.ComponentType }) {
-  return <AdminAuthProvider><AdminProtectedRoute component={Component} /></AdminAuthProvider>;
-}
-
+function AdminRoute({ component: Component }: { component: React.ComponentType }) { return <AdminAuthProvider><AdminProtectedRoute component={Component} /></AdminAuthProvider>; }
 function Router() { return <Switch>
   <Route path="/"><Redirect to="/landing" /></Route>
   <Route path="/landing" component={LandingPage} />
@@ -109,6 +70,7 @@ function Router() { return <Switch>
   <Route path="/scan/:qrToken/contact" component={ScanContactPage} />
   <Route path="/scan/:qrToken" component={ScanPage} />
   <Route path="/admin/login" component={AdminLoginRoute} />
+  <Route path="/admin/users/:id"><AdminRoute component={AdminUsersPage} /></Route>
   <Route path="/admin/users"><AdminRoute component={AdminUsersPage} /></Route>
   <Route path="/admin/items"><AdminRoute component={AdminItemsPage} /></Route>
   <Route path="/admin/scans"><AdminRoute component={AdminScansPage} /></Route>
@@ -127,18 +89,7 @@ function Router() { return <Switch>
   <Route component={NotFound} />
 </Switch>; }
 function App() {
-  useEffect(() => {
-    const handleLegalLinkClick = (event: MouseEvent) => {
-      if (!window.location.pathname.startsWith('/dashboard/settings')) return;
-      const target = event.target as HTMLElement | null;
-      const button = target?.closest('button');
-      const text = button?.textContent?.replace(/\s+/g, '');
-      if (text?.includes('개인정보처리방침')) { event.preventDefault(); window.history.pushState({}, '', '/privacy'); window.dispatchEvent(new PopStateEvent('popstate')); }
-      else if (text?.includes('도움말및지원')) { event.preventDefault(); window.history.pushState({}, '', '/help'); window.dispatchEvent(new PopStateEvent('popstate')); }
-    };
-    document.addEventListener('click', handleLegalLinkClick);
-    return () => { document.removeEventListener('click', handleLegalLinkClick); };
-  }, []);
+  useEffect(() => { const handleLegalLinkClick = (event: MouseEvent) => { if (!window.location.pathname.startsWith('/dashboard/settings')) return; const target = event.target as HTMLElement | null; const button = target?.closest('button'); const text = button?.textContent?.replace(/\s+/g, ''); if (text?.includes('개인정보처리방침')) { event.preventDefault(); window.history.pushState({}, '', '/privacy'); window.dispatchEvent(new PopStateEvent('popstate')); } else if (text?.includes('도움말및지원')) { event.preventDefault(); window.history.pushState({}, '', '/help'); window.dispatchEvent(new PopStateEvent('popstate')); } }; document.addEventListener('click', handleLegalLinkClick); return () => { document.removeEventListener('click', handleLegalLinkClick); }; }, []);
   return <QueryClientProvider client={queryClient}><ThemeProvider attribute="class" defaultTheme="light" enableSystem><AuthProvider><LanguageProvider><TooltipProvider><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><Router /></WouterRouter><Toaster /></TooltipProvider></LanguageProvider></AuthProvider></ThemeProvider></QueryClientProvider>;
 }
 export default App;
