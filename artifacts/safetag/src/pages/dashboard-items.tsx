@@ -45,14 +45,14 @@ function ItemCard({ item, onDelete }: { item: Item; onDelete: (id: string) => vo
       <CardContent className="p-4 space-y-3">
         <div><h3 className="font-semibold text-sm leading-tight truncate">{item.name}</h3><p className="text-xs text-muted-foreground mt-0.5">{dateLabel(item.createdAt)}</p></div>
         <div className="flex items-center gap-2 flex-wrap"><span className="text-xs bg-muted text-muted-foreground rounded-lg px-2 py-0.5">{categoryLabel(item.category)}</span>{item.color && <span className="text-xs bg-muted text-muted-foreground rounded-lg px-2 py-0.5">{item.color}</span>}</div>
-        <div className="grid grid-cols-3 gap-2 pt-1"><Link href={`/dashboard/items/${item.id}/qr`}><Button variant="outline" size="sm" className="w-full gap-1.5 text-xs"><Eye className="h-3.5 w-3.5" />보기</Button></Link><Link href={`/dashboard/items/${item.id}/scans`}><Button variant="outline" size="sm" className="w-full gap-1.5 text-xs"><MapPin className="h-3.5 w-3.5" />위치</Button></Link><Link href={`/dashboard/items/${item.id}/qr`}><Button variant="outline" size="sm" className="w-full gap-1.5 text-xs"><QrCode className="h-3.5 w-3.5" />QR</Button></Link></div>
+        <div className="grid grid-cols-2 gap-2 pt-1"><Link href={`/dashboard/items/${item.id}/qr`}><Button variant="outline" size="sm" className="w-full gap-1.5 text-xs"><Eye className="h-3.5 w-3.5" />보기</Button></Link><Link href={`/dashboard/items/${item.id}/scans`}><Button variant="outline" size="sm" className="w-full gap-1.5 text-xs"><MapPin className="h-3.5 w-3.5" />위치</Button></Link></div>
       </CardContent>
     </Card>
   )
 }
 
 function ItemCardSkeleton() {
-  return <Card className="overflow-hidden"><Skeleton className="h-40 w-full rounded-none" /><CardContent className="p-4 space-y-3"><div className="space-y-1.5"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-1/3" /></div><div className="flex gap-2"><Skeleton className="h-5 w-16 rounded-lg" /><Skeleton className="h-5 w-12 rounded-lg" /></div><div className="grid grid-cols-3 gap-2 pt-1"><Skeleton className="h-8 rounded-xl" /><Skeleton className="h-8 rounded-xl" /><Skeleton className="h-8 rounded-xl" /></div></CardContent></Card>
+  return <Card className="overflow-hidden"><Skeleton className="h-40 w-full rounded-none" /><CardContent className="p-4 space-y-3"><div className="space-y-1.5"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-1/3" /></div><div className="flex gap-2"><Skeleton className="h-5 w-16 rounded-lg" /><Skeleton className="h-5 w-12 rounded-lg" /></div><div className="grid grid-cols-2 gap-2 pt-1"><Skeleton className="h-8 rounded-xl" /><Skeleton className="h-8 rounded-xl" /></div></CardContent></Card>
 }
 
 export default function ItemsPage() {
