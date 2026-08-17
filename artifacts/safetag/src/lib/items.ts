@@ -22,7 +22,7 @@ interface ItemRow {
   updated_at: string
 }
 
-interface ScanRow { id: string; item_id: string; location: string | null; note: string | null; created_at: string }
+interface ScanRow { id: string; item_id: string; location: string | null; latitude: number | null; longitude: number | null; accuracy: number | null; note: string | null; created_at: string }
 interface NotificationRow { id: string; item_id: string | null; type: string; title: string; body: string | null; read: boolean; created_at: string }
 
 function rowToItem(row: ItemRow): Item {
@@ -112,15 +112,15 @@ export async function updateItemStatus(id: string, status: ItemStatus): Promise<
 export async function regenerateQrToken(id: string): Promise<Item> { const { data, error } = await supabase.from("items").update({ qr_token: crypto.randomUUID(), qr_active: true, updated_at: new Date().toISOString() }).eq("id", id).select("*").single(); if (error) throw new Error(error.message); return rowToItem(data as ItemRow) }
 export async function setQrActive(id: string, active: boolean): Promise<Item> { const { data, error } = await supabase.from("items").update({ qr_active: active, updated_at: new Date().toISOString() }).eq("id", id).select("*").single(); if (error) throw new Error(error.message); return rowToItem(data as ItemRow) }
 
-export interface DashboardActivityItem { id: string; type: "scan" | "notification"; itemId: string | null; itemName: string; message: string; createdAt: string }
-function scanRowToActivity(row: ScanRow, itemName: string): DashboardActivityItem { return { id: `scan:${row.id}`, type: "scan", itemId: row.item_id, itemName, message: row.note?.trim() || "QR 코드가 스캔되었습니다.", createdAt: row.created_at } }
+export interface DashboardActivityItem { id: string; type: "scan" | "notification"; itemId: string | null; itemName: string; message: string; createdAt: string; latitude: number | null; longitude: number | null; accuracy: number | null }
+function scanRowToActivity(row: ScanRow, itemName: string): DashboardActivityItem { return { id: `scan:${row.id}`, type: "scan", itemId: row.item_id, itemName, message: row.note?.trim() || "QR 코드가 스캔되었습니다.", createdAt: row.created_at, latitude: row.latitude, longitude: row.longitude, accuracy: row.accuracy } }
 function notificationRowToActivity(row: NotificationRow, itemName: string): DashboardActivityItem {
   const message = row.type === "message" ? "새 메시지가 도착했습니다" : row.body?.trim() || row.title
-  return { id: `notification:${row.id}`, type: "notification", itemId: row.item_id, itemName, message, createdAt: row.created_at }
+  return { id: `notification:${row.id}`, type: "notification", itemId: row.item_id, itemName, message, createdAt: row.created_at, latitude: null, longitude: null, accuracy: null }
 }
 
 export async function fetchDashboardActivity(limit?: number): Promise<DashboardActivityItem[]> {
-  let scansQuery = supabase.from("scans").select("id, item_id, location, note, created_at").order("created_at", { ascending: false })
+  let scansQuery = supabase.from("scans").select("id, item_id, location, latitude, longitude, accuracy, note, created_at").order("created_at", { ascending: false })
   let notificationsQuery = supabase.from("notifications").select("id, item_id, type, title, body, read, created_at").order("created_at", { ascending: false })
   if (limit !== undefined) {
     scansQuery = scansQuery.limit(limit)

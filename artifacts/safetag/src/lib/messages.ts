@@ -71,17 +71,55 @@ export function storeFinderConversationToken(qrToken: string, token: string) {
   }
 }
 
-export async function startFinderConversation(qrToken: string): Promise<string> {
+export interface FinderScanLocation {
+  latitude: number | null
+  longitude: number | null
+  accuracy: number | null
+}
+
+export async function startFinderConversation(
+  qrToken: string,
+  location: FinderScanLocation = { latitude: null, longitude: null, accuracy: null },
+): Promise<string> {
   if (!isUuid(qrToken)) throw new Error("유효하지 않은 QR 코드입니다.")
 
   const { data, error } = await supabase.rpc("start_finder_conversation", {
     p_qr_token: qrToken,
+    p_latitude: location.latitude,
+    p_longitude: location.longitude,
+    p_accuracy: location.accuracy,
   })
 
   if (error) throw new Error("대화를 시작하지 못했습니다. QR 코드를 다시 확인해주세요.")
   const token = (data as Array<{ conversation_token: string }> | null)?.[0]?.conversation_token
   if (!isUuid(token)) throw new Error("대화를 시작하지 못했습니다. QR 코드를 다시 확인해주세요.")
   return token
+}
+
+export async function updateFinderScanLocation(
+  qrToken: string,
+  conversationToken: string,
+  location: { latitude: number; longitude: number; accuracy: number | null },
+): Promise<void> {
+  if (!isUuid(qrToken) || !isUuid(conversationToken)) throw new Error("유효하지 않은 스캔 정보입니다.")
+
+  const { error } = await supabase.rpc("update_finder_scan_location", {
+    p_qr_token: qrToken,
+    p_conversation_token: conversationToken,
+    p_latitude: location.latitude,
+    p_longitude: location.longitude,
+    p_accuracy: location.accuracy,
+  })
+
+  if (error) throw new Error("스캔 위치를 저장하지 못했습니다.")
+}
+
+export async function markFinderScanLocationUnavailable(qrToken: string, conversationToken: string): Promise<void> {
+  if (!isUuid(qrToken) || !isUuid(conversationToken)) return
+  await supabase.rpc("mark_finder_scan_location_unavailable", {
+    p_qr_token: qrToken,
+    p_conversation_token: conversationToken,
+  })
 }
 
 export async function fetchPublicMessagesByConversation(

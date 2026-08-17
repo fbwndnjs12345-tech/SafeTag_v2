@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "wouter"
-import { ArrowLeft, Bell, Clock, Scan } from "lucide-react"
+import { ArrowLeft, Bell, Clock, ExternalLink, MapPin, Scan } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -23,6 +23,10 @@ function formatDate(dateStr: string) {
     hour: "2-digit",
     minute: "2-digit",
   })
+}
+
+function mapUrl(latitude: number, longitude: number) {
+  return `https://www.google.com/maps?q=${latitude},${longitude}`
 }
 
 export default function DashboardActivityPage() {
@@ -83,6 +87,7 @@ export default function DashboardActivityPage() {
           <CardContent className="p-0">
             {activity.map((entry, index) => {
               const { icon: Icon, color } = getActivityIcon(entry.type)
+              const hasLocation = entry.type === "scan" && entry.latitude !== null && entry.longitude !== null
               return (
                 <div key={entry.id} className={`flex items-start gap-4 p-4 sm:p-5 ${index < activity.length - 1 ? "border-b border-border" : ""}`}>
                   <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${color}`}>
@@ -95,6 +100,30 @@ export default function DashboardActivityPage() {
                       <Clock className="h-3 w-3" />
                       <span>{formatDate(entry.createdAt)}</span>
                     </div>
+                    {entry.type === "scan" && (
+                      hasLocation ? (
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <MapPin className="h-3.5 w-3.5" />
+                            스캔 위치가 저장되었습니다{entry.accuracy !== null ? ` · 정확도 약 ${Math.round(entry.accuracy)}m` : ""}
+                          </span>
+                          <a
+                            href={mapUrl(entry.latitude as number, entry.longitude as number)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-border bg-background px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-muted"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            스캔 위치 보기
+                          </a>
+                        </div>
+                      ) : (
+                        <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <MapPin className="h-3.5 w-3.5" />
+                          위치 정보 없음
+                        </p>
+                      )
+                    )}
                   </div>
                 </div>
               )
