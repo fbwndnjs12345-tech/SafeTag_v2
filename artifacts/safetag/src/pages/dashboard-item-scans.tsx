@@ -9,6 +9,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { StatusAlert } from "@/components/ui/feedback"
 import { useItem } from "@/hooks/use-items"
+import { useToast } from "@/hooks/use-toast"
 import { deleteOwnedScan, fetchItemScans, type ScanRecord } from "@/lib/scans"
 
 declare global {
@@ -54,6 +55,7 @@ function loadKakaoMaps() {
 
 export default function DashboardItemScansPage() {
   const { id } = useParams<{ id: string }>()
+  const { toast } = useToast()
   const { data: item, isLoading: itemLoading, isError: itemError } = useItem(id)
   const [scans, setScans] = useState<ScanRecord[]>([])
   const [loading, setLoading] = useState(true)
@@ -206,39 +208,117 @@ export default function DashboardItemScansPage() {
       setScans((current) => current.filter((scan) => scan.id !== deleteId))
       if (selectedId === deleteId) setSelectedId(null)
       setDeleteId(null)
+      toast({ title: "스캔 기록이 삭제되었습니다." })
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "스캔 기록 삭제에 실패했습니다.")
     } finally { setSaving(false) }
   }
 
-  if (itemLoading || loading) return <div className="max-w-6xl mx-auto space-y-6 animate-fade-in"><Skeleton className="h-8 w-56" /><Skeleton className="h-[420px] w-full rounded-2xl" /><Skeleton className="h-32 w-full rounded-2xl" /></div>
+  if (itemLoading || loading) return <div className="max-w-6xl mx-auto space-y-5 animate-fade-in"><Skeleton className="h-9 w-64" /><div className="grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.85fr)]"><Skeleton className="h-[430px] rounded-3xl" /><Skeleton className="h-[430px] rounded-3xl" /></div></div>
   if (itemError || !item) return <div className="max-w-2xl mx-auto"><StatusAlert variant="error" title="물건을 찾을 수 없습니다">삭제되었거나 접근 권한이 없는 물건입니다.</StatusAlert><Link href="/dashboard/items" className="inline-block mt-4"><Button variant="outline" className="gap-2"><ArrowLeft className="h-4 w-4" />내 물건으로 돌아가기</Button></Link></div>
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 animate-fade-in">
+    <div className="mx-auto w-full max-w-7xl space-y-5 px-1 animate-fade-in sm:px-0">
       <div className="flex items-center gap-3">
-        <Link href={`/dashboard/items/${item.id}/qr`}><Button variant="ghost" size="icon" className="rounded-xl"><ArrowLeft className="h-5 w-5" /></Button></Link>
-        <div className="min-w-0"><h1 className="text-2xl font-extrabold truncate">{item.name} 스캔 위치</h1><p className="text-sm text-muted-foreground">QR 코드가 스캔된 위치와 시간을 확인하세요.</p></div>
+        <Link href={`/dashboard/items/${item.id}/qr`}><Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-xl"><ArrowLeft className="h-5 w-5" /></Button></Link>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="truncate text-xl font-extrabold tracking-tight sm:text-2xl">{item.name}</h1>
+            <Badge variant="secondary" className="shrink-0 rounded-full">스캔 위치</Badge>
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">QR 코드가 스캔된 위치와 시간을 한눈에 확인하세요.</p>
+        </div>
       </div>
 
       {(loadError || mapError) && <StatusAlert variant="error" title="정보를 불러오지 못했습니다">{loadError ?? mapError}</StatusAlert>}
 
-      <Card className="overflow-hidden border-primary/10">
-        <CardHeader className="pb-3"><div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><CardTitle className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary" />QR 스캔 위치</CardTitle><CardDescription className="mt-1">위치정보가 제공된 스캔 {locatedScans.length}회 · 전체 스캔 {scans.length}회</CardDescription></div>{scans.length > 1 && <div className="flex rounded-xl bg-muted p-1 self-start"><button type="button" onClick={() => setSort("latest")} className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${sort === "latest" ? "bg-background shadow-sm" : "text-muted-foreground"}`}>최신순</button><button type="button" onClick={() => setSort("oldest")} className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${sort === "oldest" ? "bg-background shadow-sm" : "text-muted-foreground"}`}>오래된순</button></div>}</div></CardHeader>
-        <CardContent className="p-0">
-          {locatedScans.length > 0 ? <div className="relative h-[420px] md:h-[520px] w-full"><div ref={mapRef} className="h-full w-full" />{selectedScan && selectedScan.latitude != null && selectedScan.longitude != null && <div className="absolute bottom-4 left-4 right-4 md:left-auto md:w-80 rounded-2xl border border-border bg-card/95 p-4 shadow-soft-lg backdrop-blur-sm"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-bold">QR 스캔 #{sequenceById.get(selectedScan.id)}</p><p className="mt-1 text-xs text-muted-foreground flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{formatDateTime(selectedScan.created_at)}</p></div><Badge variant="secondary">위치 있음</Badge></div><p className="mt-3 text-sm break-words">{selectedScan.location ?? addresses[selectedScan.id] ?? "주소를 확인하는 중..."}</p><p className="mt-1 text-xs text-muted-foreground">{formatAccuracy(selectedScan.accuracy)}</p><p className="mt-2 text-[11px] text-muted-foreground">{selectedScan.latitude.toFixed(6)}, {selectedScan.longitude.toFixed(6)}</p></div>}</div> : <div className="px-6 py-16 text-center"><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-muted"><MapPin className="h-6 w-6 text-muted-foreground" /></div><p className="mt-4 font-semibold">{scans.length ? "스캔 기록은 있지만 위치정보가 제공된 기록이 없습니다." : "아직 기록된 스캔 위치가 없습니다."}</p><p className="mt-1 text-sm text-muted-foreground">QR 코드가 스캔되고 위치정보 제공이 허용되면 스캔 위치가 이곳에 표시됩니다.</p></div>}
-        </CardContent>
-      </Card>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.85fr)] lg:items-stretch">
+        <Card className="overflow-hidden rounded-3xl border-primary/10 shadow-sm">
+          <CardHeader className="border-b border-border/60 bg-muted/20 px-4 py-4 sm:px-5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <CardTitle className="flex items-center gap-2 text-base sm:text-lg"><MapPin className="h-4 w-4 text-primary" />QR 스캔 위치</CardTitle>
+                <CardDescription className="mt-1 truncate">위치 {locatedScans.length}회 · 전체 스캔 {scans.length}회</CardDescription>
+              </div>
+              <div className="shrink-0 rounded-full border border-border/70 bg-background/80 px-3 py-1.5 text-xs font-medium text-muted-foreground">{locatedScans.length ? `최근 ${formatDateTime(locatedScans[locatedScans.length - 1].created_at)}` : "위치 기록 없음"}</div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-0">
+            {locatedScans.length > 0 ? (
+              <div className="relative h-[420px] w-full sm:h-[480px] lg:h-[560px]">
+                <div ref={mapRef} className="h-full w-full" />
+                {selectedScan && selectedScan.latitude != null && selectedScan.longitude != null && (
+                  <div className="absolute bottom-3 left-3 right-3 rounded-2xl border border-border/70 bg-card/95 p-4 shadow-soft-lg backdrop-blur-md sm:bottom-4 sm:left-4 sm:right-auto sm:w-[340px]">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0"><p className="text-sm font-bold">QR 스캔 #{sequenceById.get(selectedScan.id)}</p><p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><Clock3 className="h-3.5 w-3.5" />{formatDateTime(selectedScan.created_at)}</p></div>
+                      <Badge variant="secondary" className="shrink-0 rounded-full">위치 있음</Badge>
+                    </div>
+                    <p className="mt-3 break-words text-sm leading-5">{selectedScan.location ?? addresses[selectedScan.id] ?? "주소를 확인하는 중..."}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{formatAccuracy(selectedScan.accuracy)}</p>
+                    <p className="mt-2 text-[11px] text-muted-foreground">{selectedScan.latitude.toFixed(6)}, {selectedScan.longitude.toFixed(6)}</p>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="flex min-h-[420px] items-center justify-center px-6 py-12 text-center">
+                <div className="max-w-md">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-muted"><MapPin className="h-6 w-6 text-muted-foreground" /></div>
+                  <p className="mt-4 font-semibold">{scans.length ? "스캔 기록은 있지만 위치정보가 제공된 기록이 없습니다." : "아직 기록된 스캔 위치가 없습니다."}</p>
+                  <p className="mt-1 text-sm leading-6 text-muted-foreground">QR 코드가 스캔되고 위치정보 제공이 허용되면 스캔 위치가 이곳에 표시됩니다.</p>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
-      <Card>
-        <CardHeader><CardTitle className="text-base">스캔 기록</CardTitle><CardDescription>핀 번호는 가장 오래된 스캔부터 순서대로 표시됩니다.</CardDescription></CardHeader>
-        <CardContent className="space-y-2">
-          {visibleScans.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">아직 스캔 기록이 없습니다.</p> : visibleScans.map((scan) => {
-            const hasLocation = scan.latitude != null && scan.longitude != null
-            return <div key={scan.id} className={`relative w-full rounded-2xl border p-4 transition-colors hover:bg-muted/50 ${selectedId === scan.id ? "border-primary/40 bg-primary/5" : "border-border"}`}><button type="button" onClick={() => void handleSelect(scan)} className="w-full pr-10 text-left"><div className="flex items-start gap-3"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary text-xs font-bold text-white">{String(sequenceById.get(scan.id) ?? 0).padStart(2, "0")}</div><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold">{formatDateTime(scan.created_at)}</p><Badge variant={hasLocation ? "secondary" : "outline"}>{hasLocation ? "위치 있음" : "위치 정보 없음"}</Badge></div><p className="mt-1 text-xs text-muted-foreground break-words">{hasLocation ? (scan.location ?? addresses[scan.id] ?? "위치 정보를 확인하는 중...") : "위치 정보 없음"}</p></div></div></button><DropdownMenu><DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="icon" aria-label="스캔 기록 메뉴" className="absolute right-2 top-2 h-9 w-9 rounded-xl"><MoreVertical className="h-4 w-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end" sideOffset={6} className="w-32"><DropdownMenuItem asChild><Link href={`/dashboard/items/${item.id}/scans/${scan.id}/edit`} className="cursor-pointer">편집</Link></DropdownMenuItem><DropdownMenuItem onSelect={() => setDeleteId(scan.id)} className="cursor-pointer text-destructive focus:text-destructive"><Trash2 className="mr-2 h-4 w-4" />삭제</DropdownMenuItem></DropdownMenuContent></DropdownMenu></div>
-          })}
-        </CardContent>
-      </Card>
+        <Card className="rounded-3xl border-border/80 shadow-sm">
+          <CardHeader className="border-b border-border/60 px-4 py-4 sm:px-5">
+            <div className="flex items-center justify-between gap-3">
+              <div><CardTitle className="text-base sm:text-lg">스캔 기록</CardTitle><CardDescription className="mt-1">핀 번호는 오래된 스캔부터 순서대로 표시됩니다.</CardDescription></div>
+              {scans.length > 1 && <div className="flex shrink-0 rounded-xl bg-muted p-1"><button type="button" onClick={() => setSort("latest")} className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${sort === "latest" ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>최신순</button><button type="button" onClick={() => setSort("oldest")} className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${sort === "oldest" ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>오래된순</button></div>}
+            </div>
+          </CardHeader>
+          <CardContent className="p-3 sm:p-4">
+            {visibleScans.length === 0 ? <div className="py-12 text-center text-sm text-muted-foreground">아직 스캔 기록이 없습니다.</div> : (
+              <div className="space-y-1">
+                {visibleScans.map((scan, index) => {
+                  const hasLocation = scan.latitude != null && scan.longitude != null
+                  const sequence = sequenceById.get(scan.id) ?? 0
+                  return (
+                    <div key={scan.id} className="relative pl-11">
+                      {index < visibleScans.length - 1 && <div className="absolute bottom-[-4px] left-[15px] top-9 w-px bg-border" />}
+                      <div className={`relative w-full rounded-2xl border transition-colors hover:bg-muted/50 ${selectedId === scan.id ? "border-primary/40 bg-primary/5" : "border-transparent"}`}>
+                        <button type="button" onClick={() => void handleSelect(scan)} className="w-full rounded-2xl p-3.5 pr-14 text-left">
+                          <div className={`absolute -left-11 top-3 flex h-8 w-8 items-center justify-center rounded-xl text-[11px] font-bold ${selectedId === scan.id ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}>{String(sequence).padStart(2, "0")}</div>
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold">{formatDateTime(scan.created_at)}</p>
+                              <p className="mt-1 truncate text-xs text-muted-foreground">{hasLocation ? (scan.location ?? addresses[scan.id] ?? "위치 정보를 확인하는 중...") : "위치 정보 없음"}</p>
+                            </div>
+                            <Badge variant={hasLocation ? "secondary" : "outline"} className="shrink-0 rounded-full text-[10px]">{hasLocation ? "위치 있음" : "위치 없음"}</Badge>
+                          </div>
+                          {hasLocation && <p className="mt-2 text-[11px] text-muted-foreground">{formatAccuracy(scan.accuracy)}</p>}
+                        </button>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button type="button" variant="ghost" size="icon" aria-label="스캔 기록 메뉴" className="absolute right-2 top-2 h-10 w-10 rounded-xl">
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" sideOffset={6} className="w-32">
+                            <DropdownMenuItem asChild><Link href={`/dashboard/items/${item.id}/scans/${scan.id}/edit`} className="cursor-pointer">편집</Link></DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => setDeleteId(scan.id)} className="cursor-pointer text-destructive focus:text-destructive"><Trash2 className="mr-2 h-4 w-4" />삭제</DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
 
       <AlertDialog open={!!deleteId} onOpenChange={(open) => { if (!open && !saving) setDeleteId(null) }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>스캔 기록을 삭제하시겠습니까?</AlertDialogTitle><AlertDialogDescription>삭제한 기록은 복구할 수 없습니다.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={saving}>취소</AlertDialogCancel><AlertDialogAction onClick={() => void handleDelete()} disabled={saving} className="bg-destructive text-white hover:bg-destructive/90">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "삭제"}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     </div>
