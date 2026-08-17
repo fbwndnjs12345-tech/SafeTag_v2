@@ -24,26 +24,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let mounted = true
 
-    supabase.auth
-      .getSession()
-      .then(({ data, error }) => {
+    const loadSession = async () => {
+      try {
+        const { data, error } = await supabase.auth.getSession()
         if (!mounted) return
+
         if (error) {
           console.error("Failed to load Supabase session", error)
-          toast({
-            title: "세션을 불러오지 못했습니다.",
-            description: "다시 로그인해주세요.",
-            variant: "destructive",
-          })
         }
-        setSession(data.session ?? null)
+
+        let currentSession = data.session ?? null
+
+        // Custom OAuth providers can return the Supabase auth code to the
+        // browser after the Auth callback. If the automatic URL detection did
+        // not consume it, complete the PKCE exchange before the route guard
+        // evaluates the session.
+        if (!currentSession && window.location.pathname.endsWith("/dashboard")) {
+          const url = new URL(window.location.href)
+          const code = url.searchParams.get("code")
+
+          if (code) {
+            const { data: exchangeData, error: exchangeError } = await supabase.auth.exchangeCodeForSession(code)
+
+            if (exchangeError) {
+              console.error("Failed to exchange OAuth callback code", exchangeError)
+            } else if (exchangeData.session) {
+              currentSession = exchangeData.session
+              url.searchParams.delete("code")
+              url.searchParams.delete("state")
+              window.history.replaceState({}, document.title, `${url.pathname}${url.search}${url.hash}`)
+            }
+          }
+        }
+
+        setSession(currentSession)
         setLoading(false)
-      })
-      .catch((error) => {
+      } catch (error) {
         if (!mounted) return
         console.error("Unexpected error loading Supabase session", error)
         setLoading(false)
-      })
+      }
+    }
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
       if (!mounted) return
@@ -51,11 +72,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false)
     })
 
+    void loadSession()
+
     return () => {
       mounted = false
       listener.subscription.unsubscribe()
     }
-  }, [toast])
+  }, [])
 
   const signInWithGoogle = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
