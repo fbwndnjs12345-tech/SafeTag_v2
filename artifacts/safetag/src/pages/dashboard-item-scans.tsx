@@ -168,8 +168,6 @@ export default function DashboardItemScansPage() {
         mapBoundsRef.current = null
       }
 
-      // Native pointer events cover both mouse and touch and use the same
-      // movement threshold before a CustomOverlay click can select a scan.
       const mapElement = mapRef.current
       const handlePointerDown = (event: PointerEvent) => {
         mapPointerStartRef.current = { x: event.clientX, y: event.clientY }
@@ -243,7 +241,7 @@ export default function DashboardItemScansPage() {
       const markerContent = document.createElement("div")
       markerContent.style.cssText = "display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#111827;color:#fff;font-size:12px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;"
       markerContent.textContent = String(number)
-      markerContent.addEventListener("pointerup", (event) => {
+      markerContent.addEventListener("click", (event) => {
         event.stopPropagation()
         if (mapWasDraggedRef.current) {
           mapWasDraggedRef.current = false
