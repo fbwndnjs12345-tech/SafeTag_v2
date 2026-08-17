@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import { useParams, Link } from "wouter"
 import {
   ArrowLeft, Download, RefreshCw, Eye, EyeOff, FileImage,
-  FileText, Package, ShieldOff, ShieldCheck, Loader2, ImageOff,
+  FileText, Package, ShieldOff, ShieldCheck, Loader2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -37,7 +37,6 @@ export default function ItemQrPage() {
   const setActive = useSetQrActive()
 
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null)
-  const [design, setDesign] = useState<QrDesign>("basic")
   const [revealToken, setRevealToken] = useState(false)
   const [confirmRegenerate, setConfirmRegenerate] = useState(false)
   const [downloading, setDownloading] = useState<string | null>(null)
@@ -45,13 +44,13 @@ export default function ItemQrPage() {
   useEffect(() => {
     if (!item) return
     let cancelled = false
-    generateQrDataUrl(item.qrToken, 480, design).then((url) => {
+    generateQrDataUrl(item.qrToken, 480, item.qrDesign).then((url) => {
       if (!cancelled) setQrDataUrl(url)
     }).catch(() => {
       if (!cancelled) setQrDataUrl(null)
     })
     return () => { cancelled = true }
-  }, [item?.qrToken, design])
+  }, [item?.qrToken, item?.qrDesign])
 
   if (isLoading) {
     return (
@@ -94,9 +93,9 @@ export default function ItemQrPage() {
   const handleDownload = async (kind: "png" | "png-hd" | "pdf") => {
     setDownloading(kind)
     try {
-      if (kind === "png") await downloadQrPng(item.qrToken, item.name, false, design)
-      else if (kind === "png-hd") await downloadQrPng(item.qrToken, item.name, true, design)
-      else await downloadQrPdf(item.qrToken, item.name, design)
+      if (kind === "png") await downloadQrPng(item.qrToken, item.name, false, item.qrDesign)
+      else if (kind === "png-hd") await downloadQrPng(item.qrToken, item.name, true, item.qrDesign)
+      else await downloadQrPdf(item.qrToken, item.name, item.qrDesign)
     } catch (error) {
       console.error("QR download failed", error)
     } finally {
@@ -113,6 +112,8 @@ export default function ItemQrPage() {
   const handleToggleActive = () => {
     setActive.mutate({ id: item.id, active: !item.qrActive })
   }
+
+  const designInfo = QR_DESIGNS.find((option) => option.value === item.qrDesign) ?? QR_DESIGNS[0]
 
   return (
     <div className="max-w-xl mx-auto space-y-6 animate-fade-in">
@@ -157,22 +158,10 @@ export default function ItemQrPage() {
 
           <div className="w-full space-y-2 text-left">
             <p className="text-sm font-semibold">QR 디자인</p>
-            <div className="grid grid-cols-3 gap-2">
-              {QR_DESIGNS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => setDesign(option.value)}
-                  className={`rounded-2xl border p-3 text-left transition-all ${
-                    design === option.value
-                      ? "border-primary bg-primary/5 ring-2 ring-primary/20"
-                      : "border-border hover:border-primary/40 hover:bg-muted/50"
-                  }`}
-                >
-                  <span className="block text-sm font-semibold">{option.label}</span>
-                  <span className="mt-1 block text-[11px] leading-tight text-muted-foreground">{option.description}</span>
-                </button>
-              ))}
+            <div className="rounded-2xl border border-border bg-muted/30 p-3">
+              <p className="text-sm font-semibold">{designInfo.label}</p>
+              <p className="mt-1 text-[11px] leading-tight text-muted-foreground">{designInfo.description}</p>
+              <p className="mt-2 text-xs text-muted-foreground">물건 등록 시 선택된 디자인은 이후 변경할 수 없습니다.</p>
             </div>
           </div>
 
