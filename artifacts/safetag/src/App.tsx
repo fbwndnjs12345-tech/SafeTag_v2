@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -22,12 +22,50 @@ import { LegalDocumentPage } from '@/pages/legal-document';
 import { privacyDocument, termsDocument } from '@/pages/legal-documents';
 import DashboardLayout from '@/components/layout/dashboard-layout';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
+import { supabase } from '@/lib/supabase';
 import { LanguageProvider } from '@/lib/language';
 
 const queryClient = new QueryClient();
 
 function FullScreenLoader() { return <div className="min-h-screen w-full flex items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /> </div>; }
-function DashboardRoute({ component: Component }: { component: React.ComponentType }) { const { user, loading } = useAuth(); if (loading) return <FullScreenLoader />; if (!user) return <Redirect to="/login" />; return <DashboardLayout><Component /></DashboardLayout>; }
+function DashboardRoute({ component: Component }: { component: React.ComponentType }) {
+  const { user, loading } = useAuth();
+  const [checkingSession, setCheckingSession] = useState(false);
+  const [sessionCheckComplete, setSessionCheckComplete] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+
+    if (loading || user || sessionCheckComplete) return;
+
+    setCheckingSession(true);
+
+    const recoverSession = async () => {
+      try {
+        // AuthProvider state can briefly lag behind Supabase's persisted
+        // session immediately after an external OAuth redirect. Re-read the
+        // browser session from the singleton Supabase client before deciding
+        // that the protected route is unauthenticated.
+        await supabase.auth.getSession();
+      } finally {
+        if (mounted) {
+          setCheckingSession(false);
+          setSessionCheckComplete(true);
+        }
+      }
+    };
+
+    void recoverSession();
+
+    return () => {
+      mounted = false;
+    };
+  }, [loading, user, sessionCheckComplete]);
+
+  if (loading || checkingSession) return <FullScreenLoader />;
+  if (!user) return <Redirect to="/login" />;
+  return <DashboardLayout><Component /></DashboardLayout>;
+}
 function Router() { return <Switch>
   <Route path="/"><Redirect to="/landing" /></Route>
   <Route path="/landing" component={LandingPage} />
