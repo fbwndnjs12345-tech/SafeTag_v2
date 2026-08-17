@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter"
-import { LayoutDashboard, Users, Package, ScanLine, MessageSquare, Settings, LogOut, Menu, X } from "lucide-react"
+import { LayoutDashboard, Users, Package, ScanLine, MessageSquare, Settings, LogOut, Menu, X, ShieldCheck } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
@@ -11,6 +11,7 @@ const navItems = [
   { href: "/admin/items", label: "물품", icon: Package },
   { href: "/admin/scans", label: "스캔 기록", icon: ScanLine },
   { href: "/admin/messages", label: "메시지", icon: MessageSquare },
+  { href: "/admin/admins", label: "관리자 관리", icon: ShieldCheck },
   { href: "/admin/settings", label: "설정", icon: Settings },
 ]
 
