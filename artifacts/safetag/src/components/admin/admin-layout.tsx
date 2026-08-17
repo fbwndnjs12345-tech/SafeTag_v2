@@ -60,7 +60,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMobileOpen(true)}><Menu className="h-5 w-5" /></Button>
           <div className="ml-auto hidden max-w-[60%] truncate text-sm text-muted-foreground md:block">{user?.email}</div>
         </header>
-        <main className="mx-auto max-w-7xl min-w-0 p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:p-6 md:pb-6 lg:p-8">{children}</main>
+        <main className="mx-auto max-w-7xl min-w-0 p-4 md:p-6 lg:p-8">{children}</main>
       </div>
     </div>
   )
