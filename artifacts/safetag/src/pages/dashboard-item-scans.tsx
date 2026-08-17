@@ -240,12 +240,15 @@ export default function DashboardItemScansPage() {
     locatedScans.forEach((scan) => {
       const position = new window.kakao.maps.LatLng(scan.latitude, scan.longitude)
       const number = sequenceById.get(scan.id) ?? ""
-      const content = `<div style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#111827;color:#fff;font-size:12px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;">${number}</div>`
-      const marker = new window.kakao.maps.CustomOverlay({ map, position, content, yAnchor: 1, clickable: true })
-      window.kakao.maps.event.addListener(marker, "click", () => {
+      const markerContent = document.createElement("div")
+      markerContent.style.cssText = "display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#111827;color:#fff;font-size:12px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;"
+      markerContent.textContent = String(number)
+      markerContent.addEventListener("click", (event) => {
+        event.stopPropagation()
         if (mapWasDraggedRef.current) return
         setSelectedId(scan.id)
       })
+      const marker = new window.kakao.maps.CustomOverlay({ map, position, content: markerContent, yAnchor: 1, clickable: true })
       markersRef.current.push(marker)
     })
   }, [mapReady, locatedScans, sequenceById])
