@@ -75,7 +75,6 @@ export default function DashboardItemScansPage() {
   const mapPointerDownListenerRef = useRef<any>(null)
   const mapPointerMoveListenerRef = useRef<any>(null)
   const mapPointerUpListenerRef = useRef<any>(null)
-  const mapPointerCancelListenerRef = useRef<any>(null)
   const mapPointerStartRef = useRef<{ x: number; y: number } | null>(null)
   const mapWasDraggedRef = useRef(false)
   const mapBoundsRef = useRef<any>(null)
@@ -169,20 +168,39 @@ export default function DashboardItemScansPage() {
         mapBoundsRef.current = null
       }
 
-      mapPointerDownListenerRef.current = maps.event.addListener(map, "mousedown", (event: any) => {
-        const point = event?.point
-        mapPointerStartRef.current = point ? { x: point.x, y: point.y } : null
+      // Use native pointer events on the map container so mouse and touch gestures
+      // share the same click-vs-drag decision. Capture phase also observes pointer
+      // activity originating from a Kakao CustomOverlay DOM node.
+      const mapElement = mapRef.current
+      const handlePointerDown = (event: PointerEvent) => {
+        mapPointerStartRef.current = { x: event.clientX, y: event.clientY }
         mapWasDraggedRef.current = false
-      })
-      mapPointerMoveListenerRef.current = maps.event.addListener(map, "mousemove", (event: any) => {
+      }
+      const handlePointerMove = (event: PointerEvent) => {
         const start = mapPointerStartRef.current
-        const point = event?.point
-        if (!start || !point) return
-        if (Math.hypot(point.x - start.x, point.y - start.y) >= 6) mapWasDraggedRef.current = true
-      })
-      mapPointerUpListenerRef.current = maps.event.addListener(map, "mouseup", () => {
+        if (!start) return
+        if (Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 6) {
+          mapWasDraggedRef.current = true
+        }
+      }
+      const handlePointerUp = () => {
         mapPointerStartRef.current = null
-      })
+      }
+      const handlePointerCancel = () => {
+        mapPointerStartRef.current = null
+        mapWasDraggedRef.current = true
+      }
+      mapElement.addEventListener("pointerdown", handlePointerDown, true)
+      mapElement.addEventListener("pointermove", handlePointerMove, true)
+      mapElement.addEventListener("pointerup", handlePointerUp, true)
+      mapElement.addEventListener("pointercancel", handlePointerCancel, true)
+
+      return () => {
+        mapElement.removeEventListener("pointerdown", handlePointerDown, true)
+        mapElement.removeEventListener("pointermove", handlePointerMove, true)
+        mapElement.removeEventListener("pointerup", handlePointerUp, true)
+        mapElement.removeEventListener("pointercancel", handlePointerCancel, true)
+      }
     }).catch((error) => { if (!cancelled) setMapError(error instanceof Error ? error.message : "Kakao Map을 불러오지 못했습니다.") })
     return () => {
       cancelled = true
@@ -191,7 +209,7 @@ export default function DashboardItemScansPage() {
       markersRef.current = []
       mapInstance.current = null
       if (window.kakao?.maps) {
-        for (const ref of [mapDragStartListenerRef, mapDragListenerRef, mapPointerDownListenerRef, mapPointerMoveListenerRef, mapPointerUpListenerRef, mapPointerCancelListenerRef]) {
+        for (const ref of [mapDragStartListenerRef, mapDragListenerRef, mapPointerDownListenerRef, mapPointerMoveListenerRef, mapPointerUpListenerRef]) {
           if (ref.current) {
             window.kakao.maps.event.removeListener(ref.current)
             ref.current = null
