@@ -37,14 +37,35 @@ navDebug("client initialized", {
 })
 
 if (typeof window !== "undefined") {
-  const params = new URLSearchParams(window.location.search)
+  const searchParams = new URLSearchParams(window.location.search)
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""))
+  const getFirst = (name: string) => searchParams.get(name) ?? hashParams.get(name)
+  const hasParam = (name: string) => searchParams.has(name) || hashParams.has(name)
+  const redactSensitive = (value: string | null) => {
+    if (!value) return null
+    return value
+      .replace(/eyJ[a-zA-Z0-9_-]{20,}/g, "[REDACTED_TOKEN]")
+      .replace(/(?:access_token|refresh_token|client_secret|service_role|apikey)=([^&\s]+)/gi, "$1=[REDACTED]")
+  }
+
   navDebug("initial URL", {
     pathname: window.location.pathname,
-    hasCode: params.has("code"),
-    hasState: params.has("state"),
-    hasError: params.has("error") || params.has("error_description"),
+    hasCode: hasParam("code"),
+    hasState: hasParam("state"),
+    hasError: hasParam("error") || hasParam("error_description"),
     hasHash: Boolean(window.location.hash),
-    hashHasAccessToken: /(?:^|[&#])access_token=/.test(window.location.hash),
+    hashHasAccessToken: hashParams.has("access_token"),
+  })
+
+  navDebug("oauth callback diagnostics", {
+    pathname: window.location.pathname,
+    hasCode: hasParam("code"),
+    hasState: hasParam("state"),
+    error: redactSensitive(getFirst("error")),
+    error_description: redactSensitive(getFirst("error_description")),
+    error_code: redactSensitive(getFirst("error_code")),
+    error_reason: redactSensitive(getFirst("error_reason")),
+    error_status: redactSensitive(getFirst("error_status")),
   })
 
   navDebug("auth storage", {
