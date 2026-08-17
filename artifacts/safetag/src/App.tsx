@@ -25,28 +25,12 @@ import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { LanguageProvider } from '@/lib/language';
 
 const queryClient = new QueryClient();
-const NAV_DEBUG = import.meta.env.VITE_NAV_DEBUG !== "false";
-const navDebug = (label: string, payload?: Record<string, unknown>) => {
-  if (NAV_DEBUG) console.info(`[NAV_DEBUG] ${label}`, payload ? JSON.stringify(payload) : "");
-};
 
 function FullScreenLoader() { return <div className="min-h-screen w-full flex items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /> </div>; }
 function DashboardRoute({ component: Component }: { component: React.ComponentType }) {
   const { user, session, loading, refreshSession } = useAuth();
   const [checkingSession, setCheckingSession] = useState(false);
   const [sessionCheckComplete, setSessionCheckComplete] = useState(false);
-
-  navDebug("dashboard guard", {
-    loading,
-    hasUser: Boolean(user),
-    hasSession: Boolean(session),
-    pathname: window.location.pathname,
-    hasCode: new URLSearchParams(window.location.search).has("code"),
-    hasState: new URLSearchParams(window.location.search).has("state"),
-    hasError: new URLSearchParams(window.location.search).has("error") || new URLSearchParams(window.location.search).has("error_description"),
-    hasHash: Boolean(window.location.hash),
-    hashHasAccessToken: /(?:^|[&#])access_token=/.test(window.location.hash),
-  });
 
   useEffect(() => {
     let mounted = true;
