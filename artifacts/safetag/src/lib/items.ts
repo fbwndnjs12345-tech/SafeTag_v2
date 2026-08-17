@@ -22,16 +22,7 @@ interface ItemRow {
   updated_at: string
 }
 
-interface ScanRow {
-  id: string
-  item_id: string
-  location: string | null
-  latitude: number | null
-  longitude: number | null
-  accuracy: number | null
-  note: string | null
-  created_at: string
-}
+interface ScanRow { id: string; item_id: string; location: string | null; latitude: number | null; longitude: number | null; accuracy: number | null; note: string | null; created_at: string }
 interface NotificationRow { id: string; item_id: string | null; type: string; title: string; body: string | null; read: boolean; created_at: string }
 
 function rowToItem(row: ItemRow): Item {
@@ -52,7 +43,11 @@ export async function fetchItems(): Promise<Item[]> {
   return (data as ItemRow[]).map(rowToItem)
 }
 
-export async function fetchItem(id: string): Promise<Item> { const { data, error } = await supabase.from("items").select("*").eq("id", id).single(); if (error) throw new Error(error.message); return rowToItem(data as ItemRow) }
+export async function fetchItem(id: string): Promise<Item> {
+  const { data, error } = await supabase.from("items").select("*").eq("id", id).single()
+  if (error) throw new Error(error.message)
+  return rowToItem(data as ItemRow)
+}
 
 export interface CreateItemInput { userId: string; name: string; description?: string; category: ItemCategory; color?: string; photo?: File | null; qrDesign: QrDesign; onProgress?: (stage: "compressing" | "uploading" | "saving", percent: number) => void }
 
@@ -60,32 +55,43 @@ export async function createItem(input: CreateItemInput): Promise<Item> {
   const { userId, name, description, category, color, photo, qrDesign, onProgress } = input
   let imageUrl: string | undefined
   if (photo) {
-    const validationError = validateImageFile(photo); if (validationError) throw new Error(validationError)
-    onProgress?.("compressing", 10); const optimized = await compressImage(photo); onProgress?.("uploading", 40)
+    const validationError = validateImageFile(photo)
+    if (validationError) throw new Error(validationError)
+    onProgress?.("compressing", 10)
+    const optimized = await compressImage(photo)
+    onProgress?.("uploading", 40)
     const ext = optimized.type === "image/png" ? "png" : optimized.type === "image/webp" ? "webp" : "jpg"
     const path = `${userId}/${crypto.randomUUID()}.${ext}`
     const { error: uploadError } = await supabase.storage.from(ITEM_IMAGES_BUCKET).upload(path, optimized, { contentType: optimized.type, upsert: false })
     if (uploadError) throw new Error(`이미지 업로드에 실패했습니다: ${uploadError.message}`)
-    onProgress?.("uploading", 80); imageUrl = supabase.storage.from(ITEM_IMAGES_BUCKET).getPublicUrl(path).data.publicUrl
+    onProgress?.("uploading", 80)
+    imageUrl = supabase.storage.from(ITEM_IMAGES_BUCKET).getPublicUrl(path).data.publicUrl
   }
   onProgress?.("saving", 90)
-  const { data: userData, error: userError } = await supabase.auth.getUser(); if (userError || !userData?.user) throw new Error(userError?.message ?? "로그인이 필요합니다.")
+  const { data: userData, error: userError } = await supabase.auth.getUser()
+  if (userError || !userData?.user) throw new Error(userError?.message ?? "로그인이 필요합니다.")
   const authUserId = userData.user.id
-  const { error: profileError } = await supabase.rpc("ensure_current_user_profile"); if (profileError) throw new Error(profileError.message)
+  const { error: profileError } = await supabase.rpc("ensure_current_user_profile")
+  if (profileError) throw new Error(profileError.message)
   const insertPayload = { user_id: authUserId, name, description: description || null, category, color: color || null, image_url: imageUrl ?? null, qr_design: qrDesign }
-  const { data, error } = await supabase.from("items").insert(insertPayload).select("*").single(); if (error) throw new Error(error.message)
-  onProgress?.("saving", 100); return rowToItem(data as ItemRow)
+  const { data, error } = await supabase.from("items").insert(insertPayload).select("*").single()
+  if (error) throw new Error(error.message)
+  onProgress?.("saving", 100)
+  return rowToItem(data as ItemRow)
 }
 
 export interface UpdateItemInput { id: string; name: string; description?: string; category: ItemCategory; brand?: string; color?: string; status: ItemStatus; photo?: File | null }
 
 export async function updateItem(input: UpdateItemInput): Promise<Item> {
   const { id, name, description, category, brand, color, status, photo } = input
-  const { data: authData, error: authError } = await supabase.auth.getUser(); if (authError || !authData.user) throw new Error(authError?.message ?? "로그인이 필요합니다.")
+  const { data: authData, error: authError } = await supabase.auth.getUser()
+  if (authError || !authData.user) throw new Error(authError?.message ?? "로그인이 필요합니다.")
   let imageUrl: string | undefined
   if (photo) {
-    const validationError = validateImageFile(photo); if (validationError) throw new Error(validationError)
-    const optimized = await compressImage(photo); const ext = optimized.type === "image/png" ? "png" : optimized.type === "image/webp" ? "webp" : "jpg"
+    const validationError = validateImageFile(photo)
+    if (validationError) throw new Error(validationError)
+    const optimized = await compressImage(photo)
+    const ext = optimized.type === "image/png" ? "png" : optimized.type === "image/webp" ? "webp" : "jpg"
     const path = `${authData.user.id}/${crypto.randomUUID()}.${ext}`
     const { error: uploadError } = await supabase.storage.from(ITEM_IMAGES_BUCKET).upload(path, optimized, { contentType: optimized.type, upsert: false })
     if (uploadError) throw new Error(`이미지 업로드에 실패했습니다: ${uploadError.message}`)
@@ -93,7 +99,8 @@ export async function updateItem(input: UpdateItemInput): Promise<Item> {
   }
   const payload: Record<string, unknown> = { name, description: description || null, category, brand: brand || null, color: color || null, status, updated_at: new Date().toISOString() }
   if (imageUrl) payload.image_url = imageUrl
-  const { data, error } = await supabase.from("items").update(payload).eq("id", id).select("*").single(); if (error) throw new Error(error.message)
+  const { data, error } = await supabase.from("items").update(payload).eq("id", id).select("*").single()
+  if (error) throw new Error(error.message)
   return rowToItem(data as ItemRow)
 }
 
@@ -105,27 +112,31 @@ export async function updateItemStatus(id: string, status: ItemStatus): Promise<
 export async function regenerateQrToken(id: string): Promise<Item> { const { data, error } = await supabase.from("items").update({ qr_token: crypto.randomUUID(), qr_active: true, updated_at: new Date().toISOString() }).eq("id", id).select("*").single(); if (error) throw new Error(error.message); return rowToItem(data as ItemRow) }
 export async function setQrActive(id: string, active: boolean): Promise<Item> { const { data, error } = await supabase.from("items").update({ qr_active: active, updated_at: new Date().toISOString() }).eq("id", id).select("*").single(); if (error) throw new Error(error.message); return rowToItem(data as ItemRow) }
 
-export interface DashboardActivityItem {
-  id: string
-  type: "scan" | "notification"
-  itemId: string | null
-  itemName: string
-  message: string
-  createdAt: string
-  latitude: number | null
-  longitude: number | null
-  accuracy: number | null
-}
+export interface DashboardActivityItem { id: string; type: "scan" | "notification"; itemId: string | null; itemName: string; message: string; createdAt: string; latitude: number | null; longitude: number | null; accuracy: number | null }
 function scanRowToActivity(row: ScanRow, itemName: string): DashboardActivityItem { return { id: `scan:${row.id}`, type: "scan", itemId: row.item_id, itemName, message: row.note?.trim() || "QR 코드가 스캔되었습니다.", createdAt: row.created_at, latitude: row.latitude, longitude: row.longitude, accuracy: row.accuracy } }
-function notificationRowToActivity(row: NotificationRow, itemName: string): DashboardActivityItem { const message = row.type === "message" ? "새 메시지가 도착했습니다" : row.body?.trim() || row.title; return { id: `notification:${row.id}`, type: "notification", itemId: row.item_id, itemName, message, createdAt: row.created_at, latitude: null, longitude: null, accuracy: null } }
+function notificationRowToActivity(row: NotificationRow, itemName: string): DashboardActivityItem {
+  const message = row.type === "message" ? "새 메시지가 도착했습니다" : row.body?.trim() || row.title
+  return { id: `notification:${row.id}`, type: "notification", itemId: row.item_id, itemName, message, createdAt: row.created_at, latitude: null, longitude: null, accuracy: null }
+}
 
 export async function fetchDashboardActivity(limit?: number): Promise<DashboardActivityItem[]> {
   let scansQuery = supabase.from("scans").select("id, item_id, location, latitude, longitude, accuracy, note, created_at").order("created_at", { ascending: false })
   let notificationsQuery = supabase.from("notifications").select("id, item_id, type, title, body, read, created_at").order("created_at", { ascending: false })
-  if (limit !== undefined) { scansQuery = scansQuery.limit(limit); notificationsQuery = notificationsQuery.limit(limit) }
-  const [scansResult, notificationsResult, itemsResult] = await Promise.all([scansQuery, notificationsQuery, supabase.from("items").select("id, name")])
-  const scans = scansResult.data ?? [], notifications = notificationsResult.data ?? [], items = itemsResult.data ?? []
-  if (scansResult.error) throw new Error(scansResult.error.message); if (notificationsResult.error) throw new Error(notificationsResult.error.message); if (itemsResult.error) throw new Error(itemsResult.error.message)
+  if (limit !== undefined) {
+    scansQuery = scansQuery.limit(limit)
+    notificationsQuery = notificationsQuery.limit(limit)
+  }
+  const [scansResult, notificationsResult, itemsResult] = await Promise.all([
+    scansQuery,
+    notificationsQuery,
+    supabase.from("items").select("id, name"),
+  ])
+  const scans = scansResult.data ?? []
+  const notifications = notificationsResult.data ?? []
+  const items = itemsResult.data ?? []
+  if (scansResult.error) throw new Error(scansResult.error.message)
+  if (notificationsResult.error) throw new Error(notificationsResult.error.message)
+  if (itemsResult.error) throw new Error(itemsResult.error.message)
   const itemNameById = new Map(items.map((item) => [item.id, item.name] as const))
   const activity = [
     ...(scans as ScanRow[]).map((row) => scanRowToActivity(row, itemNameById.get(row.item_id) ?? "등록된 물건")),
