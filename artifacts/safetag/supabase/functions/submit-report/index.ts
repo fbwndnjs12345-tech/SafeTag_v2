@@ -142,19 +142,27 @@ Deno.serve(async (req: Request) => {
   if (authorization) {
     const match = authorization.match(/^Bearer\s+(.+)$/i)
     if (!match) return json({ error: "invalid_authorization" }, 401, cors)
+
+    const token = match[1]
     try {
       const supabaseUrl = Deno.env.get("SUPABASE_URL")
       const publishableKeysRaw = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")
       const anonKey = Deno.env.get("SUPABASE_ANON_KEY")
       const publishableKeys = publishableKeysRaw ? JSON.parse(publishableKeysRaw) as Record<string, string> : {}
-      const supabaseKey = anonKey ?? publishableKeys.default
+      const projectApiKeys = new Set<string>([
+        ...(anonKey ? [anonKey] : []),
+        ...Object.values(publishableKeys),
+      ])
 
-      if (supabaseUrl && supabaseKey) {
+      // supabase.functions.invoke() can send the project's public API key as
+      // Authorization when there is no user session. That is not a user JWT
+      // and must not be passed to auth.getUser(). Public reports stay public.
+      if (!projectApiKeys.has(token) && supabaseUrl && projectApiKeys.size > 0) {
         const { createClient } = await import("npm:@supabase/supabase-js@2")
-        const supabase = createClient(supabaseUrl, supabaseKey, {
+        const supabase = createClient(supabaseUrl, projectApiKeys.values().next().value as string, {
           auth: { persistSession: false, autoRefreshToken: false },
         })
-        const { data, error } = await supabase.auth.getUser(match[1])
+        const { data, error } = await supabase.auth.getUser(token)
         if (error || !data.user) return json({ error: "invalid_authorization" }, 401, cors)
         if (data.user.email && data.user.email.toLowerCase() !== email) {
           return json({ error: "email_mismatch" }, 400, cors)
