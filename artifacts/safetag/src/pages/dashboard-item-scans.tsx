@@ -34,7 +34,7 @@ function loadGoogleMaps() {
       return
     }
     const script = document.createElement("script")
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&loading=async&v=weekly&libraries=geocoding`
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&loading=async&v=weekly&libraries=geocoding,marker`
     script.async = true
     script.dataset.safetagGoogleMaps = "true"
     script.onload = () => resolve(window.google.maps)
@@ -58,6 +58,7 @@ export default function DashboardItemScansPage() {
   const [saving, setSaving] = useState(false)
   const [mapError, setMapError] = useState<string | null>(null)
   const [selectedAddress, setSelectedAddress] = useState<string | null>(null)
+  const [addresses, setAddresses] = useState<Record<string, string>>({})
   const mapRef = useRef<HTMLDivElement | null>(null)
   const mapInstance = useRef<any>(null)
   const markersRef = useRef<any[]>([])
@@ -122,6 +123,19 @@ export default function DashboardItemScansPage() {
   }, [item, itemError, itemLoading, locatedScans])
 
   useEffect(() => {
+    let cancelled = false
+    const hydrateAddresses = async () => {
+      const missing = locatedScans.filter((scan) => !scan.location && !addresses[scan.id])
+      for (const scan of missing) {
+        const address = await reverseGeocode({ lat: scan.latitude, lng: scan.longitude })
+        if (!cancelled && address) setAddresses((current) => ({ ...current, [scan.id]: address }))
+      }
+    }
+    if (locatedScans.length) void hydrateAddresses()
+    return () => { cancelled = true }
+  }, [locatedScans, reverseGeocode, addresses])
+
+  useEffect(() => {
     const map = mapInstance.current
     if (!map || !window.google?.maps) return
     markersRef.current.forEach((marker) => marker.setMap(null))
@@ -133,10 +147,10 @@ export default function DashboardItemScansPage() {
         label: { text: String(sequenceById.get(scan.id) ?? ""), color: "#ffffff", fontWeight: "700" },
         title: `QR 스캔 ${sequenceById.get(scan.id) ?? ""}`,
       })
-      marker.addListener("click", () => { setSelectedId(scan.id); setSelectedAddress(scan.location) })
+      marker.addListener("click", () => { setSelectedId(scan.id); setSelectedAddress(scan.location ?? addresses[scan.id] ?? null) })
       markersRef.current.push(marker)
     })
-  }, [locatedScans, sequenceById])
+  }, [locatedScans, sequenceById, addresses])
 
   useEffect(() => {
     const map = mapInstance.current
@@ -177,8 +191,12 @@ export default function DashboardItemScansPage() {
 
   const handleSelect = async (scan: ScanRecord) => {
     setSelectedId(scan.id)
-    setSelectedAddress(scan.location)
-    if (!scan.location && scan.latitude != null && scan.longitude != null) setSelectedAddress(await reverseGeocode({ lat: scan.latitude, lng: scan.longitude }))
+    setSelectedAddress(scan.location ?? addresses[scan.id] ?? null)
+    if (!scan.location && !addresses[scan.id] && scan.latitude != null && scan.longitude != null) {
+      const address = await reverseGeocode({ lat: scan.latitude, lng: scan.longitude })
+      if (address) setAddresses((current) => ({ ...current, [scan.id]: address }))
+      setSelectedAddress(address)
+    }
   }
 
   const handleEdit = (scan: ScanRecord) => {
@@ -194,6 +212,7 @@ export default function DashboardItemScansPage() {
       const address = await reverseGeocode(pendingPosition)
       await updateOwnedScanLocation(editingScan.id, pendingPosition.lat, pendingPosition.lng, editingScan.accuracy, address)
       setScans((current) => current.map((scan) => scan.id === editingScan.id ? { ...scan, latitude: pendingPosition.lat, longitude: pendingPosition.lng, location: address, updated_at: new Date().toISOString() } : scan))
+      if (address) setAddresses((current) => ({ ...current, [editingScan.id]: address }))
       setSelectedAddress(address)
       setEditId(null)
       setPendingPosition(null)
@@ -230,7 +249,7 @@ export default function DashboardItemScansPage() {
       <Card className="overflow-hidden border-primary/10">
         <CardHeader className="pb-3"><div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><CardTitle className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary" />QR 스캔 위치</CardTitle><CardDescription className="mt-1">위치정보가 제공된 스캔 {locatedScans.length}회 · 전체 스캔 {scans.length}회</CardDescription></div>{scans.length > 1 && <div className="flex rounded-xl bg-muted p-1 self-start"><button type="button" onClick={() => setSort("latest")} className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${sort === "latest" ? "bg-background shadow-sm" : "text-muted-foreground"}`}>최신순</button><button type="button" onClick={() => setSort("oldest")} className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${sort === "oldest" ? "bg-background shadow-sm" : "text-muted-foreground"}`}>오래된순</button></div>}</div></CardHeader>
         <CardContent className="p-0">
-          {locatedScans.length > 0 ? <div className="relative h-[420px] md:h-[520px] w-full"><div ref={mapRef} className="h-full w-full" />{selectedScan && selectedScan.latitude != null && selectedScan.longitude != null && <div className="absolute bottom-4 left-4 right-4 md:left-auto md:w-80 rounded-2xl border border-border bg-card/95 p-4 shadow-soft-lg backdrop-blur-sm"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-bold">QR 스캔 #{sequenceById.get(selectedScan.id)}</p><p className="mt-1 text-xs text-muted-foreground flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{formatDateTime(selectedScan.created_at)}</p></div><Badge variant="secondary">위치 있음</Badge></div><p className="mt-3 text-sm break-words">{selectedAddress ?? selectedScan.location ?? "주소를 확인하는 중..."}</p><p className="mt-1 text-xs text-muted-foreground">{formatAccuracy(selectedScan.accuracy)}</p><div className="mt-3 flex gap-2"><Button variant="outline" size="sm" className="flex-1 gap-1.5" onClick={() => handleEdit(selectedScan)}><Pencil className="h-3.5 w-3.5" />위치 편집</Button><Button variant="outline" size="sm" className="gap-1.5 text-destructive border-destructive/30 hover:bg-destructive/5 hover:text-destructive" onClick={() => setDeleteId(selectedScan.id)}><Trash2 className="h-3.5 w-3.5" />삭제</Button></div></div>}</div> : <div className="px-6 py-16 text-center"><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-muted"><MapPin className="h-6 w-6 text-muted-foreground" /></div><p className="mt-4 font-semibold">{scans.length ? "스캔 기록은 있지만 위치정보가 제공된 기록은 없습니다." : "아직 기록된 스캔 위치가 없습니다."}</p><p className="mt-1 text-sm text-muted-foreground">QR 코드가 스캔되고 위치정보 제공이 허용되면 스캔 위치가 이곳에 표시됩니다.</p></div>}
+          {locatedScans.length > 0 ? <div className="relative h-[420px] md:h-[520px] w-full"><div ref={mapRef} className="h-full w-full" />{selectedScan && selectedScan.latitude != null && selectedScan.longitude != null && <div className="absolute bottom-4 left-4 right-4 md:left-auto md:w-80 rounded-2xl border border-border bg-card/95 p-4 shadow-soft-lg backdrop-blur-sm"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-bold">QR 스캔 #{sequenceById.get(selectedScan.id)}</p><p className="mt-1 text-xs text-muted-foreground flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{formatDateTime(selectedScan.created_at)}</p></div><Badge variant="secondary">위치 있음</Badge></div><p className="mt-3 text-sm break-words">{selectedAddress ?? selectedScan.location ?? addresses[selectedScan.id] ?? "주소를 확인하는 중..."}</p><p className="mt-1 text-xs text-muted-foreground">{formatAccuracy(selectedScan.accuracy)}</p><div className="mt-3 flex gap-2"><Button variant="outline" size="sm" className="flex-1 gap-1.5" onClick={() => handleEdit(selectedScan)}><Pencil className="h-3.5 w-3.5" />위치 편집</Button><Button variant="outline" size="sm" className="gap-1.5 text-destructive border-destructive/30 hover:bg-destructive/5 hover:text-destructive" onClick={() => setDeleteId(selectedScan.id)}><Trash2 className="h-3.5 w-3.5" />삭제</Button></div></div>}</div> : <div className="px-6 py-16 text-center"><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-muted"><MapPin className="h-6 w-6 text-muted-foreground" /></div><p className="mt-4 font-semibold">{scans.length ? "스캔 기록은 있지만 위치정보가 제공된 기록은 없습니다." : "아직 기록된 스캔 위치가 없습니다."}</p><p className="mt-1 text-sm text-muted-foreground">QR 코드가 스캔되고 위치정보 제공이 허용되면 스캔 위치가 이곳에 표시됩니다.</p></div>}
         </CardContent>
       </Card>
 
@@ -239,7 +258,7 @@ export default function DashboardItemScansPage() {
         <CardContent className="space-y-2">
           {visibleScans.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">아직 스캔 기록이 없습니다.</p> : visibleScans.map((scan) => {
             const hasLocation = scan.latitude != null && scan.longitude != null
-            return <button key={scan.id} type="button" onClick={() => void handleSelect(scan)} className={`w-full rounded-2xl border p-4 text-left transition-colors hover:bg-muted/50 ${selectedId === scan.id ? "border-primary/40 bg-primary/5" : "border-border"}`}><div className="flex items-start gap-3"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary text-xs font-bold text-white">{String(sequenceById.get(scan.id) ?? 0).padStart(2, "0")}</div><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold">{formatDateTime(scan.created_at)}</p><Badge variant={hasLocation ? "secondary" : "outline"}>{hasLocation ? "위치 있음" : "위치 정보 없음"}</Badge></div><p className="mt-1 text-xs text-muted-foreground break-words">{hasLocation ? (scan.location ?? "위치 정보를 확인할 수 있습니다.") : "위치 정보 없음"}</p></div></div></button>
+            return <button key={scan.id} type="button" onClick={() => void handleSelect(scan)} className={`w-full rounded-2xl border p-4 text-left transition-colors hover:bg-muted/50 ${selectedId === scan.id ? "border-primary/40 bg-primary/5" : "border-border"}`}><div className="flex items-start gap-3"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary text-xs font-bold text-white">{String(sequenceById.get(scan.id) ?? 0).padStart(2, "0")}</div><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold">{formatDateTime(scan.created_at)}</p><Badge variant={hasLocation ? "secondary" : "outline"}>{hasLocation ? "위치 있음" : "위치 정보 없음"}</Badge></div><p className="mt-1 text-xs text-muted-foreground break-words">{hasLocation ? (scan.location ?? addresses[scan.id] ?? "위치 정보를 확인하는 중...") : "위치 정보 없음"}</p></div></div></button>
           })}
         </CardContent>
       </Card>
