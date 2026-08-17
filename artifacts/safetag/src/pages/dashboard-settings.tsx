@@ -33,12 +33,24 @@ interface SettingRow {
   badge?: string
 }
 
+const providerLabels: Record<string, { name: string; mark: string }> = {
+  google: { name: "Google", mark: "G" },
+  kakao: { name: "Kakao", mark: "K" },
+  naver: { name: "Naver", mark: "N" },
+  "custom:naver": { name: "Naver", mark: "N" },
+}
+
 export default function SettingsPage() {
   const { toast } = useToast()
   const { user, signOut } = useAuth()
   const { language, setLanguage } = useLanguage()
   const authName = (user?.user_metadata?.full_name as string | undefined) ?? user?.email ?? "사용자"
   const authAvatarUrl = user?.user_metadata?.avatar_url as string | undefined
+  const linkedProviders = Array.from(new Set(
+    (user?.identities ?? [])
+      .map((identity) => identity.provider)
+      .filter((provider): provider is string => provider in providerLabels)
+  ))
   const [name, setName] = useState(authName)
   const [email] = useState(user?.email ?? "")
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
@@ -106,7 +118,7 @@ export default function SettingsPage() {
       <Card>
         <CardHeader><CardTitle className="text-base">프로필</CardTitle><CardDescription>이름과 아바타를 변경할 수 있습니다.</CardDescription></CardHeader>
         <CardContent className="space-y-5">
-          <div className="flex items-center gap-4"><div className="relative shrink-0"><Avatar className="h-20 w-20 text-2xl"><AvatarImage src={avatarPreview ?? authAvatarUrl} /><AvatarFallback>{name.slice(0, 2)}</AvatarFallback></Avatar><input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => handleAvatarSelect(event.target.files?.[0])} /><button type="button" aria-label="아바타 변경" className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white shadow-soft hover:bg-primary/90 transition-colors" onClick={() => avatarInputRef.current?.click()}><Camera className="h-3.5 w-3.5" /></button></div><div className="min-w-0"><p className="truncate font-semibold text-lg">{name}</p><p className="truncate text-sm text-muted-foreground">{email}</p><Badge variant="secondary" className="mt-1.5 text-xs">Google 연동</Badge></div></div>
+          <div className="flex items-center gap-4"><div className="relative shrink-0"><Avatar className="h-20 w-20 text-2xl"><AvatarImage src={avatarPreview ?? authAvatarUrl} /><AvatarFallback>{name.slice(0, 2)}</AvatarFallback></Avatar><input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => handleAvatarSelect(event.target.files?.[0])} /><button type="button" aria-label="아바타 변경" className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white shadow-soft hover:bg-primary/90 transition-colors" onClick={() => avatarInputRef.current?.click()}><Camera className="h-3.5 w-3.5" /></button></div><div className="min-w-0"><p className="truncate font-semibold text-lg">{name}</p><p className="truncate text-sm text-muted-foreground">{email}</p><div className="mt-1.5 flex flex-wrap gap-1.5">{linkedProviders.map((provider) => { const info = providerLabels[provider]; return <Badge key={provider} variant="secondary" className="gap-1.5 text-xs"><span className="flex h-4 w-4 items-center justify-center rounded-full bg-background text-[10px] font-bold">{info.mark}</span>{info.name} 연동됨</Badge> })}</div></div></div>
           <Separator />
           <div className="space-y-2"><Label htmlFor="name" className="flex items-center gap-2 text-sm whitespace-nowrap"><User className="h-3.5 w-3.5 shrink-0" />이름</Label><Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="이름을 입력하세요" /></div>
           <div className="space-y-2"><Label htmlFor="email" className="flex items-center gap-2 text-sm whitespace-nowrap"><Mail className="h-3.5 w-3.5 shrink-0" />이메일</Label><Input id="email" value={email} disabled className="opacity-60" /><p className="text-xs text-muted-foreground">Google 계정 이메일은 변경할 수 없습니다.</p></div>
