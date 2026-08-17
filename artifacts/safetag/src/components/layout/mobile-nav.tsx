@@ -19,7 +19,7 @@ export function MobileNav() {
   }
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-card border-t border-border safe-area-inset-bottom">
+    <nav className="safe-area-inset-bottom fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card md:hidden">
       <div className="flex items-center justify-around px-1 py-2">
         {navItems.map((item) => {
           const active = isActive(item.href, item.exact)
@@ -29,7 +29,7 @@ export function MobileNav() {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex min-w-0 flex-1 flex-col items-center gap-1 px-1 py-2 rounded-2xl transition-all",
+                "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2 transition-all",
                 active
                   ? "text-primary"
                   : "text-muted-foreground hover:text-foreground"
@@ -41,7 +41,7 @@ export function MobileNav() {
               )}>
                 <Icon className={cn("h-5 w-5", active && "text-primary")} />
               </div>
-              <span className={cn("text-[10px] font-medium whitespace-nowrap", active && "text-primary")}>{item.label}</span>
+              <span className={cn("whitespace-nowrap text-[10px] font-medium", active && "text-primary")}>{item.label}</span>
             </Link>
           )
         })}
