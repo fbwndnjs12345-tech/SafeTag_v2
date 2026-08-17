@@ -1,6 +1,6 @@
 import { supabase } from "@/lib/supabase"
 import { compressImage, validateImageFile } from "@/lib/image"
-import type { Item, PublicItem } from "@/types"
+import type { Item, PublicItem, QrDesign } from "@/types"
 import type { ItemCategory, ItemStatus } from "@/constants"
 
 const ITEM_IMAGES_BUCKET = "item-images"
@@ -17,6 +17,7 @@ interface ItemRow {
   image_url: string | null
   qr_token: string
   qr_active: boolean
+  qr_design: QrDesign
   created_at: string
   updated_at: string
 }
@@ -25,7 +26,7 @@ interface ScanRow { id: string; item_id: string; location: string | null; note: 
 interface NotificationRow { id: string; item_id: string | null; type: string; title: string; body: string | null; read: boolean; created_at: string }
 
 function rowToItem(row: ItemRow): Item {
-  return { id: row.id, name: row.name, description: row.description ?? "", category: (row.category ?? "other") as ItemCategory, brand: row.brand ?? undefined, color: row.color ?? undefined, status: row.status as ItemStatus, imageUrl: row.image_url ?? undefined, qrToken: row.qr_token, qrActive: row.qr_active, createdAt: row.created_at, updatedAt: row.updated_at, userId: row.user_id }
+  return { id: row.id, name: row.name, description: row.description ?? "", category: (row.category ?? "other") as ItemCategory, brand: row.brand ?? undefined, color: row.color ?? undefined, status: row.status as ItemStatus, imageUrl: row.image_url ?? undefined, qrToken: row.qr_token, qrActive: row.qr_active, qrDesign: row.qr_design, createdAt: row.created_at, updatedAt: row.updated_at, userId: row.user_id }
 }
 
 export async function fetchItems(): Promise<Item[]> {
@@ -48,10 +49,10 @@ export async function fetchItem(id: string): Promise<Item> {
   return rowToItem(data as ItemRow)
 }
 
-export interface CreateItemInput { userId: string; name: string; description?: string; category: ItemCategory; color?: string; photo?: File | null; onProgress?: (stage: "compressing" | "uploading" | "saving", percent: number) => void }
+export interface CreateItemInput { userId: string; name: string; description?: string; category: ItemCategory; color?: string; photo?: File | null; qrDesign: QrDesign; onProgress?: (stage: "compressing" | "uploading" | "saving", percent: number) => void }
 
 export async function createItem(input: CreateItemInput): Promise<Item> {
-  const { userId, name, description, category, color, photo, onProgress } = input
+  const { userId, name, description, category, color, photo, qrDesign, onProgress } = input
   let imageUrl: string | undefined
   if (photo) {
     const validationError = validateImageFile(photo)
@@ -72,7 +73,7 @@ export async function createItem(input: CreateItemInput): Promise<Item> {
   const authUserId = userData.user.id
   const { error: profileError } = await supabase.rpc("ensure_current_user_profile")
   if (profileError) throw new Error(profileError.message)
-  const insertPayload = { user_id: authUserId, name, description: description || null, category, color: color || null, image_url: imageUrl ?? null }
+  const insertPayload = { user_id: authUserId, name, description: description || null, category, color: color || null, image_url: imageUrl ?? null, qr_design: qrDesign }
   const { data, error } = await supabase.from("items").insert(insertPayload).select("*").single()
   if (error) throw new Error(error.message)
   onProgress?.("saving", 100)
