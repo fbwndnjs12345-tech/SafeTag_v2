@@ -72,11 +72,9 @@ export default function DashboardItemScansPage() {
   const markersRef = useRef<any[]>([])
   const mapDragStartListenerRef = useRef<any>(null)
   const mapDragListenerRef = useRef<any>(null)
-  const mapPointerDownListenerRef = useRef<any>(null)
-  const mapPointerMoveListenerRef = useRef<any>(null)
-  const mapPointerUpListenerRef = useRef<any>(null)
   const mapPointerStartRef = useRef<{ x: number; y: number } | null>(null)
   const mapWasDraggedRef = useRef(false)
+  const mapDomCleanupRef = useRef<(() => void) | null>(null)
   const mapBoundsRef = useRef<any>(null)
   const geocoderRef = useRef<any>(null)
 
@@ -112,6 +110,8 @@ export default function DashboardItemScansPage() {
     let cancelled = false
     setMapReady(false)
     mapInstance.current = null
+    mapDomCleanupRef.current?.()
+    mapDomCleanupRef.current = null
     void loadKakaoMaps().then((maps) => {
       if (cancelled || !mapRef.current) return
       const center = locatedScans[locatedScans.length - 1]
@@ -168,9 +168,8 @@ export default function DashboardItemScansPage() {
         mapBoundsRef.current = null
       }
 
-      // Use native pointer events on the map container so mouse and touch gestures
-      // share the same click-vs-drag decision. Capture phase also observes pointer
-      // activity originating from a Kakao CustomOverlay DOM node.
+      // Native pointer events cover both mouse and touch and use the same
+      // movement threshold before a CustomOverlay click can select a scan.
       const mapElement = mapRef.current
       const handlePointerDown = (event: PointerEvent) => {
         mapPointerStartRef.current = { x: event.clientX, y: event.clientY }
@@ -194,8 +193,7 @@ export default function DashboardItemScansPage() {
       mapElement.addEventListener("pointermove", handlePointerMove, true)
       mapElement.addEventListener("pointerup", handlePointerUp, true)
       mapElement.addEventListener("pointercancel", handlePointerCancel, true)
-
-      return () => {
+      mapDomCleanupRef.current = () => {
         mapElement.removeEventListener("pointerdown", handlePointerDown, true)
         mapElement.removeEventListener("pointermove", handlePointerMove, true)
         mapElement.removeEventListener("pointerup", handlePointerUp, true)
@@ -204,12 +202,14 @@ export default function DashboardItemScansPage() {
     }).catch((error) => { if (!cancelled) setMapError(error instanceof Error ? error.message : "Kakao Map을 불러오지 못했습니다.") })
     return () => {
       cancelled = true
+      mapDomCleanupRef.current?.()
+      mapDomCleanupRef.current = null
       setMapReady(false)
       markersRef.current.forEach((marker) => marker.setMap(null))
       markersRef.current = []
       mapInstance.current = null
       if (window.kakao?.maps) {
-        for (const ref of [mapDragStartListenerRef, mapDragListenerRef, mapPointerDownListenerRef, mapPointerMoveListenerRef, mapPointerUpListenerRef]) {
+        for (const ref of [mapDragStartListenerRef, mapDragListenerRef]) {
           if (ref.current) {
             window.kakao.maps.event.removeListener(ref.current)
             ref.current = null
