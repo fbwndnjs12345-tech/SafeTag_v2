@@ -94,20 +94,9 @@ function App() {
       if (text?.includes('개인정보처리방침')) { event.preventDefault(); window.history.pushState({}, '', '/privacy'); window.dispatchEvent(new PopStateEvent('popstate')); }
       else if (text?.includes('도움말및지원')) { event.preventDefault(); window.history.pushState({}, '', '/help'); window.dispatchEvent(new PopStateEvent('popstate')); }
     };
-    const handleScanLocationExit = (event: MouseEvent) => {
-      if (!window.location.pathname.match(/^\/dashboard\/items\/[^/]+\/scans$/)) return;
-      const target = event.target as HTMLElement | null;
-      const link = target?.closest('a[href$="/qr"]') as HTMLAnchorElement | null;
-      if (!link) return;
-      event.preventDefault();
-      window.history.pushState({}, '', '/dashboard/items');
-      window.dispatchEvent(new PopStateEvent('popstate'));
-    };
     document.addEventListener('click', handleLegalLinkClick);
-    document.addEventListener('click', handleScanLocationExit);
     return () => {
       document.removeEventListener('click', handleLegalLinkClick);
-      document.removeEventListener('click', handleScanLocationExit);
     };
   }, []);
   return <QueryClientProvider client={queryClient}><ThemeProvider attribute="class" defaultTheme="light" enableSystem><AuthProvider><LanguageProvider><TooltipProvider><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><Router /></WouterRouter><Toaster /></TooltipProvider></LanguageProvider></AuthProvider></ThemeProvider></QueryClientProvider>;
