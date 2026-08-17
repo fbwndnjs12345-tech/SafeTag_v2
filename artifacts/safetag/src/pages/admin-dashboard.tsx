@@ -1,0 +1,38 @@
+import { useEffect, useState } from "react"
+import { Activity, MessageSquare, Package, Users } from "lucide-react"
+import AdminLayout from "@/components/admin/admin-layout"
+import { getAdminCount, useAdminItems, useAdminMessages, useAdminScans, useAdminUsers } from "@/hooks/use-admin-data"
+
+const cards = [
+  { key: "users", label: "전체 사용자", icon: Users },
+  { key: "items", label: "전체 물품", icon: Package },
+  { key: "scans", label: "전체 스캔", icon: Activity },
+  { key: "messages", label: "전체 메시지", icon: MessageSquare },
+] as const
+
+export default function AdminDashboardPage() {
+  const [counts, setCounts] = useState<Record<string, number>>({}); const [error, setError] = useState<Error | null>(null)
+  const users = useAdminUsers(5), items = useAdminItems(5), scans = useAdminScans(5), messages = useAdminMessages(5)
+  useEffect(() => { Promise.all(cards.map(async ({ key }) => [key, await getAdminCount(key)])).then(values => setCounts(Object.fromEntries(values))).catch(setError) }, [])
+  const loading = users.loading || items.loading || scans.loading || messages.loading
+  const queryError = error || users.error || items.error || scans.error || messages.error
+  return <AdminLayout>
+    <div className="space-y-6">
+      <div><h1 className="text-2xl font-bold tracking-tight">Dashboard</h1><p className="mt-1 text-sm text-muted-foreground">SafeTag 서비스의 주요 데이터를 확인합니다.</p></div>
+      {queryError && <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">데이터를 불러오지 못했습니다. 다시 시도해주세요.</div>}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {cards.map(({ key, label, icon: Icon }) => <div key={key} className="rounded-2xl border border-border bg-card p-5 shadow-sm"><div className="flex items-center justify-between"><span className="text-sm text-muted-foreground">{label}</span><Icon className="h-5 w-5 text-muted-foreground" /></div><p className="mt-3 text-3xl font-bold">{loading ? "—" : counts[key] ?? 0}</p></div>)}
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <ActivityList title="최근 가입 사용자" loading={users.loading} empty={!users.data.length} items={users.data.map(x => ({ title: x.full_name || x.email, sub: x.email, date: x.created_at }))} />
+        <ActivityList title="최근 물품 등록" loading={items.loading} empty={!items.data.length} items={items.data.map(x => ({ title: x.name, sub: `상태: ${x.status}`, date: x.created_at }))} />
+        <ActivityList title="최근 스캔" loading={scans.loading} empty={!scans.data.length} items={scans.data.map(x => ({ title: x.location || "위치 정보 없음", sub: `물품 ID: ${x.item_id}`, date: x.created_at }))} />
+        <ActivityList title="최근 메시지" loading={messages.loading} empty={!messages.data.length} items={messages.data.map(x => ({ title: x.content, sub: `스캔 ID: ${x.scan_id}`, date: x.created_at }))} />
+      </div>
+    </div>
+  </AdminLayout>
+}
+
+function ActivityList({ title, loading, empty, items }: { title: string; loading: boolean; empty: boolean; items: { title: string; sub: string; date: string }[] }) {
+  return <section className="rounded-2xl border border-border bg-card shadow-sm"><div className="border-b border-border px-5 py-4"><h2 className="font-semibold">{title}</h2></div><div className="divide-y divide-border">{loading ? <p className="p-5 text-sm text-muted-foreground">불러오는 중...</p> : empty ? <p className="p-5 text-sm text-muted-foreground">최근 활동이 없습니다.</p> : items.map((item, i) => <div key={i} className="px-5 py-4"><p className="truncate text-sm font-medium">{item.title}</p><p className="mt-1 truncate text-xs text-muted-foreground">{item.sub} · {new Date(item.date).toLocaleString("ko-KR")}</p></div>)}</div></section>
+}
