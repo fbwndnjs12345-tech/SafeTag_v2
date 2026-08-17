@@ -17,6 +17,7 @@ import DashboardItemsPage from '@/pages/dashboard-items';
 import DashboardActivityPage from '@/pages/dashboard-activity';
 import DashboardRegisterPage from '@/pages/dashboard-register';
 import DashboardItemQrPage from '@/pages/dashboard-item-qr';
+import DashboardItemScansPage from '@/pages/dashboard-item-scans';
 import DashboardSettingsPage from '@/pages/dashboard-settings';
 import ScanPage from '@/pages/scan';
 import ScanContactPage from '@/pages/scan-contact';
@@ -77,6 +78,7 @@ function Router() { return <Switch>
   <Route path="/dashboard/items"><DashboardRoute component={DashboardItemsPage} /></Route>
   <Route path="/dashboard/register"><DashboardRoute component={DashboardRegisterPage} /></Route>
   <Route path="/dashboard/items/:id/qr"><DashboardRoute component={DashboardItemQrPage} /></Route>
+  <Route path="/dashboard/items/:id/scans"><DashboardRoute component={DashboardItemScansPage} /></Route>
   <Route path="/dashboard/settings"><DashboardRoute component={DashboardSettingsPage} /></Route>
   <Route component={NotFound} />
 </Switch>; }
