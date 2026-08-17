@@ -23,19 +23,15 @@ export async function fetchItemScans(itemId: string): Promise<ScanRecord[]> {
   return (data ?? []) as ScanRecord[]
 }
 
-export async function updateOwnedScanLocation(
+export async function updateOwnedScanDetails(
   scanId: string,
-  latitude: number,
-  longitude: number,
-  accuracy: number | null,
-  location: string | null,
+  note: string | null,
+  createdAt: string,
 ): Promise<void> {
-  const { error } = await supabase.rpc("update_owned_scan_location", {
+  const { error } = await supabase.rpc("update_owned_scan_details", {
     p_scan_id: scanId,
-    p_latitude: latitude,
-    p_longitude: longitude,
-    p_accuracy: accuracy,
-    p_location: location,
+    p_note: note,
+    p_created_at: createdAt,
   })
   if (error) throw new Error(error.message)
 }
