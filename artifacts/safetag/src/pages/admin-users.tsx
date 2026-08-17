@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react"
 import { Link, useLocation, useRoute } from "wouter"
 import AdminLayout from "@/components/admin/admin-layout"
-import { ADMIN_USERS_PAGE_SIZE, useAdminAuth } from "@/hooks/use-admin-auth"
-import { useAdminUserDetail, useAdminUsersPage } from "@/hooks/use-admin-data"
+import { useAdminAuth } from "@/hooks/use-admin-auth"
+import { ADMIN_USERS_PAGE_SIZE, useAdminUserDetail, useAdminUsersPage } from "@/hooks/use-admin-data"
 
 export default function AdminUsersPage() {
   const [, params] = useRoute("/admin/users/:id")
@@ -51,7 +51,7 @@ function AdminUserDetail({ id }: { id: string }) {
   const changeStatus = async () => {
     if (confirming === null) return
     setUpdating(true); setActionError("")
-    try { await setActive(confirming) ; setConfirming(null) } catch (err) { setActionError(err instanceof Error ? err.message : "계정 상태를 변경하지 못했습니다.") } finally { setUpdating(false) }
+    try { await setActive(confirming); setConfirming(null) } catch { setActionError("계정 상태를 변경하지 못했습니다.") } finally { setUpdating(false) }
   }
 
   return <AdminLayout><div className="space-y-6">
