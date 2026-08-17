@@ -7,10 +7,12 @@ interface AuthContextValue {
   session: Session | null
   user: SupabaseUser | null
   loading: boolean
+  onboardingCompleted: boolean | null
   refreshSession: () => Promise<Session | null>
   signInWithGoogle: () => Promise<void>
   signInWithKakao: () => Promise<void>
   signInWithNaver: () => Promise<void>
+  completeSignup: (termsVersion: string, privacyVersion: string) => Promise<void>
   signOut: () => Promise<void>
 }
 
@@ -19,23 +21,64 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
+  const [onboardingCompleted, setOnboardingCompleted] = useState<boolean | null>(null)
   const { toast } = useToast()
 
   useEffect(() => {
     let mounted = true
 
+    const loadOnboardingStatus = async (currentSession: Session | null) => {
+      if (!currentSession) {
+        if (mounted) {
+          setOnboardingCompleted(null)
+          setLoading(false)
+        }
+        return
+      }
+
+      const { error: ensureError } = await supabase.rpc("ensure_current_user_profile")
+      if (ensureError) {
+        console.error("Failed to ensure SafeTag profile", ensureError)
+        if (mounted) setOnboardingCompleted(null)
+        return
+      }
+
+      const { data, error } = await supabase
+        .from("users")
+        .select("onboarding_completed")
+        .eq("id", currentSession.user.id)
+        .maybeSingle()
+
+      if (!mounted) return
+
+      if (error) {
+        console.error("Failed to load SafeTag signup status", error)
+        setOnboardingCompleted(null)
+        setLoading(false)
+        return
+      }
+
+      setOnboardingCompleted(data?.onboarding_completed ?? false)
+      setLoading(false)
+    }
+
     void supabase.auth.getSession().then(({ data, error }) => {
       if (!mounted) return
+      if (error) {
+        console.error("Failed to load Supabase session", error)
+        setSession(null)
+        setOnboardingCompleted(null)
+        setLoading(false)
+        return
+      }
       setSession(data.session ?? null)
-      setLoading(false)
+      void loadOnboardingStatus(data.session ?? null)
     })
 
-    const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((_, newSession) => {
       if (!mounted) return
       setSession(newSession)
-      if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "SIGNED_OUT") {
-        setLoading(false)
-      }
+      void loadOnboardingStatus(newSession)
     })
 
     return () => {
@@ -51,6 +94,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return null
     }
     setSession(data.session ?? null)
+    if (data.session) {
+      const { data: profile, error: profileError } = await supabase
+        .from("users")
+        .select("onboarding_completed")
+        .eq("id", data.session.user.id)
+        .maybeSingle()
+      if (!profileError) setOnboardingCompleted(profile?.onboarding_completed ?? false)
+    } else {
+      setOnboardingCompleted(null)
+    }
     return data.session ?? null
   }
 
@@ -81,6 +134,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  const completeSignup = async (termsVersion: string, privacyVersion: string) => {
+    const { error } = await supabase.rpc("complete_signup", {
+      p_terms_version: termsVersion,
+      p_privacy_version: privacyVersion,
+    })
+    if (error) throw new Error(error.message)
+    setOnboardingCompleted(true)
+  }
+
   const signOut = async () => {
     const { error } = await supabase.auth.signOut()
     if (error) {
@@ -90,7 +152,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, refreshSession, signInWithGoogle, signInWithKakao, signInWithNaver, signOut }}>
+    <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, onboardingCompleted, refreshSession, signInWithGoogle, signInWithKakao, signInWithNaver, completeSignup, signOut }}>
       {children}
     </AuthContext.Provider>
   )
