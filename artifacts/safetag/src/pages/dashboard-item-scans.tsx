@@ -314,10 +314,10 @@ export default function DashboardItemScansPage() {
           </CardHeader>
           <CardContent className="p-0">
             {locatedScans.length > 0 ? (
-              <div className="relative h-[420px] w-full sm:h-[480px] lg:h-[560px]">
-                <div ref={mapRef} className="h-full w-full" />
+              <div className="relative isolate h-[420px] w-full sm:h-[480px] lg:h-[560px]">
+                <div ref={mapRef} className="relative z-0 h-full w-full" />
                 {selectedScan && selectedScan.latitude != null && selectedScan.longitude != null && (
-                  <div className="absolute bottom-3 left-3 right-3 rounded-2xl border border-border/70 bg-card/95 p-4 shadow-soft-lg backdrop-blur-md sm:bottom-4 sm:left-4 sm:right-auto sm:w-[340px]">
+                  <div className="pointer-events-auto absolute bottom-3 left-3 right-3 z-20 rounded-2xl border border-border/70 bg-card/95 p-4 shadow-soft-lg backdrop-blur-md sm:bottom-4 sm:left-4 sm:right-auto sm:w-[340px]">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0"><p className="text-sm font-bold">QR 스캔 #{sequenceById.get(selectedScan.id)}</p><p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><Clock3 className="h-3.5 w-3.5" />{formatDateTime(selectedScan.created_at)}</p></div>
                       <Badge variant="secondary" className="shrink-0 rounded-full">위치 있음</Badge>
