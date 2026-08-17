@@ -6,6 +6,13 @@ export type AdminUserManagementRow = AdminUser & { avatar_url?: string | null; a
 export type AdminUserStats = { itemCount: number; scanCount: number; receivedMessageCount: number; sentMessageCount: number; hasRecentActivity: boolean }
 export type AdminUserSort = "newest" | "oldest"
 
+async function getAdminIdsForUsers(ids: string[]) {
+  if (!ids.length) return new Set<string>()
+  const result = await supabase.rpc("admin_list_admins", { p_search: "", p_limit: 100, p_offset: 0 })
+  if (result.error) throw new Error(result.error.message)
+  return new Set((result.data ?? []).map(row => row.user_id).filter((id: string) => ids.includes(id)))
+}
+
 export function useAdminUsersManagementPage(page: number, search: string, status = "", sort: AdminUserSort = "newest") {
   const [data, setData] = useState<AdminUserManagementRow[]>([]); const [total, setTotal] = useState(0); const [loading, setLoading] = useState(true); const [error, setError] = useState<Error | null>(null)
   const load = useCallback(async () => {
@@ -19,13 +26,15 @@ export function useAdminUsersManagementPage(page: number, search: string, status
     const { data: rows, count, error } = await q
     if (error) { setError(new Error(error.message)); setData([]); setTotal(0); setLoading(false); return }
     const users = (rows ?? []) as AdminUserManagementRow[]
-    if (users.length) {
-      const ids = users.map(user => user.id)
-      const [{ data: itemRows, error: itemError }, { data: adminRows, error: adminError }] = await Promise.all([supabase.from("items").select("user_id").in("user_id", ids), supabase.from("admins").select("user_id").in("user_id", ids)])
-      if (itemError || adminError) { setError(new Error(itemError?.message ?? adminError?.message ?? "사용자 관련 정보를 불러오지 못했습니다.")); setData([]); setTotal(0); setLoading(false); return }
-      const itemCounts = new Map<string, number>(); (itemRows ?? []).forEach(row => itemCounts.set(row.user_id, (itemCounts.get(row.user_id) ?? 0) + 1)); const adminIds = new Set((adminRows ?? []).map(row => row.user_id))
-      users.forEach(user => { user.item_count = itemCounts.get(user.id) ?? 0; user.admin_membership = adminIds.has(user.id) })
-    }
+    try {
+      if (users.length) {
+        const ids = users.map(user => user.id)
+        const [{ data: itemRows, error: itemError }, adminIds] = await Promise.all([supabase.from("items").select("user_id").in("user_id", ids), getAdminIdsForUsers(ids)])
+        if (itemError) throw new Error(itemError.message)
+        const itemCounts = new Map<string, number>(); (itemRows ?? []).forEach(row => itemCounts.set(row.user_id, (itemCounts.get(row.user_id) ?? 0) + 1))
+        users.forEach(user => { user.item_count = itemCounts.get(user.id) ?? 0; user.admin_membership = adminIds.has(user.id) })
+      }
+    } catch (error) { setError(error instanceof Error ? error : new Error("사용자 관련 정보를 불러오지 못했습니다.")); setData([]); setTotal(0); setLoading(false); return }
     setData(users); setTotal(count ?? 0); setLoading(false)
   }, [page, search, status, sort])
   useEffect(() => { void load() }, [load]); return { data, total, loading, error, reload: load }
@@ -36,10 +45,11 @@ export function useAdminUserProfile(userId: string) {
   const load = useCallback(async () => {
     if (!userId) return
     setLoading(true); setError(null)
-    const [{ data: user, error: userError }, { data: admin, error: adminError }] = await Promise.all([supabase.from("users").select("id,email,full_name,avatar_url,created_at,is_active").eq("id", userId).maybeSingle(), supabase.from("admins").select("user_id").eq("user_id", userId).maybeSingle()])
-    if (userError || adminError) { setError(new Error(userError?.message ?? adminError?.message ?? "사용자 정보를 불러오지 못했습니다.")); setProfile(null); setLoading(false); return }
-    if (!user) { setError(new Error("사용자를 찾을 수 없습니다.")); setProfile(null); setLoading(false); return }
-    setProfile({ ...(user as AdminUser), admin_membership: Boolean(admin) }); setLoading(false)
+    const userResult = await supabase.from("users").select("id,email,full_name,avatar_url,created_at,is_active").eq("id", userId).maybeSingle()
+    if (userResult.error) { setError(new Error(userResult.error.message)); setProfile(null); setLoading(false); return }
+    if (!userResult.data) { setError(new Error("사용자를 찾을 수 없습니다.")); setProfile(null); setLoading(false); return }
+    try { const adminIds = await getAdminIdsForUsers([userId]); setProfile({ ...(userResult.data as AdminUser), admin_membership: adminIds.has(userId) }) } catch (error) { setError(error instanceof Error ? error : new Error("관리자 권한을 확인하지 못했습니다.")); setProfile(null) }
+    setLoading(false)
   }, [userId])
   useEffect(() => { void load() }, [load]); return { profile, loading, error, reload: load }
 }
