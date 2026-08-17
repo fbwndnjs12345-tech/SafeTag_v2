@@ -3,7 +3,7 @@ import { Link } from "wouter"
 import { Search, ShieldCheck, UserPlus, Trash2, X } from "lucide-react"
 import AdminLayout from "@/components/admin/admin-layout"
 import { useAdminAuth } from "@/hooks/use-admin-auth"
-import { ADMIN_ADMINS_PAGE_SIZE, useAdminAdminsPage, useAdminUserCandidates } from "@/hooks/use-admin-data"
+import { ADMIN_ADMINS_PAGE_SIZE, useAdminAdminsPage, useAdminUserCandidates } from "@/hooks/use-admin-admins"
 
 function formatDate(value: string) {
   return new Date(value).toLocaleString("ko-KR")
