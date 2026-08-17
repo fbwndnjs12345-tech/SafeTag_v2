@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
+import { createContext, useEffect, useRef, useState, type ReactNode } from "react"
 import type { Session, User as SupabaseUser } from "@supabase/supabase-js"
 import { supabase } from "@/lib/supabase"
 import { useToast } from "@/hooks/use-toast"
@@ -22,6 +22,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
   const [onboardingCompleted, setOnboardingCompleted] = useState<boolean | null>(null)
+  const disabledRedirected = useRef(false)
   const { toast } = useToast()
 
   useEffect(() => {
@@ -45,7 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const { data, error } = await supabase
         .from("users")
-        .select("onboarding_completed")
+        .select("onboarding_completed,is_active")
         .eq("id", currentSession.user.id)
         .maybeSingle()
 
@@ -58,6 +59,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return
       }
 
+      if (data?.is_active === false) {
+        if (!disabledRedirected.current) {
+          disabledRedirected.current = true
+          setSession(null)
+          setOnboardingCompleted(null)
+          setLoading(false)
+          await supabase.auth.signOut()
+          window.location.assign(`${import.meta.env.BASE_URL}login?error=account_disabled`)
+        }
+        return
+      }
+
+      disabledRedirected.current = false
       setOnboardingCompleted(data?.onboarding_completed ?? false)
       setLoading(false)
     }
@@ -97,10 +111,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (data.session) {
       const { data: profile, error: profileError } = await supabase
         .from("users")
-        .select("onboarding_completed")
+        .select("onboarding_completed,is_active")
         .eq("id", data.session.user.id)
         .maybeSingle()
-      if (!profileError) setOnboardingCompleted(profile?.onboarding_completed ?? false)
+      if (!profileError) {
+        if (profile?.is_active === false) {
+          await supabase.auth.signOut()
+          window.location.assign(`${import.meta.env.BASE_URL}login?error=account_disabled`)
+          setSession(null)
+          setOnboardingCompleted(null)
+          return null
+        }
+        setOnboardingCompleted(profile?.onboarding_completed ?? false)
+      }
     } else {
       setOnboardingCompleted(null)
     }
