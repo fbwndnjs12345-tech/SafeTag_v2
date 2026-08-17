@@ -11,9 +11,9 @@ export default function DashboardLayout({
   return (
     <div className="flex min-h-screen bg-background">
       <Sidebar />
-      <div className="flex flex-1 flex-col min-w-0">
+      <div className="flex min-w-0 flex-1 flex-col">
         <TopNav />
-        <main className="flex-1 min-w-0 p-3 md:p-6 pb-20 md:pb-6">
+        <main className="min-w-0 flex-1 p-3 pb-[calc(5rem+env(safe-area-inset-bottom))] md:p-6 md:pb-6">
           {children}
         </main>
       </div>
