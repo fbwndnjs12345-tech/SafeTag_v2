@@ -22,14 +22,13 @@ import { LegalDocumentPage } from '@/pages/legal-document';
 import { privacyDocument, termsDocument } from '@/pages/legal-documents';
 import DashboardLayout from '@/components/layout/dashboard-layout';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
-import { supabase } from '@/lib/supabase';
 import { LanguageProvider } from '@/lib/language';
 
 const queryClient = new QueryClient();
 
 function FullScreenLoader() { return <div className="min-h-screen w-full flex items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /> </div>; }
 function DashboardRoute({ component: Component }: { component: React.ComponentType }) {
-  const { user, loading } = useAuth();
+  const { user, loading, refreshSession } = useAuth();
   const [checkingSession, setCheckingSession] = useState(false);
   const [sessionCheckComplete, setSessionCheckComplete] = useState(false);
 
@@ -42,11 +41,11 @@ function DashboardRoute({ component: Component }: { component: React.ComponentTy
 
     const recoverSession = async () => {
       try {
-        // AuthProvider state can briefly lag behind Supabase's persisted
-        // session immediately after an external OAuth redirect. Re-read the
-        // browser session from the singleton Supabase client before deciding
-        // that the protected route is unauthenticated.
-        await supabase.auth.getSession();
+        // Re-read the singleton Supabase client's persisted session and push
+        // it back into AuthProvider before declaring the protected route
+        // unauthenticated. This closes the gap between Supabase storage and
+        // React auth state after an external OAuth redirect.
+        await refreshSession();
       } finally {
         if (mounted) {
           setCheckingSession(false);
@@ -60,7 +59,7 @@ function DashboardRoute({ component: Component }: { component: React.ComponentTy
     return () => {
       mounted = false;
     };
-  }, [loading, user, sessionCheckComplete]);
+  }, [loading, user, sessionCheckComplete, refreshSession]);
 
   if (loading || checkingSession) return <FullScreenLoader />;
   if (!user) return <Redirect to="/login" />;
