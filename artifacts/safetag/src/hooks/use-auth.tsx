@@ -16,8 +16,9 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 const NAV_DEBUG = import.meta.env.VITE_NAV_DEBUG !== "false"
-const navDebug = (...args: unknown[]) => {
-  if (NAV_DEBUG) console.info("[NAV_DEBUG]", ...args)
+const navDebug = (label: string, payload?: Record<string, unknown>) => {
+  if (!NAV_DEBUG) return
+  console.info(`[NAV_DEBUG] ${label}`, payload ? JSON.stringify(payload) : "")
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -31,14 +32,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     void supabase.auth.getSession().then(({ data, error }) => {
       if (!mounted) return
-      navDebug("getSession", { hasSession: Boolean(data.session), hasUser: Boolean(data.session?.user), hasError: Boolean(error) })
+      navDebug("getSession", {
+        hasSession: Boolean(data.session),
+        hasUser: Boolean(data.session?.user),
+        userId: data.session?.user?.id ?? null,
+        provider: data.session?.user?.app_metadata?.provider ?? null,
+        error: error?.message ?? null,
+      })
       setSession(data.session ?? null)
       setLoading(false)
     })
 
     const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
       if (!mounted) return
-      navDebug("AuthProvider auth event", { event, hasSession: Boolean(newSession), hasUser: Boolean(newSession?.user) })
+      navDebug("AuthProvider auth event", {
+        event,
+        hasSession: Boolean(newSession),
+        hasUser: Boolean(newSession?.user),
+        provider: newSession?.user?.app_metadata?.provider ?? null,
+      })
       setSession(newSession)
       if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "SIGNED_OUT") {
         setLoading(false)
@@ -54,7 +66,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshSession = async () => {
     const { data, error } = await supabase.auth.getSession()
-    navDebug("refreshSession", { hasSession: Boolean(data.session), hasUser: Boolean(data.session?.user), hasError: Boolean(error) })
+    navDebug("refreshSession", {
+      hasSession: Boolean(data.session),
+      hasUser: Boolean(data.session?.user),
+      provider: data.session?.user?.app_metadata?.provider ?? null,
+      error: error?.message ?? null,
+    })
     if (error) {
       console.error("Failed to refresh Supabase session", error)
       return null
@@ -66,7 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithGoogle = async () => {
     const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}dashboard`
     const result = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo } })
-    navDebug("signInWithOAuth result", { provider: "google", redirectTo, hasError: Boolean(result.error), hasData: Boolean(result.data) })
+    navDebug("signInWithOAuth result", { provider: "google", redirectTo, hasError: Boolean(result.error), hasData: Boolean(result.data), error: result.error?.message ?? null })
     if (result.error) {
       console.error("Google sign-in failed", result.error)
       toast({ title: "로그인에 실패했습니다.", description: "Google 로그인을 시작하지 못했습니다.", variant: "destructive" })
@@ -76,7 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithKakao = async () => {
     const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}dashboard`
     const result = await supabase.auth.signInWithOAuth({ provider: "kakao", options: { redirectTo } })
-    navDebug("signInWithOAuth result", { provider: "kakao", redirectTo, hasError: Boolean(result.error), hasData: Boolean(result.data) })
+    navDebug("signInWithOAuth result", { provider: "kakao", redirectTo, hasError: Boolean(result.error), hasData: Boolean(result.data), error: result.error?.message ?? null })
     if (result.error) {
       console.error("Kakao sign-in failed", result.error)
       toast({ title: "로그인에 실패했습니다.", description: "카카오 로그인을 시작하지 못했습니다.", variant: "destructive" })
@@ -87,7 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}dashboard`
     navDebug("Naver sign-in start", { provider: "custom:naver", redirectTo })
     const result = await supabase.auth.signInWithOAuth({ provider: "custom:naver", options: { redirectTo } })
-    navDebug("signInWithOAuth result", { provider: "custom:naver", redirectTo, hasError: Boolean(result.error), hasData: Boolean(result.data) })
+    navDebug("signInWithOAuth result", { provider: "custom:naver", redirectTo, hasError: Boolean(result.error), hasData: Boolean(result.data), error: result.error?.message ?? null })
     if (result.error) {
       console.error("Naver sign-in failed", result.error)
       toast({ title: "로그인에 실패했습니다.", description: "로그인을 시작하지 못했습니다.", variant: "destructive" })
