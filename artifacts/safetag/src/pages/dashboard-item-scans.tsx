@@ -75,9 +75,9 @@ export default function DashboardItemScansPage() {
   const mapPointerDownListenerRef = useRef<any>(null)
   const mapPointerMoveListenerRef = useRef<any>(null)
   const mapPointerUpListenerRef = useRef<any>(null)
+  const mapPointerCancelListenerRef = useRef<any>(null)
   const mapPointerStartRef = useRef<{ x: number; y: number } | null>(null)
   const mapWasDraggedRef = useRef(false)
-  const lastMapDragAtRef = useRef(0)
   const mapBoundsRef = useRef<any>(null)
   const geocoderRef = useRef<any>(null)
 
@@ -160,12 +160,9 @@ export default function DashboardItemScansPage() {
         }
         mapDragStartListenerRef.current = maps.event.addListener(map, "dragstart", () => {
           mapWasDraggedRef.current = true
-          lastMapDragAtRef.current = Date.now()
-          setSelectedId(null)
         })
         mapDragListenerRef.current = maps.event.addListener(map, "dragend", () => {
           mapWasDraggedRef.current = true
-          lastMapDragAtRef.current = Date.now()
           clampMapCenter()
         })
       } else {
@@ -194,7 +191,7 @@ export default function DashboardItemScansPage() {
       markersRef.current = []
       mapInstance.current = null
       if (window.kakao?.maps) {
-        for (const ref of [mapDragStartListenerRef, mapDragListenerRef, mapPointerDownListenerRef, mapPointerMoveListenerRef, mapPointerUpListenerRef]) {
+        for (const ref of [mapDragStartListenerRef, mapDragListenerRef, mapPointerDownListenerRef, mapPointerMoveListenerRef, mapPointerUpListenerRef, mapPointerCancelListenerRef]) {
           if (ref.current) {
             window.kakao.maps.event.removeListener(ref.current)
             ref.current = null
