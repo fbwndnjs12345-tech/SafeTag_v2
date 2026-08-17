@@ -1,0 +1,1 @@
+Admin authorization migration applied and synchronized with Supabase migration version.
