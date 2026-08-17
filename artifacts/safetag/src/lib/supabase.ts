@@ -20,24 +20,36 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
 
 // Temporary Naver OAuth diagnostics. No tokens/secrets are logged.
 const NAV_DEBUG = import.meta.env.VITE_NAV_DEBUG !== "false"
-const navDebug = (...args: unknown[]) => {
-  if (NAV_DEBUG) console.info("[NAV_DEBUG]", ...args)
+const navDebug = (label: string, payload?: Record<string, unknown>) => {
+  if (!NAV_DEBUG) return
+  console.info(`[NAV_DEBUG] ${label}`, payload ? JSON.stringify(payload) : "")
 }
+
+const storageKey = `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`
 
 navDebug("client initialized", {
   persistSession: true,
   autoRefreshToken: true,
   detectSessionInUrl: true,
+  flowType: "pkce (SDK default; not explicitly configured)",
+  storageKey,
+  storageAdapter: "localStorage (SDK default in browser)",
 })
 
 if (typeof window !== "undefined") {
+  const params = new URLSearchParams(window.location.search)
   navDebug("initial URL", {
     pathname: window.location.pathname,
-    hasCode: new URLSearchParams(window.location.search).has("code"),
-    hasState: new URLSearchParams(window.location.search).has("state"),
+    hasCode: params.has("code"),
+    hasState: params.has("state"),
+    hasError: params.has("error") || params.has("error_description"),
     hasHash: Boolean(window.location.hash),
     hashHasAccessToken: /(?:^|[&#])access_token=/.test(window.location.hash),
-    authStorageKeys: Object.keys(window.localStorage).filter((key) => key.includes("auth-token")),
+  })
+
+  navDebug("auth storage", {
+    storageKey,
+    exists: window.localStorage.getItem(storageKey) !== null,
   })
 }
 
