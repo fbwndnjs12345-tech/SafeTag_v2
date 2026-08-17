@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link, useLocation, useParams } from "wouter"
 import { ArrowLeft, Clock3, Loader2, MapPin } from "lucide-react"
-import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { StatusAlert } from "@/components/ui/feedback"
+import { useToast } from "@/hooks/use-toast"
 import { useItem } from "@/hooks/use-items"
 import { fetchItemScans, updateOwnedScanDetails, type ScanRecord } from "@/lib/scans"
 
@@ -24,6 +24,7 @@ const formatDateTime = (iso: string) => new Date(iso).toLocaleString("ko-KR", {
 export default function DashboardEditScanPage() {
   const { id, scanId } = useParams<{ id: string; scanId: string }>()
   const [, navigate] = useLocation()
+  const { toast } = useToast()
   const { data: item, isLoading: itemLoading, isError: itemError } = useItem(id)
   const [scans, setScans] = useState<ScanRecord[]>([])
   const [loading, setLoading] = useState(true)
@@ -72,7 +73,7 @@ export default function DashboardEditScanPage() {
     setError(null)
     try {
       await updateOwnedScanDetails(scan.id, note.trim() || null, parsedDate.toISOString())
-      toast.success("스캔 기록이 저장되었습니다.")
+      toast({ title: "스캔 기록이 저장되었습니다." })
       navigate(`/dashboard/items/${id}/scans`)
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : "스캔 기록 저장에 실패했습니다.")
