@@ -72,6 +72,7 @@ function Router() { return <Switch>
   <Route path="/admin/login" component={AdminLoginRoute} />
   <Route path="/admin/users/:id"><AdminRoute component={AdminUsersPage} /></Route>
   <Route path="/admin/users"><AdminRoute component={AdminUsersPage} /></Route>
+  <Route path="/admin/items/:id"><AdminRoute component={AdminItemsPage} /></Route>
   <Route path="/admin/items"><AdminRoute component={AdminItemsPage} /></Route>
   <Route path="/admin/scans"><AdminRoute component={AdminScansPage} /></Route>
   <Route path="/admin/messages"><AdminRoute component={AdminMessagesPage} /></Route>
