@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Link, useLocation } from "wouter"
 import { useSearch as useBrowserSearch } from "wouter/use-browser-location"
-import { QrCode, MoreVertical, Pencil, Trash2, Eye, PlusCircle, Search, Package, ImageOff, MapPin } from "lucide-react"
+import { MoreVertical, Pencil, Trash2, Eye, PlusCircle, Search, Package, ImageOff, MapPin } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -33,7 +33,6 @@ function ItemCard({ item, onDelete }: { item: Item; onDelete: (id: string) => vo
             <DropdownMenuContent align="end" className="w-44">
               <DropdownMenuItem asChild><Link href={`/dashboard/items/${item.id}/qr`} className="gap-2 cursor-pointer"><Eye className="h-4 w-4" />자세히 보기</Link></DropdownMenuItem>
               <DropdownMenuItem asChild><Link href={`/dashboard/items/${item.id}/scans`} className="gap-2 cursor-pointer"><MapPin className="h-4 w-4" />스캔 위치</Link></DropdownMenuItem>
-              <DropdownMenuItem asChild><Link href={`/dashboard/items/${item.id}/qr`} className="gap-2 cursor-pointer"><QrCode className="h-4 w-4" />QR 보기</Link></DropdownMenuItem>
               <DropdownMenuItem className="gap-2 cursor-pointer" onSelect={() => setLocation(`/dashboard/items?edit=${item.id}`)}><Pencil className="h-4 w-4" />수정</DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem className="gap-2 cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10" onClick={() => onDelete(item.id)}><Trash2 className="h-4 w-4" />삭제</DropdownMenuItem>
