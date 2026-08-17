@@ -5,11 +5,10 @@ const PAGE_SIZE = 1000
 
 async function removeUserStorageFiles(userId: string) {
   for (const bucket of STORAGE_BUCKETS) {
-    let offset = 0
     while (true) {
       const { data, error } = await supabase.storage.from(bucket).list(userId, {
         limit: PAGE_SIZE,
-        offset,
+        offset: 0,
         sortBy: { column: "name", order: "asc" },
       })
       if (error) throw new Error(`${bucket} 파일을 삭제하지 못했습니다: ${error.message}`)
@@ -24,7 +23,6 @@ async function removeUserStorageFiles(userId: string) {
       }
 
       if (!data || data.length < PAGE_SIZE) break
-      offset += PAGE_SIZE
     }
   }
 }
