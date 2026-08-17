@@ -1,4 +1,3 @@
-
 import { useState, useRef } from "react"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -20,18 +19,26 @@ import { StatusAlert } from "@/components/ui/feedback"
 import { ITEM_CATEGORIES, ACCEPTED_IMAGE_TYPES, type ItemCategory } from "@/constants"
 import { validateImageFile } from "@/lib/image"
 import { useCreateItem } from "@/hooks/use-items"
+import type { QrDesign } from "@/types"
 
 const formSchema = z.object({
   name: z.string().min(1, "물건 이름을 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
   description: z.string().max(300, "최대 300자 이내로 입력해주세요.").optional(),
   category: z.string().min(1, "카테고리를 선택해주세요."),
   color: z.string().max(20).optional(),
+  qrDesign: z.enum(["basic", "rounded", "dots"]),
 })
 
 type FormData = z.infer<typeof formSchema>
 
 const categoryLabel = (cat: string) =>
   ITEM_CATEGORIES.find((c) => c.value === cat)?.label ?? cat
+
+const QR_DESIGNS: Array<{ value: QrDesign; label: string; description: string }> = [
+  { value: "basic", label: "기본형", description: "일반 사각형 모듈" },
+  { value: "rounded", label: "라운드형", description: "둥근 모서리 모듈" },
+  { value: "dots", label: "도트형", description: "원형 점 모듈" },
+]
 
 const UPLOAD_STAGE_LABEL: Record<string, string> = {
   compressing: "이미지 최적화 중...",
@@ -61,7 +68,7 @@ export default function RegisterPage() {
     formState: { errors },
   } = useForm<FormData>({
     resolver: zodResolver(formSchema),
-    defaultValues: { name: "", description: "", category: "", color: "" },
+    defaultValues: { name: "", description: "", category: "", color: "", qrDesign: "basic" },
   })
 
   const watchedCategory = watch("category")
@@ -108,6 +115,7 @@ export default function RegisterPage() {
       description: data.description,
       category: data.category as ItemCategory,
       color: data.color,
+      qrDesign: data.qrDesign,
       photo: photoFile,
       onProgress: (nextStage, percent) => {
         setStage(nextStage)
@@ -353,6 +361,42 @@ export default function RegisterPage() {
                 {...register("color")}
               />
             </div>
+          </CardContent>
+        </Card>
+
+        {/* QR design */}
+        <Card>
+          <CardHeader className="pb-4">
+            <CardTitle className="text-base flex items-center gap-2">
+              <QrCode className="h-4 w-4" />
+              QR 디자인
+            </CardTitle>
+            <CardDescription>물건을 등록할 때 선택한 QR 디자인은 이후 변경할 수 없습니다.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Controller
+              name="qrDesign"
+              control={control}
+              render={({ field }) => (
+                <div className="grid grid-cols-3 gap-2">
+                  {QR_DESIGNS.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() => field.onChange(option.value)}
+                      className={`rounded-2xl border p-3 text-left transition-all ${
+                        field.value === option.value
+                          ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                          : "border-border hover:border-primary/40 hover:bg-muted/50"
+                      }`}
+                    >
+                      <span className="block text-sm font-semibold">{option.label}</span>
+                      <span className="mt-1 block text-[11px] leading-tight text-muted-foreground">{option.description}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            />
           </CardContent>
         </Card>
 
