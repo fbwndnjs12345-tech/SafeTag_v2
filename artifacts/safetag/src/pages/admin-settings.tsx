@@ -1,0 +1,2 @@
+import AdminLayout from "@/components/admin/admin-layout"
+export default function AdminSettingsPage() { return <AdminLayout><div className="space-y-5"><div><h1 className="text-2xl font-bold">설정</h1><p className="mt-1 text-sm text-muted-foreground">Admin 시스템 설정 영역입니다.</p></div><div className="rounded-2xl border border-border bg-card p-6"><p className="text-sm text-muted-foreground">관리자 설정 기능은 다음 단계에서 구현됩니다.</p></div></div></AdminLayout> }
