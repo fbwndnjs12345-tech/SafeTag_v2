@@ -66,11 +66,20 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
   main > div[class*="max-w-xl"] .p-8 { padding: 1rem; }
   main > div[class*="max-w-xl"] img.h-64 { width: min(72vw,18rem); height: min(72vw,18rem); }
   [data-radix-popper-content-wrapper] { max-width: calc(100vw - 1rem); }
+
+  /* Preserve full text on narrow screens instead of clipping important values. */
+  .truncate { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
 }
 
 @media (max-width: 374px) {
   main > div[class*="max-w-6xl"] { gap: 1rem; }
   main > div[class*="max-w-2xl"] .h-12 { height: 2.75rem; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* Keep the existing table UI usable on tablet widths without forcing the page wider. */
+  table { table-layout: fixed; }
+  th, td { overflow-wrap: anywhere; word-break: break-word; }
 }
 
 @media (prefers-reduced-motion: reduce) {
