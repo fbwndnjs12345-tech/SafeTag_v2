@@ -1,4 +1,5 @@
 import { useRef, useState } from "react"
+import { Link } from "wouter"
 import {
   User, Mail, Bell, Shield, Globe, Moon, LogOut,
   Camera, ChevronRight, Smartphone, Lock, HelpCircle,
@@ -24,6 +25,7 @@ import { updateCurrentProfile } from "@/lib/profile"
 import { deleteCurrentAccount } from "@/lib/account"
 import { validateImageFile } from "@/lib/image"
 import { useLanguage } from "@/lib/language"
+import { getUserDisplayName } from "@/lib/user-display"
 
 interface SettingRow {
   icon: React.ElementType
@@ -48,13 +50,16 @@ export default function SettingsPage() {
   const { toast } = useToast()
   const { user, signOut } = useAuth()
   const { language, setLanguage } = useLanguage()
-  const authName = (user?.user_metadata?.full_name as string | undefined) ?? user?.email ?? "사용자"
+  const authName = getUserDisplayName(user)
   const authAvatarUrl = user?.user_metadata?.avatar_url as string | undefined
   const linkedProviders = Array.from(new Set(
     (user?.identities ?? [])
       .map((identity) => identity.provider)
       .filter((provider): provider is string => provider in providerLabels)
   ))
+  const emailProviderLabel = linkedProviders.length === 1
+    ? `${providerLabels[linkedProviders[0]].name} 계정 이메일`
+    : "연결된 계정 이메일"
   const [name, setName] = useState(authName)
   const [email] = useState(user?.email ?? "")
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
@@ -151,26 +156,41 @@ export default function SettingsPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
       <div><h1 className="text-2xl font-extrabold">설정</h1><p className="text-muted-foreground text-sm mt-0.5">계정 및 앱 설정을 관리하세요</p></div>
+
+      <Card>
+        <CardContent className="p-4">
+          <Link href="/help" className="flex w-full items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-muted/40">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted"><HelpCircle className="h-4 w-4 text-muted-foreground" /></div>
+            <div className="min-w-0 flex-1"><p className="text-sm font-semibold">도움말 및 지원</p><p className="text-xs text-muted-foreground">자주 묻는 질문과 문제 해결 방법</p></div>
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+          </Link>
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader><CardTitle className="text-base">프로필</CardTitle><CardDescription>이름과 아바타를 변경할 수 있습니다.</CardDescription></CardHeader>
         <CardContent className="space-y-5">
           <div className="flex items-center gap-4"><div className="relative shrink-0"><Avatar className="h-20 w-20 text-2xl"><AvatarImage src={avatarPreview ?? authAvatarUrl} /><AvatarFallback>{name.slice(0, 2)}</AvatarFallback></Avatar><input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => handleAvatarSelect(event.target.files?.[0])} /><button type="button" aria-label="아바타 변경" className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white shadow-soft hover:bg-primary/90 transition-colors" onClick={() => avatarInputRef.current?.click()}><Camera className="h-3.5 w-3.5" /></button></div><div className="min-w-0"><p className="truncate font-semibold text-lg">{name}</p><p className="truncate text-sm text-muted-foreground">{email}</p><div className="mt-1.5 flex flex-wrap gap-1.5">{linkedProviders.map((provider) => { const info = providerLabels[provider]; return <Badge key={provider} variant="secondary" className="gap-1.5 text-xs"><span className="flex h-4 w-4 items-center justify-center rounded-full bg-background text-[10px] font-bold">{info.mark}</span>{info.name} 연동됨</Badge> })}</div></div></div>
           <Separator />
           <div className="space-y-2"><Label htmlFor="name" className="flex items-center gap-2 text-sm whitespace-nowrap"><User className="h-3.5 w-3.5 shrink-0" />이름</Label><Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="이름을 입력하세요" /></div>
-          <div className="space-y-2"><Label htmlFor="email" className="flex items-center gap-2 text-sm whitespace-nowrap"><Mail className="h-3.5 w-3.5 shrink-0" />이메일</Label><Input id="email" value={email} disabled className="opacity-60" /><p className="text-xs text-muted-foreground">Google 계정 이메일은 변경할 수 없습니다.</p></div>
+          <div className="space-y-2"><Label htmlFor="email" className="flex items-center gap-2 text-sm whitespace-nowrap"><Mail className="h-3.5 w-3.5 shrink-0" />이메일</Label><Input id="email" value={email} disabled className="opacity-60" /><p className="text-xs text-muted-foreground">{emailProviderLabel}은 변경할 수 없습니다.</p></div>
           <Button onClick={handleSaveProfile} className="gap-2" disabled={isSaving}>{isSaving ? <><div className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />저장 중...</> : <><CheckCircle2 className="h-4 w-4" />저장</>}</Button>
         </CardContent>
       </Card>
+
       <Card><CardHeader><CardTitle className="text-base">외관</CardTitle></CardHeader><CardContent className="space-y-4">
         <div className="flex items-center justify-between gap-4"><div className="flex min-w-0 items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted"><Moon className="h-4 w-4 text-muted-foreground" /></div><div className="min-w-0"><p className="text-sm font-medium whitespace-nowrap">테마</p><p className="truncate text-xs text-muted-foreground">라이트 / 다크 모드</p></div></div><div className="shrink-0"><ThemeToggle /></div></div>
         <Separator />
         <div className="flex items-center justify-between gap-4"><div className="flex min-w-0 items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted"><Globe className="h-4 w-4 text-muted-foreground" /></div><div className="min-w-0"><p className="text-sm font-medium whitespace-nowrap">언어</p><p className="truncate text-xs text-muted-foreground">앱 표시 언어</p></div></div><div className="flex shrink-0 overflow-hidden rounded-xl border border-border">{(["ko", "en"] as const).map((lang) => <button key={lang} onClick={() => void handleLanguageChange(lang)} className={`px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${language === lang ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted"}`}>{lang === "ko" ? "한국어" : "English"}</button>)}</div></div>
       </CardContent></Card>
+
       <Card><CardHeader><CardTitle className="text-base">알림</CardTitle><CardDescription>알림 설정을 관리하세요.</CardDescription></CardHeader><CardContent><div className="space-y-1">{accountSettings.map((setting, i) => { const Icon = setting.icon; return <div key={setting.label}><div className="flex min-w-0 items-center justify-between gap-4 py-3.5"><div className="flex min-w-0 items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted"><Icon className="h-4 w-4 text-muted-foreground" /></div><div className="min-w-0"><p className="text-sm font-medium whitespace-nowrap">{setting.label}</p>{setting.description && <p className="truncate text-xs text-muted-foreground">{setting.description}</p>}</div></div><div className="shrink-0">{setting.action}</div></div>{i < accountSettings.length - 1 && <Separator />}</div> })}</div></CardContent></Card>
+
       <Card><CardHeader><CardTitle className="text-base">개인정보 및 보안</CardTitle></CardHeader><CardContent><div className="space-y-1">{privacySettings.map((setting, i) => { const Icon = setting.icon; return <div key={setting.label}><button className="flex w-full items-center justify-between gap-3 rounded-xl px-1 py-3.5 text-left transition-colors hover:bg-muted/30"><div className="flex min-w-0 items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted"><Icon className="h-4 w-4 text-muted-foreground" /></div><div className="min-w-0"><p className="text-sm font-medium whitespace-nowrap">{setting.label}</p>{setting.description && <p className="truncate text-xs text-muted-foreground">{setting.description}</p>}</div></div><div className="flex shrink-0 items-center gap-2">{setting.badge && <Badge variant="warning" className="text-xs">{setting.badge}</Badge>}{setting.action}</div></button>{i < privacySettings.length - 1 && <Separator />}</div> })}</div></CardContent></Card>
-      <Card><CardHeader><CardTitle className="text-base">계정</CardTitle></CardHeader><CardContent className="space-y-3"><Button variant="outline" className="w-full justify-start gap-3 h-12 rounded-2xl" onClick={() => {}}><HelpCircle className="h-4 w-4 text-muted-foreground" />도움말 및 지원</Button><Button variant="outline" className="w-full justify-start gap-3 h-12 rounded-2xl text-destructive border-destructive/30 hover:bg-destructive/5 hover:text-destructive" onClick={() => void signOut()}><LogOut className="h-4 w-4" />로그아웃</Button><Button variant="ghost" className="w-full justify-start gap-3 h-12 rounded-2xl text-muted-foreground hover:text-destructive hover:bg-destructive/5 text-sm" onClick={() => setShowDeleteAccount(true)} disabled={isDeletingAccount}><Trash2 className="h-4 w-4" />계정 삭제</Button></CardContent></Card>
+
+      <Card><CardHeader><CardTitle className="text-base">계정</CardTitle></CardHeader><CardContent className="space-y-3"><Button variant="outline" className="w-full justify-start gap-3 h-12 rounded-2xl text-destructive border-destructive/30 hover:bg-destructive/5 hover:text-destructive" onClick={() => void signOut()}><LogOut className="h-4 w-4" />로그아웃</Button><Button variant="ghost" className="w-full justify-start gap-3 h-12 rounded-2xl text-muted-foreground hover:text-destructive hover:bg-destructive/5 text-sm" onClick={() => setShowDeleteAccount(true)} disabled={isDeletingAccount}><Trash2 className="h-4 w-4" />계정 삭제</Button></CardContent></Card>
       <p className="text-xs text-center text-muted-foreground pb-8">SafeTag v1.0.0 · © 2024 SafeTag</p>
-      <AlertDialog open={showDeleteAccount} onOpenChange={handleDeleteDialogChange}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>계정을 삭제하시겠어요?</AlertDialogTitle><AlertDialogDescription>계정을 삭제하면 SafeTag 계정과 연결된 등록 물건, QR 코드, 스캔 기록, 메시지, 알림 및 저장된 이미지가 영구적으로 삭제됩니다. 탈퇴 후에는 기존 계정 데이터를 복구할 수 없습니다. 계속하려면 아래 문구를 정확하게 입력해주세요.</AlertDialogDescription></AlertDialogHeader><div className="space-y-4 py-2"><div className="space-y-2"><Label htmlFor="delete-phrase">탈퇴 확인</Label><Input id="delete-phrase" value={deletePhrase} onChange={(event) => setDeletePhrase(event.target.value)} placeholder={DELETE_PHRASE} disabled={isDeletingAccount} autoComplete="off" /></div><div className="space-y-2"><Label htmlFor="delete-acknowledgement">내용 숙지 확인</Label><Input id="delete-acknowledgement" value={deleteAcknowledgement} onChange={(event) => setDeleteAcknowledgement(event.target.value)} placeholder={DELETE_ACKNOWLEDGEMENT} disabled={isDeletingAccount} autoComplete="off" /></div></div><AlertDialogFooter><AlertDialogCancel disabled={isDeletingAccount}>취소</AlertDialogCancel><AlertDialogAction className="bg-destructive text-white hover:bg-destructive/90" disabled={!canDeleteAccount || isDeletingAccount} onClick={(event) => { event.preventDefault(); void handleDeleteAccount() }}>{isDeletingAccount ? "삭제 중..." : "계정 영구 삭제"}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+      <AlertDialog open={showDeleteAccount} onOpenChange={handleDeleteDialogChange}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>계정을 삭제하시겠어요?</AlertDialogTitle><AlertDialogDescription>계정을 삭제하면 SafeTag 계정과 연결된 등록 물건, QR 코드, 스캔 기록, 메시지, 알림 및 저장된 이미지가 영구적으로 삭제됩니다. 탈퇴 후에는 기존 계정 데이터를 복구할 수 없습니다. 계속하려면 아래 문구를 정확하게 입력해주세요.</AlertDialogDescription></AlertDialogHeader><div className="space-y-4 py-2"><div className="space-y-2"><Label htmlFor="delete-phrase">탈퇴 확인</Label><Input id="delete-phrase" value={deletePhrase} onChange={(event) => setDeletePhrase(event.target.value)} placeholder={DELETE_PHRASE} disabled={isDeletingAccount} autoComplete="off" /></div><div className="space-y-2"><Label htmlFor="delete-acknowledgement">내용 숙지 확인</Label><Input id="delete-acknowledgement" value={deleteAcknowledgement} onChange={(event) => setDeleteAcknowledgement(event.target.value)} placeholder={DELETE_ACKNOWLEDGEMENT} disabled={isDeletingAccount} autoComplete="off" /></div></div><AlertDialogFooter><AlertDialogCancel disabled={isDeletingAccount}>취소</AlertDialogCancel><AlertDialogAction className="bg-destructive text-white hover:bg-destructive/90" disabled={!canDeleteAccount || isDeletingAccount} onClick={(event) => { event.preventDefault(); void handleDeleteAccount() }}>{isDeletingAccount ? "삭제 중..." : "계정 영구 삭제"}</AlertDialogAction></AlertDialogFooter></AlertDialog>
     </div>
   )
 }
