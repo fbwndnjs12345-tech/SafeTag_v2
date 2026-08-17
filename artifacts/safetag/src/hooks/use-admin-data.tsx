@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
 
-export type AdminUser = { id: string; email: string; full_name: string | null; created_at: string; item_count?: number }
+export type AdminUser = { id: string; email: string; full_name: string | null; created_at: string; is_active: boolean; item_count?: number }
 export type AdminItem = { id: string; user_id: string; name: string; description?: string | null; category: string | null; brand?: string | null; color?: string | null; status: string; image_url?: string | null; qr_active: boolean; created_at: string; updated_at?: string; owner?: { full_name: string | null; email: string } | null }
 export type AdminScan = { id: string; item_id: string; scanned_by: string | null; location: string | null; note?: string | null; latitude?: number | null; longitude?: number | null; accuracy?: number | null; created_at: string }
 export type AdminMessage = { id: string; scan_id: string; sender_id: string | null; content: string; created_at: string }
@@ -15,21 +15,23 @@ async function getError(error: { message: string } | null) {
 
 export function useAdminUsers(limit?: number) {
   const [data, setData] = useState<AdminUser[]>([]); const [loading, setLoading] = useState(true); const [error, setError] = useState<Error | null>(null)
-  const load = useCallback(async () => { setLoading(true); const q = supabase.from("users").select("id,email,full_name,created_at").order("created_at", { ascending: false }); if (limit) q.limit(limit); const { data, error } = await q; setData((data ?? []) as AdminUser[]); setError(await getError(error)); setLoading(false) }, [limit])
+  const load = useCallback(async () => { setLoading(true); const q = supabase.from("users").select("id,email,full_name,created_at,is_active").order("created_at", { ascending: false }); if (limit) q.limit(limit); const { data, error } = await q; setData((data ?? []) as AdminUser[]); setError(await getError(error)); setLoading(false) }, [limit])
   useEffect(() => { void load() }, [load]); return { data, loading, error, reload: load }
 }
 
-export function useAdminUsersPage(page: number, search: string) {
+export function useAdminUsersPage(page: number, search: string, status = "") {
   const [data, setData] = useState<AdminUser[]>([]); const [total, setTotal] = useState(0); const [loading, setLoading] = useState(true); const [error, setError] = useState<Error | null>(null)
   const load = useCallback(async () => {
     setLoading(true); setError(null)
     const from = page * ADMIN_USERS_PAGE_SIZE; const to = from + ADMIN_USERS_PAGE_SIZE - 1
-    let q = supabase.from("users").select("id,email,full_name,created_at", { count: "exact" }).order("created_at", { ascending: false }).range(from, to)
+    let q = supabase.from("users").select("id,email,full_name,created_at,is_active", { count: "exact" }).order("created_at", { ascending: false }).range(from, to)
     const term = search.trim()
     if (term) {
       const escaped = term.replace(/[,()]/g, " ")
       q = q.or(`full_name.ilike.%${escaped}%,email.ilike.%${escaped}%${/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(term) ? `,id.eq.${term}` : ""}`)
     }
+    if (status === "active") q = q.eq("is_active", true)
+    if (status === "inactive") q = q.eq("is_active", false)
     const { data, count, error } = await q
     if (error) { setError(await getError(error)); setData([]); setTotal(0); setLoading(false); return }
     const users = (data ?? []) as AdminUser[]
@@ -39,7 +41,7 @@ export function useAdminUsersPage(page: number, search: string) {
       const counts = new Map<string, number>(); (itemRows ?? []).forEach(row => counts.set(row.user_id, (counts.get(row.user_id) ?? 0) + 1)); users.forEach(user => { user.item_count = counts.get(user.id) ?? 0 })
     }
     setData(users); setTotal(count ?? 0); setLoading(false)
-  }, [page, search])
+  }, [page, search, status])
   useEffect(() => { void load() }, [load]); return { data, total, loading, error, reload: load }
 }
 
@@ -48,7 +50,7 @@ export function useAdminUserDetail(userId: string) {
   const load = useCallback(async () => {
     if (!userId) return
     setLoading(true); setError(null)
-    const userResult = await supabase.from("users").select("id,email,full_name,created_at").eq("id", userId).maybeSingle()
+    const userResult = await supabase.from("users").select("id,email,full_name,created_at,is_active").eq("id", userId).maybeSingle()
     if (userResult.error || !userResult.data) { setError(new Error(userResult.error?.message ?? "사용자를 찾을 수 없습니다.")); setLoading(false); return }
     const itemResult = await supabase.from("items").select("id,user_id,name,category,status,qr_active,created_at").eq("user_id", userId).order("created_at", { ascending: false })
     if (itemResult.error) { setError(new Error(itemResult.error.message)); setLoading(false); return }
@@ -69,7 +71,15 @@ export function useAdminUserDetail(userId: string) {
     }
     setUser({ ...(userResult.data as AdminUser), item_count: itemResult.data?.length ?? 0 }); setItems((itemResult.data ?? []) as AdminItem[]); setScans(scanRows); setMessages(messageRows); setLoading(false)
   }, [userId])
-  useEffect(() => { void load() }, [load]); return { user, items, scans, messages, loading, error, reload: load }
+  useEffect(() => { void load() }, [load])
+
+  const setActive = useCallback(async (active: boolean) => {
+    const { error: updateError } = await supabase.rpc("admin_set_user_active", { p_user_id: userId, p_is_active: active })
+    if (updateError) throw new Error(updateError.message)
+    await load()
+  }, [userId, load])
+
+  return { user, items, scans, messages, loading, error, reload: load, setActive }
 }
 
 export function useAdminItemsPage(page: number, search: string, status: string, category: string) {
