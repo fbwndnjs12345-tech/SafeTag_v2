@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Link, useParams } from "wouter"
-import { ArrowLeft, Clock3, Loader2, MapPin, Pencil, Trash2, Navigation } from "lucide-react"
+import { ArrowLeft, Clock3, Loader2, MapPin, MoreVertical, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { StatusAlert } from "@/components/ui/feedback"
 import { useItem } from "@/hooks/use-items"
-import { deleteOwnedScan, fetchItemScans, updateOwnedScanLocation, type ScanRecord } from "@/lib/scans"
+import { deleteOwnedScan, fetchItemScans, type ScanRecord } from "@/lib/scans"
 
 declare global {
   interface Window { kakao?: any }
@@ -60,17 +61,12 @@ export default function DashboardItemScansPage() {
   const [sort, setSort] = useState<"latest" | "oldest">("latest")
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [deleteId, setDeleteId] = useState<string | null>(null)
-  const [editId, setEditId] = useState<string | null>(null)
-  const [pendingPosition, setPendingPosition] = useState<{ lat: number; lng: number } | null>(null)
   const [saving, setSaving] = useState(false)
   const [mapError, setMapError] = useState<string | null>(null)
-  const [selectedAddress, setSelectedAddress] = useState<string | null>(null)
   const [addresses, setAddresses] = useState<Record<string, string>>({})
   const mapRef = useRef<HTMLDivElement | null>(null)
   const mapInstance = useRef<any>(null)
   const markersRef = useRef<any[]>([])
-  const editMarkerRef = useRef<any>(null)
-  const mapClickListenerRef = useRef<any>(null)
   const mapDragListenerRef = useRef<any>(null)
   const mapBoundsRef = useRef<any>(null)
   const geocoderRef = useRef<any>(null)
@@ -89,7 +85,6 @@ export default function DashboardItemScansPage() {
   const visibleScans = useMemo(() => sort === "latest" ? [...chronological].reverse() : chronological, [chronological, sort])
   const locatedScans = useMemo(() => chronological.filter((scan) => scan.latitude != null && scan.longitude != null), [chronological])
   const selectedScan = scans.find((scan) => scan.id === selectedId) ?? null
-  const editingScan = scans.find((scan) => scan.id === editId) ?? null
 
   const reverseGeocode = useCallback(async (position: { lat: number; lng: number }) => {
     if (!geocoderRef.current) return null
@@ -102,14 +97,6 @@ export default function DashboardItemScansPage() {
       })
     })
   }, [])
-
-  const openEdit = useCallback((scan: ScanRecord) => {
-    if (scan.latitude == null || scan.longitude == null) return
-    setSelectedId(scan.id)
-    setSelectedAddress(scan.location ?? addresses[scan.id] ?? null)
-    setEditId(scan.id)
-    setPendingPosition({ lat: scan.latitude, lng: scan.longitude })
-  }, [addresses])
 
   useEffect(() => {
     if (!mapRef.current || itemLoading || itemError || !item) return
@@ -128,7 +115,6 @@ export default function DashboardItemScansPage() {
       if (locatedScans.length > 0) {
         const bounds = new maps.LatLngBounds()
         locatedScans.forEach((scan) => bounds.extend(new maps.LatLng(scan.latitude, scan.longitude)))
-
         if (locatedScans.length === 1) {
           const scan = locatedScans[0]
           const padding = 0.01
@@ -148,7 +134,6 @@ export default function DashboardItemScansPage() {
           mapBoundsRef.current = restrictedBounds
           map.setBounds(restrictedBounds, 48, 48, 48, 48)
         }
-
         const clampMapCenter = () => {
           const allowedBounds = mapBoundsRef.current
           if (!allowedBounds) return
@@ -157,15 +142,10 @@ export default function DashboardItemScansPage() {
           const northEast = allowedBounds.getNorthEast()
           const clampedLat = Math.min(Math.max(center.getLat(), southWest.getLat()), northEast.getLat())
           const clampedLng = Math.min(Math.max(center.getLng(), southWest.getLng()), northEast.getLng())
-          if (clampedLat !== center.getLat() || clampedLng !== center.getLng()) {
-            map.setCenter(new maps.LatLng(clampedLat, clampedLng))
-          }
+          if (clampedLat !== center.getLat() || clampedLng !== center.getLng()) map.setCenter(new maps.LatLng(clampedLat, clampedLng))
         }
-
         mapDragListenerRef.current = maps.event.addListener(map, "dragend", clampMapCenter)
-      } else {
-        mapBoundsRef.current = null
-      }
+      } else mapBoundsRef.current = null
     }).catch((error) => { if (!cancelled) setMapError(error instanceof Error ? error.message : "Kakao Map을 불러오지 못했습니다.") })
     return () => {
       cancelled = true
@@ -197,12 +177,12 @@ export default function DashboardItemScansPage() {
     locatedScans.forEach((scan) => {
       const position = new window.kakao.maps.LatLng(scan.latitude, scan.longitude)
       const number = sequenceById.get(scan.id) ?? ""
-      const content = `<div style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#111827;color:#fff;font-size:12px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.22);">${number}</div>`
+      const content = `<div style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#111827;color:#fff;font-size:12px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;">${number}</div>`
       const marker = new window.kakao.maps.CustomOverlay({ map, position, content, yAnchor: 1, clickable: true })
-      window.kakao.maps.event.addListener(marker, "click", () => openEdit(scan))
+      window.kakao.maps.event.addListener(marker, "click", () => setSelectedId(scan.id))
       markersRef.current.push(marker)
     })
-  }, [locatedScans, sequenceById, addresses, openEdit])
+  }, [locatedScans, sequenceById, addresses])
 
   useEffect(() => {
     const map = mapInstance.current
@@ -210,68 +190,12 @@ export default function DashboardItemScansPage() {
     map.panTo(new window.kakao.maps.LatLng(selectedScan.latitude, selectedScan.longitude))
   }, [selectedScan])
 
-  useEffect(() => {
-    if (!editId || !editingScan || editingScan.latitude == null || editingScan.longitude == null) return
-    setPendingPosition({ lat: editingScan.latitude, lng: editingScan.longitude })
-    setSelectedId(editingScan.id)
-    const map = mapInstance.current
-    if (!map || !window.kakao?.maps) return
-    if (mapClickListenerRef.current) window.kakao.maps.event.removeListener(mapClickListenerRef.current)
-    mapClickListenerRef.current = window.kakao.maps.event.addListener(map, "click", (event: any) => {
-      if (!event.latLng) return
-      setPendingPosition({ lat: event.latLng.getLat(), lng: event.latLng.getLng() })
-    })
-    return () => {
-      if (mapClickListenerRef.current) window.kakao.maps.event.removeListener(mapClickListenerRef.current)
-      mapClickListenerRef.current = null
-    }
-  }, [editId, editingScan])
-
-  useEffect(() => {
-    const map = mapInstance.current
-    if (!map || !window.kakao?.maps) return
-    if (editMarkerRef.current) editMarkerRef.current.setMap(null)
-    if (editId && pendingPosition) {
-      const marker = new window.kakao.maps.Marker({ map, position: new window.kakao.maps.LatLng(pendingPosition.lat, pendingPosition.lng), draggable: true, title: "수정할 위치" })
-      window.kakao.maps.event.addListener(marker, "dragend", () => {
-        const position = marker.getPosition()
-        setPendingPosition({ lat: position.getLat(), lng: position.getLng() })
-      })
-      editMarkerRef.current = marker
-      map.panTo(new window.kakao.maps.LatLng(pendingPosition.lat, pendingPosition.lng))
-    }
-    return () => { if (editMarkerRef.current) { editMarkerRef.current.setMap(null); editMarkerRef.current = null } }
-  }, [editId, pendingPosition])
-
   const handleSelect = async (scan: ScanRecord) => {
     setSelectedId(scan.id)
-    setSelectedAddress(scan.location ?? addresses[scan.id] ?? null)
     if (!scan.location && !addresses[scan.id] && scan.latitude != null && scan.longitude != null) {
       const address = await reverseGeocode({ lat: scan.latitude, lng: scan.longitude })
       if (address) setAddresses((current) => ({ ...current, [scan.id]: address }))
-      setSelectedAddress(address)
     }
-    if (scan.latitude != null && scan.longitude != null) openEdit(scan)
-  }
-
-  const handleEdit = (scan: ScanRecord) => {
-    openEdit(scan)
-  }
-
-  const handleSaveEdit = async () => {
-    if (!editingScan || !pendingPosition) return
-    setSaving(true)
-    try {
-      const address = await reverseGeocode(pendingPosition)
-      await updateOwnedScanLocation(editingScan.id, pendingPosition.lat, pendingPosition.lng, editingScan.accuracy, address)
-      setScans((current) => current.map((scan) => scan.id === editingScan.id ? { ...scan, latitude: pendingPosition.lat, longitude: pendingPosition.lng, location: address, updated_at: new Date().toISOString() } : scan))
-      if (address) setAddresses((current) => ({ ...current, [editingScan.id]: address }))
-      setSelectedAddress(address)
-      setEditId(null)
-      setPendingPosition(null)
-    } catch (error) {
-      setLoadError(error instanceof Error ? error.message : "위치 저장에 실패했습니다.")
-    } finally { setSaving(false) }
   }
 
   const handleDelete = async () => {
@@ -280,8 +204,7 @@ export default function DashboardItemScansPage() {
     try {
       await deleteOwnedScan(deleteId)
       setScans((current) => current.filter((scan) => scan.id !== deleteId))
-      if (selectedId === deleteId) { setSelectedId(null); setSelectedAddress(null) }
-      if (editId === deleteId) { setEditId(null); setPendingPosition(null) }
+      if (selectedId === deleteId) setSelectedId(null)
       setDeleteId(null)
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "스캔 기록 삭제에 실패했습니다.")
@@ -303,7 +226,7 @@ export default function DashboardItemScansPage() {
       <Card className="overflow-hidden border-primary/10">
         <CardHeader className="pb-3"><div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><CardTitle className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary" />QR 스캔 위치</CardTitle><CardDescription className="mt-1">위치정보가 제공된 스캔 {locatedScans.length}회 · 전체 스캔 {scans.length}회</CardDescription></div>{scans.length > 1 && <div className="flex rounded-xl bg-muted p-1 self-start"><button type="button" onClick={() => setSort("latest")} className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${sort === "latest" ? "bg-background shadow-sm" : "text-muted-foreground"}`}>최신순</button><button type="button" onClick={() => setSort("oldest")} className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${sort === "oldest" ? "bg-background shadow-sm" : "text-muted-foreground"}`}>오래된순</button></div>}</div></CardHeader>
         <CardContent className="p-0">
-          {locatedScans.length > 0 ? <div className="relative h-[420px] md:h-[520px] w-full"><div ref={mapRef} className="h-full w-full" />{selectedScan && selectedScan.latitude != null && selectedScan.longitude != null && <div className="absolute bottom-4 left-4 right-4 md:left-auto md:w-80 rounded-2xl border border-border bg-card/95 p-4 shadow-soft-lg backdrop-blur-sm"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-bold">QR 스캔 #{sequenceById.get(selectedScan.id)}</p><p className="mt-1 text-xs text-muted-foreground flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{formatDateTime(selectedScan.created_at)}</p></div><Badge variant="secondary">위치 있음</Badge></div><p className="mt-3 text-sm break-words">{selectedAddress ?? selectedScan.location ?? addresses[selectedScan.id] ?? "주소를 확인하는 중..."}</p><p className="mt-1 text-xs text-muted-foreground">{formatAccuracy(selectedScan.accuracy)}</p><div className="mt-3 flex gap-2"><Button variant="outline" size="sm" className="flex-1 gap-1.5" onClick={() => handleEdit(selectedScan)}><Pencil className="h-3.5 w-3.5" />위치 편집</Button><Button variant="outline" size="sm" className="gap-1.5 text-destructive border-destructive/30 hover:bg-destructive/5 hover:text-destructive" onClick={() => setDeleteId(selectedScan.id)}><Trash2 className="h-3.5 w-3.5" />삭제</Button></div></div>}</div> : <div className="px-6 py-16 text-center"><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-muted"><MapPin className="h-6 w-6 text-muted-foreground" /></div><p className="mt-4 font-semibold">{scans.length ? "스캔 기록은 있지만 위치정보가 제공된 기록이 없습니다." : "아직 기록된 스캔 위치가 없습니다."}</p><p className="mt-1 text-sm text-muted-foreground">QR 코드가 스캔되고 위치정보 제공이 허용되면 스캔 위치가 이곳에 표시됩니다.</p></div>}
+          {locatedScans.length > 0 ? <div className="relative h-[420px] md:h-[520px] w-full"><div ref={mapRef} className="h-full w-full" />{selectedScan && selectedScan.latitude != null && selectedScan.longitude != null && <div className="absolute bottom-4 left-4 right-4 md:left-auto md:w-80 rounded-2xl border border-border bg-card/95 p-4 shadow-soft-lg backdrop-blur-sm"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-bold">QR 스캔 #{sequenceById.get(selectedScan.id)}</p><p className="mt-1 text-xs text-muted-foreground flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{formatDateTime(selectedScan.created_at)}</p></div><Badge variant="secondary">위치 있음</Badge></div><p className="mt-3 text-sm break-words">{selectedScan.location ?? addresses[selectedScan.id] ?? "주소를 확인하는 중..."}</p><p className="mt-1 text-xs text-muted-foreground">{formatAccuracy(selectedScan.accuracy)}</p><p className="mt-2 text-[11px] text-muted-foreground">{selectedScan.latitude.toFixed(6)}, {selectedScan.longitude.toFixed(6)}</p></div>}</div> : <div className="px-6 py-16 text-center"><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-muted"><MapPin className="h-6 w-6 text-muted-foreground" /></div><p className="mt-4 font-semibold">{scans.length ? "스캔 기록은 있지만 위치정보가 제공된 기록이 없습니다." : "아직 기록된 스캔 위치가 없습니다."}</p><p className="mt-1 text-sm text-muted-foreground">QR 코드가 스캔되고 위치정보 제공이 허용되면 스캔 위치가 이곳에 표시됩니다.</p></div>}
         </CardContent>
       </Card>
 
@@ -312,14 +235,12 @@ export default function DashboardItemScansPage() {
         <CardContent className="space-y-2">
           {visibleScans.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">아직 스캔 기록이 없습니다.</p> : visibleScans.map((scan) => {
             const hasLocation = scan.latitude != null && scan.longitude != null
-            return <button key={scan.id} type="button" onClick={() => void handleSelect(scan)} className={`w-full rounded-2xl border p-4 text-left transition-colors hover:bg-muted/50 ${selectedId === scan.id ? "border-primary/40 bg-primary/5" : "border-border"}`}><div className="flex items-start gap-3"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary text-xs font-bold text-white">{String(sequenceById.get(scan.id) ?? 0).padStart(2, "0")}</div><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold">{formatDateTime(scan.created_at)}</p><Badge variant={hasLocation ? "secondary" : "outline"}>{hasLocation ? "위치 있음" : "위치 정보 없음"}</Badge></div><p className="mt-1 text-xs text-muted-foreground break-words">{hasLocation ? (scan.location ?? addresses[scan.id] ?? "위치 정보를 확인하는 중...") : "위치 정보 없음"}</p></div></div></button>
+            return <div key={scan.id} className={`relative w-full rounded-2xl border p-4 transition-colors hover:bg-muted/50 ${selectedId === scan.id ? "border-primary/40 bg-primary/5" : "border-border"}`}><button type="button" onClick={() => void handleSelect(scan)} className="w-full pr-10 text-left"><div className="flex items-start gap-3"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary text-xs font-bold text-white">{String(sequenceById.get(scan.id) ?? 0).padStart(2, "0")}</div><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold">{formatDateTime(scan.created_at)}</p><Badge variant={hasLocation ? "secondary" : "outline"}>{hasLocation ? "위치 있음" : "위치 정보 없음"}</Badge></div><p className="mt-1 text-xs text-muted-foreground break-words">{hasLocation ? (scan.location ?? addresses[scan.id] ?? "위치 정보를 확인하는 중...") : "위치 정보 없음"}</p></div></div></button><DropdownMenu><DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="icon" aria-label="스캔 기록 메뉴" className="absolute right-2 top-2 h-9 w-9 rounded-xl"><MoreVertical className="h-4 w-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end" sideOffset={6} className="w-32"><DropdownMenuItem asChild><Link href={`/dashboard/items/${item.id}/scans/${scan.id}/edit`} className="cursor-pointer">편집</Link></DropdownMenuItem><DropdownMenuItem onSelect={() => setDeleteId(scan.id)} className="cursor-pointer text-destructive focus:text-destructive"><Trash2 className="mr-2 h-4 w-4" />삭제</DropdownMenuItem></DropdownMenuContent></DropdownMenu></div>
           })}
         </CardContent>
       </Card>
 
-      {editId && editingScan && <Card className="border-primary/20"><CardContent className="p-4"><div className="flex items-start gap-3"><Navigation className="mt-0.5 h-4 w-4 text-primary" /><div className="min-w-0 flex-1"><p className="text-sm font-semibold">위치 편집 중</p><p className="mt-1 text-xs text-muted-foreground">지도에서 원하는 위치를 클릭하거나 핀을 드래그한 뒤 저장하세요.</p></div><div className="flex gap-2"><Button variant="outline" size="sm" onClick={() => { setEditId(null); setPendingPosition(null) }} disabled={saving}>취소</Button><Button size="sm" onClick={() => void handleSaveEdit()} disabled={!pendingPosition || saving}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "저장"}</Button></div></div></CardContent></Card>}
-
-      <AlertDialog open={!!deleteId} onOpenChange={(open) => { if (!open && !saving) setDeleteId(null) }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>이 스캔 기록을 삭제하시겠습니까?</AlertDialogTitle><AlertDialogDescription>삭제한 기록은 복구할 수 없습니다.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={saving}>취소</AlertDialogCancel><AlertDialogAction onClick={() => void handleDelete()} disabled={saving} className="bg-destructive text-white hover:bg-destructive/90">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "삭제"}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+      <AlertDialog open={!!deleteId} onOpenChange={(open) => { if (!open && !saving) setDeleteId(null) }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>스캔 기록을 삭제하시겠습니까?</AlertDialogTitle><AlertDialogDescription>삭제한 기록은 복구할 수 없습니다.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={saving}>취소</AlertDialogCancel><AlertDialogAction onClick={() => void handleDelete()} disabled={saving} className="bg-destructive text-white hover:bg-destructive/90">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "삭제"}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     </div>
   )
 }
