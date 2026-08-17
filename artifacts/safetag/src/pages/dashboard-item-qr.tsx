@@ -156,15 +156,6 @@ export default function ItemQrPage() {
             )}
           </div>
 
-          <div className="w-full space-y-2 text-left">
-            <p className="text-sm font-semibold">QR 디자인</p>
-            <div className="rounded-2xl border border-border bg-muted/30 p-3">
-              <p className="text-sm font-semibold">{designInfo.label}</p>
-              <p className="mt-1 text-[11px] leading-tight text-muted-foreground">{designInfo.description}</p>
-              <p className="mt-2 text-xs text-muted-foreground">물건 등록 시 선택된 디자인은 이후 변경할 수 없습니다.</p>
-            </div>
-          </div>
-
           <div className="flex items-center gap-3">
             {item.imageUrl ? (
               <img src={item.imageUrl} alt="" className="h-12 w-12 rounded-xl object-cover" />
@@ -198,6 +189,15 @@ export default function ItemQrPage() {
             <p className="text-xs font-mono text-left break-all">
               {revealToken ? qrTokenToUrl(item.qrToken) : "••••••••-••••-••••-••••-••••••••••••"}
             </p>
+          </div>
+
+          <div className="w-full space-y-2 text-left">
+            <p className="text-sm font-semibold">QR 디자인</p>
+            <div className="rounded-2xl border border-border bg-muted/30 p-3">
+              <p className="text-sm font-semibold">{designInfo.label}</p>
+              <p className="mt-1 text-[11px] leading-tight text-muted-foreground">{designInfo.description}</p>
+              <p className="mt-2 text-xs text-muted-foreground">물건 등록 시 선택된 디자인은 이후 변경할 수 없습니다.</p>
+            </div>
           </div>
         </CardContent>
       </Card>
