@@ -20,7 +20,7 @@
     --popover: 222 30% 11%; --popover-foreground: 210 25% 96%; --primary: 221 83% 62%; --primary-foreground: 0 0% 100%;
     --secondary: 222 28% 14%; --secondary-foreground: 210 25% 96%; --muted: 222 28% 14%; --muted-foreground: 215 18% 70%;
     --accent: 222 28% 16%; --accent-foreground: 210 25% 96%; --destructive: 0 65% 54%; --destructive-foreground: 0 0% 100%;
-    --success: 142 65% 46%; --success-foreground: 0 0% 100%; --warning: 38 88% 54%; --warning-foreground: 38 92% 50%;
+    --success: 142 65% 46%; --success-foreground: 0 0% 100%; --warning: 38 88% 54%; --warning-foreground: 0 0% 100%;
     --border: 217 24% 20%; --input: 217 24% 20%; --ring: 221 83% 62%;
   }
 }
@@ -70,6 +70,9 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
   main > div[class*="max-w-6xl"] { gap: 1rem; }
   main > div[class*="max-w-2xl"] .h-12 { height: 2.75rem; }
 }
+
+/* Registration page: the dashboard back arrow is intentionally omitted. */
+main > div.max-w-2xl > div.flex.items-center.gap-3.mb-6 > a[href="/dashboard/items"] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
