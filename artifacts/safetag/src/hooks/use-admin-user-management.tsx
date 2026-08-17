@@ -67,14 +67,14 @@ export function useAdminUserStats(userId: string, createdAt?: string) {
     if (sentResult.error) { setError(new Error(sentResult.error.message)); setStats(null); setLoading(false); return }
     let receivedMessageCount = 0
     if (scanIds.length) { const receivedResult = await supabase.from("messages").select("id", { count: "exact", head: true }).in("scan_id", scanIds).or(`sender_id.is.null,sender_id.neq.${userId}`); if (receivedResult.error) { setError(new Error(receivedResult.error.message)); setStats(null); setLoading(false); return }; receivedMessageCount = receivedResult.count ?? 0 }
+    const cutoffIso = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
+    const recentItems = await supabase.from("items").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", cutoffIso)
+    if (recentItems.error) { setError(new Error(recentItems.error.message)); setStats(null); setLoading(false); return }
+    const recentScans = itemIds.length ? await supabase.from("scans").select("id", { count: "exact", head: true }).in("item_id", itemIds).gte("created_at", cutoffIso) : { count: 0, error: null }
+    if (recentScans.error) { setError(new Error(recentScans.error.message)); setStats(null); setLoading(false); return }
+    const recentMessages = await supabase.from("messages").select("id", { count: "exact", head: true }).eq("sender_id", userId).gte("created_at", cutoffIso)
+    if (recentMessages.error) { setError(new Error(recentMessages.error.message)); setStats(null); setLoading(false); return }
     const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000
-    const [recentItems, recentScans, recentMessages] = await Promise.all([
-      supabase.from("items").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", new Date(cutoff).toISOString()),
-      itemIds.length ? supabase.from("scans").select("id", { count: "exact", head: true }).in("item_id", itemIds).gte("created_at", new Date(cutoff).toISOString()) : Promise.resolve({ count: 0, error: null }),
-      supabase.from("messages").select("id", { count: "exact", head: true }).eq("sender_id", userId).gte("created_at", new Date(cutoff).toISOString()),
-    ])
-    const recentError = recentItems.error ?? recentScans.error ?? recentMessages.error
-    if (recentError) { setError(new Error(recentError.message)); setStats(null); setLoading(false); return }
     setStats({ itemCount: itemResult.count ?? 0, scanCount, receivedMessageCount, sentMessageCount: sentResult.count ?? 0, hasRecentActivity: Boolean(recentItems.count || recentScans.count || recentMessages.count) || Boolean(createdAt && new Date(createdAt).getTime() >= cutoff) }); setLoading(false)
   }, [userId, createdAt])
   useEffect(() => { void load() }, [load]); return { stats, loading, error, reload: load }
