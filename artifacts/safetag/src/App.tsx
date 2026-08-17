@@ -9,6 +9,7 @@ import { Loader2 } from 'lucide-react';
 import NotFound from '@/pages/not-found';
 import LandingPage from '@/pages/landing';
 import LoginPage from '@/pages/login';
+import SignupPage from '@/pages/signup';
 import DashboardHomePage from '@/pages/dashboard-home';
 import DashboardItemsPage from '@/pages/dashboard-items';
 import DashboardActivityPage from '@/pages/dashboard-activity';
@@ -28,43 +29,40 @@ const queryClient = new QueryClient();
 
 function FullScreenLoader() { return <div className="min-h-screen w-full flex items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /> </div>; }
 function DashboardRoute({ component: Component }: { component: React.ComponentType }) {
-  const { user, session, loading, refreshSession } = useAuth();
+  const { user, session, loading, onboardingCompleted, refreshSession } = useAuth();
   const [checkingSession, setCheckingSession] = useState(false);
   const [sessionCheckComplete, setSessionCheckComplete] = useState(false);
 
   useEffect(() => {
     let mounted = true;
-
     if (loading || user || sessionCheckComplete) return;
-
     setCheckingSession(true);
-
     const recoverSession = async () => {
-      try {
-        await refreshSession();
-      } finally {
-        if (mounted) {
-          setCheckingSession(false);
-          setSessionCheckComplete(true);
-        }
+      try { await refreshSession(); } finally {
+        if (mounted) { setCheckingSession(false); setSessionCheckComplete(true); }
       }
     };
-
     void recoverSession();
-
-    return () => {
-      mounted = false;
-    };
+    return () => { mounted = false; };
   }, [loading, user, sessionCheckComplete, refreshSession]);
 
-  if (loading || checkingSession) return <FullScreenLoader />;
+  if (loading || checkingSession || (session && onboardingCompleted === null)) return <FullScreenLoader />;
   if (!user) return <Redirect to="/login" />;
+  if (!onboardingCompleted) return <Redirect to="/signup" />;
   return <DashboardLayout><Component /></DashboardLayout>;
+}
+function SignupRoute() {
+  const { user, loading, onboardingCompleted } = useAuth();
+  if (loading) return <FullScreenLoader />;
+  if (!user) return <Redirect to="/login" />;
+  if (onboardingCompleted) return <Redirect to="/dashboard" />;
+  return <SignupPage />;
 }
 function Router() { return <Switch>
   <Route path="/"><Redirect to="/landing" /></Route>
   <Route path="/landing" component={LandingPage} />
   <Route path="/login" component={LoginPage} />
+  <Route path="/signup" component={SignupRoute} />
   <Route path="/terms"><LegalDocumentPage document={termsDocument} /></Route>
   <Route path="/privacy"><LegalDocumentPage document={privacyDocument} /></Route>
   <Route path="/scan/:qrToken/contact" component={ScanContactPage} />
