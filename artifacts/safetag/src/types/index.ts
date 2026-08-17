@@ -1,5 +1,7 @@
 import type { ItemCategory, ItemStatus } from "@/constants"
 
+export type QrDesign = "basic" | "rounded" | "dots"
+
 export interface Item {
   id: string
   name: string
@@ -13,6 +15,8 @@ export interface Item {
   qrToken: string
   /** Whether the QR code currently resolves to the item (can be deactivated). */
   qrActive: boolean
+  /** QR visual design fixed when the item is created. */
+  qrDesign: QrDesign
   createdAt: string
   updatedAt: string
   userId: string
