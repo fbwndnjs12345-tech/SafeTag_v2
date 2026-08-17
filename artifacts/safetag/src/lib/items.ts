@@ -31,7 +31,8 @@ function rowToItem(row: ItemRow): Item {
 export async function fetchItems(): Promise<Item[]> {
   const { data: authData } = await supabase.auth.getUser()
   const currentAuthUserId = authData.user?.id ?? null
-  const { data, error } = await supabase.from("items").select("*").order("created_at", { ascending: false })
+  if (!currentAuthUserId) return []
+  const { data, error } = await supabase.from("items").select("*").eq("user_id", currentAuthUserId).order("created_at", { ascending: false })
   console.log("[SafeTag items debug] current auth user id:", currentAuthUserId)
   console.log("[SafeTag items debug] returned item ids:", (data ?? []).map((row: ItemRow) => row.id))
   console.log("[SafeTag items debug] returned item user_ids:", (data ?? []).map((row: ItemRow) => row.user_id))
