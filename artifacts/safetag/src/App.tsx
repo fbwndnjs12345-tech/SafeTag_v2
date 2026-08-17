@@ -23,10 +23,13 @@ import DashboardSettingsPage from '@/pages/dashboard-settings';
 import ScanPage from '@/pages/scan';
 import ScanContactPage from '@/pages/scan-contact';
 import DashboardMessagesPage from '@/pages/dashboard-messages';
+import AdminLoginPage from '@/pages/admin-login';
+import AdminHomePage from '@/pages/admin-home';
 import { LegalDocumentPage } from '@/pages/legal-document';
 import { privacyDocument, termsDocument } from '@/pages/legal-documents';
 import DashboardLayout from '@/components/layout/dashboard-layout';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
+import { AdminAuthProvider, useAdminAuth } from '@/hooks/use-admin-auth';
 import { LanguageProvider } from '@/lib/language';
 
 const queryClient = new QueryClient();
@@ -62,6 +65,33 @@ function SignupRoute() {
   if (onboardingCompleted) return <Redirect to="/dashboard" />;
   return <SignupPage />;
 }
+
+function AdminLoginRoute() {
+  return <AdminAuthProvider><AdminLoginPage /></AdminAuthProvider>;
+}
+
+function AdminProtectedRoute() {
+  const { user, loading, isAdmin, signOut } = useAdminAuth();
+  const [denyingAccess, setDenyingAccess] = useState(false);
+
+  useEffect(() => {
+    if (loading || !user || isAdmin || denyingAccess) return;
+    setDenyingAccess(true);
+    void signOut().finally(() => {
+      window.location.assign(`${import.meta.env.BASE_URL}admin/login?error=not_admin`);
+    });
+  }, [loading, user, isAdmin, denyingAccess, signOut]);
+
+  if (loading || denyingAccess) return <FullScreenLoader />;
+  if (!user) return <Redirect to="/admin/login" />;
+  if (!isAdmin) return <FullScreenLoader />;
+  return <AdminHomePage />;
+}
+
+function AdminRoute() {
+  return <AdminAuthProvider><AdminProtectedRoute /></AdminAuthProvider>;
+}
+
 function Router() { return <Switch>
   <Route path="/"><Redirect to="/landing" /></Route>
   <Route path="/landing" component={LandingPage} />
@@ -73,6 +103,8 @@ function Router() { return <Switch>
   <Route path="/privacy"><LegalDocumentPage document={privacyDocument} /></Route>
   <Route path="/scan/:qrToken/contact" component={ScanContactPage} />
   <Route path="/scan/:qrToken" component={ScanPage} />
+  <Route path="/admin/login" component={AdminLoginRoute} />
+  <Route path="/admin" component={AdminRoute} />
   <Route path="/dashboard"><DashboardRoute component={DashboardHomePage} /></Route>
   <Route path="/dashboard/messages"><DashboardRoute component={DashboardMessagesPage} /></Route>
   <Route path="/dashboard/activity"><DashboardRoute component={DashboardActivityPage} /></Route>
