@@ -10,6 +10,8 @@ import NotFound from '@/pages/not-found';
 import LandingPage from '@/pages/landing';
 import LoginPage from '@/pages/login';
 import SignupPage from '@/pages/signup';
+import HelpPage from '@/pages/help';
+import ContactPage from '@/pages/contact';
 import DashboardHomePage from '@/pages/dashboard-home';
 import DashboardItemsPage from '@/pages/dashboard-items';
 import DashboardActivityPage from '@/pages/dashboard-activity';
@@ -63,6 +65,8 @@ function Router() { return <Switch>
   <Route path="/landing" component={LandingPage} />
   <Route path="/login" component={LoginPage} />
   <Route path="/signup" component={SignupRoute} />
+  <Route path="/help" component={HelpPage} />
+  <Route path="/contact" component={ContactPage} />
   <Route path="/terms"><LegalDocumentPage document={termsDocument} /></Route>
   <Route path="/privacy"><LegalDocumentPage document={privacyDocument} /></Route>
   <Route path="/scan/:qrToken/contact" component={ScanContactPage} />
