@@ -289,7 +289,7 @@ export default function DashboardItemScansPage() {
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5 px-1 animate-fade-in sm:px-0">
       <div className="flex items-center gap-3">
-        <Link href={`/dashboard/items/${item.id}/qr`}><Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-xl"><ArrowLeft className="h-5 w-5" /></Button></Link>
+        <Link href="/dashboard/items"><Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-xl"><ArrowLeft className="h-5 w-5" /></Button></Link>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="truncate text-xl font-extrabold tracking-tight sm:text-2xl">{item.name}</h1>
