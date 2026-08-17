@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Link, useParams } from "wouter"
-import { ArrowLeft, Clock3, Loader2, MapPin, MoreVertical, Trash2 } from "lucide-react"
+import { ArrowLeft, Clock3, Loader2, MapPin, MoreVertical, Pencil, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -69,7 +69,9 @@ export default function DashboardItemScansPage() {
   const mapRef = useRef<HTMLDivElement | null>(null)
   const mapInstance = useRef<any>(null)
   const markersRef = useRef<any[]>([])
+  const mapDragStartListenerRef = useRef<any>(null)
   const mapDragListenerRef = useRef<any>(null)
+  const lastMapDragAtRef = useRef(0)
   const mapBoundsRef = useRef<any>(null)
   const geocoderRef = useRef<any>(null)
 
@@ -146,14 +148,27 @@ export default function DashboardItemScansPage() {
           const clampedLng = Math.min(Math.max(center.getLng(), southWest.getLng()), northEast.getLng())
           if (clampedLat !== center.getLat() || clampedLng !== center.getLng()) map.setCenter(new maps.LatLng(clampedLat, clampedLng))
         }
-        mapDragListenerRef.current = maps.event.addListener(map, "dragend", clampMapCenter)
+        mapDragStartListenerRef.current = maps.event.addListener(map, "dragstart", () => {
+          lastMapDragAtRef.current = Date.now()
+          setSelectedId(null)
+        })
+        mapDragListenerRef.current = maps.event.addListener(map, "dragend", () => {
+          lastMapDragAtRef.current = Date.now()
+          clampMapCenter()
+        })
       } else mapBoundsRef.current = null
     }).catch((error) => { if (!cancelled) setMapError(error instanceof Error ? error.message : "Kakao Map을 불러오지 못했습니다.") })
     return () => {
       cancelled = true
-      if (mapDragListenerRef.current && window.kakao?.maps) {
-        window.kakao.maps.event.removeListener(mapDragListenerRef.current)
-        mapDragListenerRef.current = null
+      if (window.kakao?.maps) {
+        if (mapDragStartListenerRef.current) {
+          window.kakao.maps.event.removeListener(mapDragStartListenerRef.current)
+          mapDragStartListenerRef.current = null
+        }
+        if (mapDragListenerRef.current) {
+          window.kakao.maps.event.removeListener(mapDragListenerRef.current)
+          mapDragListenerRef.current = null
+        }
       }
     }
   }, [item, itemError, itemLoading, locatedScans])
@@ -181,7 +196,10 @@ export default function DashboardItemScansPage() {
       const number = sequenceById.get(scan.id) ?? ""
       const content = `<div style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#111827;color:#fff;font-size:12px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;">${number}</div>`
       const marker = new window.kakao.maps.CustomOverlay({ map, position, content, yAnchor: 1, clickable: true })
-      window.kakao.maps.event.addListener(marker, "click", () => setSelectedId(scan.id))
+      window.kakao.maps.event.addListener(marker, "click", () => {
+        if (Date.now() - lastMapDragAtRef.current < 300) return
+        setSelectedId(scan.id)
+      })
       markersRef.current.push(marker)
     })
   }, [locatedScans, sequenceById, addresses])
@@ -306,7 +324,7 @@ export default function DashboardItemScansPage() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" sideOffset={6} className="w-32">
-                            <DropdownMenuItem asChild><Link href={`/dashboard/items/${item.id}/scans/${scan.id}/edit`} className="cursor-pointer">편집</Link></DropdownMenuItem>
+                            <DropdownMenuItem asChild><Link href={`/dashboard/items/${item.id}/scans/${scan.id}/edit`} className="cursor-pointer"><Pencil className="mr-2 h-4 w-4" />편집</Link></DropdownMenuItem>
                             <DropdownMenuItem onSelect={() => setDeleteId(scan.id)} className="cursor-pointer text-destructive focus:text-destructive"><Trash2 className="mr-2 h-4 w-4" />삭제</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
