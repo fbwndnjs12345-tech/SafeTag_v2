@@ -33,35 +33,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           console.error("Failed to load Supabase session", error)
         }
 
-        let currentSession = data.session ?? null
-
-        // Custom OAuth providers can return the Supabase auth code to the
-        // browser after the Auth callback. If the automatic URL detection did
-        // not consume it, complete the PKCE exchange before the route guard
-        // evaluates the session.
-        if (!currentSession && window.location.pathname.endsWith("/dashboard")) {
-          const url = new URL(window.location.href)
-          const code = url.searchParams.get("code")
-
-          if (code) {
-            const { data: exchangeData, error: exchangeError } = await supabase.auth.exchangeCodeForSession(code)
-
-            if (exchangeError) {
-              console.error("Failed to exchange OAuth callback code", exchangeError)
-            } else if (exchangeData.session) {
-              currentSession = exchangeData.session
-              url.searchParams.delete("code")
-              url.searchParams.delete("state")
-              window.history.replaceState({}, document.title, `${url.pathname}${url.search}${url.hash}`)
-            }
-          }
-        }
-
-        setSession(currentSession)
+        setSession(data.session ?? null)
         setLoading(false)
       } catch (error) {
         if (!mounted) return
         console.error("Unexpected error loading Supabase session", error)
+        setSession(null)
         setLoading(false)
       }
     }
@@ -69,7 +46,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
       if (!mounted) return
       setSession(newSession)
-      setLoading(false)
+      // The initial loading state is controlled by getSession() above.
+      // Do not clear it from an early INITIAL_SESSION event, otherwise the
+      // protected dashboard route can redirect to /login before getSession()
+      // has finished restoring the persisted OAuth session.
     })
 
     void loadSession()
