@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
 import type { AdminUser } from "@/hooks/use-admin-data"
 
-export type AdminUserManagementRow = AdminUser & { avatar_url?: string | null; admin_membership?: boolean }
+export type AdminUserManagementRow = AdminUser & { avatar_url?: string | null; admin_membership?: boolean; item_limit?: number }
 export type AdminUserStats = { itemCount: number; scanCount: number; receivedMessageCount: number; sentMessageCount: number; hasRecentActivity: boolean }
 export type AdminUserSort = "newest" | "oldest"
 
@@ -13,12 +13,18 @@ async function getAdminIdsForUsers(ids: string[]) {
   return new Set((result.data ?? []).map(row => row.user_id).filter((id: string) => ids.includes(id)))
 }
 
+export async function updateAdminUserItemLimit(userId: string, itemLimit: number) {
+  const { data, error } = await supabase.rpc("admin_update_user_item_limit", { p_user_id: userId, p_item_limit: itemLimit })
+  if (error) throw new Error(error.message)
+  return data
+}
+
 export function useAdminUsersManagementPage(page: number, search: string, status = "", sort: AdminUserSort = "newest") {
   const [data, setData] = useState<AdminUserManagementRow[]>([]); const [total, setTotal] = useState(0); const [loading, setLoading] = useState(true); const [error, setError] = useState<Error | null>(null)
   const load = useCallback(async () => {
     setLoading(true); setError(null)
     const from = page * 20; const to = from + 19
-    let q = supabase.from("users").select("id,email,full_name,avatar_url,created_at,is_active", { count: "exact" }).order("created_at", { ascending: sort === "oldest" }).range(from, to)
+    let q = supabase.from("users").select("id,email,full_name,avatar_url,created_at,is_active,item_limit", { count: "exact" }).order("created_at", { ascending: sort === "oldest" }).range(from, to)
     const term = search.trim()
     if (term) { const escaped = term.replace(/[,()]/g, " "); const idMatch = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(term); const clauses = [`full_name.ilike.%${escaped}%`, `email.ilike.%${escaped}%`]; if (idMatch) clauses.push(`id.eq.${term}`); q = q.or(clauses.join(",")) }
     if (status === "active") q = q.eq("is_active", true)
@@ -45,7 +51,7 @@ export function useAdminUserProfile(userId: string) {
   const load = useCallback(async () => {
     if (!userId) return
     setLoading(true); setError(null)
-    const userResult = await supabase.from("users").select("id,email,full_name,avatar_url,created_at,is_active").eq("id", userId).maybeSingle()
+    const userResult = await supabase.from("users").select("id,email,full_name,avatar_url,created_at,is_active,item_limit").eq("id", userId).maybeSingle()
     if (userResult.error) { setError(new Error(userResult.error.message)); setProfile(null); setLoading(false); return }
     if (!userResult.data) { setError(new Error("사용자를 찾을 수 없습니다.")); setProfile(null); setLoading(false); return }
     try { const adminIds = await getAdminIdsForUsers([userId]); setProfile({ ...(userResult.data as AdminUser), admin_membership: adminIds.has(userId) }) } catch (error) { setError(error instanceof Error ? error : new Error("관리자 권한을 확인하지 못했습니다.")); setProfile(null) }
