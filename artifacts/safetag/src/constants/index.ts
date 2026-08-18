@@ -48,4 +48,4 @@ export const QR_BASE_URL = `${
 
 // Item photo upload limits
 export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024 // 5MB
-export const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"]
+export const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"]
