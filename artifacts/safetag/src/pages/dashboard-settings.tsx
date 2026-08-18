@@ -1,10 +1,6 @@
 import { useRef, useState } from "react"
 import { Link } from "wouter"
-import {
-  User, Mail, Bell, Shield, Globe, Moon, LogOut,
-  Camera, ChevronRight, Smartphone, Lock, HelpCircle,
-  Trash2, CheckCircle2,
-} from "lucide-react"
+import { User, Mail, Bell, Shield, Globe, Moon, LogOut, Camera, ChevronRight, Smartphone, Lock, HelpCircle, Trash2, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -13,11 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Switch } from "@/components/ui/switch"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel,
-  AlertDialogContent, AlertDialogDescription,
-  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { useAuth } from "@/hooks/use-auth"
 import { useToast } from "@/hooks/use-toast"
@@ -27,14 +19,7 @@ import { validateImageFile } from "@/lib/image"
 import { useLanguage } from "@/lib/language"
 import { getUserDisplayName } from "@/lib/user-display"
 
-interface SettingRow {
-  icon: React.ElementType
-  label: string
-  description?: string
-  action?: React.ReactNode
-  danger?: boolean
-  badge?: string
-}
+interface SettingRow { icon: React.ElementType; label: string; description?: string; action?: React.ReactNode; danger?: boolean; badge?: string }
 
 const providerLabels: Record<string, { name: string; mark: string }> = {
   google: { name: "Google", mark: "G" },
@@ -52,14 +37,8 @@ export default function SettingsPage() {
   const { language, setLanguage } = useLanguage()
   const authName = getUserDisplayName(user)
   const authAvatarUrl = user?.user_metadata?.avatar_url as string | undefined
-  const linkedProviders = Array.from(new Set(
-    (user?.identities ?? [])
-      .map((identity) => identity.provider)
-      .filter((provider): provider is string => provider in providerLabels)
-  ))
-  const emailProviderLabel = linkedProviders.length === 1
-    ? `${providerLabels[linkedProviders[0]].name} 계정 이메일`
-    : "연결된 계정 이메일"
+  const linkedProviders = Array.from(new Set((user?.identities ?? []).map((identity) => identity.provider).filter((provider): provider is string => provider in providerLabels)))
+  const emailProviderLabel = linkedProviders.length === 1 ? `${providerLabels[linkedProviders[0]].name} 계정 이메일` : "연결된 계정 이메일"
   const [name, setName] = useState(authName)
   const [email] = useState(user?.email ?? "")
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
@@ -168,15 +147,11 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
-      <Card><CardHeader><CardTitle className="text-base">외관</CardTitle></CardHeader><CardContent className="space-y-4">
-        <div className="flex items-center justify-between gap-4"><div className="flex min-w-0 items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted"><Moon className="h-4 w-4 text-muted-foreground" /></div><div className="min-w-0"><p className="text-sm font-medium whitespace-nowrap">테마</p><p className="truncate text-xs text-muted-foreground">라이트 / 다크 모드</p></div></div><div className="shrink-0"><ThemeToggle /></div></div>
-        <Separator />
-        <div className="flex items-center justify-between gap-4"><div className="flex min-w-0 items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted"><Globe className="h-4 w-4 text-muted-foreground" /></div><div className="min-w-0"><p className="text-sm font-medium whitespace-nowrap">언어</p><p className="truncate text-xs text-muted-foreground">앱 표시 언어</p></div></div><div className="flex shrink-0 overflow-hidden rounded-xl border border-border">{(["ko", "en"] as const).map((lang) => <button key={lang} onClick={() => void handleLanguageChange(lang)} className={`px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${language === lang ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted"}`}>{lang === "ko" ? "한국어" : "English"}</button>)}</div></div>
-      </CardContent></Card>
+      <Card><CardHeader><CardTitle className="text-base">외관</CardTitle></CardHeader><CardContent className="space-y-4"><div className="flex items-center justify-between gap-4"><div className="flex min-w-0 items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted"><Moon className="h-4 w-4 text-muted-foreground" /></div><div className="min-w-0"><p className="text-sm font-medium whitespace-nowrap">테마</p><p className="truncate text-xs text-muted-foreground">라이트 / 다크 모드</p></div></div><div className="shrink-0"><ThemeToggle /></div></div><Separator /><div className="flex items-center justify-between gap-4"><div className="flex min-w-0 items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted"><Globe className="h-4 w-4 text-muted-foreground" /></div><div className="min-w-0"><p className="text-sm font-medium whitespace-nowrap">언어</p><p className="truncate text-xs text-muted-foreground">앱 표시 언어</p></div></div><div className="flex shrink-0 overflow-hidden rounded-xl border border-border">{(["ko", "en"] as const).map((lang) => <button key={lang} onClick={() => void handleLanguageChange(lang)} className={`px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${language === lang ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted"}`}>{lang === "ko" ? "한국어" : "English"}</button>)}</div></div></CardContent></Card>
 
       <Card><CardHeader><CardTitle className="text-base">알림</CardTitle><CardDescription>알림 설정을 관리하세요.</CardDescription></CardHeader><CardContent><div className="space-y-1">{accountSettings.map((setting, i) => { const Icon = setting.icon; return <div key={setting.label}><div className="flex min-w-0 items-center justify-between gap-4 py-3.5"><div className="flex min-w-0 items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted"><Icon className="h-4 w-4 text-muted-foreground" /></div><div className="min-w-0"><p className="text-sm font-medium whitespace-nowrap">{setting.label}</p>{setting.description && <p className="truncate text-xs text-muted-foreground">{setting.description}</p>}</div></div><div className="shrink-0">{setting.action}</div></div>{i < accountSettings.length - 1 && <Separator />}</div> })}</div></CardContent></Card>
 
-      <Card><CardHeader><CardTitle className="text-base">개인정보 및 보안</CardTitle></CardHeader><CardContent><div className="space-y-1">{privacySettings.map((setting, i) => { const Icon = setting.icon; return <div key={setting.label}><button className="flex w-full items-center justify-between gap-3 rounded-xl px-1 py-3.5 text-left transition-colors hover:bg-muted/30"><div className="flex min-w-0 items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted"><Icon className="h-4 w-4 text-muted-foreground" /></div><div className="min-w-0"><p className="text-sm font-medium whitespace-nowrap">{setting.label}</p>{setting.description && <p className="truncate text-xs text-muted-foreground">{setting.description}</p>}</div></div><div className="flex shrink-0 items-center gap-2">{setting.badge && <Badge variant="warning" className="text-xs">{setting.badge}</Badge>}{setting.action}</div></button>{i < privacySettings.length - 1 && <Separator />}</div> })}<div><Link href="/privacy" target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-between gap-3 rounded-xl px-1 py-3.5 text-left transition-colors hover:bg-muted/30"><div className="flex min-w-0 items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted"><Globe className="h-4 w-4 text-muted-foreground" /></div><div className="min-w-0"><p className="text-sm font-medium whitespace-nowrap">개인정보처리방침</p></div></div><ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" /></div></Link></div><div><Link href="/terms" target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-between gap-3 rounded-xl px-1 py-3.5 text-left transition-colors hover:bg-muted/30"><div className="flex min-w-0 items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted"><Globe className="h-4 w-4 text-muted-foreground" /></div><div className="min-w-0"><p className="text-sm font-medium whitespace-nowrap">이용약관</p></div></div><ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" /></div></Link></div></div></CardContent></Card>
+      <Card><CardHeader><CardTitle className="text-base">개인정보 및 보안</CardTitle></CardHeader><CardContent><div className="space-y-1">{privacySettings.map((setting, i) => { const Icon = setting.icon; return <div key={setting.label}><button className="flex w-full items-center justify-between gap-3 rounded-xl px-1 py-3.5 text-left transition-colors hover:bg-muted/30"><div className="flex min-w-0 items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted"><Icon className="h-4 w-4 text-muted-foreground" /></div><div className="min-w-0"><p className="text-sm font-medium whitespace-nowrap">{setting.label}</p>{setting.description && <p className="truncate text-xs text-muted-foreground">{setting.description}</p>}</div></div><div className="flex shrink-0 items-center gap-2">{setting.badge && <Badge variant="warning" className="text-xs">{setting.badge}</Badge>}{setting.action}</div></button>{i < privacySettings.length - 1 && <Separator />}</div> })}<div><Link href="/privacy" target="_blank" rel="noopener noreferrer" className="block w-full"><div className="flex w-full items-center justify-between gap-3 rounded-xl px-1 py-3.5 text-left transition-colors hover:bg-muted/30"><div className="flex min-w-0 items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted"><Globe className="h-4 w-4 text-muted-foreground" /></div><div className="min-w-0"><p className="text-sm font-medium whitespace-nowrap">개인정보처리방침</p></div></div><ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" /></div></Link></div><div><Link href="/terms" target="_blank" rel="noopener noreferrer" className="block w-full"><div className="flex w-full items-center justify-between gap-3 rounded-xl px-1 py-3.5 text-left transition-colors hover:bg-muted/30"><div className="flex min-w-0 items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted"><Globe className="h-4 w-4 text-muted-foreground" /></div><div className="min-w-0"><p className="text-sm font-medium whitespace-nowrap">이용약관</p></div></div><ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" /></div></Link></div></div></CardContent></Card>
 
       <Card><CardHeader><CardTitle className="text-base">계정</CardTitle></CardHeader><CardContent className="space-y-3"><Link href="/help" className="flex w-full items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-muted/40"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted"><HelpCircle className="h-4 w-4 text-muted-foreground" /></div><div className="min-w-0 flex-1"><p className="text-sm font-semibold">도움말 및 지원</p><p className="text-xs text-muted-foreground">자주 묻는 질문과 문제 해결 방법</p></div><ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" /></Link><Button variant="outline" className="w-full justify-start gap-3 h-12 rounded-2xl text-destructive border-destructive/30 hover:bg-destructive/5 hover:text-destructive" onClick={() => void signOut()}><LogOut className="h-4 w-4" />로그아웃</Button><Button variant="ghost" className="w-full justify-start gap-3 h-12 rounded-2xl text-muted-foreground hover:text-destructive hover:bg-destructive/5 text-sm" onClick={() => setShowDeleteAccount(true)} disabled={isDeletingAccount}><Trash2 className="h-4 w-4" />계정 삭제</Button></CardContent></Card>
       <p className="text-xs text-center text-muted-foreground pb-8">SafeTag v1.0.0 · © 2024 SafeTag</p>
