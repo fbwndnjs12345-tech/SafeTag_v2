@@ -36,8 +36,10 @@ export interface SharedItem {
   imageUrl?: string
   qrToken: string
   qrActive: boolean
+  qrDesign: "basic" | "rounded" | "dots"
   createdAt: string
   updatedAt: string
+  userId: string
   ownerName: string
   ownerEmail: string
 }
@@ -78,33 +80,27 @@ export async function fetchItemMembers(itemId: string): Promise<ItemMember[]> {
 }
 
 export async function fetchMySharedItems(): Promise<SharedItem[]> {
-  const { data, error } = await supabase
-    .from("item_members")
-    .select("item_id,items!inner(id,name,description,category,brand,color,status,image_url,qr_token,qr_active,created_at,updated_at,user_id,users!items_user_id_fkey(full_name,email)")
-    .order("created_at", { ascending: false })
+  const { data, error } = await supabase.rpc("get_my_shared_items")
   if (error) throw new Error(error.message)
-  const rows = (data ?? []) as Array<{
-    item_id: string
-    items: {
-      id: string; name: string; description: string | null; category: string | null; brand: string | null; color: string | null; status: string; image_url: string | null; qr_token: string; qr_active: boolean; created_at: string; updated_at: string; user_id: string
-      users: { full_name: string | null; email: string }
-    }
-  }>
-  return rows.map(({ items }) => ({
-    id: items.id,
-    name: items.name,
-    description: items.description ?? "",
-    category: items.category ?? "other",
-    brand: items.brand ?? undefined,
-    color: items.color ?? undefined,
-    status: items.status,
-    imageUrl: items.image_url ?? undefined,
-    qrToken: items.qr_token,
-    qrActive: items.qr_active,
-    createdAt: items.created_at,
-    updatedAt: items.updated_at,
-    ownerName: items.users?.full_name ?? items.users?.email ?? "알 수 없음",
-    ownerEmail: items.users?.email ?? "",
+  return ((data ?? []) as Array<{
+    id: string; name: string; description: string | null; category: string | null; brand: string | null; color: string | null; status: string; image_url: string | null; qr_token: string; qr_active: boolean; qr_design: "basic" | "rounded" | "dots" | null; created_at: string; updated_at: string; user_id: string; owner_name: string | null; owner_email: string
+  }>).map((row) => ({
+    id: row.id,
+    name: row.name,
+    description: row.description ?? "",
+    category: row.category ?? "other",
+    brand: row.brand ?? undefined,
+    color: row.color ?? undefined,
+    status: row.status,
+    imageUrl: row.image_url ?? undefined,
+    qrToken: row.qr_token,
+    qrActive: row.qr_active,
+    qrDesign: row.qr_design ?? "basic",
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    userId: row.user_id,
+    ownerName: row.owner_name ?? row.owner_email,
+    ownerEmail: row.owner_email,
   }))
 }
 
