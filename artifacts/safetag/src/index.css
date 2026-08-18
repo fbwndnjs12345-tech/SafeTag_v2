@@ -25,17 +25,22 @@
 }
 
 @layer base {
-  * { @apply border-border; }
+  * { @apply border-border; box-sizing: border-box; }
   html, body, #root { min-width: 0; width: 100%; }
   body { @apply bg-background text-foreground antialiased; font-family: "Pretendard Variable", "Pretendard", "Inter", sans-serif; letter-spacing: -0.02em; line-height: 1.5; word-break: keep-all; overflow-wrap: break-word; }
   h1,h2,h3,h4,h5,h6 { font-family: "Pretendard Variable", "Pretendard", "Inter", sans-serif; font-weight: 700; letter-spacing: -0.02em; }
-  button { font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+  button { font-weight: 600; letter-spacing: -0.02em; }
+  input, textarea, select { min-width: 0; max-width: 100%; }
+  img, svg, video, canvas { max-width: 100%; }
+  a { overflow-wrap: anywhere; }
+  :focus-visible { outline: none; }
   .dark ::selection { background: hsl(var(--primary) / 0.28); color: hsl(var(--foreground)); }
   .dark input::placeholder, .dark textarea::placeholder { color: hsl(var(--muted-foreground)); }
 }
 
 @layer utilities {
   .text-balance { text-wrap: balance; }
+  .break-anywhere { overflow-wrap: anywhere; word-break: break-word; }
   .animate-fade-in { animation: fade-in 0.4s ease-out forwards; }
   .animate-scale-in { animation: scale-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
   .glass { @apply bg-white/80 backdrop-blur-md border border-white/20; }
@@ -54,7 +59,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 @media (max-width: 767px) {
   html, body { overflow-x: hidden; min-height: 100dvh; }
   main { min-width: 0; }
-  main > div { min-width: 0; }
+  main > div { min-width: 0; max-width: 100%; }
   main > div[class*="max-w-6xl"] { gap: 1.25rem; }
   main > div[class*="max-w-6xl"] h2 { font-size: 1rem; }
   main > div[class*="max-w-6xl"] .p-5 { padding: .875rem; }
@@ -67,8 +72,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
   main > div[class*="max-w-xl"] img.h-64 { width: min(72vw,18rem); height: min(72vw,18rem); }
   [data-radix-popper-content-wrapper] { max-width: calc(100vw - 1rem); }
 
-  /* Preserve full text on narrow screens instead of clipping important values. */
+  /* Keep important values readable instead of clipping them on narrow screens. */
   .truncate { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
+  table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  th, td { overflow-wrap: anywhere; word-break: break-word; }
+  .break-words, .break-all { overflow-wrap: anywhere; }
 }
 
 @media (max-width: 374px) {
@@ -77,9 +85,12 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
-  /* Keep the existing table UI usable on tablet widths without forcing the page wider. */
-  table { table-layout: fixed; }
+  table { table-layout: fixed; width: 100%; }
   th, td { overflow-wrap: anywhere; word-break: break-word; }
+}
+
+@media (min-width: 1280px) {
+  main { padding-left: 2rem; padding-right: 2rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
