@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import { useAuth } from "@/hooks/use-auth"
 import { useToast } from "@/hooks/use-toast"
 import { fetchItems, fetchItem, fetchItemQuota, createItem, updateItem, deleteItem, updateItemStatus, regenerateQrToken, setQrActive, fetchPublicItemByQrToken, type CreateItemInput, type UpdateItemInput } from "@/lib/items"
+import { fetchMyItemTransfers } from "@/lib/transfers"
 import type { ItemStatus } from "@/constants"
 import { useQuery as useMessageQuery, useMutation as useMessageMutation } from "@tanstack/react-query"
 import { fetchPublicMessagesByConversation, getStoredFinderConversationToken, sendFinderMessage, startFinderConversation, storeFinderConversationToken, fetchOwnerMessageConversations, fetchOwnerMessages, sendOwnerMessage } from "@/lib/messages"
@@ -11,6 +12,7 @@ const ITEMS_KEY = ["items"] as const
 
 export function useItems() { const { user } = useAuth(); return useQuery({ queryKey: [...ITEMS_KEY, user?.id], queryFn: fetchItems, enabled: !!user }) }
 export function useItemQuota() { const { user } = useAuth(); return useQuery({ queryKey: ["item-quota", user?.id], queryFn: fetchItemQuota, enabled: !!user, refetchOnWindowFocus: true }) }
+export function useItemTransfers() { const { user } = useAuth(); return useQuery({ queryKey: ["item-transfers", user?.id], queryFn: fetchMyItemTransfers, enabled: !!user, refetchOnWindowFocus: true }) }
 export function useItem(id: string | undefined) { return useQuery({ queryKey: [...ITEMS_KEY, "detail", id], queryFn: () => fetchItem(id as string), enabled: !!id }) }
 export function usePublicItem(qrToken: string | undefined) { return useQuery({ queryKey: ["public-item", qrToken], queryFn: () => fetchPublicItemByQrToken(qrToken as string), enabled: !!qrToken, retry: false }) }
 
