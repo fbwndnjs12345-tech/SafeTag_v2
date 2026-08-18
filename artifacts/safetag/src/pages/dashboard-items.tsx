@@ -48,10 +48,11 @@ export default function ItemsPage() {
   const sharedDisplayItems: DisplayItem[] = sharedItems.map((item) => ({ id: item.id, name: item.name, description: item.description, category: item.category as Item["category"], brand: item.brand, color: item.color, status: item.status as Item["status"], imageUrl: item.imageUrl, qrToken: item.qrToken, qrActive: item.qrActive, qrDesign: item.qrDesign, createdAt: item.createdAt, updatedAt: item.updatedAt, userId: item.userId, isShared: true, ownerName: item.ownerName, ownerEmail: item.ownerEmail }))
   const displayItems = Array.from(new Map([...ownDisplayItems, ...sharedDisplayItems].map((item) => [item.id, item])).values())
   const filtered = displayItems.filter((item) => {
-    const query = search.toLowerCase()
-    const matchSearch = item.name.toLowerCase().includes(query) || item.description.toLowerCase().includes(query) || (item.ownerName ?? "").toLowerCase().includes(query) || (item.ownerEmail ?? "").toLowerCase().includes(query)
-    const matchStatus = statusFilter === "all" || item.status === statusFilter
-    const matchCategory = categoryFilter === "all" || item.category === categoryFilter
+    const query = search.trim().toLocaleLowerCase()
+    const matchSearch = [item.name, item.description, item.ownerName, item.ownerEmail]
+      .some((value) => String(value ?? "").toLocaleLowerCase().includes(query))
+    const matchStatus = statusFilter === "all" || String(item.status ?? "") === statusFilter
+    const matchCategory = categoryFilter === "all" || String(item.category ?? "") === categoryFilter
     const matchSource = sourceFilter === "all" || (sourceFilter === "owned" && !item.isShared) || (sourceFilter === "shared" && item.isShared)
     return matchSearch && matchStatus && matchCategory && matchSource
   })
