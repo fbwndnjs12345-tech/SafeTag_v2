@@ -47,6 +47,9 @@ export async function updateCurrentProfile(name: string, avatarFile: File | null
     if (validationError) throw new Error(validationError)
 
     const optimized = await compressImage(avatarFile)
+    const optimizedValidationError = validateImageFile(optimized)
+    if (optimizedValidationError) throw new Error(optimizedValidationError)
+
     const ext = optimized.type === "image/png" ? "png" : optimized.type === "image/webp" ? "webp" : "jpg"
     const path = `${userId}/${crypto.randomUUID()}.${ext}`
     const { error: uploadError } = await supabase.storage.from(AVATARS_BUCKET).upload(path, optimized, {
