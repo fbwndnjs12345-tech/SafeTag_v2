@@ -24,6 +24,7 @@ interface ItemRow {
 
 interface ScanRow { id: string; item_id: string; location: string | null; latitude: number | null; longitude: number | null; accuracy: number | null; note: string | null; created_at: string }
 interface NotificationRow { id: string; item_id: string | null; type: string; title: string; body: string | null; read: boolean; created_at: string }
+export interface ItemQuota { itemCount: number; itemLimit: number }
 
 function rowToItem(row: ItemRow): Item {
   return { id: row.id, name: row.name, description: row.description ?? "", category: (row.category ?? "other") as ItemCategory, brand: row.brand ?? undefined, color: row.color ?? undefined, status: row.status as ItemStatus, imageUrl: row.image_url ?? undefined, qrToken: row.qr_token, qrActive: row.qr_active, qrDesign: row.qr_design, createdAt: row.created_at, updatedAt: row.updated_at, userId: row.user_id }
@@ -34,13 +35,16 @@ export async function fetchItems(): Promise<Item[]> {
   const currentAuthUserId = authData.user?.id ?? null
   if (!currentAuthUserId) return []
   const { data, error } = await supabase.from("items").select("*").eq("user_id", currentAuthUserId).order("created_at", { ascending: false })
-  console.log("[SafeTag items debug] current auth user id:", currentAuthUserId)
-  console.log("[SafeTag items debug] returned item ids:", (data ?? []).map((row: ItemRow) => row.id))
-  console.log("[SafeTag items debug] returned item user_ids:", (data ?? []).map((row: ItemRow) => row.user_id))
-  console.log("[SafeTag items debug] user id matches:", (data ?? []).map((row: ItemRow) => ({ itemId: row.id, matches: row.user_id === currentAuthUserId })))
-  console.log("[SafeTag items debug] query error:", error)
   if (error) throw new Error(error.message)
   return (data as ItemRow[]).map(rowToItem)
+}
+
+export async function fetchItemQuota(): Promise<ItemQuota> {
+  const { data, error } = await supabase.rpc("get_my_item_quota")
+  if (error) throw new Error(error.message)
+  const row = Array.isArray(data) ? data[0] : data
+  if (!row) throw new Error("물품 등록 한도 정보를 불러오지 못했습니다.")
+  return { itemCount: Number(row.item_count ?? 0), itemLimit: Number(row.item_limit ?? 5) }
 }
 
 export async function fetchItem(id: string): Promise<Item> {
@@ -70,12 +74,16 @@ export async function createItem(input: CreateItemInput): Promise<Item> {
   onProgress?.("saving", 90)
   const { data: userData, error: userError } = await supabase.auth.getUser()
   if (userError || !userData?.user) throw new Error(userError?.message ?? "로그인이 필요합니다.")
-  const authUserId = userData.user.id
   const { error: profileError } = await supabase.rpc("ensure_current_user_profile")
   if (profileError) throw new Error(profileError.message)
-  const insertPayload = { user_id: authUserId, name, description: description || null, category, color: color || null, image_url: imageUrl ?? null, qr_design: qrDesign }
-  const { data, error } = await supabase.from("items").insert(insertPayload).select("*").single()
-  if (error) throw new Error(error.message)
+  const { data, error } = await supabase.rpc("create_item_with_limit", { p_name: name, p_description: description || "", p_category: category, p_color: color || "", p_image_url: imageUrl ?? null, p_qr_design: qrDesign })
+  if (error) {
+    if (error.message.startsWith("ITEM_LIMIT_REACHED:")) {
+      const limit = error.message.split(":")[1] || "5"
+      throw new Error(`물품 등록 한도에 도달했습니다. 현재 등록 가능한 물품은 최대 ${limit}개입니다.`)
+    }
+    throw new Error(error.message)
+  }
   onProgress?.("saving", 100)
   return rowToItem(data as ItemRow)
 }
@@ -114,34 +122,19 @@ export async function setQrActive(id: string, active: boolean): Promise<Item> { 
 
 export interface DashboardActivityItem { id: string; type: "scan" | "notification"; itemId: string | null; itemName: string; message: string; createdAt: string; latitude: number | null; longitude: number | null; accuracy: number | null }
 function scanRowToActivity(row: ScanRow, itemName: string): DashboardActivityItem { return { id: `scan:${row.id}`, type: "scan", itemId: row.item_id, itemName, message: row.note?.trim() || "QR 코드가 스캔되었습니다.", createdAt: row.created_at, latitude: row.latitude, longitude: row.longitude, accuracy: row.accuracy } }
-function notificationRowToActivity(row: NotificationRow, itemName: string): DashboardActivityItem {
-  const message = row.type === "message" ? "새 메시지가 도착했습니다" : row.body?.trim() || row.title
-  return { id: `notification:${row.id}`, type: "notification", itemId: row.item_id, itemName, message, createdAt: row.created_at, latitude: null, longitude: null, accuracy: null }
-}
+function notificationRowToActivity(row: NotificationRow, itemName: string): DashboardActivityItem { const message = row.type === "message" ? "새 메시지가 도착했습니다" : row.body?.trim() || row.title; return { id: `notification:${row.id}`, type: "notification", itemId: row.item_id, itemName, message, createdAt: row.created_at, latitude: null, longitude: null, accuracy: null } }
 
 export async function fetchDashboardActivity(limit?: number): Promise<DashboardActivityItem[]> {
   let scansQuery = supabase.from("scans").select("id, item_id, location, latitude, longitude, accuracy, note, created_at").order("created_at", { ascending: false })
   let notificationsQuery = supabase.from("notifications").select("id, item_id, type, title, body, read, created_at").order("created_at", { ascending: false })
-  if (limit !== undefined) {
-    scansQuery = scansQuery.limit(limit)
-    notificationsQuery = notificationsQuery.limit(limit)
-  }
-  const [scansResult, notificationsResult, itemsResult] = await Promise.all([
-    scansQuery,
-    notificationsQuery,
-    supabase.from("items").select("id, name"),
-  ])
-  const scans = scansResult.data ?? []
-  const notifications = notificationsResult.data ?? []
-  const items = itemsResult.data ?? []
+  if (limit !== undefined) { scansQuery = scansQuery.limit(limit); notificationsQuery = notificationsQuery.limit(limit) }
+  const [scansResult, notificationsResult, itemsResult] = await Promise.all([scansQuery, notificationsQuery, supabase.from("items").select("id, name")])
+  const scans = scansResult.data ?? []; const notifications = notificationsResult.data ?? []; const items = itemsResult.data ?? []
   if (scansResult.error) throw new Error(scansResult.error.message)
   if (notificationsResult.error) throw new Error(notificationsResult.error.message)
   if (itemsResult.error) throw new Error(itemsResult.error.message)
   const itemNameById = new Map(items.map((item) => [item.id, item.name] as const))
-  const activity = [
-    ...(scans as ScanRow[]).map((row) => scanRowToActivity(row, itemNameById.get(row.item_id) ?? "등록된 물건")),
-    ...((notifications as NotificationRow[]).map((row) => notificationRowToActivity(row, row.item_id ? itemNameById.get(row.item_id) ?? "등록된 물건" : "알림"))),
-  ]
+  const activity = [...(scans as ScanRow[]).map((row) => scanRowToActivity(row, itemNameById.get(row.item_id) ?? "등록된 물건")), ...((notifications as NotificationRow[]).map((row) => notificationRowToActivity(row, row.item_id ? itemNameById.get(row.item_id) ?? "등록된 물건" : "알림")))]
   const sortedActivity = activity.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   return limit === undefined ? sortedActivity : sortedActivity.slice(0, limit)
 }
