@@ -9,6 +9,7 @@ import { useItemTransfers } from "@/hooks/use-items"
 import { useAuth } from "@/hooks/use-auth"
 import { useToast } from "@/hooks/use-toast"
 import { respondItemTransfer, cancelItemTransfer } from "@/lib/transfers"
+import { useQueryClient } from "@tanstack/react-query"
 
 function formatDate(value: string) {
   return new Date(value).toLocaleString("ko-KR", { dateStyle: "medium", timeStyle: "short" })
@@ -17,6 +18,7 @@ function formatDate(value: string) {
 export default function DashboardTransfersPage() {
   const { user } = useAuth()
   const { data: transfers = [], isLoading, isError, refetch } = useItemTransfers()
+  const queryClient = useQueryClient()
   const { toast } = useToast()
   const [busyId, setBusyId] = useState<string | null>(null)
   const currentUserId = user?.id
@@ -24,12 +26,18 @@ export default function DashboardTransfersPage() {
   const incoming = useMemo(() => transfers.filter((request) => request.status === "pending" && request.toUserId === currentUserId), [transfers, currentUserId])
   const outgoing = useMemo(() => transfers.filter((request) => request.status === "pending" && request.fromUserId === currentUserId), [transfers, currentUserId])
 
+  const refreshTransferData = async () => {
+    await queryClient.invalidateQueries({ queryKey: ["items"] })
+    await queryClient.invalidateQueries({ queryKey: ["item-quota"] })
+    await refetch()
+  }
+
   const handleResponse = async (id: string, accept: boolean) => {
     setBusyId(id)
     try {
       await respondItemTransfer(id, accept)
       toast({ title: accept ? "물품을 양도받았습니다." : "양도 요청을 거절했습니다." })
-      await refetch()
+      await refreshTransferData()
     } catch (error) {
       toast({ title: "처리하지 못했습니다.", description: error instanceof Error ? error.message : "잠시 후 다시 시도해주세요.", variant: "destructive" })
     } finally {
