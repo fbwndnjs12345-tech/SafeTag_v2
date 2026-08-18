@@ -48,7 +48,7 @@
   .safe-area-inset-bottom { padding-bottom: env(safe-area-inset-bottom); }
 }
 
-html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; scrollbar-gutter: stable; }
 @keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes scale-in { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
 @keyframes hero-fade-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
@@ -71,8 +71,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
   main > div[class*="max-w-xl"] .p-8 { padding: 1rem; }
   main > div[class*="max-w-xl"] img.h-64 { width: min(72vw,18rem); height: min(72vw,18rem); }
   [data-radix-popper-content-wrapper] { max-width: calc(100vw - 1rem); }
-
-  /* Keep important values readable instead of clipping them on narrow screens. */
   .truncate { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
   table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   th, td { overflow-wrap: anywhere; word-break: break-word; }
