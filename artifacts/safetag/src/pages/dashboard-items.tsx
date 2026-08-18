@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Link, useLocation } from "wouter"
 import { useSearch as useBrowserSearch } from "wouter/use-browser-location"
+import { useQueryClient } from "@tanstack/react-query"
 import { MoreVertical, Pencil, Trash2, Eye, PlusCircle, Search, Package, ImageOff, MapPin, ArrowLeftRight } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -25,6 +26,7 @@ const dateLabel = (iso: string) => new Date(iso).toLocaleDateString("ko-KR", { y
 function ItemCard({ item, onDelete }: { item: Item; onDelete: (id: string) => void }) {
   const [, setLocation] = useLocation()
   const { toast } = useToast()
+  const queryClient = useQueryClient()
   const [transferOpen, setTransferOpen] = useState(false)
   const [recipientEmail, setRecipientEmail] = useState("")
   const [isTransferring, setIsTransferring] = useState(false)
@@ -36,6 +38,7 @@ function ItemCard({ item, onDelete }: { item: Item; onDelete: (id: string) => vo
     setIsTransferring(true)
     try {
       await requestItemTransfer(item.id, recipientEmail)
+      await queryClient.invalidateQueries({ queryKey: ["item-transfers"] })
       toast({ title: "양도 요청을 보냈습니다.", description: "상대방이 수락하면 물품 소유권이 변경됩니다." })
       setTransferOpen(false)
       setRecipientEmail("")
