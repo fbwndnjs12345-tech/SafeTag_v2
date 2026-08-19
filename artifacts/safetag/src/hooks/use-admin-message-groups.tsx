@@ -3,23 +3,42 @@ import { supabase } from "@/lib/supabase"
 
 export const ADMIN_MESSAGE_GROUPS_PAGE_SIZE = 20
 
-export type AdminMessageGroup = {
+export type AdminMessageSenderMessage = {
+  id: string
   item_id: string
   item_name: string
+  content: string
+  created_at: string
+}
+
+export type AdminMessageGroup = {
+  sender_id: string | null
+  sender_name: string | null
+  sender_email: string | null
   message_count: number
   latest_message_id: string | null
-  latest_message: string
   latest_message_at: string
-  owner_id: string
-  owner_name: string | null
-  owner_email: string
-  latest_sender_id: string | null
-  latest_sender_name: string | null
-  latest_sender_email: string | null
+  messages: AdminMessageSenderMessage[]
 }
 
 function isUuid(value: unknown): value is string {
   return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
+}
+
+function normalizeMessages(value: unknown): AdminMessageSenderMessage[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((message) => {
+    if (!message || typeof message !== "object") return []
+    const row = message as Record<string, unknown>
+    if (!isUuid(row.id) || !isUuid(row.item_id) || typeof row.item_name !== "string" || typeof row.content !== "string" || typeof row.created_at !== "string") return []
+    return [{
+      id: row.id,
+      item_id: row.item_id,
+      item_name: row.item_name,
+      content: row.content,
+      created_at: row.created_at,
+    }]
+  })
 }
 
 export function useAdminMessageGroups(page: number, search: string, dateRange: string) {
@@ -38,17 +57,19 @@ export function useAdminMessageGroups(page: number, search: string, dateRange: s
         else start.setDate(start.getDate() - (dateRange === "7d" ? 7 : 30))
         return start.toISOString()
       })()
-      const { data: rows, error: rpcError } = await supabase.rpc("admin_list_message_groups", {
+      const { data: rows, error: rpcError } = await supabase.rpc("admin_list_message_sender_groups", {
         p_search: search.trim(),
         p_since: since,
         p_limit: ADMIN_MESSAGE_GROUPS_PAGE_SIZE,
         p_offset: page * ADMIN_MESSAGE_GROUPS_PAGE_SIZE,
       })
       if (rpcError) throw new Error(rpcError.message)
-      const groups = (rows ?? []) as (AdminMessageGroup & { total_count?: number })[]
-      const normalizedGroups = groups.map(({ total_count: _total, latest_message_id, ...group }) => ({
+      const groups = (rows ?? []) as Array<AdminMessageGroup & { total_count?: number }>
+      const normalizedGroups = groups.map(({ total_count: _total, sender_id, latest_message_id, messages, ...group }) => ({
         ...group,
+        sender_id: isUuid(sender_id) ? sender_id : null,
         latest_message_id: isUuid(latest_message_id) ? latest_message_id : null,
+        messages: normalizeMessages(messages),
       }))
       setData(normalizedGroups)
       setTotal(Number(groups[0]?.total_count ?? 0))
