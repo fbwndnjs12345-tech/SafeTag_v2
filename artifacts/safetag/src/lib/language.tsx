@@ -117,12 +117,21 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       }
     }
     void syncAppVersion()
-    const observer = new MutationObserver(() => {
-      translateDocument(language)
-      void syncAppVersion()
+    let translationFrame: number | null = null
+    const observer = new MutationObserver((mutations) => {
+      if (!mutations.some((mutation) => mutation.type === "childList" && mutation.addedNodes.length > 0)) return
+      if (translationFrame !== null) cancelAnimationFrame(translationFrame)
+      translationFrame = requestAnimationFrame(() => {
+        translationFrame = null
+        if (mounted) translateDocument(language)
+      })
     })
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true })
-    return () => { mounted = false; observer.disconnect() }
+    observer.observe(document.body, { childList: true, subtree: true })
+    return () => {
+      mounted = false
+      observer.disconnect()
+      if (translationFrame !== null) cancelAnimationFrame(translationFrame)
+    }
   }, [language])
 
   const value = useMemo<LanguageContextValue>(() => ({
