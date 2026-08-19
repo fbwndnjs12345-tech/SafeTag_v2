@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { ChevronRight, Search, Mail, HelpCircle, Package, QrCode, MessageCircle, UsersRound, Settings, AlertCircle, UserRound, ShieldCheck } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { Link } from "wouter"
@@ -143,6 +143,19 @@ const quickLinks = [
 
 export default function HelpPage() {
   const [query, setQuery] = useState("")
+
+  useEffect(() => {
+    const previousScrollRestoration = window.history.scrollRestoration
+    window.history.scrollRestoration = "manual"
+    window.scrollTo(0, 0)
+    const frame = requestAnimationFrame(() => window.scrollTo(0, 0))
+
+    return () => {
+      cancelAnimationFrame(frame)
+      window.history.scrollRestoration = previousScrollRestoration
+    }
+  }, [])
+
   const normalizedQuery = query.trim().toLowerCase()
   const filteredCategories = useMemo(() => categories.map((category) => ({
     ...category,
