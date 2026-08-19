@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react"
 import { ChevronRight, Search, Mail, HelpCircle, Package, QrCode, MessageCircle, UsersRound, Settings, AlertCircle, UserRound, ShieldCheck } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 import { Link } from "wouter"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Card, CardContent } from "@/components/ui/card"
@@ -12,7 +13,7 @@ type HelpCategory = {
   id: string
   title: string
   description: string
-  icon: React.ElementType
+  icon: LucideIcon
   items: readonly HelpItem[]
 }
 
