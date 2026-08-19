@@ -58,27 +58,9 @@ function formatDate(dateStr: string) {
 }
 
 const quickActions = [
-  {
-    href: "/dashboard/register",
-    label: "물건 등록",
-    icon: PlusCircle,
-    description: "새 물건에 QR 태그 달기",
-    color: "bg-primary text-white hover:bg-primary/90",
-  },
-  {
-    href: "/dashboard/items",
-    label: "내 물건",
-    icon: Package,
-    description: "등록된 물건 관리하기",
-    color: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-  },
-  {
-    href: "/dashboard/settings",
-    label: "설정",
-    icon: Tag,
-    description: "프로필 및 설정 관리",
-    color: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-  },
+  { href: "/dashboard/register", label: "물건 등록", icon: PlusCircle, description: "새 물건에 QR 태그 달기", color: "bg-primary text-white hover:bg-primary/90" },
+  { href: "/dashboard/items", label: "내 물건", icon: Package, description: "등록된 물건 관리하기", color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
+  { href: "/dashboard/settings", label: "설정", icon: Tag, description: "프로필 및 설정 관리", color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
 ]
 
 export default function DashboardPage() {
@@ -93,7 +75,6 @@ export default function DashboardPage() {
 
   const lostItems = items.filter((i) => i.status === "lost")
   const scanCount = activity.filter((entry) => entry.type === "scan").length
-
   const stats = [
     { title: "등록된 물건", value: items.length, icon: Package, color: "bg-primary/10 text-primary", trend: "전체" },
     { title: "분실 중", value: items.filter((i) => i.status === "lost").length, icon: AlertTriangle, color: "bg-destructive/10 text-destructive", trend: "확인 필요" },
@@ -106,11 +87,7 @@ export default function DashboardPage() {
       <PageHeader
         title={`안녕하세요, ${displayName}님 👋`}
         description="SafeTag에서 내 물건과 분실물 정보를 한눈에 관리하세요."
-        actions={
-          <Link href="/dashboard/register">
-            <Button size="sm" className="shrink-0 gap-2"><PlusCircle className="h-4 w-4" /><span className="hidden sm:inline">물건 등록</span></Button>
-          </Link>
-        }
+        actions={<Link href="/dashboard/register"><Button size="sm" className="shrink-0 gap-2"><PlusCircle className="h-4 w-4" /><span className="hidden sm:inline">물건 등록</span></Button></Link>}
       />
 
       {lostItems.length > 0 && (
@@ -124,14 +101,14 @@ export default function DashboardPage() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {isItemsLoading
           ? Array.from({ length: 4 }).map((_, i) => (
-              <Card key={i} className="overflow-hidden"><CardContent className="flex min-h-[148px] flex-col justify-center space-y-3 p-5"><Skeleton className="h-3 w-20" /><Skeleton className="h-8 w-12" /><Skeleton className="h-3 w-14" /></CardContent></Card>
+              <Card key={i} className="overflow-hidden"><CardContent className="flex min-h-[160px] flex-col justify-center space-y-3 p-5"><Skeleton className="h-3 w-20" /><Skeleton className="h-8 w-12" /><Skeleton className="h-3 w-14" /></CardContent></Card>
             ))
           : stats.map((stat) => {
               const Icon = stat.icon
               return (
                 <Card key={stat.title} className="overflow-hidden">
-                  <CardContent className="flex min-h-[148px] items-center px-5 py-5">
-                    <div className="flex w-full items-center justify-between gap-3">
+                  <CardContent className="flex min-h-[160px] items-center justify-center px-5 py-6">
+                    <div className="flex w-full translate-y-0.5 items-center justify-between gap-3">
                       <div className="space-y-2">
                         <p className="text-xs font-medium text-muted-foreground">{stat.title}</p>
                         <p className="text-3xl font-extrabold leading-none">{stat.value}</p>
@@ -147,7 +124,6 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-4"><h2 className="text-lg font-bold">빠른 실행</h2><div className="space-y-3">{quickActions.map((action) => { const Icon = action.icon; return <Link key={action.href} href={action.href}><div className={`flex cursor-pointer items-center gap-4 rounded-2xl p-4 transition-all shadow-soft active:scale-[0.98] ${action.color}`}><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20"><Icon className="h-5 w-5" /></div><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{action.label}</p><p className="mt-0.5 truncate text-xs opacity-80">{action.description}</p></div><ArrowRight className="h-4 w-4 shrink-0 opacity-60" /></div></Link> })}</div></div>
-
         <div className="space-y-4 lg:col-span-2">
           <div className="flex items-center justify-between"><h2 className="text-lg font-bold">최근 활동</h2><Link href="/dashboard/activity"><Button variant="ghost" size="sm" className="gap-1 text-xs text-muted-foreground">전체 보기 <ArrowRight className="h-3.5 w-3.5" /></Button></Link></div>
           {isActivityLoading ? <Card><CardContent className="p-0">{Array.from({ length: 3 }).map((_, i) => <div key={i} className={`flex items-start gap-4 p-4 ${i < 2 ? "border-b border-border" : ""}`}><Skeleton className="h-9 w-9 shrink-0 rounded-xl" /><div className="min-w-0 flex-1 space-y-2"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-full" /></div><Skeleton className="h-3 w-16 shrink-0" /></div>)}</CardContent></Card> : activity.length === 0 ? <Card><CardContent className="p-6"><EmptyState icon={<Bell className="h-8 w-8" />} title="아직 활동 내역이 없습니다." description="QR 스캔, 알림, 메시지 같은 실제 활동이 생기면 여기에 표시됩니다." /></CardContent></Card> : <Card><CardContent className="p-0">{activity.map((entry, i) => { const { icon: Icon, color } = getActivityIcon(entry.type); return <div key={entry.id} className={`flex items-start gap-4 p-4 ${i < activity.length - 1 ? "border-b border-border" : ""}`}><div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${color}`}><Icon className="h-4 w-4" /></div><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{entry.itemName}</p><p className="mt-0.5 break-words text-xs text-muted-foreground">{entry.message}</p></div><div className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground"><Clock className="h-3 w-3" /><span>{formatDate(entry.createdAt)}</span></div></div> })}</CardContent></Card>}
