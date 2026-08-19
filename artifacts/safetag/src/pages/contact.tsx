@@ -45,7 +45,7 @@ export default function ContactPage() {
       setError("신고 유형을 선택해주세요.")
       return
     }
-    if (!trimmedEmail || !/^([^\s@]+)@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       setError("올바른 이메일 주소를 입력해주세요.")
       return
     }
