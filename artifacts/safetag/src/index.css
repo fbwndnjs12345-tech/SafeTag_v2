@@ -12,7 +12,7 @@
     --secondary: 210 40% 96%; --secondary-foreground: 222 47% 11%; --muted: 210 40% 96%; --muted-foreground: 215 16% 47%;
     --accent: 210 40% 94%; --accent-foreground: 222 47% 11%; --destructive: 0 84% 60%; --destructive-foreground: 0 0% 100%;
     --success: 142 71% 45%; --success-foreground: 0 0% 100%; --warning: 38 92% 50%; --warning-foreground: 38 92% 50%;
-    --border: 214 32% 91%; --input: 214 32% 91%; --ring: 221 83% 53%; --radius: 1rem;
+    --border: 214 32% 91%; --input: 214 32% 91%; --ring: 221 83% 53%; --radius: .875rem;
   }
   .dark {
     color-scheme: dark;
@@ -28,36 +28,38 @@
   * { @apply border-border; box-sizing: border-box; }
   html, body, #root { min-width: 0; width: 100%; }
   body { @apply bg-background text-foreground antialiased; font-family: "Pretendard Variable", "Pretendard", "Inter", sans-serif; letter-spacing: -0.02em; line-height: 1.5; word-break: keep-all; overflow-wrap: break-word; }
-  h1,h2,h3,h4,h5,h6 { font-family: "Pretendard Variable", "Pretendard", "Inter", sans-serif; font-weight: 700; letter-spacing: -0.02em; }
+  h1,h2,h3,h4,h5,h6 { font-family: "Pretendard Variable", "Pretendard", "Inter", sans-serif; font-weight: 700; letter-spacing: -0.025em; }
   button { font-weight: 600; letter-spacing: -0.02em; }
   input, textarea, select { min-width: 0; max-width: 100%; }
   img, svg, video, canvas { max-width: 100%; }
   a { overflow-wrap: anywhere; }
-  :focus-visible { outline: none; }
-  .dark ::selection { background: hsl(var(--primary) / 0.28); color: hsl(var(--foreground)); }
+  :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+  ::selection { background: hsl(var(--primary) / .16); }
+  .dark ::selection { background: hsl(var(--primary) / .28); color: hsl(var(--foreground)); }
   .dark input::placeholder, .dark textarea::placeholder { color: hsl(var(--muted-foreground)); }
 }
 
 @layer utilities {
   .text-balance { text-wrap: balance; }
   .break-anywhere { overflow-wrap: anywhere; word-break: break-word; }
-  .animate-fade-in { animation: fade-in 0.4s ease-out forwards; }
-  .animate-scale-in { animation: scale-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+  .animate-fade-in { animation: fade-in .35s ease-out forwards; }
+  .animate-scale-in { animation: scale-in .25s ease-out forwards; }
   .glass { @apply bg-white/80 backdrop-blur-md border border-white/20; }
   .dark .glass { @apply bg-card/80 backdrop-blur-md border border-border; }
   .safe-area-inset-bottom { padding-bottom: env(safe-area-inset-bottom); }
 }
 
-html { scroll-behavior: smooth; scroll-padding-top: 5rem; scrollbar-gutter: stable; }
-@keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes scale-in { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
-@keyframes hero-fade-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-.hero-text > * { animation: hero-fade-in 0.7s cubic-bezier(0.22,1,0.36,1) forwards; opacity: 0; }
-.hero-text > *:nth-child(1){animation-delay:.05s}.hero-text > *:nth-child(2){animation-delay:.12s}.hero-text > *:nth-child(3){animation-delay:.2s}.hero-text > *:nth-child(4){animation-delay:.28s}.hero-text > *:nth-child(5){animation-delay:.35s}
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; scrollbar-gutter: stable; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes scale-in { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: scale(1); } }
+@keyframes hero-fade-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+.hero-text > * { animation: hero-fade-in .6s cubic-bezier(.22,1,.36,1) forwards; opacity: 0; }
+.hero-text > *:nth-child(1){animation-delay:.04s}.hero-text > *:nth-child(2){animation-delay:.1s}.hero-text > *:nth-child(3){animation-delay:.16s}.hero-text > *:nth-child(4){animation-delay:.22s}.hero-text > *:nth-child(5){animation-delay:.28s}
 ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{@apply bg-transparent}::-webkit-scrollbar-thumb{@apply bg-border rounded-full}::-webkit-scrollbar-thumb:hover{@apply bg-muted-foreground/30}
 
 @media (max-width: 767px) {
   html, body { overflow-x: hidden; min-height: 100dvh; }
+  body { font-size: 14px; }
   main { min-width: 0; }
   main > div { min-width: 0; max-width: 100%; }
   main > div[class*="max-w-6xl"] { gap: 1.25rem; }
@@ -93,10 +95,5 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; scrollbar-gutter: stab
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
