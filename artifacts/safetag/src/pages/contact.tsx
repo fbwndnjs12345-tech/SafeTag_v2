@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { AlertCircle, ArrowLeft, CheckCircle2, Flag, Send } from "lucide-react"
+import { AlertCircle, CheckCircle2, Flag, Send } from "lucide-react"
 import { Link } from "wouter"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -45,7 +45,7 @@ export default function ContactPage() {
       setError("신고 유형을 선택해주세요.")
       return
     }
-    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    if (!trimmedEmail || !/^([^\s@]+)@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       setError("올바른 이메일 주소를 입력해주세요.")
       return
     }
@@ -86,9 +86,6 @@ export default function ContactPage() {
           <Link href="/landing" className="flex items-center gap-2.5">
             <SafeTagLogo className="h-9 w-9 rounded-2xl bg-background p-1 shadow-sm" />
             <span className="text-xl font-bold tracking-tight">SafeTag</span>
-          </Link>
-          <Link href="/help" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
-            <ArrowLeft className="h-4 w-4" /> 도움말
           </Link>
         </div>
       </header>
