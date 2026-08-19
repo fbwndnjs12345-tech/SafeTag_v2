@@ -97,3 +97,46 @@ html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; scrollbar-gutter: st
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Shared dashboard page-header visual language. Existing page-specific headers inherit this system. */
+.dashboard-shell .page-header,
+.dashboard-shell main > div > div:first-child {
+  --page-header-gap: clamp(.75rem, 1.5vw, 1.125rem);
+}
+
+.dashboard-shell h1 {
+  font-size: clamp(1.375rem, 1.05rem + 1vw, 2rem);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  color: hsl(var(--foreground));
+}
+
+.dashboard-shell h1 + p {
+  margin-top: .35rem;
+  color: hsl(var(--muted-foreground));
+  font-size: .875rem;
+  line-height: 1.45;
+}
+
+.dashboard-shell .page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--page-header-gap);
+  min-width: 0;
+  margin-bottom: clamp(.75rem, 1.5vw, 1.125rem);
+}
+
+.dashboard-shell .page-header-copy { min-width: 0; }
+.dashboard-shell .page-header-eyebrow { margin: 0 0 .25rem; color: hsl(var(--muted-foreground)); font-size: .75rem; font-weight: 600; }
+.dashboard-shell .page-header-title { margin: 0; }
+.dashboard-shell .page-header-description { margin: .35rem 0 0; color: hsl(var(--muted-foreground)); font-size: .875rem; line-height: 1.45; }
+.dashboard-shell .page-header-actions { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }
+
+@media (max-width: 640px) {
+  .dashboard-shell .page-header { align-items: flex-start; flex-direction: column; }
+  .dashboard-shell .page-header-actions { width: 100%; justify-content: stretch; }
+  .dashboard-shell .page-header-actions > * { min-width: 0; }
+  .dashboard-shell h1 { font-size: 1.375rem; }
+}
