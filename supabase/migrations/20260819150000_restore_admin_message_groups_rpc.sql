@@ -68,9 +68,9 @@ as $$
       count(*) as message_count,
       (array_agg(f.content order by f.created_at desc, f.id desc))[1] as latest_message,
       max(f.created_at) as latest_message_at,
-      max(f.owner_id) as owner_id,
-      max(f.owner_name) as owner_name,
-      max(f.owner_email) as owner_email,
+      (array_agg(f.owner_id order by f.created_at desc, f.id desc))[1] as owner_id,
+      (array_agg(f.owner_name order by f.created_at desc, f.id desc))[1] as owner_name,
+      (array_agg(f.owner_email order by f.created_at desc, f.id desc))[1] as owner_email,
       (array_agg(f.sender_id order by f.created_at desc, f.id desc))[1] as latest_sender_id,
       (array_agg(f.sender_name order by f.created_at desc, f.id desc))[1] as latest_sender_name,
       (array_agg(f.sender_email order by f.created_at desc, f.id desc))[1] as latest_sender_email
