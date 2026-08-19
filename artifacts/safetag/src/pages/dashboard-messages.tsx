@@ -115,7 +115,7 @@ function ConversationPanel({
   }
 
   return (
-    <Card className="flex h-[calc(100dvh-11rem)] min-h-[25rem] flex-col overflow-hidden md:h-[min(72vh,44rem)] md:min-h-[32rem]">
+    <Card className="flex h-[calc(100dvh-11rem)] min-h-[25rem] flex-col overflow-hidden md:h-[min(62vh,38rem)] md:min-h-[30rem]">
       <CardHeader className="shrink-0 border-b border-border px-4 py-3 md:px-5 md:py-4">
         {onBack && (
           <button
@@ -134,7 +134,7 @@ function ConversationPanel({
           <span className="truncate">{itemName}</span>
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col gap-3 p-3 md:gap-5 md:p-5">
+      <CardContent className="flex min-h-0 flex-1 flex-col gap-3 p-3 md:gap-4 md:p-5">
         <div
           ref={messageListRef}
           onScroll={handleMessageScroll}
@@ -160,7 +160,7 @@ function ConversationPanel({
           )}
         </div>
 
-        <div className="shrink-0 space-y-2 border-t border-border pt-3 md:pt-4">
+        <div className="shrink-0 space-y-2 border-t border-border pt-3 md:pt-3">
           <Textarea
             ref={textareaRef}
             value={draft}
@@ -175,7 +175,7 @@ function ConversationPanel({
             placeholder="습득자에게 메시지를 입력하세요."
             aria-label="답장 메시지"
             disabled={sendMutation.isPending}
-            className="min-h-[76px] max-h-36 overflow-y-auto rounded-2xl px-3.5 py-3 md:min-h-[84px]"
+            className="min-h-[76px] max-h-36 overflow-y-auto rounded-2xl px-3.5 py-3 md:min-h-[80px]"
           />
           <div className="flex items-center justify-between gap-3">
             <span className="text-xs tabular-nums text-muted-foreground">
@@ -263,7 +263,7 @@ export default function DashboardMessagesPage() {
               <Skeleton className="h-16 w-full rounded-2xl" />
             </div>
           </Card>
-          <Skeleton className="min-h-[560px] rounded-3xl" />
+          <Skeleton className="min-h-[480px] rounded-3xl" />
         </div>
       ) : conversations.length === 0 ? (
         <Card>
@@ -283,7 +283,7 @@ export default function DashboardMessagesPage() {
             <CardHeader className="border-b border-border px-4 py-3.5">
               <CardTitle className="text-base">대화 목록</CardTitle>
             </CardHeader>
-            <CardContent className="flex min-h-[196px] flex-col justify-center px-4 py-4 sm:min-h-[208px] sm:px-5 sm:py-5">
+            <CardContent className="flex min-h-[160px] flex-col justify-center px-4 py-4 sm:min-h-[172px] sm:px-5 sm:py-4">
               <div className="space-y-1.5">
                 {sortedConversations.map((conversation) => {
                   const isSelected = conversation.conversationId === selectedConversationId
