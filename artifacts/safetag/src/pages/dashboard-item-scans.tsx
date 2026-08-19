@@ -90,7 +90,7 @@ export default function DashboardItemScansPage() {
   const chronological = useMemo(() => [...scans].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id)), [scans])
   const sequenceById = useMemo(() => new Map(chronological.map((scan, index) => [scan.id, index + 1])), [chronological])
   const visibleScans = useMemo(() => sort === "latest" ? [...chronological].reverse() : chronological, [chronological, sort])
-  const locatedScans = useMemo(() => chronological.filter((scan) => scan.latitude != null && scan.longitude != null), [chronological])
+  const locatedScans = useMemo(() => chronological.filter((scan): scan is ScanRecord & { latitude: number; longitude: number } => scan.latitude != null && scan.longitude != null), [chronological])
   const selectedScan = scans.find((scan) => scan.id === selectedId) ?? null
 
   const reverseGeocode = useCallback(async (position: { lat: number; lng: number }) => {

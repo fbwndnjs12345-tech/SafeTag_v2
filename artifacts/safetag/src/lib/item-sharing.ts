@@ -76,7 +76,11 @@ export async function cancelItemShare(requestId: string) {
 export async function fetchItemMembers(itemId: string): Promise<ItemMember[]> {
   const { data, error } = await supabase.from("item_members").select("item_id,user_id,created_at,users!inner(full_name,email)").eq("item_id", itemId).order("created_at", { ascending: true })
   if (error) throw new Error(error.message)
-  return ((data ?? []) as Array<{ item_id: string; user_id: string; created_at: string; users: { full_name: string | null; email: string } }>).map((row) => ({ itemId: row.item_id, userId: row.user_id, name: row.users.full_name ?? row.users.email, email: row.users.email, createdAt: row.created_at }))
+  return ((data ?? []) as unknown as Array<{ item_id: string; user_id: string; created_at: string; users: { full_name: string | null; email: string } | { full_name: string | null; email: string }[] }>).map((row) => {
+    const user = Array.isArray(row.users) ? row.users[0] : row.users
+    const email = user?.email ?? ""
+    return { itemId: row.item_id, userId: row.user_id, name: user?.full_name ?? email, email, createdAt: row.created_at }
+  })
 }
 
 export async function fetchMySharedItems(): Promise<SharedItem[]> {

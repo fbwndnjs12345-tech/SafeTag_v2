@@ -10,7 +10,7 @@ async function getAdminIdsForUsers(ids: string[]) {
   if (!ids.length) return new Set<string>()
   const result = await supabase.rpc("admin_list_admins", { p_search: "", p_limit: 100, p_offset: 0 })
   if (result.error) throw new Error(result.error.message)
-  return new Set((result.data ?? []).map(row => row.user_id).filter((id: string) => ids.includes(id)))
+  return new Set(((result.data ?? []) as Array<{ user_id: string }>).map((row) => row.user_id).filter((id) => ids.includes(id)))
 }
 
 export async function updateAdminUserItemLimit(userId: string, itemLimit: number) {

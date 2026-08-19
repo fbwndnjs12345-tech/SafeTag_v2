@@ -75,6 +75,7 @@ function translateDocument(language: AppLanguage) {
 interface LanguageContextValue {
   language: AppLanguage
   setLanguage: (language: AppLanguage) => Promise<void>
+  t: (key: string) => string
 }
 
 const LanguageContext = createContext<LanguageContextValue | null>(null)
@@ -136,6 +137,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<LanguageContextValue>(() => ({
     language,
+    t: (key) => translateString(key, language),
     setLanguage: async (next) => {
       const previous = language
       setLanguageState(next)

@@ -30,7 +30,7 @@ export function HeroQrCard() {
           </div>
 
           <div className="relative flex items-center justify-center bg-muted/30 p-6">
-            <div className="relative flex h-44 w-44 items-center justify-center overflow-hidden rounded-2xl bg-white sm:h-48 sm:w-48">
+            <div className="relative flex h-52 w-52 items-center justify-center overflow-hidden rounded-2xl bg-white sm:h-56 sm:w-56">
               <img
                 src="/safetag-promo-qr.png"
                 alt="SafeTag 홍보용 QR 코드"

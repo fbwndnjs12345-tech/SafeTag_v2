@@ -56,15 +56,23 @@ export default function DashboardTransfersPage() {
   const handleTransferRequest = async () => {
     const email = transferEmail.trim()
     if (transferPending) return
-    if (!transferItemId) return toast({ title: "양도할 물품을 선택해주세요.", variant: "destructive" })
-    if (!email) return toast({ title: "받는 사람 이메일을 입력해주세요.", variant: "destructive" })
+    if (!transferItemId) {
+      toast({ title: "양도할 물품을 선택해주세요.", variant: "destructive" })
+      return
+    }
+    if (!email) {
+      toast({ title: "받는 사람 이메일을 입력해주세요.", variant: "destructive" })
+      return
+    }
     setTransferPending(true)
     try { await requestItemTransfer(transferItemId, email); toast({ title: "양도 요청을 보냈습니다.", description: "상대방의 SafeTag 알림에 요청이 표시됩니다." }); setTransferEmail(""); setTransferItemId(""); await refetchTransfers() }
     catch (error) { toast({ title: "양도 요청을 보내지 못했습니다.", description: error instanceof Error ? error.message : "잠시 후 다시 시도해주세요.", variant: "destructive" }) }
     finally { setTransferPending(false) }
   }
   const handleShareRequest = () => {
-    if (!shareItemId || !shareEmail.trim() || requestShare.isPending) return
+    if (!shareItemId || !shareEmail.trim() || requestShare.isPending) {
+      return
+    }
     requestShare.mutate({ itemId: shareItemId, email: shareEmail.trim() }, { onSuccess: () => { toast({ title: "공동 사용 요청을 보냈습니다.", description: "상대방의 SafeTag 알림에 요청이 표시됩니다." }); setShareEmail(""); setShareItemId(""); void refetchShares() }, onError: (error) => toast({ title: "공동 사용 요청을 보내지 못했습니다.", description: error.message, variant: "destructive" }) })
   }
 
@@ -73,7 +81,7 @@ export default function DashboardTransfersPage() {
 
     <div className="grid items-stretch gap-4 md:grid-cols-2">
       <Card className="h-full"><CardHeader className="pb-4 md:min-h-[132px]"><CardTitle className="flex items-center gap-2 text-base"><UsersRound className="h-5 w-5 text-primary" />공동 사용</CardTitle><CardDescription className="min-h-[48px] leading-5">소유권은 그대로 유지하면서 가족이나 지인과 물품을 함께 확인하고 사용할 수 있습니다.</CardDescription></CardHeader><CardContent className="flex h-full flex-col space-y-4"><div className="grid gap-3"><div className="space-y-2"><Label htmlFor="share-item">공유할 물품</Label><Select value={shareItemId} onValueChange={setShareItemId}><SelectTrigger id="share-item" className="h-11 w-full"><SelectValue placeholder="물품을 선택하세요" /></SelectTrigger><SelectContent>{items.map((item) => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}</SelectContent></Select></div><div className="space-y-2"><Label htmlFor="share-email">공동 사용자 이메일</Label><Input id="share-email" className="h-11" type="email" value={shareEmail} onChange={(event) => setShareEmail(event.target.value)} placeholder="example@email.com" autoComplete="email" /></div><Button type="button" className="h-11 w-full" disabled={!shareItemId || !shareEmail.trim() || requestShare.isPending} onClick={handleShareRequest}>{requestShare.isPending ? "요청 중..." : "공동 사용 요청 보내기"}</Button></div><div className="mt-auto min-h-[64px] pt-1 text-xs leading-5 text-muted-foreground">이메일은 메일 발송에 사용하지 않으며 SafeTag 계정 확인에만 사용됩니다.</div></CardContent></Card>
-      <Card className="h-full"><CardHeader className="pb-4 md:min-h-[132px]"><CardTitle className="flex items-center gap-2 text-base"><ArrowLeftRight className="h-5 w-5 text-primary" />소유권 양도</CardTitle><CardDescription className="min-h-[48px] leading-5">물품의 소유권을 다른 SafeTag 사용자에게 넘깁니다. 상대방이 수락하기 전까지 소유권은 유지됩니다.</CardDescription></CardHeader><CardContent className="flex h-full flex-col space-y-4"><div className="grid gap-3"><div className="space-y-2"><Label htmlFor="transfer-item">양도할 물품</Label><Select value={transferItemId} onValueChange={setTransferItemId}><SelectTrigger id="transfer-item" className="h-11 w-full"><SelectValue placeholder="물품을 선택하세요" /></SelectTrigger><SelectContent>{items.map((item) => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}</SelectContent></Select></div><div className="space-y-2"><Label htmlFor="transfer-email">새 소유자 이메일</Label><Input id="transfer-email" className="h-11" type="email" value={transferEmail} onChange={(event) => setTransferEmail(event.target.value)} placeholder="example@email.com" autoComplete="email" /></div><Button type="button" variant="outline" className="h-11 w-full" disabled={transferPending} onClick={() => void handleTransferRequest}>{transferPending ? "요청 중..." : "소유권 양도 요청 보내기"}</Button></div><div className="mt-auto min-h-[64px] pt-1 text-xs leading-5 text-muted-foreground">이메일은 메일 발송에 사용하지 않으며 SafeTag 계정 확인에만 사용됩니다.</div></CardContent></Card>
+      <Card className="h-full"><CardHeader className="pb-4 md:min-h-[132px]"><CardTitle className="flex items-center gap-2 text-base"><ArrowLeftRight className="h-5 w-5 text-primary" />소유권 양도</CardTitle><CardDescription className="min-h-[48px] leading-5">물품의 소유권을 다른 SafeTag 사용자에게 넘깁니다. 상대방이 수락하기 전까지 소유권은 유지됩니다.</CardDescription></CardHeader><CardContent className="flex h-full flex-col space-y-4"><div className="grid gap-3"><div className="space-y-2"><Label htmlFor="transfer-item">양도할 물품</Label><Select value={transferItemId} onValueChange={setTransferItemId}><SelectTrigger id="transfer-item" className="h-11 w-full"><SelectValue placeholder="물품을 선택하세요" /></SelectTrigger><SelectContent>{items.map((item) => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}</SelectContent></Select></div><div className="space-y-2"><Label htmlFor="transfer-email">새 소유자 이메일</Label><Input id="transfer-email" className="h-11" type="email" value={transferEmail} onChange={(event) => setTransferEmail(event.target.value)} placeholder="example@email.com" autoComplete="email" /></div><Button type="button" variant="outline" className="h-11 w-full" disabled={transferPending} onClick={() => void handleTransferRequest()}>{transferPending ? "요청 중..." : "소유권 양도 요청 보내기"}</Button></div><div className="mt-auto min-h-[64px] pt-1 text-xs leading-5 text-muted-foreground">이메일은 메일 발송에 사용하지 않으며 SafeTag 계정 확인에만 사용됩니다.</div></CardContent></Card>
     </div>
 
     {(transfersError || sharesError) && <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">공유 또는 양도 요청 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</div>}
