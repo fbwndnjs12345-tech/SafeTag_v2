@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
+import { PageHeader } from "@/components/ui/page-header"
 import { useToast } from "@/hooks/use-toast"
 import {
   useOwnerMessageConversations,
@@ -205,6 +206,11 @@ export default function DashboardMessagesPage() {
   const selectedConversation = conversations.find(
     (conversation) => conversation.conversationId === selectedConversationId,
   )
+  const sortedConversations = [...conversations].sort(
+    (left, right) =>
+      new Date(right.latestMessageAt).getTime() - new Date(left.latestMessageAt).getTime() ||
+      right.conversationId.localeCompare(left.conversationId),
+  )
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(min-width: 768px)")
@@ -215,31 +221,32 @@ export default function DashboardMessagesPage() {
   }, [])
 
   useEffect(() => {
-    if (isDesktop && !selectedConversationId && conversations.length > 0) {
-      setSelectedConversationId(conversations[0].conversationId)
+    if (isDesktop && !selectedConversationId && sortedConversations.length > 0) {
+      setSelectedConversationId(sortedConversations[0].conversationId)
     }
     if (selectedConversationId && !selectedConversation) {
-      setSelectedConversationId(isDesktop ? conversations[0]?.conversationId : undefined)
+      setSelectedConversationId(isDesktop ? sortedConversations[0]?.conversationId : undefined)
     }
-  }, [conversations, isDesktop, selectedConversation, selectedConversationId])
+  }, [isDesktop, selectedConversation, selectedConversationId, sortedConversations])
 
   const showingMobileConversation = !isDesktop && !!selectedConversation
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-7rem)] max-w-6xl flex-col gap-4 animate-fade-in md:gap-6">
-      <div className={`items-start justify-between gap-4 ${showingMobileConversation ? "hidden md:flex" : "flex"}`}>
-        <div>
-          <h1 className="text-2xl font-extrabold md:text-3xl">메시지</h1>
-          <p className="mt-1 text-sm text-muted-foreground">물품을 습득한 사람과 주고받은 메시지를 확인하세요.</p>
-        </div>
-        <Link
-          href="/dashboard"
-          className="inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-input bg-background px-3 text-sm font-semibold shadow-sm transition-colors hover:bg-muted"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          대시보드
-        </Link>
-      </div>
+      <PageHeader
+        className={showingMobileConversation ? "hidden md:flex" : ""}
+        title="메시지"
+        description="물품을 습득한 사람과 주고받은 메시지를 확인하세요."
+        actions={
+          <Link
+            href="/dashboard"
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-input bg-background px-3 text-sm font-semibold shadow-sm transition-colors hover:bg-muted"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            대시보드
+          </Link>
+        }
+      />
 
       {isError ? (
         <Card>
@@ -276,34 +283,36 @@ export default function DashboardMessagesPage() {
             <CardHeader className="border-b border-border px-4 py-3.5">
               <CardTitle className="text-base">대화 목록</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-1.5 p-2">
-              {conversations.map((conversation) => {
-                const isSelected = conversation.conversationId === selectedConversationId
-                return (
-                  <button
-                    key={conversation.itemId}
-                    type="button"
-                    onClick={() => setSelectedConversationId(conversation.conversationId)}
-                    className={`w-full rounded-2xl border p-3 text-left transition-colors ${
-                      isSelected
-                        ? "border-primary/20 bg-primary/10"
-                        : "border-transparent hover:bg-muted"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="truncate text-sm font-semibold">{conversation.itemName}</span>
-                      <span className="shrink-0 text-[11px] text-muted-foreground">
-                        <Clock className="mr-1 inline h-3 w-3" />
-                        {formatMessageDate(conversation.latestMessageAt)}
-                      </span>
-                    </div>
-                    <p className="mt-1 truncate text-xs text-muted-foreground">
-                      {conversation.latestSenderType === "finder" ? "습득자: " : "나: "}
-                      {conversation.latestMessage}
-                    </p>
-                  </button>
-                )
-              })}
+            <CardContent className="flex min-h-[196px] flex-col justify-center px-4 py-4 sm:min-h-[208px] sm:px-5 sm:py-5">
+              <div className="space-y-1.5">
+                {sortedConversations.map((conversation) => {
+                  const isSelected = conversation.conversationId === selectedConversationId
+                  return (
+                    <button
+                      key={conversation.itemId}
+                      type="button"
+                      onClick={() => setSelectedConversationId(conversation.conversationId)}
+                      className={`w-full rounded-2xl border p-3 text-left transition-colors ${
+                        isSelected
+                          ? "border-primary/20 bg-primary/10"
+                          : "border-transparent hover:bg-muted"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="truncate text-sm font-semibold">{conversation.itemName}</span>
+                        <span className="shrink-0 text-[11px] text-muted-foreground">
+                          <Clock className="mr-1 inline h-3 w-3" />
+                          {formatMessageDate(conversation.latestMessageAt)}
+                        </span>
+                      </div>
+                      <p className="mt-1 truncate text-xs text-muted-foreground">
+                        {conversation.latestSenderType === "finder" ? "습득자: " : "나: "}
+                        {conversation.latestMessage}
+                      </p>
+                    </button>
+                  )
+                })}
+              </div>
             </CardContent>
           </Card>
 

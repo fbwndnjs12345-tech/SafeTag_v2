@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { EmptyState } from "@/components/ui/feedback"
+import { PageHeader } from "@/components/ui/page-header"
 import { useAuth } from "@/hooks/use-auth"
 import { useItems } from "@/hooks/use-items"
 import { ITEM_STATUSES, ITEM_CATEGORIES } from "@/constants"
@@ -126,18 +127,18 @@ export default function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 animate-fade-in">
-      <div className="flex min-w-0 items-start justify-between gap-4">
-        <div className="min-w-0 space-y-1.5">
-          <h1 className="break-words text-2xl font-extrabold text-foreground md:text-3xl">안녕하세요, {displayName}님 👋</h1>
-          <p className="text-sm text-muted-foreground">SafeTag에서 내 물건과 분실물 정보를 한눈에 관리하세요.</p>
-        </div>
-        <Link href="/dashboard/register">
-          <Button size="sm" className="shrink-0 gap-2">
-            <PlusCircle className="h-4 w-4" />
-            <span className="hidden sm:inline">물건 등록</span>
-          </Button>
-        </Link>
-      </div>
+      <PageHeader
+        title={`안녕하세요, ${displayName}님 👋`}
+        description="SafeTag에서 내 물건과 분실물 정보를 한눈에 관리하세요."
+        actions={
+          <Link href="/dashboard/register">
+            <Button size="sm" className="shrink-0 gap-2">
+              <PlusCircle className="h-4 w-4" />
+              <span className="hidden sm:inline">물건 등록</span>
+            </Button>
+          </Link>
+        }
+      />
 
       {lostItems.length > 0 && (
         <div className="flex items-start gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4">
@@ -175,8 +176,8 @@ export default function DashboardPage() {
               const Icon = stat.icon
               return (
                 <Card key={stat.title} className="overflow-hidden">
-                  <CardContent className="p-5">
-                    <div className="flex items-start justify-between gap-3">
+                  <CardContent className="flex min-h-[132px] items-center px-5 py-5">
+                    <div className="flex w-full items-start justify-between gap-3">
                       <div className="space-y-2">
                         <p className="text-xs font-medium text-muted-foreground">{stat.title}</p>
                         <p className="text-3xl font-extrabold">{stat.value}</p>

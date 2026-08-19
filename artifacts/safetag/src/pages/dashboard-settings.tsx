@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
+import { PageHeader } from "@/components/ui/page-header"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { useAuth } from "@/hooks/use-auth"
 import { useToast } from "@/hooks/use-toast"
@@ -133,7 +134,7 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
-      <div className="animate-fade-in"><h1 className="text-2xl font-extrabold">설정</h1><p className="mt-1 text-muted-foreground text-sm">계정과 SafeTag 사용 환경을 관리하세요.</p></div>
+      <PageHeader title="설정" description="계정과 SafeTag 사용 환경을 관리하세요." />
 
       <Card className="animate-fade-in [animation-delay:40ms]">
         <CardHeader><CardTitle className="text-base">프로필</CardTitle><CardDescription>이름과 아바타를 변경할 수 있습니다.</CardDescription></CardHeader>

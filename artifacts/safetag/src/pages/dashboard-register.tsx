@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { StatusAlert } from "@/components/ui/feedback"
+import { PageHeader } from "@/components/ui/page-header"
 import { ITEM_CATEGORIES, ACCEPTED_IMAGE_TYPES, type ItemCategory } from "@/constants"
 import { validateImageFile } from "@/lib/image"
 import { useCreateItem } from "@/hooks/use-items"
@@ -173,13 +174,11 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto animate-fade-in">
-      <div className="mb-6">
-        <div>
-          <h1 className="text-2xl font-extrabold">물건 등록</h1>
-          <p className="mt-1 text-sm text-muted-foreground">새 물품을 등록하고 QR 태그를 연결하세요.</p>
-        </div>
-      </div>
+    <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
+      <PageHeader
+        title="물건 등록"
+        description="새 물품을 등록하고 QR 태그를 연결하세요."
+      />
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* Photo upload */}

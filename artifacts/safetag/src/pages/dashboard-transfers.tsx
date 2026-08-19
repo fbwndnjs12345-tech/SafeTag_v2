@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/feedback"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { PageHeader } from "@/components/ui/page-header"
 import { useItemTransfers, useItems } from "@/hooks/use-items"
 import { useAuth } from "@/hooks/use-auth"
 import { useToast } from "@/hooks/use-toast"
@@ -77,7 +78,11 @@ export default function DashboardTransfersPage() {
   }
 
   return <div className="mx-auto w-full max-w-5xl space-y-6 pb-6 animate-fade-in">
-    <header className="space-y-2"><div className="flex items-center gap-2"><Badge variant="secondary" className="gap-1"><UsersRound className="h-3.5 w-3.5" />물품 관리</Badge></div><h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">공유 · 양도</h1><p className="max-w-2xl text-sm leading-6 text-muted-foreground">물품의 소유권을 넘기거나, 소유권은 유지하면서 가족이나 지인과 함께 사용할 수 있습니다.</p></header>
+    <PageHeader
+      eyebrow="물품 관리"
+      title="공유 · 양도"
+      description="물품의 소유권을 넘기거나, 소유권은 유지하면서 가족이나 지인과 함께 사용할 수 있습니다."
+    />
 
     <div className="grid items-stretch gap-4 md:grid-cols-2">
       <Card className="h-full"><CardHeader className="pb-4 md:min-h-[132px]"><CardTitle className="flex items-center gap-2 text-base"><UsersRound className="h-5 w-5 text-primary" />공동 사용</CardTitle><CardDescription className="min-h-[48px] leading-5">소유권은 그대로 유지하면서 가족이나 지인과 물품을 함께 확인하고 사용할 수 있습니다.</CardDescription></CardHeader><CardContent className="flex h-full flex-col space-y-4"><div className="grid gap-3"><div className="space-y-2"><Label htmlFor="share-item">공유할 물품</Label><Select value={shareItemId} onValueChange={setShareItemId}><SelectTrigger id="share-item" className="h-11 w-full"><SelectValue placeholder="물품을 선택하세요" /></SelectTrigger><SelectContent>{items.map((item) => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}</SelectContent></Select></div><div className="space-y-2"><Label htmlFor="share-email">공동 사용자 이메일</Label><Input id="share-email" className="h-11" type="email" value={shareEmail} onChange={(event) => setShareEmail(event.target.value)} placeholder="example@email.com" autoComplete="email" /></div><Button type="button" className="h-11 w-full" disabled={!shareItemId || !shareEmail.trim() || requestShare.isPending} onClick={handleShareRequest}>{requestShare.isPending ? "요청 중..." : "공동 사용 요청 보내기"}</Button></div><div className="mt-auto min-h-[64px] pt-1 text-xs leading-5 text-muted-foreground">이메일은 메일 발송에 사용하지 않으며 SafeTag 계정 확인에만 사용됩니다.</div></CardContent></Card>

@@ -27,7 +27,19 @@
 @layer base {
   * { @apply border-border; box-sizing: border-box; }
   html, body, #root { min-width: 0; width: 100%; }
-  body { @apply bg-background text-foreground antialiased; font-family: "Pretendard Variable", "Pretendard", "Inter", sans-serif; letter-spacing: -0.02em; line-height: 1.5; word-break: keep-all; overflow-wrap: break-word; }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "Pretendard Variable", "Pretendard", "Inter", sans-serif;
+    letter-spacing: -0.02em;
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    background-image:
+      radial-gradient(circle at top left, hsl(var(--primary) / 0.09), transparent 24rem),
+      radial-gradient(circle at top right, hsl(var(--success) / 0.07), transparent 22rem),
+      linear-gradient(to bottom, hsl(var(--background)), hsl(var(--background)));
+    background-attachment: fixed;
+  }
   h1,h2,h3,h4,h5,h6 { font-family: "Pretendard Variable", "Pretendard", "Inter", sans-serif; font-weight: 700; letter-spacing: -0.025em; }
   button { font-weight: 600; letter-spacing: -0.02em; }
   input, textarea, select { min-width: 0; max-width: 100%; }
@@ -133,6 +145,23 @@ html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; scrollbar-gutter: st
 .dashboard-shell .page-header-title { margin: 0; }
 .dashboard-shell .page-header-description { margin: .35rem 0 0; color: hsl(var(--muted-foreground)); font-size: .875rem; line-height: 1.45; }
 .dashboard-shell .page-header-actions { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }
+
+.dashboard-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.dashboard-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 0%, hsl(var(--primary) / 0.12), transparent 28rem),
+    radial-gradient(circle at 100% 10%, hsl(var(--warning) / 0.08), transparent 22rem),
+    linear-gradient(to bottom, hsl(var(--background)), hsl(var(--background)));
+}
 
 @media (max-width: 640px) {
   .dashboard-shell .page-header { align-items: flex-start; flex-direction: column; }

@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { EmptyState } from "@/components/ui/feedback"
+import { PageHeader } from "@/components/ui/page-header"
 import { useAuth } from "@/hooks/use-auth"
 import { fetchDashboardActivity } from "@/lib/items"
 
@@ -39,17 +40,17 @@ export default function DashboardActivityPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 animate-fade-in">
-      <div className="flex items-center gap-3">
-        <Link href="/dashboard">
-          <Button variant="ghost" size="icon" aria-label="대시보드로 돌아가기">
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-        </Link>
-        <div>
-          <h1 className="text-2xl font-extrabold">전체 활동</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">내 물건과 관련된 전체 활동 내역입니다.</p>
-        </div>
-      </div>
+      <PageHeader
+        title="전체 활동"
+        description="내 물건과 관련된 전체 활동 내역입니다."
+        actions={
+          <Link href="/dashboard">
+            <Button variant="ghost" size="icon" aria-label="대시보드로 돌아가기">
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+          </Link>
+        }
+      />
 
       {isError && (
         <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
