@@ -7,6 +7,7 @@ export type AdminMessageGroup = {
   item_id: string
   item_name: string
   message_count: number
+  latest_message_id: string
   latest_message: string
   latest_message_at: string
   owner_id: string
