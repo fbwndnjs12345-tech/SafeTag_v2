@@ -37,40 +37,71 @@ export default function AdminMaintenancePage() {
   const [saved, setSaved] = useState(false)
   const canManage = user?.email?.toLowerCase() === CONTROL_EMAIL
 
+  const applyLoadedState = (next: MaintenanceState) => {
+    const normalized = {
+      enabled: Boolean(next.enabled),
+      message: next.message || DEFAULT_MESSAGE,
+      expected_end_at: next.expected_end_at ?? null,
+      allow_qr: next.allow_qr !== false,
+    }
+    setState(normalized)
+    setExpectedEnd(toLocalInput(normalized.expected_end_at))
+    return normalized
+  }
+
   const load = async () => {
     setLoading(true)
     setError("")
     const { data, error: loadError } = await supabase.rpc("get_maintenance_state")
     if (loadError) setError("점검 설정을 불러오지 못했습니다.")
-    else if (data) {
-      const next = data as MaintenanceState
-      setState({ enabled: Boolean(next.enabled), message: next.message || DEFAULT_MESSAGE, expected_end_at: next.expected_end_at ?? null, allow_qr: next.allow_qr !== false })
-      setExpectedEnd(toLocalInput(next.expected_end_at))
-    }
+    else if (data) applyLoadedState(data as MaintenanceState)
+    else setError("점검 설정을 불러오지 못했습니다.")
     setLoading(false)
   }
 
   useEffect(() => { void load() }, [])
 
-  const save = async () => {
-    if (!canManage) return
+  const save = async (nextState: MaintenanceState = state) => {
+    if (!canManage) return false
     setSaving(true)
     setSaved(false)
     setError("")
+
     const { data, error: saveError } = await supabase.rpc("admin_update_maintenance_settings", {
-      p_enabled: state.enabled,
-      p_message: state.message,
+      p_enabled: nextState.enabled,
+      p_message: nextState.message,
       p_expected_end_at: toIso(expectedEnd),
-      p_allow_qr: state.allow_qr,
+      p_allow_qr: nextState.allow_qr,
     })
-    if (saveError) setError(saveError.message === "Not authorized" ? "점검 모드 관리 권한이 없습니다." : saveError.message)
-    else if (data) {
-      const next = data as MaintenanceState
-      setState({ enabled: Boolean(next.enabled), message: next.message || DEFAULT_MESSAGE, expected_end_at: next.expected_end_at ?? null, allow_qr: next.allow_qr !== false })
-      setExpectedEnd(toLocalInput(next.expected_end_at))
-      setSaved(true)
+
+    if (saveError) {
+      setError(saveError.message === "Not authorized" ? "점검 모드 관리 권한이 없습니다." : saveError.message)
+      setSaving(false)
+      return false
     }
+
+    if (!data) {
+      setError("점검 설정이 저장되지 않았습니다.")
+      setSaving(false)
+      return false
+    }
+
+    const persisted = applyLoadedState(data as MaintenanceState)
+    if (persisted.enabled !== nextState.enabled) {
+      setError("점검 모드가 데이터베이스에 저장되지 않았습니다.")
+      setSaving(false)
+      return false
+    }
+
+    setSaved(true)
     setSaving(false)
+    return true
+  }
+
+  const toggleMaintenance = () => {
+    if (!canManage || loading || saving) return
+    const nextState = { ...state, enabled: !state.enabled }
+    void save(nextState)
   }
 
   return <AdminLayout><div className="space-y-6">
@@ -78,7 +109,7 @@ export default function AdminMaintenancePage() {
 
     {!isAdmin ? <Card><CardContent className="p-6">관리자 권한을 확인할 수 없습니다.</CardContent></Card> : <>
       <Card><CardHeader><div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><Wrench className="h-5 w-5" /></div><div><CardTitle className="text-base">현재 상태</CardTitle><CardDescription>점검 모드가 켜지면 일반 서비스 페이지 대신 점검 안내가 표시됩니다.</CardDescription></div></div></CardHeader><CardContent className="space-y-5">
-        <div className="flex flex-col gap-4 rounded-2xl border border-border p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-medium">서비스 상태</p><p className="mt-1 flex items-center gap-2 text-sm font-semibold"><span className={`h-2.5 w-2.5 rounded-full ${state.enabled ? "bg-destructive" : "bg-emerald-500"}`} />{state.enabled ? "점검 중" : "정상 운영"}</p></div><Button variant={state.enabled ? "outline" : "default"} disabled={!canManage || loading || saving} onClick={() => setState((current) => ({ ...current, enabled: !current.enabled }))}>{state.enabled ? "점검 모드 해제" : "점검 모드 활성화"}</Button></div>
+        <div className="flex flex-col gap-4 rounded-2xl border border-border p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-medium">서비스 상태</p><p className="mt-1 flex items-center gap-2 text-sm font-semibold"><span className={`h-2.5 w-2.5 rounded-full ${state.enabled ? "bg-destructive" : "bg-emerald-500"}`} />{state.enabled ? "점검 중" : "정상 운영"}</p></div><Button variant={state.enabled ? "outline" : "default"} disabled={!canManage || loading || saving} onClick={toggleMaintenance}>{state.enabled ? "점검 모드 해제" : "점검 모드 활성화"}</Button></div>
       </CardContent></Card>
 
       <Card><CardHeader><CardTitle className="text-base">점검 안내</CardTitle><CardDescription>사용자에게 표시할 안내 문구와 예상 종료 시간을 설정합니다.</CardDescription></CardHeader><CardContent className="space-y-5">
