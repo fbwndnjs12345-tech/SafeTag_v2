@@ -60,6 +60,12 @@ export default function MaintenancePage() {
               <p className="mt-1 text-sm font-semibold">{expectedEnd}</p>
             </div>
           ) : null}
+          <p className="mt-7 text-sm text-muted-foreground">
+            {language === "en" ? "Contact: " : "문의: "}
+            <a href="mailto:support@safetag.kr" className="font-medium text-primary underline-offset-4 hover:underline">
+              support@safetag.kr
+            </a>
+          </p>
         </section>
       </div>
     </main>
