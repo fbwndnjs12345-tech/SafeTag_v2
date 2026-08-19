@@ -229,8 +229,8 @@ export default function DashboardMessagesPage() {
     <div className="mx-auto flex min-h-[calc(100dvh-7rem)] max-w-6xl flex-col gap-4 animate-fade-in md:gap-6">
       <div className={`items-start justify-between gap-4 ${showingMobileConversation ? "hidden md:flex" : "flex"}`}>
         <div>
-          <p className="text-sm text-muted-foreground">습득자와 안전하게 연락하세요</p>
-          <h1 className="mt-1 text-2xl font-extrabold md:text-3xl">메시지</h1>
+          <h1 className="text-2xl font-extrabold md:text-3xl">메시지</h1>
+          <p className="mt-1 text-sm text-muted-foreground">물품을 습득한 사람과 주고받은 메시지를 확인하세요.</p>
         </div>
         <Link
           href="/dashboard"

@@ -133,7 +133,7 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
-      <div className="animate-fade-in"><h1 className="text-2xl font-extrabold">설정</h1><p className="text-muted-foreground text-sm mt-0.5">계정 및 앱 설정을 관리하세요</p></div>
+      <div className="animate-fade-in"><h1 className="text-2xl font-extrabold">설정</h1><p className="mt-1 text-muted-foreground text-sm">계정과 SafeTag 사용 환경을 관리하세요.</p></div>
 
       <Card className="animate-fade-in [animation-delay:40ms]">
         <CardHeader><CardTitle className="text-base">프로필</CardTitle><CardDescription>이름과 아바타를 변경할 수 있습니다.</CardDescription></CardHeader>

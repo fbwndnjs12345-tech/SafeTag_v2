@@ -127,11 +127,8 @@ export default function DashboardPage() {
     <div className="mx-auto max-w-6xl space-y-8 animate-fade-in">
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
-            <p className="text-sm text-muted-foreground">안녕하세요,</p>
-            <span className="text-sm">👋</span>
-          </div>
-          <h1 className="text-2xl font-extrabold text-foreground md:text-3xl">{displayName}님</h1>
+          <h1 className="text-2xl font-extrabold text-foreground md:text-3xl">안녕하세요, {displayName}님 👋</h1>
+          <p className="text-sm text-muted-foreground">SafeTag에서 내 물건과 분실물 정보를 한눈에 관리하세요.</p>
         </div>
         <Link href="/dashboard/register">
           <Button size="sm" className="shrink-0 gap-2">

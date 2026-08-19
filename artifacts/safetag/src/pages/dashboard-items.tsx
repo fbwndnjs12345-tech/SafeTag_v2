@@ -91,7 +91,7 @@ export default function ItemsPage() {
 
   return <div className="w-full max-w-6xl mx-auto space-y-4 sm:space-y-5 animate-fade-in px-0">
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0"><h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">내 물건</h1><p className="text-muted-foreground text-xs sm:text-sm mt-1">{isLoading || sharedItemsLoading ? "불러오는 중..." : `총 ${displayItems.length}개 표시됨`}</p></div>
+      <div className="min-w-0"><h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">내 물건</h1><p className="text-muted-foreground text-xs sm:text-sm mt-1">등록한 물품을 한곳에서 관리하세요.</p><p className="mt-1 text-xs sm:text-sm text-muted-foreground">{isLoading || sharedItemsLoading ? "불러오는 중..." : `총 ${displayItems.length}개 표시됨`}</p></div>
       <div className="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto"><Link href="/dashboard/transfers" className="min-w-0"><Button variant="outline" className="w-full sm:w-auto h-10 sm:h-9 gap-1.5 sm:gap-2 px-3 sm:px-4 text-xs sm:text-sm"><UsersRound className="h-4 w-4 shrink-0" />공유 · 양도</Button></Link><Link href="/dashboard/register" className={atLimit ? "pointer-events-none min-w-0" : "min-w-0"}><Button disabled={atLimit} className="w-full sm:w-auto h-10 sm:h-9 gap-1.5 sm:gap-2 px-3 sm:px-4 text-xs sm:text-sm"><PlusCircle className="h-4 w-4 shrink-0" />{atLimit ? "등록 한도 도달" : "물건 등록"}</Button></Link></div>
     </div>
     {sharedItemsError && <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">공동 사용 중인 물품을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</div>}

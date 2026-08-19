@@ -177,7 +177,7 @@ export default function RegisterPage() {
       <div className="mb-6">
         <div>
           <h1 className="text-2xl font-extrabold">물건 등록</h1>
-          <p className="text-sm text-muted-foreground">새 물건에 QR 태그를 달아보세요</p>
+          <p className="mt-1 text-sm text-muted-foreground">새 물품을 등록하고 QR 태그를 연결하세요.</p>
         </div>
       </div>
 
