@@ -1,16 +1,22 @@
 import { useState } from "react"
-import { Link, Redirect } from "wouter"
-import { ArrowLeft, ShieldCheck, Loader2 } from "lucide-react"
+import { Link, Redirect, useLocation } from "wouter"
+import { ArrowLeft, Eye, EyeOff, ShieldCheck, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { useAuth } from "@/hooks/use-auth"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 
 export default function LoginPage() {
-  const { user, loading, onboardingCompleted, signInWithGoogle, signInWithKakao, signInWithNaver } = useAuth()
-  const [isSigningIn, setIsSigningIn] = useState<"google" | "kakao" | "naver" | null>(null)
+  const { user, loading, onboardingCompleted, signInWithGoogle, signInWithKakao, signInWithNaver, signInWithEmail } = useAuth()
+  const [, navigate] = useLocation()
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
+  const [isSigningIn, setIsSigningIn] = useState<"google" | "kakao" | "naver" | "email" | null>(null)
+  const [emailError, setEmailError] = useState<string | null>(null)
 
   if (!loading && user && onboardingCompleted === false) return <Redirect to="/signup" />
   if (!loading && user && onboardingCompleted === true) return <Redirect to="/dashboard" />
@@ -18,6 +24,21 @@ export default function LoginPage() {
   const handleGoogleSignIn = async () => { setIsSigningIn("google"); try { await signInWithGoogle() } finally { setIsSigningIn(null) } }
   const handleKakaoSignIn = async () => { setIsSigningIn("kakao"); try { await signInWithKakao() } finally { setIsSigningIn(null) } }
   const handleNaverSignIn = async () => { setIsSigningIn("naver"); try { await signInWithNaver() } finally { setIsSigningIn(null) } }
+
+  const handleEmailSignIn = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!email.trim() || !password || isSigningIn) return
+    setIsSigningIn("email")
+    setEmailError(null)
+    try {
+      await signInWithEmail(email, password)
+      navigate("/dashboard")
+    } catch (error) {
+      setEmailError(error instanceof Error ? error.message : "이메일 로그인에 실패했습니다.")
+    } finally {
+      setIsSigningIn(null)
+    }
+  }
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -32,7 +53,7 @@ export default function LoginPage() {
             <p className="text-primary-foreground/80 text-lg leading-relaxed">SafeTag의 QR 태그 하나로<br />분실물을 빠르게 찾아올 수 있습니다.</p>
           </div>
           <div className="space-y-3">
-            {["개인정보 노출 없이 연락 가능", "QR 스캔 즉시 주인에게 알림", "무제한 물건 등록"].map((item) => (
+            {["개인정보 노출 없이 연락 가능", "QR 스캔 즉시 주인에게 알림", "안전한 물품 관리"].map((item) => (
               <div key={item} className="flex items-center gap-3"><div className="h-5 w-5 rounded-full bg-white/20 flex items-center justify-center shrink-0"><ShieldCheck className="h-3 w-3 text-white" /></div><span className="text-white/90 text-sm">{item}</span></div>
             ))}
           </div>
@@ -47,8 +68,8 @@ export default function LoginPage() {
           <Link href="/landing" className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors text-sm"><ArrowLeft className="h-4 w-4" />홈으로</Link>
           <ThemeToggle />
         </div>
-        <div className="flex-1 flex items-center justify-center p-6">
-          <div className="w-full max-w-sm space-y-8">
+        <div className="flex-1 flex items-center justify-center p-5 sm:p-6">
+          <div className="w-full max-w-sm space-y-7">
             <div className="lg:hidden flex flex-col items-center gap-3"><SafeTagLogo className="h-14 w-14 rounded-3xl bg-background p-1 shadow-soft-lg" /><span className="text-2xl font-bold">SafeTag</span></div>
             <div className="space-y-2"><h2 className="text-2xl font-bold">환영합니다!</h2><p className="text-muted-foreground text-sm">계속하려면 로그인하거나 새 계정을 만드세요.</p></div>
 
@@ -68,9 +89,17 @@ export default function LoginPage() {
             </div>
 
             <div className="relative"><div className="absolute inset-0 flex items-center"><Separator /></div><div className="relative flex justify-center text-xs uppercase"><span className="bg-background px-3 text-muted-foreground">또는</span></div></div>
-            <div className="space-y-3"><div className="rounded-2xl border border-border p-4 bg-muted/30"><p className="text-sm text-center text-muted-foreground">이메일 로그인은 곧 지원됩니다.<br />지금은 Google, 카카오 또는 네이버 로그인을 이용해주세요.</p></div></div>
+
+            <form onSubmit={handleEmailSignIn} className="space-y-3">
+              <div className="space-y-2"><Label htmlFor="login-email">이메일</Label><Input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" inputMode="email" /></div>
+              <div className="space-y-2"><div className="flex items-center justify-between"><Label htmlFor="login-password">비밀번호</Label><Link href="/forgot-password" className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2">비밀번호를 잊으셨나요?</Link></div><div className="relative"><Input id="login-password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호를 입력하세요" autoComplete="current-password" className="pr-11" /><button type="button" className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground" aria-label={showPassword ? "비밀번호 숨기기" : "비밀번호 보기"} onClick={() => setShowPassword((value) => !value)}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div></div>
+              {emailError && <p className="rounded-xl border border-destructive/20 bg-destructive/5 px-3.5 py-3 text-sm text-destructive">{emailError}</p>}
+              <Button type="submit" className="w-full h-11 rounded-xl" disabled={!email.trim() || !password || isSigningIn !== null}>{isSigningIn === "email" ? <Loader2 className="h-4 w-4 animate-spin" /> : null}{isSigningIn === "email" ? "로그인 중..." : "이메일로 로그인"}</Button>
+            </form>
+
+            <div className="flex items-center justify-center gap-2 text-sm"><span className="text-muted-foreground">아직 계정이 없나요?</span><Link href="/email-signup" className="font-semibold text-primary hover:underline">이메일로 회원가입</Link></div>
             <p className="text-xs text-muted-foreground text-center leading-relaxed">로그인 후 최초 이용 시 회원가입 완료 과정에서 SafeTag의{" "}<Link href="/terms" className="underline hover:text-foreground transition-colors">이용약관</Link>{" "}및{" "}<Link href="/privacy" className="underline hover:text-foreground transition-colors">개인정보처리방침</Link>에 별도로 동의해야 합니다.</p>
-            <div className="flex items-center justify-center gap-4 pt-2"><div className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5 text-success" /><span>보안 연결</span></div><div className="h-3 w-px bg-border" /><div className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5 text-success" /><span>개인정보 보호</span></div></div>
+            <div className="flex items-center justify-center gap-4 pt-1"><div className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5 text-success" /><span>보안 연결</span></div><div className="h-3 w-px bg-border" /><div className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5 text-success" /><span>개인정보 보호</span></div></div>
           </div>
         </div>
       </div>
