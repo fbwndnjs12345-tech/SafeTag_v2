@@ -68,10 +68,11 @@ export function useAdminMessagesPage(page: number, search: string, dateRange: st
 export function useAdminMessageDetail(messageId: string) {
   const [message, setMessage] = useState<AdminMessageDetail | null>(null); const [loading, setLoading] = useState(true); const [error, setError] = useState<Error | null>(null)
   const load = useCallback(async () => {
-    if (!messageId) return
-    setLoading(true); setError(null)
+    setLoading(true); setError(null); setMessage(null)
+    const id = messageId.trim()
+    if (!isUuid(id)) { setError(new Error("잘못된 메시지 주소입니다.")); setLoading(false); return }
     try {
-      const { data: row, error: messageError } = await supabase.from("messages").select("id,scan_id,sender_id,content,created_at").eq("id", messageId).maybeSingle()
+      const { data: row, error: messageError } = await supabase.from("messages").select("id,scan_id,sender_id,content,created_at").eq("id", id).maybeSingle()
       if (messageError) throw new Error(messageError.message); if (!row) throw new Error("메시지를 찾을 수 없습니다.")
       const { data: scan, error: scanError } = await supabase.from("scans").select("id,item_id,scanned_by,location,note,created_at").eq("id", row.scan_id).maybeSingle()
       if (scanError) throw new Error(scanError.message)
