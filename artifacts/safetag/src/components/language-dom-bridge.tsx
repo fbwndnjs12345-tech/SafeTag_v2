@@ -12,7 +12,6 @@ const EXTRA_TRANSLATIONS: Record<string, string> = {
   "등록 한도 도달": "Item limit reached",
   "물건 등록": "Register item",
   "공유 · 양도": "Share · Transfer",
-  "총 표시됨": "shown",
   "물건 검색": "Search items",
   "물건 목록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.": "Failed to load items. Please try again later.",
   "공동 사용 중인 물품을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.": "Failed to load shared items. Please try again later.",
@@ -27,9 +26,11 @@ const EXTRA_TRANSLATIONS: Record<string, string> = {
   "카테고리": "Category",
 }
 
+const originals = new WeakMap<Text, string>()
+
 function translateText(value: string, t: (key: string) => string) {
-  const leading = value.match(/^\\s*/)?.[0] ?? ""
-  const trailing = value.match(/\\s*$/)?.[0] ?? ""
+  const leading = value.match(/^\s*/)?.[0] ?? ""
+  const trailing = value.match(/\s*$/)?.[0] ?? ""
   const core = value.trim()
   if (!core) return value
   const translated = EXTRA_TRANSLATIONS[core] ?? t(core)
@@ -40,7 +41,6 @@ export default function LanguageDomBridge() {
   const { language, t } = useLanguage()
 
   useEffect(() => {
-    const originals = new WeakMap<Text, string>()
     let restoring = false
 
     const isTranslatable = (node: Node) => {
@@ -90,8 +90,7 @@ export default function LanguageDomBridge() {
 
     const observer = new MutationObserver((mutations) => {
       if (restoring) return
-      const hasNewNodes = mutations.some((mutation) => mutation.type === "childList" && (mutation.addedNodes.length > 0 || mutation.removedNodes.length > 0))
-      if (hasNewNodes || mutations.some((mutation) => mutation.type === "characterData")) {
+      if (mutations.some((mutation) => mutation.type === "childList" || mutation.type === "characterData")) {
         requestAnimationFrame(translate)
       }
     })
