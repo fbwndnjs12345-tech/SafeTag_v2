@@ -1,6 +1,9 @@
 import { useEffect } from "react"
 import { useLanguage } from "@/lib/language"
 
+// Strings that are rendered directly by pages/components and are not yet part of
+// the shared language dictionary. Keep this list UI-only; user-entered values
+// must never be translated.
 const EXTRA_TRANSLATIONS: Record<string, string> = {
   "공동 사용": "Shared",
   "자세히 보기": "View details",
@@ -24,6 +27,147 @@ const EXTRA_TRANSLATIONS: Record<string, string> = {
   "필터": "Filters",
   "상태": "Status",
   "카테고리": "Category",
+
+  // Landing page
+  "기능": "Features",
+  "이용방법": "How it works",
+  "도움말": "Help",
+  "로그인": "Log in",
+  "무료로 시작하기": "Get started for free",
+  "무료로 시작하세요": "Start for free",
+  "잃어버린 물건,": "Lost something?",
+  "다시 찾을 수 있게.": "Find it again.",
+  "서비스 둘러보기": "Explore the service",
+  "앱 설치 불필요": "No app installation",
+  "무료 사용": "Free to use",
+  "왜 SafeTag일까요?": "Why SafeTag?",
+  "분실물을 더 쉽고 안전하게": "Return lost items more easily and safely",
+  "주인에게 돌려줄 수 있도록": "to their owners",
+  "필요한 기능만 담았습니다.": "with only the features you need.",
+  "개인정보 보호": "Privacy protection",
+  "전화번호나 이메일을": "Your phone number or email",
+  "직접 공개하지 않아도 됩니다.": "does not need to be shared directly.",
+  "빠른 연결": "Fast connection",
+  "QR을 스캔하면": "When a QR code is scanned,",
+  "주인에게 바로 알려드립니다.": "the owner is notified right away.",
+  "앱 설치 없이": "No app required",
+  "습득자는 별도의 앱 설치 없이": "Finders do not need to install an app",
+  "바로 이용할 수 있습니다.": "to use the service.",
+  "간편한 관리": "Easy management",
+  "등록한 물건과 QR을": "Manage your registered items and QR codes",
+  "한 곳에서 쉽게 관리할 수 있습니다.": "easily in one place.",
+  "사용 방법은 간단합니다.": "It's simple to use.",
+  "물건 정보를 입력하고": "Enter your item information and",
+  "QR을 생성합니다.": "generate a QR code.",
+  "QR 부착": "Attach QR",
+  "생성된 QR을": "Attach the generated QR code",
+  "물건에 붙여주세요.": "to your item.",
+  "QR 스캔": "Scan QR",
+  "습득자가 QR을 스캔하면": "When a finder scans the QR code,",
+  "주인에게 안전하게 연결됩니다.": "they are safely connected to the owner.",
+  "다시 찾기": "Get it back",
+  "익명으로 연락을 주고받고": "Communicate anonymously",
+  "안전하게 물건을 돌려받습니다.": "and safely get your item back.",
+  "자주 묻는 질문": "Frequently asked questions",
+  "개인정보가 공개되나요?": "Is my personal information exposed?",
+  "아니요. SafeTag는 개인정보를 직접 공개하지 않습니다.": "No. SafeTag never directly exposes your personal information.",
+  "앱을 설치해야 하나요?": "Do I need to install an app?",
+  "아니요. QR 코드만 스캔하면 바로 사용할 수 있습니다.": "No. Just scan the QR code to start using it.",
+  "무료인가요?": "Is it free?",
+  "네. 기본적인 물건 등록, QR 생성, 분실물 연결 기능은 무료로 이용할 수 있습니다. 앞으로도 누구나 쉽게 사용할 수 있도록 무료 플랜을 제공합니다.": "Yes. Item registration, QR generation, and lost-item connection are free. We will continue to offer a free plan so everyone can use SafeTag easily.",
+  "지금 바로 시작해보세요.": "Get started now.",
+  "첫 번째 물건을 등록하는 데": "It only takes",
+  "1분이면 충분합니다.": "one minute to register your first item.",
+  "소중한 물건을 안전하게 지켜드립니다.": "Keeping your valuable items safe.",
+  "서비스": "Service",
+  "법적 고지": "Legal",
+  "신고": "Report",
+  "신고하기": "Report",
+
+  // Login / email authentication
+  "홈으로": "Home",
+  "소중한 물건을": "Keep your valuable items",
+  "안전하게 지키세요.": "safe and secure.",
+  "SafeTag의 QR 태그 하나로": "With one SafeTag QR tag,",
+  "분실물을 빠르게 찾아올 수 있습니다.": "you can quickly recover a lost item.",
+  "개인정보 노출 없이 연락 가능": "Contact without exposing personal information",
+  "QR 스캔 즉시 주인에게 알림": "Notify the owner immediately after a QR scan",
+  "안전한 물품 관리": "Secure item management",
+  "환영합니다!": "Welcome!",
+  "계속하려면 로그인하거나 새 계정을 만드세요.": "Log in or create a new account to continue.",
+  "Google로 계속하기": "Continue with Google",
+  "카카오로 계속하기": "Continue with Kakao",
+  "네이버로 계속하기": "Continue with Naver",
+  "로그인 중...": "Signing in...",
+  "또는": "OR",
+  "이메일": "Email",
+  "비밀번호": "Password",
+  "비밀번호를 잊으셨나요?": "Forgot your password?",
+  "비밀번호를 입력하세요": "Enter your password",
+  "비밀번호 보기": "Show password",
+  "비밀번호 숨기기": "Hide password",
+  "이메일로 로그인": "Log in with email",
+  "이메일 로그인에 실패했습니다.": "Email login failed.",
+  "아직 계정이 없나요?": "Don't have an account yet?",
+  "이메일로 회원가입": "Sign up with email",
+  "로그인 후 최초 이용 시 회원가입 완료 과정에서 SafeTag의": "When you first use SafeTag after logging in, you must separately agree to SafeTag's",
+  "및": "and",
+  "보안 연결": "Secure connection",
+  "회원가입 완료 과정": "signup completion process",
+  "이메일로 회원가입": "Sign up with email",
+  "이메일 인증 후 SafeTag 이용을 시작할 수 있습니다.": "Verify your email to start using SafeTag.",
+  "이름": "Name",
+  "이름을 입력하세요": "Enter your name",
+  "비밀번호는 8자 이상으로 설정해주세요.": "Password must be at least 8 characters.",
+  "8자 이상": "8 or more characters",
+  "비밀번호 확인": "Confirm password",
+  "비밀번호를 다시 입력하세요": "Enter your password again",
+  "비밀번호가 일치하지 않습니다.": "Passwords do not match.",
+  "이용약관": "Terms of service",
+  "에 동의합니다.": "I agree to the",
+  "필수": "Required",
+  "처리 중...": "Processing...",
+  "회원가입": "Sign up",
+  "회원가입을 시작하지 못했습니다.": "Unable to start signup.",
+  "비밀번호는 Supabase Auth에서 안전하게 관리됩니다.": "Your password is securely managed by Supabase Auth.",
+  "이메일을 확인해주세요": "Check your email",
+  "입력하신 이메일": "the email address you entered",
+  "으로 인증 메일을 보냈습니다.": "A verification email has been sent to",
+  "메일의 인증 버튼을 눌러 회원가입을 완료해주세요.": "Click the verification button in the email to complete signup.",
+  "인증 메일이 보이지 않으면 스팸함을 확인해주세요. 메일 발송에는 잠시 시간이 걸릴 수 있습니다.": "If you do not see the verification email, check your spam folder. It may take a few moments to arrive.",
+  "인증 메일을 다시 보냈습니다.": "The verification email has been sent again.",
+  "인증 메일을 다시 보내지 못했습니다.": "Unable to resend the verification email.",
+  "전송 중...": "Sending...",
+  "인증 메일 다시 보내기": "Resend verification email",
+  "로그인으로 돌아가기": "Back to login",
+  "비밀번호를 잊으셨나요?": "Forgot your password?",
+  "가입한 이메일로 비밀번호 재설정 링크를 보내드립니다.": "We'll send a password reset link to your registered email.",
+  "입력한 이메일로 재설정 메일을 보냈습니다. 메일함을 확인해주세요.": "A password reset email was sent to your email. Please check your inbox.",
+  "재설정 메일을 보내지 못했습니다.": "Unable to send the reset email.",
+  "재설정 메일 보내기": "Send reset email",
+  "새 비밀번호 설정": "Set a new password",
+  "새 비밀번호를 입력하면 계정 비밀번호가 변경됩니다.": "Enter a new password to change your account password.",
+  "비밀번호가 변경되었습니다.": "Your password has been changed.",
+  "새 비밀번호로 다시 로그인해주세요.": "Please log in again with your new password.",
+  "로그인으로 이동": "Go to login",
+  "비밀번호를 변경하지 못했습니다.": "Unable to change the password.",
+  "변경 중...": "Updating...",
+  "비밀번호 변경": "Change password",
+
+  // Common dynamic/empty-state labels
+  "총": "Total",
+  "개의 물품": "items",
+  "개의 물건": "items",
+  "표시됨": "shown",
+  "표시 결과": "Results",
+  "내 물품 등록": "My item registration",
+  "등록 한도": "Item limit",
+  "물품 목록": "Item list",
+  "물품 목록을 확인하세요.": "View your item list.",
+  "검색어를 입력해주세요.": "Please enter a search term.",
+  "검색 중...": "Searching...",
+  "불러오는 중...": "Loading...",
+  "잠시 후 다시 시도해주세요.": "Please try again later.",
 }
 
 const originals = new WeakMap<Text, string>()
@@ -33,8 +177,24 @@ function translateText(value: string, t: (key: string) => string) {
   const trailing = value.match(/\s*$/)?.[0] ?? ""
   const core = value.trim()
   if (!core) return value
-  const translated = EXTRA_TRANSLATIONS[core] ?? t(core)
-  return `${leading}${translated}${trailing}`
+
+  const direct = EXTRA_TRANSLATIONS[core] ?? t(core)
+  if (direct !== core) return `${leading}${direct}${trailing}`
+
+  // Keep dynamic result counts readable without translating user-entered names.
+  const countPatterns: Array<[RegExp, (match: RegExpMatchArray) => string]> = [
+    [/^(\d+)개의\s*물품$/, m => `${m[1]} items`],
+    [/^총\s*(\d+)개의\s*물품$/, m => `Total ${m[1]} items`],
+    [/^총\s*(\d+)개$/, m => `Total ${m[1]}`],
+    [/^(\d+)개의\s*물건$/, m => `${m[1]} items`],
+    [/^표시\s*결과\s*(\d+)개$/, m => `${m[1]} results`],
+  ]
+  for (const [pattern, formatter] of countPatterns) {
+    const match = core.match(pattern)
+    if (match) return `${leading}${formatter(match)}${trailing}`
+  }
+
+  return value
 }
 
 export default function LanguageDomBridge() {
