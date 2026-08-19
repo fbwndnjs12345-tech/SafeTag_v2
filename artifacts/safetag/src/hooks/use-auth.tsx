@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react"
+import { createContext, useEffect, useRef, useState, type ReactNode } from "react"
 import type { Session, User as SupabaseUser } from "@supabase/supabase-js"
 import { supabase } from "@/lib/supabase"
 import { useToast } from "@/hooks/use-toast"
@@ -12,11 +12,19 @@ interface AuthContextValue {
   signInWithGoogle: () => Promise<void>
   signInWithKakao: () => Promise<void>
   signInWithNaver: () => Promise<void>
+  signInWithEmail: (email: string, password: string) => Promise<void>
+  signUpWithEmail: (name: string, email: string, password: string) => Promise<{ email: string }>
+  resendSignupEmail: (email: string) => Promise<void>
+  resetPasswordForEmail: (email: string) => Promise<void>
+  updatePassword: (password: string) => Promise<void>
   completeSignup: (termsVersion: string, privacyVersion: string) => Promise<void>
   signOut: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
+
+const getBasePath = () => import.meta.env.BASE_URL.replace(/\/$/, "")
+const getAuthRedirect = (path: string) => `${window.location.origin}${getBasePath()}${path}`
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
@@ -66,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setOnboardingCompleted(null)
           setLoading(false)
           await supabase.auth.signOut()
-          window.location.assign(`${import.meta.env.BASE_URL}login?error=account_disabled`)
+          window.location.assign(`${getBasePath()}/login?error=account_disabled`)
         }
         return
       }
@@ -117,7 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!profileError) {
         if (profile?.is_active === false) {
           await supabase.auth.signOut()
-          window.location.assign(`${import.meta.env.BASE_URL}login?error=account_disabled`)
+          window.location.assign(`${getBasePath()}/login?error=account_disabled`)
           setSession(null)
           setOnboardingCompleted(null)
           return null
@@ -131,7 +139,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const signInWithGoogle = async () => {
-    const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}dashboard`
+    const redirectTo = getAuthRedirect("/dashboard")
     const result = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo } })
     if (result.error) {
       console.error("Google sign-in failed", result.error)
@@ -140,7 +148,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const signInWithKakao = async () => {
-    const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}dashboard`
+    const redirectTo = getAuthRedirect("/dashboard")
     const result = await supabase.auth.signInWithOAuth({ provider: "kakao", options: { redirectTo } })
     if (result.error) {
       console.error("Kakao sign-in failed", result.error)
@@ -149,12 +157,66 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const signInWithNaver = async () => {
-    const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}dashboard`
+    const redirectTo = getAuthRedirect("/dashboard")
     const result = await supabase.auth.signInWithOAuth({ provider: "custom:naver", options: { redirectTo } })
     if (result.error) {
       console.error("Naver sign-in failed", result.error)
       toast({ title: "로그인에 실패했습니다.", description: "로그인을 시작하지 못했습니다.", variant: "destructive" })
     }
+  }
+
+  const signInWithEmail = async (email: string, password: string) => {
+    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+    if (error) throw new Error(error.message)
+
+    if (!data.user) throw new Error("로그인에 실패했습니다.")
+    if (!data.user.email_confirmed_at) {
+      await supabase.auth.signOut()
+      throw new Error("이메일 인증을 완료한 후 로그인해주세요.")
+    }
+  }
+
+  const signUpWithEmail = async (name: string, email: string, password: string) => {
+    const normalizedEmail = email.trim().toLowerCase()
+    const { data, error } = await supabase.auth.signUp({
+      email: normalizedEmail,
+      password,
+      options: {
+        data: { full_name: name.trim() },
+        emailRedirectTo: getAuthRedirect("/verify-email"),
+      },
+    })
+
+    if (error) throw new Error(error.message)
+    if (!data.user) throw new Error("회원가입을 시작하지 못했습니다.")
+
+    if (data.session) {
+      await supabase.auth.signOut()
+      throw new Error("이메일 인증이 활성화되지 않은 상태입니다. Supabase Auth의 이메일 확인 설정을 확인해주세요.")
+    }
+
+    return { email: normalizedEmail }
+  }
+
+  const resendSignupEmail = async (email: string) => {
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: email.trim().toLowerCase(),
+      options: { emailRedirectTo: getAuthRedirect("/verify-email") },
+    })
+    if (error) throw new Error(error.message)
+  }
+
+  const resetPasswordForEmail = async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+      redirectTo: getAuthRedirect("/update-password"),
+    })
+    if (error) throw new Error(error.message)
+  }
+
+  const updatePassword = async (password: string) => {
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error) throw new Error(error.message)
   }
 
   const completeSignup = async (termsVersion: string, privacyVersion: string) => {
@@ -175,7 +237,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, onboardingCompleted, refreshSession, signInWithGoogle, signInWithKakao, signInWithNaver, completeSignup, signOut }}>
+    <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, onboardingCompleted, refreshSession, signInWithGoogle, signInWithKakao, signInWithNaver, signInWithEmail, signUpWithEmail, resendSignupEmail, resetPasswordForEmail, updatePassword, completeSignup, signOut }}>
       {children}
     </AuthContext.Provider>
   )
