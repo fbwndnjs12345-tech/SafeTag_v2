@@ -8,7 +8,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 
-const CONTROL_EMAIL = "fbwndnjs12345@gmail.com"
 const DEFAULT_MESSAGE = "SafeTag 서비스 점검 중입니다.\n보다 안정적인 서비스 제공을 위해\n현재 시스템 점검을 진행하고 있습니다.\n잠시 후 다시 이용해 주세요."
 
 type MaintenanceState = { enabled: boolean; message: string; expected_end_at: string | null; allow_qr: boolean }
@@ -28,14 +27,13 @@ function toIso(value: string) {
 }
 
 export default function AdminMaintenancePage() {
-  const { user, isAdmin } = useAdminAuth()
+  const { isAdmin, isMaintenanceController } = useAdminAuth()
   const [state, setState] = useState<MaintenanceState>({ enabled: false, message: DEFAULT_MESSAGE, expected_end_at: null, allow_qr: true })
   const [expectedEnd, setExpectedEnd] = useState("")
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
   const [saved, setSaved] = useState(false)
-  const canManage = user?.email?.toLowerCase() === CONTROL_EMAIL
 
   const applyLoadedState = (next: MaintenanceState) => {
     const normalized = {
@@ -62,7 +60,10 @@ export default function AdminMaintenancePage() {
   useEffect(() => { void load() }, [])
 
   const save = async (nextState: MaintenanceState = state) => {
-    if (!canManage) return false
+    if (!isMaintenanceController) {
+      setError("점검 모드 관리 권한이 없습니다.")
+      return false
+    }
     setSaving(true)
     setSaved(false)
     setError("")
@@ -99,7 +100,7 @@ export default function AdminMaintenancePage() {
   }
 
   const toggleMaintenance = () => {
-    if (!canManage || loading || saving) return
+    if (!isMaintenanceController || loading || saving) return
     const nextState = { ...state, enabled: !state.enabled }
     void save(nextState)
   }
@@ -109,17 +110,17 @@ export default function AdminMaintenancePage() {
 
     {!isAdmin ? <Card><CardContent className="p-6">관리자 권한을 확인할 수 없습니다.</CardContent></Card> : <>
       <Card><CardHeader><div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><Wrench className="h-5 w-5" /></div><div><CardTitle className="text-base">현재 상태</CardTitle><CardDescription>점검 모드가 켜지면 일반 서비스 페이지 대신 점검 안내가 표시됩니다.</CardDescription></div></div></CardHeader><CardContent className="space-y-5">
-        <div className="flex flex-col gap-4 rounded-2xl border border-border p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-medium">서비스 상태</p><p className="mt-1 flex items-center gap-2 text-sm font-semibold"><span className={`h-2.5 w-2.5 rounded-full ${state.enabled ? "bg-destructive" : "bg-emerald-500"}`} />{state.enabled ? "점검 중" : "정상 운영"}</p></div><Button variant={state.enabled ? "outline" : "default"} disabled={!canManage || loading || saving} onClick={toggleMaintenance}>{state.enabled ? "점검 모드 해제" : "점검 모드 활성화"}</Button></div>
+        <div className="flex flex-col gap-4 rounded-2xl border border-border p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-medium">서비스 상태</p><p className="mt-1 flex items-center gap-2 text-sm font-semibold"><span className={`h-2.5 w-2.5 rounded-full ${state.enabled ? "bg-destructive" : "bg-emerald-500"}`} />{state.enabled ? "점검 중" : "정상 운영"}</p></div><Button variant={state.enabled ? "outline" : "default"} disabled={!isMaintenanceController || loading || saving} onClick={toggleMaintenance}>{state.enabled ? "점검 모드 해제" : "점검 모드 활성화"}</Button></div>
       </CardContent></Card>
 
       <Card><CardHeader><CardTitle className="text-base">점검 안내</CardTitle><CardDescription>사용자에게 표시할 안내 문구와 예상 종료 시간을 설정합니다.</CardDescription></CardHeader><CardContent className="space-y-5">
-        <div className="space-y-2"><label htmlFor="maintenance-message" className="text-sm font-medium">점검 안내 문구</label><Textarea id="maintenance-message" value={state.message} onChange={(event) => setState((current) => ({ ...current, message: event.target.value }))} disabled={!canManage || loading || saving} className="min-h-40 resize-y" maxLength={5000} /></div>
-        <div className="space-y-2"><label htmlFor="maintenance-end" className="text-sm font-medium">예상 종료 시간</label><div className="flex flex-col gap-2 sm:flex-row"><Input id="maintenance-end" type="datetime-local" value={expectedEnd} onChange={(event) => setExpectedEnd(event.target.value)} disabled={!canManage || loading || saving} className="sm:max-w-xs" /><Button type="button" variant="outline" onClick={() => setExpectedEnd("")} disabled={!canManage || loading || saving}>시간 지우기</Button></div><p className="text-xs text-muted-foreground">입력하지 않으면 사용자에게 예상 종료 시간이 표시되지 않습니다.</p></div>
-        <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-border p-4"><input type="checkbox" checked={state.allow_qr} onChange={(event) => setState((current) => ({ ...current, allow_qr: event.target.checked }))} disabled={!canManage || loading || saving} className="h-4 w-4" /><span><span className="block text-sm font-medium">QR 공개 페이지 허용</span><span className="mt-1 block text-xs text-muted-foreground">점검 중에도 공개 QR 페이지는 기본적으로 이용할 수 있습니다.</span></span></label>
-        {!canManage ? <div className="flex items-start gap-3 rounded-2xl bg-muted/50 p-4 text-sm"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" /><p>점검 모드 변경 권한은 지정된 SafeTag 운영 계정에만 있습니다.</p></div> : null}
+        <div className="space-y-2"><label htmlFor="maintenance-message" className="text-sm font-medium">점검 안내 문구</label><Textarea id="maintenance-message" value={state.message} onChange={(event) => setState((current) => ({ ...current, message: event.target.value }))} disabled={!isMaintenanceController || loading || saving} className="min-h-40 resize-y" maxLength={5000} /></div>
+        <div className="space-y-2"><label htmlFor="maintenance-end" className="text-sm font-medium">예상 종료 시간</label><div className="flex flex-col gap-2 sm:flex-row"><Input id="maintenance-end" type="datetime-local" value={expectedEnd} onChange={(event) => setExpectedEnd(event.target.value)} disabled={!isMaintenanceController || loading || saving} className="sm:max-w-xs" /><Button type="button" variant="outline" onClick={() => setExpectedEnd("")} disabled={!isMaintenanceController || loading || saving}>시간 지우기</Button></div><p className="text-xs text-muted-foreground">입력하지 않으면 사용자에게 예상 종료 시간이 표시되지 않습니다.</p></div>
+        <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-border p-4"><input type="checkbox" checked={state.allow_qr} onChange={(event) => setState((current) => ({ ...current, allow_qr: event.target.checked }))} disabled={!isMaintenanceController || loading || saving} className="h-4 w-4" /><span><span className="block text-sm font-medium">QR 공개 페이지 허용</span><span className="mt-1 block text-xs text-muted-foreground">점검 중에도 공개 QR 페이지는 기본적으로 이용할 수 있습니다.</span></span></label>
+        {!isMaintenanceController ? <div className="flex items-start gap-3 rounded-2xl bg-muted/50 p-4 text-sm"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" /><p>점검 모드 변경 권한은 지정된 SafeTag 운영 계정 세션에만 있습니다.</p></div> : null}
         {error ? <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p> : null}
         {saved ? <p className="rounded-xl bg-primary/10 px-3 py-2 text-sm text-primary">점검 설정이 저장되었습니다.</p> : null}
-        <div className="flex justify-end"><Button onClick={() => void save()} disabled={!canManage || loading || saving} className="gap-2"><Save className="h-4 w-4" />{saving ? "저장 중..." : "저장"}</Button></div>
+        <div className="flex justify-end"><Button onClick={() => void save()} disabled={!isMaintenanceController || loading || saving} className="gap-2"><Save className="h-4 w-4" />{saving ? "저장 중..." : "저장"}</Button></div>
       </CardContent></Card>
     </>}
   </div></AdminLayout>
