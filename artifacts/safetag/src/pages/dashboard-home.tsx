@@ -23,6 +23,7 @@ import { useAuth } from "@/hooks/use-auth"
 import { useItems } from "@/hooks/use-items"
 import { ITEM_STATUSES, ITEM_CATEGORIES } from "@/constants"
 import { fetchDashboardActivity } from "@/lib/items"
+import { getUserDisplayName } from "@/lib/user-display"
 
 const categoryLabel = (cat: string) =>
   ITEM_CATEGORIES.find((c) => c.value === cat)?.label ?? cat
@@ -81,7 +82,7 @@ const quickActions = [
 
 export default function DashboardPage() {
   const { user } = useAuth()
-  const displayName = (user?.user_metadata?.full_name as string | undefined) ?? user?.email ?? "사용자"
+  const displayName = getUserDisplayName(user)
   const { data: items = [], isLoading: isItemsLoading } = useItems()
   const { data: activity = [], isLoading: isActivityLoading } = useQuery({
     queryKey: ["dashboard-activity", user?.id],
@@ -125,9 +126,9 @@ export default function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 animate-fade-in">
-      <div className="flex items-start justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-2xl font-extrabold text-foreground md:text-3xl">안녕하세요, {displayName}님 👋</h1>
+      <div className="flex min-w-0 items-start justify-between gap-4">
+        <div className="min-w-0 space-y-1.5">
+          <h1 className="break-words text-2xl font-extrabold text-foreground md:text-3xl">안녕하세요, {displayName}님 👋</h1>
           <p className="text-sm text-muted-foreground">SafeTag에서 내 물건과 분실물 정보를 한눈에 관리하세요.</p>
         </div>
         <Link href="/dashboard/register">
@@ -143,7 +144,7 @@ export default function DashboardPage() {
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-destructive">분실 물건이 있습니다</p>
-            <p className="mt-0.5 text-sm text-muted-foreground">
+            <p className="mt-0.5 break-words text-sm text-muted-foreground">
               {lostItems.map((i) => i.name).join(", ")} 의 QR 스캔을 기다리는 중입니다.
             </p>
           </div>
@@ -268,7 +269,7 @@ export default function DashboardPage() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold">{entry.itemName}</p>
-                        <p className="mt-0.5 text-xs text-muted-foreground">{entry.message}</p>
+                        <p className="mt-0.5 break-words text-xs text-muted-foreground">{entry.message}</p>
                       </div>
                       <div className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
                         <Clock className="h-3 w-3" />
@@ -342,7 +343,7 @@ export default function DashboardPage() {
                           <p className="text-xs text-muted-foreground">{categoryLabel(item.category)}</p>
                         </div>
                         <Badge variant={badgeVariant} className="shrink-0 text-xs">
-                          {statusInfo.label}
+                          {statusInfo?.label ?? item.status}
                         </Badge>
                       </div>
                     </CardContent>
