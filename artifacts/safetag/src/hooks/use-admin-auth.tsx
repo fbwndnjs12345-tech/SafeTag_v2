@@ -7,12 +7,18 @@ interface AdminAuthContextValue {
   session: Session | null
   loading: boolean
   isAdmin: boolean
+  isMaintenanceController: boolean
   signInWithGoogle: () => Promise<{ error: Error | null }>
   signOut: () => Promise<{ error: Error | null }>
   refresh: () => Promise<boolean>
 }
 
 const AdminAuthContext = createContext<AdminAuthContextValue | undefined>(undefined)
+const MAINTENANCE_CONTROLLER_EMAIL = "fbwndnjs12345@gmail.com"
+
+function isMaintenanceController(user: SupabaseUser | null) {
+  return user?.email?.trim().toLowerCase() === MAINTENANCE_CONTROLLER_EMAIL
+}
 
 async function checkAdmin(): Promise<boolean> {
   const { data, error } = await supabase.rpc("is_safetag_admin")
@@ -106,13 +112,16 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     return { error: error ? new Error(error.message) : null }
   }
 
+  const currentUser = session?.user ?? null
+
   return (
     <AdminAuthContext.Provider
       value={{
-        user: session?.user ?? null,
+        user: currentUser,
         session,
         loading,
         isAdmin,
+        isMaintenanceController: isMaintenanceController(currentUser),
         signInWithGoogle,
         signOut,
         refresh,
