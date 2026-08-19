@@ -283,7 +283,7 @@ export default function DashboardMessagesPage() {
             <CardHeader className="border-b border-border px-4 py-3.5">
               <CardTitle className="text-base">대화 목록</CardTitle>
             </CardHeader>
-            <CardContent className="flex min-h-[160px] flex-col justify-center px-4 py-4 sm:min-h-[172px] sm:px-5 sm:py-4">
+            <CardContent className="flex min-h-[160px] flex-col justify-start px-4 py-4 pt-4 sm:min-h-[172px] sm:px-5 sm:py-4">
               <div className="space-y-1.5">
                 {sortedConversations.map((conversation) => {
                   const isSelected = conversation.conversationId === selectedConversationId
