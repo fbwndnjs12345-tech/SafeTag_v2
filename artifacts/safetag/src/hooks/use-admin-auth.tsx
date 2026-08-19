@@ -7,6 +7,7 @@ interface AdminAuthContextValue {
   session: Session | null
   loading: boolean
   isAdmin: boolean
+  isFinalAdmin: boolean
   isMaintenanceController: boolean
   signInWithGoogle: () => Promise<{ error: Error | null }>
   signOut: () => Promise<{ error: Error | null }>
@@ -14,11 +15,6 @@ interface AdminAuthContextValue {
 }
 
 const AdminAuthContext = createContext<AdminAuthContextValue | undefined>(undefined)
-const MAINTENANCE_CONTROLLER_EMAIL = "fbwndnjs12345@gmail.com"
-
-function isMaintenanceController(user: SupabaseUser | null) {
-  return user?.email?.trim().toLowerCase() === MAINTENANCE_CONTROLLER_EMAIL
-}
 
 async function checkAdmin(): Promise<boolean> {
   const { data, error } = await supabase.rpc("is_safetag_admin")
@@ -29,9 +25,19 @@ async function checkAdmin(): Promise<boolean> {
   return data === true
 }
 
+async function checkFinalAdmin(): Promise<boolean> {
+  const { data, error } = await supabase.rpc("is_safetag_final_admin")
+  if (error) {
+    console.error("Failed to verify SafeTag final-admin authorization", error)
+    return false
+  }
+  return data === true
+}
+
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [isAdmin, setIsAdmin] = useState(false)
+  const [isFinalAdmin, setIsFinalAdmin] = useState(false)
   const [loading, setLoading] = useState(true)
 
   const refresh = async () => {
@@ -39,12 +45,15 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     if (error || !data.session) {
       setSession(null)
       setIsAdmin(false)
+      setIsFinalAdmin(false)
       return false
     }
 
     setSession(data.session)
     const authorized = await checkAdmin()
     setIsAdmin(authorized)
+    const finalAdmin = authorized ? await checkFinalAdmin() : false
+    setIsFinalAdmin(finalAdmin)
     return authorized
   }
 
@@ -58,6 +67,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       if (error || !data.session) {
         setSession(null)
         setIsAdmin(false)
+        setIsFinalAdmin(false)
         setLoading(false)
         return
       }
@@ -66,6 +76,9 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       const authorized = await checkAdmin()
       if (!mounted) return
       setIsAdmin(authorized)
+      const finalAdmin = authorized ? await checkFinalAdmin() : false
+      if (!mounted) return
+      setIsFinalAdmin(finalAdmin)
       setLoading(false)
     }
 
@@ -76,14 +89,18 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       setSession(newSession)
       if (!newSession) {
         setIsAdmin(false)
+        setIsFinalAdmin(false)
         setLoading(false)
         return
       }
 
       setLoading(true)
-      void checkAdmin().then((authorized) => {
+      void checkAdmin().then(async (authorized) => {
         if (!mounted) return
         setIsAdmin(authorized)
+        const finalAdmin = authorized ? await checkFinalAdmin() : false
+        if (!mounted) return
+        setIsFinalAdmin(finalAdmin)
         setLoading(false)
       })
     })
@@ -108,6 +125,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     if (!error) {
       setSession(null)
       setIsAdmin(false)
+      setIsFinalAdmin(false)
     }
     return { error: error ? new Error(error.message) : null }
   }
@@ -121,7 +139,8 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         session,
         loading,
         isAdmin,
-        isMaintenanceController: isMaintenanceController(currentUser),
+        isFinalAdmin,
+        isMaintenanceController: isFinalAdmin,
         signInWithGoogle,
         signOut,
         refresh,
