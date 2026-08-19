@@ -3,7 +3,15 @@ import { supabase } from "@/lib/supabase"
 
 export const ADMIN_ADMINS_PAGE_SIZE = 20
 
-type AdminRow = { user_id: string; email: string; full_name: string | null; avatar_url: string | null; admin_created_at: string; is_active: boolean }
+type AdminRow = {
+  user_id: string
+  email: string
+  full_name: string | null
+  avatar_url: string | null
+  admin_created_at: string
+  is_active: boolean
+  is_final_admin: boolean
+}
 type Candidate = { user_id: string; email: string; full_name: string | null; avatar_url: string | null; is_active: boolean }
 
 export function useAdminAdminsPage(page: number, search: string) {
