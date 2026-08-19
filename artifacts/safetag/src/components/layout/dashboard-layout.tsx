@@ -5,7 +5,7 @@ import { TopNav } from "@/components/layout/top-nav"
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-[100dvh] bg-background">
+    <div className="dashboard-shell flex min-h-[100dvh] bg-background">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopNav />
