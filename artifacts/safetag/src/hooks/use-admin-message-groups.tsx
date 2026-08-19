@@ -7,7 +7,7 @@ export type AdminMessageGroup = {
   item_id: string
   item_name: string
   message_count: number
-  latest_message_id: string
+  latest_message_id: string | null
   latest_message: string
   latest_message_at: string
   owner_id: string
@@ -16,6 +16,10 @@ export type AdminMessageGroup = {
   latest_sender_id: string | null
   latest_sender_name: string | null
   latest_sender_email: string | null
+}
+
+function isUuid(value: unknown): value is string {
+  return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
 }
 
 export function useAdminMessageGroups(page: number, search: string, dateRange: string) {
@@ -42,7 +46,11 @@ export function useAdminMessageGroups(page: number, search: string, dateRange: s
       })
       if (rpcError) throw new Error(rpcError.message)
       const groups = (rows ?? []) as (AdminMessageGroup & { total_count?: number })[]
-      setData(groups.map(({ total_count: _total, ...group }) => group))
+      const normalizedGroups = groups.map(({ total_count: _total, latest_message_id, ...group }) => ({
+        ...group,
+        latest_message_id: isUuid(latest_message_id) ? latest_message_id : null,
+      }))
+      setData(normalizedGroups)
       setTotal(Number(groups[0]?.total_count ?? 0))
     } catch (e) {
       setData([])
