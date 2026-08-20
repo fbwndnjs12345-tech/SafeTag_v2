@@ -68,6 +68,7 @@ export interface Message {
   senderType: MessageSenderType
   message: string
   createdAt: string
+  readAt: string | null
 }
 
 export interface MessageConversation {
@@ -77,6 +78,7 @@ export interface MessageConversation {
   latestMessage: string
   latestSenderType: MessageSenderType
   latestMessageAt: string
+  unreadCount: number
 }
 
 export interface RegisterItemForm {
