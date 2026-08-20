@@ -9,6 +9,7 @@ interface MessageRow {
   sender_type: MessageSenderType
   message: string
   created_at: string
+  read_at: string | null
 }
 
 interface ConversationRow {
@@ -18,6 +19,7 @@ interface ConversationRow {
   latest_message: string
   latest_sender_type: MessageSenderType
   latest_message_at: string
+  unread_count: number
 }
 
 function rowToMessage(row: MessageRow): Message {
@@ -26,6 +28,7 @@ function rowToMessage(row: MessageRow): Message {
     senderType: row.sender_type,
     message: row.message,
     createdAt: row.created_at,
+    readAt: row.read_at,
   }
 }
 
@@ -166,16 +169,38 @@ export async function fetchOwnerMessageConversations(): Promise<MessageConversat
     latestMessage: row.latest_message,
     latestSenderType: row.latest_sender_type,
     latestMessageAt: row.latest_message_at,
+    unreadCount: Number(row.unread_count ?? 0),
   }))
 }
 
 export async function fetchOwnerMessages(conversationId: string): Promise<Message[]> {
+  if (!isUuid(conversationId)) throw new Error("대화를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.")
   const { data, error } = await supabase.rpc("get_owner_messages", {
     p_conversation_id: conversationId,
   })
 
   if (error) throw new Error("대화 내용을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.")
   return ((data ?? []) as MessageRow[]).map(rowToMessage)
+}
+
+export async function markOwnerMessageRead(messageId: string): Promise<boolean> {
+  if (!isUuid(messageId)) return false
+  const { data, error } = await supabase.rpc("mark_owner_message_read", { p_message_id: messageId })
+  if (error) throw new Error("메시지 읽음 상태를 저장하지 못했습니다.")
+  return Boolean(data)
+}
+
+export async function markOwnerConversationRead(conversationId: string): Promise<number> {
+  if (!isUuid(conversationId)) return 0
+  const { data, error } = await supabase.rpc("mark_owner_conversation_read", { p_conversation_id: conversationId })
+  if (error) throw new Error("메시지 읽음 상태를 저장하지 못했습니다.")
+  return Number(data ?? 0)
+}
+
+export async function markAllOwnerMessagesRead(): Promise<number> {
+  const { data, error } = await supabase.rpc("mark_all_owner_messages_read")
+  if (error) throw new Error("메시지 읽음 상태를 저장하지 못했습니다.")
+  return Number(data ?? 0)
 }
 
 export async function sendOwnerMessage(conversationId: string, message: string): Promise<Message> {
