@@ -9,7 +9,7 @@ interface MessageRow {
   sender_type: MessageSenderType
   message: string
   created_at: string
-  read_at: string | null
+  read_at?: string | null
 }
 
 interface ConversationRow {
@@ -28,7 +28,7 @@ function rowToMessage(row: MessageRow): Message {
     senderType: row.sender_type,
     message: row.message,
     createdAt: row.created_at,
-    readAt: row.read_at,
+    readAt: row.read_at ?? null,
   }
 }
 
