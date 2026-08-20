@@ -3,9 +3,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  // Vite exposes `VITE_*` values from .env files to browser code.
-  // Set them in .env.local for local development; never hardcode values.
-  // set/update them via the Secrets pane, never hardcode them here.
+  // Secrets are provided through the deployment environment.
   // The anon key is safe to ship to the browser; never expose the service_role key this way.
   plugins: [react()],
   resolve: {
