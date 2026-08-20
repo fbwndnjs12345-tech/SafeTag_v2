@@ -70,8 +70,9 @@ function ConversationPanel({ conversationId, itemName, onBack }: { conversationI
     hasMarkedReadRef.current = true
     void markConversationReadMutation.mutateAsync(conversationId).catch(() => {
       hasMarkedReadRef.current = false
+      toast({ title: "읽음 상태를 저장하지 못했습니다.", description: "잠시 후 다시 시도해주세요.", variant: "destructive" })
     })
-  }, [conversationId, isError, isLoading, markConversationReadMutation, messages])
+  }, [conversationId, isError, isLoading, markConversationReadMutation.mutateAsync, messages, toast])
 
   const handleMessageScroll = () => {
     const element = messageListRef.current
@@ -113,6 +114,7 @@ function ConversationPanel({ conversationId, itemName, onBack }: { conversationI
 }
 
 export default function DashboardMessagesPage() {
+  const { toast } = useToast()
   const { data: conversations = [], isLoading, isError } = useOwnerMessageConversations()
   const [selectedConversationId, setSelectedConversationId] = useState<string>()
   const [isDesktop, setIsDesktop] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches)
