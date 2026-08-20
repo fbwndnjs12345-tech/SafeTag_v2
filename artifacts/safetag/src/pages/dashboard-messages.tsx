@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react"
 import { Link } from "wouter"
-import { ArrowLeft, Clock, MessageCircle, Send, UserRound } from "lucide-react"
+import { ArrowLeft, CheckCheck, Clock, MessageCircle, Send, UserRound } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { PageHeader } from "@/components/ui/page-header"
 import { useToast } from "@/hooks/use-toast"
-import { useOwnerMessageConversations, useOwnerMessages, useSendOwnerMessage } from "@/hooks/use-items"
+import { useOwnerMessageConversations, useOwnerMessages, useSendOwnerMessage, useMarkOwnerConversationRead, useMarkAllOwnerMessagesRead } from "@/hooks/use-items"
 import { MAX_MESSAGE_LENGTH } from "@/lib/messages"
 import type { Message } from "@/types"
 
@@ -38,23 +39,46 @@ function ConversationPanel({ conversationId, itemName, onBack }: { conversationI
   const { data: ownerMessages, isLoading, isError } = useOwnerMessages(conversationId)
   const messages = ownerMessages ?? []
   const sendMutation = useSendOwnerMessage(conversationId)
+  const markConversationReadMutation = useMarkOwnerConversationRead()
   const messageListRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const stickToBottomRef = useRef(true)
   const hasLoadedMessagesRef = useRef(false)
+  const hasMarkedReadRef = useRef(false)
 
-  useEffect(() => { setDraft(""); hasLoadedMessagesRef.current = false; stickToBottomRef.current = true }, [conversationId])
+  useEffect(() => {
+    setDraft("")
+    hasLoadedMessagesRef.current = false
+    hasMarkedReadRef.current = false
+    stickToBottomRef.current = true
+  }, [conversationId])
+
   useEffect(() => {
     const textarea = textareaRef.current
     if (!textarea) return
     textarea.style.height = "auto"
     textarea.style.height = `${Math.min(textarea.scrollHeight, 144)}px`
   }, [draft])
+
+  useEffect(() => {
+    if (isLoading || isError || hasMarkedReadRef.current || !messages.length) return
+    const hasUnreadFinderMessage = messages.some((message) => message.senderType === "finder" && !message.readAt)
+    if (!hasUnreadFinderMessage) {
+      hasMarkedReadRef.current = true
+      return
+    }
+    hasMarkedReadRef.current = true
+    void markConversationReadMutation.mutateAsync(conversationId).catch(() => {
+      hasMarkedReadRef.current = false
+    })
+  }, [conversationId, isError, isLoading, markConversationReadMutation, messages])
+
   const handleMessageScroll = () => {
     const element = messageListRef.current
     if (!element) return
     stickToBottomRef.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80
   }
+
   useEffect(() => {
     const element = messageListRef.current
     if (!element || isLoading || !messages.length) return
@@ -63,6 +87,7 @@ function ConversationPanel({ conversationId, itemName, onBack }: { conversationI
     if (!shouldScroll) return
     requestAnimationFrame(() => { element.scrollTop = element.scrollHeight })
   }, [messages, isLoading])
+
   const handleSend = async () => {
     try { await sendMutation.mutateAsync(draft); setDraft("") }
     catch (error) { toast({ title: "메시지를 보내지 못했습니다.", description: error instanceof Error ? error.message : "잠시 후 다시 시도해주세요.", variant: "destructive" }) }
@@ -93,6 +118,8 @@ export default function DashboardMessagesPage() {
   const [isDesktop, setIsDesktop] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches)
   const selectedConversation = conversations.find((conversation) => conversation.conversationId === selectedConversationId)
   const sortedConversations = [...conversations].sort((left, right) => new Date(right.latestMessageAt).getTime() - new Date(left.latestMessageAt).getTime() || right.conversationId.localeCompare(left.conversationId))
+  const unreadCount = sortedConversations.reduce((total, conversation) => total + Math.max(0, conversation.unreadCount || 0), 0)
+  const markAllReadMutation = useMarkAllOwnerMessagesRead()
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(min-width: 768px)")
@@ -100,26 +127,34 @@ export default function DashboardMessagesPage() {
     handleMediaChange(); mediaQuery.addEventListener?.("change", handleMediaChange)
     return () => mediaQuery.removeEventListener?.("change", handleMediaChange)
   }, [])
+
   useEffect(() => {
     if (isDesktop && !selectedConversationId && sortedConversations.length > 0) setSelectedConversationId(sortedConversations[0].conversationId)
     if (selectedConversationId && !selectedConversation) setSelectedConversationId(isDesktop ? sortedConversations[0]?.conversationId : undefined)
   }, [isDesktop, selectedConversation, selectedConversationId, sortedConversations])
+
   const showingMobileConversation = !isDesktop && !!selectedConversation
+  const handleMarkAllRead = async () => {
+    try { await markAllReadMutation.mutateAsync() }
+    catch (error) { toast({ title: "읽음 상태를 변경하지 못했습니다.", description: error instanceof Error ? error.message : "잠시 후 다시 시도해주세요.", variant: "destructive" }) }
+  }
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-7rem)] max-w-6xl flex-col gap-4 animate-fade-in md:gap-6">
-      <PageHeader className={showingMobileConversation ? "hidden md:flex" : ""} title="메시지" description="물품을 습득한 사람과 주고받은 메시지를 확인하세요." actions={<Link href="/dashboard" className="inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-input bg-background px-3 text-sm font-semibold shadow-sm transition-colors hover:bg-muted"><ArrowLeft className="h-4 w-4" />대시보드</Link>} />
+      <PageHeader className={showingMobileConversation ? "hidden md:flex" : ""} title="메시지" description={`물품을 습득한 사람과 주고받은 메시지를 확인하세요.${unreadCount > 0 ? ` · 안 읽은 메시지 ${unreadCount}` : ""}`} actions={<div className="flex flex-wrap items-center justify-end gap-2"><Button type="button" variant="outline" size="sm" onClick={() => void handleMarkAllRead()} disabled={unreadCount === 0 || markAllReadMutation.isPending} className="min-h-9 gap-1.5 rounded-xl"><CheckCheck className="h-4 w-4" />{markAllReadMutation.isPending ? "처리 중..." : "모두 읽음"}</Button><Link href="/dashboard" className="inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-input bg-background px-3 text-sm font-semibold shadow-sm transition-colors hover:bg-muted"><ArrowLeft className="h-4 w-4" />대시보드</Link></div>} />
       {isError ? <Card><CardContent className="p-8 text-center text-sm text-destructive">메시지를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</CardContent></Card> : isLoading ? <div className="grid gap-6 md:grid-cols-[minmax(240px,0.8fr)_minmax(0,1.5fr)]"><Card className="p-4"><div className="space-y-3"><Skeleton className="h-16 w-full rounded-2xl" /><Skeleton className="h-16 w-full rounded-2xl" /><Skeleton className="h-16 w-full rounded-2xl" /></div></Card><Skeleton className="min-h-[480px] rounded-3xl" /></div> : conversations.length === 0 ? <Card><CardContent className="flex flex-col items-center gap-3 p-12 text-center"><div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><MessageCircle className="h-6 w-6" /></div><h2 className="font-bold">아직 메시지가 없습니다.</h2><p className="text-sm text-muted-foreground">등록한 물건의 QR 코드를 통해 습득자가 연락하면 이곳에 표시됩니다.</p></CardContent></Card> : (
         <div className="grid min-h-0 flex-1 gap-4 md:grid-cols-[minmax(240px,0.8fr)_minmax(0,1.5fr)] md:gap-6">
           <Card className={`flex h-full min-h-0 flex-col overflow-hidden ${showingMobileConversation ? "hidden md:flex" : "flex"}`}>
-            <CardHeader className="shrink-0 border-b border-border px-4 py-3.5"><CardTitle className="text-base">대화 목록</CardTitle></CardHeader>
+            <CardHeader className="shrink-0 border-b border-border px-4 py-3.5"><CardTitle className="flex items-center gap-2 text-base">대화 목록{unreadCount > 0 && <Badge variant="secondary" className="rounded-full px-2 py-0.5 text-[11px]">{unreadCount}</Badge>}</CardTitle></CardHeader>
             <CardContent className="min-h-0 flex-1 overflow-y-auto px-4 py-3 sm:px-5 sm:py-4">
               <div className="space-y-1.5">
                 {sortedConversations.map((conversation) => {
                   const isSelected = conversation.conversationId === selectedConversationId
-                  return <button key={conversation.itemId} type="button" onClick={() => setSelectedConversationId(conversation.conversationId)} className={`block w-full rounded-2xl border p-3 text-left transition-all ${isSelected ? "border-primary/20 bg-primary/10 shadow-sm" : "border-transparent hover:bg-muted"}`}>
-                    <div className="flex items-start justify-between gap-2"><span className="min-w-0 truncate text-sm font-semibold">{conversation.itemName}</span><span className="shrink-0 text-[11px] text-muted-foreground"><Clock className="mr-1 inline h-3 w-3" />{formatMessageDate(conversation.latestMessageAt)}</span></div>
-                    <p className="mt-1 truncate text-xs leading-5 text-muted-foreground">{conversation.latestSenderType === "finder" ? "습득자: " : "나: "}{conversation.latestMessage}</p>
+                  const hasUnread = conversation.unreadCount > 0
+                  return <button key={conversation.conversationId} type="button" onClick={() => setSelectedConversationId(conversation.conversationId)} className={`block w-full rounded-2xl border p-3 text-left transition-all ${isSelected ? "border-primary/20 bg-primary/10 shadow-sm" : hasUnread ? "border-primary/10 bg-primary/[0.04] hover:bg-primary/[0.07]" : "border-transparent hover:bg-muted"}`}>
+                    <div className="flex items-start justify-between gap-2"><span className={`min-w-0 truncate text-sm ${hasUnread ? "font-bold" : "font-semibold"}`}>{conversation.itemName}</span><span className="flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground"><Clock className="h-3 w-3" />{formatMessageDate(conversation.latestMessageAt)}</span></div>
+                    <div className="mt-1 flex items-center gap-2"><p className={`min-w-0 flex-1 truncate text-xs leading-5 ${hasUnread ? "font-medium text-foreground" : "text-muted-foreground"}`}>{conversation.latestSenderType === "finder" ? "습득자: " : "나: "}{conversation.latestMessage}</p>{hasUnread && <span aria-label={`안 읽은 메시지 ${conversation.unreadCount}개`} className="h-2 w-2 shrink-0 rounded-full bg-primary" />}</div>
+                    {hasUnread && <Badge variant="secondary" className="mt-2 rounded-full px-2 py-0.5 text-[10px]">새 메시지 {conversation.unreadCount}</Badge>}
                   </button>
                 })}
               </div>
