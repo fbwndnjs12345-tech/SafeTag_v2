@@ -157,7 +157,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const signInWithNaver = async () => {
-    const redirectTo = getAuthRedirect("/dashboard")
+    const redirectTo = getAuthRedirect("/auth/callback")
     const result = await supabase.auth.signInWithOAuth({
       provider: "custom:naver",
       options: { redirectTo, skipBrowserRedirect: true },
