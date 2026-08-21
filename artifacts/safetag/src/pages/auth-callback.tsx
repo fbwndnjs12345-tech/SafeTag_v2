@@ -13,11 +13,10 @@ export default function AuthCallbackPage() {
     const handleCallback = async () => {
       const params = new URLSearchParams(window.location.search)
       const error = params.get("error")
-      const errorDescription = params.get("error_description")
       const code = params.get("code")
 
       if (error) {
-        if (mounted) setErrorMessage(errorDescription || "네이버 로그인에 실패했습니다.")
+        if (mounted) setErrorMessage("네이버 로그인 인증을 완료하지 못했습니다. 다시 시도해주세요.")
         return
       }
 
