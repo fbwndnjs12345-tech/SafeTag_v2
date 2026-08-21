@@ -158,11 +158,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithNaver = async () => {
     const redirectTo = getAuthRedirect("/dashboard")
-    const result = await supabase.auth.signInWithOAuth({ provider: "custom:naver", options: { redirectTo } })
+    const result = await supabase.auth.signInWithOAuth({
+      provider: "custom:naver",
+      options: { redirectTo, skipBrowserRedirect: true },
+    })
+
     if (result.error) {
       console.error("Naver sign-in failed", result.error)
       toast({ title: "로그인에 실패했습니다.", description: "로그인을 시작하지 못했습니다.", variant: "destructive" })
+      return
     }
+
+    if (result.data?.url) {
+      window.location.assign(result.data.url)
+      return
+    }
+
+    console.error("Naver sign-in did not return an authorization URL")
+    toast({ title: "로그인에 실패했습니다.", description: "네이버 로그인 인증창을 시작하지 못했습니다.", variant: "destructive" })
   }
 
   const signInWithEmail = async (email: string, password: string) => {
