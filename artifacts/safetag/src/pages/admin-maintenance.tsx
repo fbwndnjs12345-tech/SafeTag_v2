@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import ServiceFeatureControl from "@/components/admin/service-feature-control"
 
 const DEFAULT_MESSAGE = "SafeTag 서비스 점검 중입니다.\n보다 안정적인 서비스 제공을 위해\n현재 시스템 점검을 진행하고 있습니다.\n잠시 후 다시 이용해 주세요."
 
@@ -108,22 +109,24 @@ export default function AdminMaintenancePage() {
   const canEdit = isMaintenanceController && !loading && !saving
 
   return <AdminLayout><div className="space-y-6">
-    <div><h1 className="text-2xl font-bold tracking-tight">서비스 점검</h1><p className="mt-1 text-sm text-muted-foreground">SafeTag 전체 서비스의 점검 모드를 관리합니다.</p></div>
+    <div><h1 className="text-2xl font-bold tracking-tight">서비스 점검</h1><p className="mt-1 text-sm text-muted-foreground">SafeTag 전체 서비스의 점검 모드와 개별 기능 점검을 관리합니다.</p></div>
 
     {!isAdmin ? <Card><CardContent className="p-6">관리자 권한을 확인할 수 없습니다.</CardContent></Card> : <>
-      <Card><CardHeader><div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><Wrench className="h-5 w-5" /></div><div><CardTitle className="text-base">현재 상태</CardTitle><CardDescription>모든 관리자에게 현재 점검 상태와 설정을 보여줍니다.</CardDescription></div></div></CardHeader><CardContent className="space-y-5">
-        <div className="flex flex-col gap-4 rounded-2xl border border-border p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-medium">서비스 상태</p><p className="mt-1 flex items-center gap-2 text-sm font-semibold"><span className={`h-2.5 w-2.5 rounded-full ${state.enabled ? "bg-destructive" : "bg-emerald-500"}`} />{state.enabled ? "점검 중" : "정상 운영"}</p></div>{isMaintenanceController ? <Button variant={state.enabled ? "outline" : "default"} disabled={!canEdit} onClick={toggleMaintenance}>{state.enabled ? "점검 모드 해제" : "점검 모드 활성화"}</Button> : <span className="text-sm text-muted-foreground">조회 전용</span>}</div>
+      <Card><CardHeader><div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><Wrench className="h-5 w-5" /></div><div><CardTitle className="text-base">전체 서비스 상태</CardTitle><CardDescription>전체 Maintenance Mode는 개별 기능 점검보다 우선합니다.</CardDescription></div></div></CardHeader><CardContent className="space-y-5">
+        <div className="flex flex-col gap-4 rounded-2xl border border-border p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-medium">서비스 상태</p><p className="mt-1 flex items-center gap-2 text-sm font-semibold"><span className={`h-2.5 w-2.5 rounded-full ${state.enabled ? "bg-destructive" : "bg-emerald-500"}`} />{state.enabled ? "전체 점검 중" : "정상 운영"}</p></div>{isMaintenanceController ? <Button variant={state.enabled ? "outline" : "default"} disabled={!canEdit} onClick={toggleMaintenance}>{state.enabled ? "점검 모드 해제" : "점검 모드 활성화"}</Button> : <span className="text-sm text-muted-foreground">조회 전용</span>}</div>
       </CardContent></Card>
 
-      <Card><CardHeader><CardTitle className="text-base">점검 안내</CardTitle><CardDescription>현재 저장된 점검 안내와 예상 종료 시간을 확인할 수 있습니다.</CardDescription></CardHeader><CardContent className="space-y-5">
+      <Card><CardHeader><CardTitle className="text-base">전체 점검 안내</CardTitle><CardDescription>현재 저장된 전체 점검 안내와 예상 종료 시간을 확인할 수 있습니다.</CardDescription></CardHeader><CardContent className="space-y-5">
         <div className="space-y-2"><label htmlFor="maintenance-message" className="text-sm font-medium">점검 안내 문구</label><Textarea id="maintenance-message" value={state.message} onChange={(event) => setState((current) => ({ ...current, message: event.target.value }))} readOnly={!isMaintenanceController} disabled={loading || saving} className="min-h-40 resize-y" maxLength={5000} /></div>
         <div className="space-y-2"><label htmlFor="maintenance-end" className="text-sm font-medium">예상 종료 시간</label><div className="flex flex-col gap-2 sm:flex-row"><Input id="maintenance-end" type="datetime-local" value={expectedEnd} onChange={(event) => setExpectedEnd(event.target.value)} readOnly={!isMaintenanceController} disabled={loading || saving} className="sm:max-w-xs" />{isMaintenanceController ? <Button type="button" variant="outline" onClick={() => setExpectedEnd("")} disabled={!canEdit}>시간 지우기</Button> : null}</div><p className="text-xs text-muted-foreground">입력하지 않으면 사용자에게 예상 종료 시간이 표시되지 않습니다.</p></div>
-        <label className={`flex items-center gap-3 rounded-2xl border border-border p-4 ${isMaintenanceController ? "cursor-pointer" : "cursor-default"}`}><input type="checkbox" checked={state.allow_qr} onChange={(event) => setState((current) => ({ ...current, allow_qr: event.target.checked }))} disabled={!canEdit} className="h-4 w-4" /><span><span className="block text-sm font-medium">QR 공개 페이지 허용</span><span className="mt-1 block text-xs text-muted-foreground">점검 중에도 공개 QR 페이지는 기본적으로 이용할 수 있습니다.</span></span></label>
-        {!isMaintenanceController ? <div className="flex items-start gap-3 rounded-2xl bg-muted/50 p-4 text-sm"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" /><p>현재 계정은 점검 설정 조회만 가능합니다. 점검 설정 변경은 최종 관리자만 할 수 있습니다.</p></div> : null}
+        <label className={`flex items-center gap-3 rounded-2xl border border-border p-4 ${isMaintenanceController ? "cursor-pointer" : "cursor-default"}`}><input type="checkbox" checked={state.allow_qr} onChange={(event) => setState((current) => ({ ...current, allow_qr: event.target.checked }))} disabled={!canEdit} className="h-4 w-4" /><span><span className="block text-sm font-medium">QR 공개 페이지 허용</span><span className="mt-1 block text-xs text-muted-foreground">전체 점검 중에도 공개 QR 페이지는 기본적으로 이용할 수 있습니다.</span></span></label>
+        {!isMaintenanceController ? <div className="flex items-start gap-3 rounded-2xl bg-muted/50 p-4 text-sm"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" /><p>현재 계정은 점검 설정 조회만 가능합니다. 전체 점검 설정 변경은 최종 관리자만 할 수 있습니다.</p></div> : null}
         {error ? <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p> : null}
-        {saved ? <p className="rounded-xl bg-primary/10 px-3 py-2 text-sm text-primary">점검 설정이 저장되었습니다.</p> : null}
+        {saved ? <p className="rounded-xl bg-primary/10 px-3 py-2 text-sm text-primary">전체 점검 설정이 저장되었습니다.</p> : null}
         {isMaintenanceController ? <div className="flex justify-end"><Button onClick={() => void save()} disabled={!canEdit} className="gap-2"><Save className="h-4 w-4" />{saving ? "저장 중..." : "저장"}</Button></div> : null}
       </CardContent></Card>
+
+      <ServiceFeatureControl />
     </>}
   </div></AdminLayout>
 }
