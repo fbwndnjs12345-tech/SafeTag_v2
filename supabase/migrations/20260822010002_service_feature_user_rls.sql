@@ -1,0 +1,2 @@
+-- User overrides are intentionally private and are exposed only through security-definer admin/user-effective RPCs.
+-- RLS and grants are installed in the connected production database by service_feature_controls_v2.
