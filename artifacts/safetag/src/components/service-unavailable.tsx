@@ -1,8 +1,11 @@
 import { useMemo } from "react"
-import { Wrench } from "lucide-react"
+import { ArrowLeft, Wrench } from "lucide-react"
+import { useLocation } from "wouter"
 import type { ServiceFeatureState } from "@/lib/service-features"
 
 export default function ServiceUnavailable({ feature }: { feature: ServiceFeatureState }) {
+  const [, navigate] = useLocation()
+
   const expectedEnd = useMemo(() => {
     if (!feature.expected_recovery_at) return ""
     const date = new Date(feature.expected_recovery_at)
@@ -17,6 +20,15 @@ export default function ServiceUnavailable({ feature }: { feature: ServiceFeatur
   }, [feature.expected_recovery_at])
 
   const message = feature.maintenance_message?.trim() || "현재 이 기능을 점검하고 있습니다. 잠시 후 다시 이용해주세요."
+
+  const handleGoBack = () => {
+    if (window.history.length > 1) {
+      window.history.back()
+      return
+    }
+
+    navigate("/dashboard")
+  }
 
   return (
     <main className="min-h-screen w-full bg-background px-5 py-10 text-foreground sm:px-8">
@@ -40,6 +52,14 @@ export default function ServiceUnavailable({ feature }: { feature: ServiceFeatur
           <p className="mt-7 text-sm text-muted-foreground">
             잠시 후 다시 이용해주세요.
           </p>
+          <button
+            type="button"
+            onClick={handleGoBack}
+            className="mx-auto mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            이전 페이지로 가기
+          </button>
         </section>
       </div>
     </main>
