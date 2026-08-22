@@ -14,13 +14,16 @@ const DEFAULT_FEATURE: ServiceFeatureState = {
   updated_at: "",
 }
 
-function featureForPath(pathname: string): ServiceFeatureKey | null {
+function featureForPath(location: string): ServiceFeatureKey | null {
+  const url = new URL(location, window.location.origin)
+  const pathname = url.pathname
   if (pathname === "/signup" || pathname === "/email-signup") return "signup"
   if (pathname === "/dashboard/register") return "item_create"
   if (pathname === "/dashboard/messages") return "messages"
   if (pathname === "/dashboard/transfers") return "item_transfer"
   if (pathname === "/dashboard/settings") return "user_settings"
   if (pathname === "/contact") return "contact_report"
+  if (pathname === "/dashboard/items" && url.searchParams.has("edit")) return "item_update"
   if (/^\/scan\/[^/]+\/contact\/?$/.test(pathname)) return "messages"
   if (/^\/scan\/[^/]+\/?$/.test(pathname)) return "qr_scan"
   if (/^\/dashboard\/items\/[^/]+\/qr\/?$/.test(pathname)) return "qr_manage"
@@ -60,18 +63,10 @@ export default function ServiceFeatureGate({ children, featureKey }: { children:
     return () => { mounted = false }
   }, [activeKey, location])
 
-  if (adminLoading && location.startsWith("/admin")) {
-    return <>{children}</>
-  }
-
-  if (!activeKey || isAdmin || !checked || !feature) {
-    if (!activeKey || isAdmin || !checked || !feature) {
-      return !activeKey || isAdmin ? <>{children}</> : (
-        <div className="min-h-screen w-full flex items-center justify-center bg-background" aria-label="SafeTag 기능 상태 확인 중">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
-      )
-    }
+  if (adminLoading && location.startsWith("/admin")) return <>{children}</>
+  if (!activeKey || isAdmin) return <>{children}</>
+  if (!checked || !feature) {
+    return <div className="min-h-screen w-full flex items-center justify-center bg-background" aria-label="SafeTag 기능 상태 확인 중"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
   }
 
   return feature.enabled ? <>{children}</> : <ServiceUnavailable feature={feature} />
