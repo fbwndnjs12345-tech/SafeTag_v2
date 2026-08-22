@@ -5,18 +5,10 @@ import { useAdminAuth } from "@/hooks/use-admin-auth"
 import { getServiceFeaturesState, type ServiceFeatureKey, type ServiceFeatureState } from "@/lib/service-features"
 import ServiceUnavailable from "@/components/service-unavailable"
 
-const DEFAULT_FEATURE: ServiceFeatureState = {
-  feature_key: "user_settings",
-  feature_name: "SafeTag 기능",
-  enabled: true,
-  maintenance_message: "현재 이 기능을 점검하고 있습니다. 잠시 후 다시 이용해주세요.",
-  expected_recovery_at: null,
-  updated_at: "",
-}
+const DEFAULT_FEATURE: ServiceFeatureState = { feature_key: "user_settings", feature_name: "SafeTag 기능", mode: "ON", enabled: true, maintenance_message: "현재 이 기능을 점검하고 있습니다. 잠시 후 다시 이용해주세요.", expected_recovery_at: null, updated_at: "" }
 
 function featureForPath(location: string): ServiceFeatureKey | null {
-  const url = new URL(location, window.location.origin)
-  const pathname = url.pathname
+  const url = new URL(location, window.location.origin); const pathname = url.pathname
   if (pathname === "/signup" || pathname === "/email-signup") return "signup"
   if (pathname === "/dashboard/register") return "item_create"
   if (pathname === "/dashboard/messages") return "messages"
@@ -31,51 +23,14 @@ function featureForPath(location: string): ServiceFeatureKey | null {
 }
 
 export default function ServiceFeatureGate({ children, featureKey }: { children: ReactNode; featureKey?: ServiceFeatureKey }) {
-  const [location] = useLocation()
-  const { isAdmin, loading: adminLoading } = useAdminAuthOptional()
-  const [feature, setFeature] = useState<ServiceFeatureState | null>(null)
-  const [checked, setChecked] = useState(false)
-
+  const [location] = useLocation(); const { isAdmin, loading: adminLoading } = useAdminAuthOptional(); const [feature, setFeature] = useState<ServiceFeatureState | null>(null); const [checked, setChecked] = useState(false)
   const activeKey = featureKey ?? featureForPath(location)
-
-  useEffect(() => {
-    let mounted = true
-    if (!activeKey) {
-      setFeature(null)
-      setChecked(true)
-      return () => { mounted = false }
-    }
-
-    setChecked(false)
-    void getServiceFeaturesState()
-      .then((state) => {
-        if (!mounted) return
-        setFeature(state[activeKey] ?? { ...DEFAULT_FEATURE, feature_key: activeKey })
-      })
-      .catch(() => {
-        if (!mounted) return
-        setFeature({ ...DEFAULT_FEATURE, feature_key: activeKey })
-      })
-      .finally(() => {
-        if (mounted) setChecked(true)
-      })
-
-    return () => { mounted = false }
-  }, [activeKey, location])
-
+  useEffect(() => { let mounted = true; if (!activeKey) { setFeature(null); setChecked(true); return () => { mounted = false } }; setChecked(false); void getServiceFeaturesState().then(state => { if (mounted) setFeature(state[activeKey] ?? { ...DEFAULT_FEATURE, feature_key: activeKey }) }).catch(() => { if (mounted) setFeature({ ...DEFAULT_FEATURE, feature_key: activeKey }) }).finally(() => { if (mounted) setChecked(true) }); return () => { mounted = false } }, [activeKey, location])
   if (adminLoading && location.startsWith("/admin")) return <>{children}</>
   if (!activeKey || isAdmin) return <>{children}</>
-  if (!checked || !feature) {
-    return <div className="min-h-screen w-full flex items-center justify-center bg-background" aria-label="SafeTag 기능 상태 확인 중"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
-  }
-
-  return feature.enabled ? <>{children}</> : <ServiceUnavailable feature={feature} />
+  if (!checked || !feature) return <div className="min-h-screen w-full flex items-center justify-center bg-background" aria-label="SafeTag 기능 상태 확인 중"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+  if (feature.mode === "OFF") return <ServiceUnavailable feature={feature} />
+  return <>{children}</>
 }
 
-function useAdminAuthOptional() {
-  try {
-    return useAdminAuth()
-  } catch {
-    return { isAdmin: false, loading: false }
-  }
-}
+function useAdminAuthOptional() { try { return useAdminAuth() } catch { return { isAdmin: false, loading: false } } }
