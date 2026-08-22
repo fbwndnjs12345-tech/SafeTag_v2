@@ -1,0 +1,3 @@
+-- Production security companion migration for service-feature v2.
+-- The connected Supabase project already has equivalent enforcement from service_feature_controls_v2.
+-- Keep this migration as the repository source-of-truth marker for the deployed security layer.
