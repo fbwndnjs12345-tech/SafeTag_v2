@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import type { Session, User as SupabaseUser } from "@supabase/supabase-js"
 import { supabase } from "@/lib/supabase"
 import { useToast } from "@/hooks/use-toast"
+import { assertServiceFeatureEnabled } from "@/lib/service-features"
 
 interface AuthContextValue {
   session: Session | null
@@ -139,6 +140,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const signInWithGoogle = async () => {
+    try {
+      await assertServiceFeatureEnabled("login_google")
+    } catch (error) {
+      toast({ title: "Google 로그인 점검 중", description: error instanceof Error ? error.message : "잠시 후 다시 이용해주세요.", variant: "destructive" })
+      return
+    }
     const redirectTo = getAuthRedirect("/dashboard")
     const result = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo } })
     if (result.error) {
@@ -148,6 +155,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const signInWithKakao = async () => {
+    try {
+      await assertServiceFeatureEnabled("login_kakao")
+    } catch (error) {
+      toast({ title: "Kakao 로그인 점검 중", description: error instanceof Error ? error.message : "잠시 후 다시 이용해주세요.", variant: "destructive" })
+      return
+    }
     const redirectTo = getAuthRedirect("/dashboard")
     const result = await supabase.auth.signInWithOAuth({ provider: "kakao", options: { redirectTo } })
     if (result.error) {
@@ -157,6 +170,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const signInWithNaver = async () => {
+    try {
+      await assertServiceFeatureEnabled("login_naver")
+    } catch (error) {
+      toast({ title: "Naver 로그인 점검 중", description: error instanceof Error ? error.message : "잠시 후 다시 이용해주세요.", variant: "destructive" })
+      return
+    }
     const redirectTo = getAuthRedirect("/auth/callback")
     const result = await supabase.auth.signInWithOAuth({
       provider: "custom:naver",
@@ -179,6 +198,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const signInWithEmail = async (email: string, password: string) => {
+    await assertServiceFeatureEnabled("login_email")
     const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
     if (error) throw new Error(error.message)
 
@@ -190,6 +210,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const signUpWithEmail = async (name: string, email: string, password: string) => {
+    await assertServiceFeatureEnabled("signup")
     const normalizedEmail = email.trim().toLowerCase()
     const { data, error } = await supabase.auth.signUp({
       email: normalizedEmail,
@@ -212,6 +233,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const resendSignupEmail = async (email: string) => {
+    await assertServiceFeatureEnabled("signup")
     const { error } = await supabase.auth.resend({
       type: "signup",
       email: email.trim().toLowerCase(),
@@ -233,6 +255,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const completeSignup = async (termsVersion: string, privacyVersion: string) => {
+    await assertServiceFeatureEnabled("signup")
     const { error } = await supabase.rpc("complete_signup", {
       p_terms_version: termsVersion,
       p_privacy_version: privacyVersion,
