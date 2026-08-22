@@ -1,0 +1,1 @@
+Service dashboard component is available at admin-service-dashboard.tsx. Existing Admin maintenance remains the primary service control entry point.
