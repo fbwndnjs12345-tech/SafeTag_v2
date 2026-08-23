@@ -30,6 +30,12 @@ function normalizeNotificationText(value: string): string {
     .trim()
 }
 
+async function getCurrentUserId(): Promise<string | null> {
+  const { data, error } = await supabase.auth.getUser()
+  if (error) throw new Error(error.message)
+  return data.user?.id ?? null
+}
+
 export function getNotificationDisplayTitle(notification: Pick<Notification, "type" | "title">): string {
   if (notification.type === "message") return MESSAGE_NOTIFICATION_TITLE
   return normalizeNotificationText(notification.title)
@@ -43,9 +49,13 @@ export function getNotificationDisplayBody(notification: Pick<Notification, "typ
 }
 
 export async function fetchNotifications(): Promise<Notification[]> {
+  const userId = await getCurrentUserId()
+  if (!userId) return []
+
   const { data, error } = await supabase
     .from("notifications")
     .select("id, item_id, type, title, body, read, created_at")
+    .eq("user_id", userId)
     .order("created_at", { ascending: false })
 
   if (error) throw new Error(error.message)
@@ -62,18 +72,26 @@ export async function fetchNotifications(): Promise<Notification[]> {
 }
 
 export async function markNotificationAsRead(notificationId: string): Promise<void> {
+  const userId = await getCurrentUserId()
+  if (!userId) return
+
   const { error } = await supabase
     .from("notifications")
     .update({ read: true })
     .eq("id", notificationId)
+    .eq("user_id", userId)
 
   if (error) throw new Error(error.message)
 }
 
 export async function markAllNotificationsAsRead(): Promise<void> {
+  const userId = await getCurrentUserId()
+  if (!userId) return
+
   const { error } = await supabase
     .from("notifications")
     .update({ read: true })
+    .eq("user_id", userId)
     .eq("read", false)
 
   if (error) throw new Error(error.message)
