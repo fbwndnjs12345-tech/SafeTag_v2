@@ -125,16 +125,53 @@ function scanRowToActivity(row: ScanRow, itemName: string): DashboardActivityIte
 function notificationRowToActivity(row: NotificationRow, itemName: string): DashboardActivityItem { const message = row.type === "message" ? "새 메시지가 도착했습니다" : row.body?.trim() || row.title; return { id: `notification:${row.id}`, type: "notification", itemId: row.item_id, itemName, message, createdAt: row.created_at, latitude: null, longitude: null, accuracy: null } }
 
 export async function fetchDashboardActivity(limit?: number): Promise<DashboardActivityItem[]> {
-  let scansQuery = supabase.from("scans").select("id, item_id, location, latitude, longitude, accuracy, note, created_at").order("created_at", { ascending: false })
-  let notificationsQuery = supabase.from("notifications").select("id, item_id, type, title, body, read, created_at").order("created_at", { ascending: false })
-  if (limit !== undefined) { scansQuery = scansQuery.limit(limit); notificationsQuery = notificationsQuery.limit(limit) }
-  const [scansResult, notificationsResult, itemsResult] = await Promise.all([scansQuery, notificationsQuery, supabase.from("items").select("id, name")])
-  const scans = scansResult.data ?? []; const notifications = notificationsResult.data ?? []; const items = itemsResult.data ?? []
-  if (scansResult.error) throw new Error(scansResult.error.message)
-  if (notificationsResult.error) throw new Error(notificationsResult.error.message)
-  if (itemsResult.error) throw new Error(itemsResult.error.message)
+  const { data: authData, error: authError } = await supabase.auth.getUser()
+  if (authError) throw new Error(authError.message)
+  const currentUserId = authData.user?.id
+  if (!currentUserId) return []
+
+  const { data: itemsData, error: itemsError } = await supabase
+    .from("items")
+    .select("id, name")
+    .eq("user_id", currentUserId)
+
+  if (itemsError) throw new Error(itemsError.message)
+
+  const items = itemsData ?? []
+  const itemIds = items.map((item) => item.id)
   const itemNameById = new Map(items.map((item) => [item.id, item.name] as const))
-  const activity = [...(scans as ScanRow[]).map((row) => scanRowToActivity(row, itemNameById.get(row.item_id) ?? "등록된 물건")), ...((notifications as NotificationRow[]).map((row) => notificationRowToActivity(row, row.item_id ? itemNameById.get(row.item_id) ?? "등록된 물건" : "알림")))]
+
+  let notificationsQuery = supabase
+    .from("notifications")
+    .select("id, item_id, type, title, body, read, created_at")
+    .eq("user_id", currentUserId)
+    .order("created_at", { ascending: false })
+
+  if (limit !== undefined) notificationsQuery = notificationsQuery.limit(limit)
+
+  const notificationsResult = await notificationsQuery
+  if (notificationsResult.error) throw new Error(notificationsResult.error.message)
+
+  let scans: ScanRow[] = []
+  if (itemIds.length > 0) {
+    let scansQuery = supabase
+      .from("scans")
+      .select("id, item_id, location, latitude, longitude, accuracy, note, created_at")
+      .in("item_id", itemIds)
+      .order("created_at", { ascending: false })
+
+    if (limit !== undefined) scansQuery = scansQuery.limit(limit)
+    const scansResult = await scansQuery
+    if (scansResult.error) throw new Error(scansResult.error.message)
+    scans = scansResult.data ?? []
+  }
+
+  const notifications = notificationsResult.data ?? []
+  const activity = [
+    ...scans.map((row) => scanRowToActivity(row, itemNameById.get(row.item_id) ?? "등록된 물건")),
+    ...((notifications as NotificationRow[]).map((row) => notificationRowToActivity(row, row.item_id ? itemNameById.get(row.item_id) ?? "등록된 물건" : "알림"))),
+  ]
+
   const sortedActivity = activity.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   return limit === undefined ? sortedActivity : sortedActivity.slice(0, limit)
 }
