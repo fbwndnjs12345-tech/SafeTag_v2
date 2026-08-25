@@ -3,8 +3,8 @@ import { Save, ShieldCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { getServiceFeaturesState, getUserServiceOverrides, updateUserServiceOverride, type ServiceFeatureKey, type ServiceFeatureMode, type ServiceFeatureState } from "@/lib/service-features"
 
-const KEYS:ServiceFeatureKey[]=["item_create","item_update","item_delete","messages","qr_scan","item_transfer"]
-const LABEL:Record<string,string>={item_create:"물품 등록",item_update:"물품 수정",item_delete:"물품 삭제",messages:"메시지",qr_scan:"QR 스캔",item_transfer:"공유/양도"}
+const KEYS:ServiceFeatureKey[]=["item_create","item_update","item_delete","messages","item_share","qr_scan","item_transfer"]
+const LABEL:Record<string,string>={item_create:"물품 등록",item_update:"물품 수정",item_delete:"물품 삭제",messages:"메시지",item_share:"물품 공유",qr_scan:"QR 스캔",item_transfer:"공유/양도"}
 export default function UserServiceOverrides({userId}:{userId:string}){
  const[features,setFeatures]=useState<Record<string,ServiceFeatureState>>({});const[overrides,setOverrides]=useState<Record<string,{mode:ServiceFeatureMode;admin_reason:string;user_message:string}>>({});const[loading,setLoading]=useState(true);const[saving,setSaving]=useState<string|null>(null);const[error,setError]=useState("")
  const load=async()=>{setLoading(true);setError("");try{const[a,b]=await Promise.all([getServiceFeaturesState(),getUserServiceOverrides(userId)]);setFeatures(a);const next:Record<string,{mode:ServiceFeatureMode;admin_reason:string;user_message:string}>={};b.forEach(x=>{next[x.feature_key]={mode:x.mode,admin_reason:x.admin_reason??"",user_message:x.user_message??""}});KEYS.forEach(k=>{if(!next[k])next[k]={mode:"ON",admin_reason:"",user_message:""}});setOverrides(next)}catch{setError("사용자 서비스 제한을 불러오지 못했습니다.")}finally{setLoading(false)}};useEffect(()=>{void load()},[userId])
