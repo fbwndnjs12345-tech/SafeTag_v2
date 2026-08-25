@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { useAdminAuth } from "@/hooks/use-admin-auth"
 import { getServiceFeaturesState, getServiceFeatureChangeLog, updateServiceFeature, type ServiceFeatureChangeLog, type ServiceFeatureKey, type ServiceFeatureMode, type ServiceFeatureState } from "@/lib/service-features"
-const FEATURE_ORDER: ServiceFeatureKey[]=["signup","login_email","login_google","login_kakao","login_naver","item_create","item_update","item_delete","qr_manage","qr_scan","messages","item_transfer","profile_update","user_settings","contact_report","public_qr"]
+const FEATURE_ORDER: ServiceFeatureKey[]=["signup","login_email","login_google","login_kakao","login_naver","item_create","item_update","item_delete","qr_manage","qr_scan","messages","item_share","item_transfer","profile_update","user_settings","contact_report","public_qr"]
 const MODE_LABEL:Record<ServiceFeatureMode,string>={ON:"정상 운영",READ_ONLY:"읽기 전용",OFF:"점검 중"}
 const MODE_CLASS:Record<ServiceFeatureMode,string>={ON:"bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",READ_ONLY:"bg-amber-500/10 text-amber-700 dark:text-amber-300",OFF:"bg-destructive/10 text-destructive"}
 function local(v?:string|null){if(!v)return"";const d=new Date(v);if(Number.isNaN(d.getTime()))return"";const p=(n:number)=>String(n).padStart(2,"0");return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`}
