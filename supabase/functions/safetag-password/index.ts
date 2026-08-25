@@ -33,6 +33,13 @@ function getBearerToken(req: Request) {
   return match?.[1] ?? null
 }
 
+function decodeJwtPayload(token: string) {
+  const segment = token.split(".")[1]
+  if (!segment) throw new Error("invalid_jwt")
+  const normalized = segment.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(segment.length / 4) * 4, "=")
+  return JSON.parse(atob(normalized)) as { session_id?: string }
+}
+
 function isPasswordValid(password: unknown): password is string {
   return typeof password === "string" && password.length >= MIN_PASSWORD_LENGTH && password.length <= 128
 }
@@ -101,9 +108,12 @@ Deno.serve(async (req) => {
   if (userError || !userData.user) return json({ error: "invalid_authorization" }, 401, cors)
 
   const user = userData.user
-  const sessionId = typeof user.user_metadata?.__unused === "string" ? "" : ""
-  const jwtPayload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))) as { session_id?: string }
-  const currentSessionId = jwtPayload.session_id
+  let currentSessionId: string | undefined
+  try {
+    currentSessionId = decodeJwtPayload(token).session_id
+  } catch {
+    return json({ error: "invalid_authorization" }, 401, cors)
+  }
   if (!currentSessionId) return json({ error: "session_id_missing" }, 401, cors)
 
   let body: Record<string, unknown> = {}
@@ -124,9 +134,7 @@ Deno.serve(async (req) => {
     return json({ configured, verified }, 200, cors)
   }
 
-  if (!hasSocialIdentity(user)) {
-    return json({ error: "social_auth_required" }, 403, cors)
-  }
+  if (!hasSocialIdentity(user)) return json({ error: "social_auth_required" }, 403, cors)
 
   if (action === "set") {
     const password = body.password
@@ -138,17 +146,12 @@ Deno.serve(async (req) => {
       return json({ error: "password_setup_failed" }, 400, cors)
     }
 
-    const nextMetadata = {
-      ...metadata,
-      safetag_password_configured: true,
-      ...verificationMetadata(currentSessionId),
-    }
+    const nextMetadata = { ...metadata, safetag_password_configured: true, ...verificationMetadata(currentSessionId) }
     const { error: metadataError } = await adminClient.auth.admin.updateUserById(user.id, { app_metadata: nextMetadata })
     if (metadataError) {
       console.error("SafeTag password metadata update failed", metadataError)
       return json({ error: "password_setup_failed" }, 500, cors)
     }
-
     return json({ configured: true, verified: true }, 200, cors)
   }
 
@@ -164,17 +167,12 @@ Deno.serve(async (req) => {
     const { error: verifyError } = await verifier.auth.signInWithPassword({ email: user.email, password })
     if (verifyError) return json({ error: "invalid_password" }, 401, cors)
 
-    const nextMetadata = {
-      ...metadata,
-      safetag_password_configured: true,
-      ...verificationMetadata(currentSessionId),
-    }
+    const nextMetadata = { ...metadata, safetag_password_configured: true, ...verificationMetadata(currentSessionId) }
     const { error: metadataError } = await adminClient.auth.admin.updateUserById(user.id, { app_metadata: nextMetadata })
     if (metadataError) {
       console.error("SafeTag password verification metadata update failed", metadataError)
       return json({ error: "verification_failed" }, 500, cors)
     }
-
     return json({ configured: true, verified: true }, 200, cors)
   }
 
