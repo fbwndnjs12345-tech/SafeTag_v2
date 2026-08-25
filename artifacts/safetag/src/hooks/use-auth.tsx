@@ -25,6 +25,7 @@ interface AuthContextValue {
   signInWithNaver: () => Promise<void>
   signInWithEmail: (email: string, password: string) => Promise<void>
   signUpWithEmail: (name: string, email: string, password: string) => Promise<{ email: string }>
+  verifySignupCode: (email: string, code: string) => Promise<void>
   resendSignupEmail: (email: string) => Promise<void>
   resetPasswordForEmail: (email: string) => Promise<void>
   updatePassword: (password: string) => Promise<void>
@@ -78,21 +79,11 @@ function getVerifiedStatusFromSession(user: SupabaseUser | null, session: Sessio
 
 function mapEmailAuthError(error: { message?: string; status?: number } | null | undefined) {
   const message = error?.message?.toLowerCase() ?? ""
-  if (message.includes("email not confirmed") || message.includes("email_not_confirmed")) {
-    return "이메일 인증을 완료한 후 로그인해주세요."
-  }
-  if (message.includes("invalid login credentials") || message.includes("invalid_credentials") || error?.status === 400) {
-    return "이메일 또는 비밀번호가 올바르지 않습니다."
-  }
-  if (message.includes("rate limit") || message.includes("too many requests") || error?.status === 429) {
-    return "요청이 너무 많습니다. 잠시 후 다시 시도해주세요."
-  }
-  if (message.includes("already registered") || message.includes("already been registered") || message.includes("user already registered")) {
-    return "이미 가입된 이메일입니다. 로그인해주세요."
-  }
-  if (message.includes("disposable_email_not_allowed")) {
-    return "일회용 또는 임시 이메일 주소는 사용할 수 없습니다. 일반 이메일 주소를 사용해주세요."
-  }
+  if (message.includes("email not confirmed") || message.includes("email_not_confirmed")) return "이메일 인증을 완료한 후 로그인해주세요."
+  if (message.includes("invalid login credentials") || message.includes("invalid_credentials") || error?.status === 400) return "이메일 또는 비밀번호가 올바르지 않습니다."
+  if (message.includes("rate limit") || message.includes("too many requests") || error?.status === 429) return "요청이 너무 많습니다. 잠시 후 다시 시도해주세요."
+  if (message.includes("already registered") || message.includes("already been registered") || message.includes("user already registered")) return "이미 가입된 이메일입니다. 로그인해주세요."
+  if (message.includes("disposable_email_not_allowed")) return "일회용 또는 임시 이메일 주소는 사용할 수 없습니다. 일반 이메일 주소를 사용해주세요."
   return null
 }
 
@@ -138,14 +129,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return
       }
 
-      const { data, error } = await supabase
-        .from("users")
-        .select("onboarding_completed,is_active")
-        .eq("id", currentSession.user.id)
-        .maybeSingle()
-
+      const { data, error } = await supabase.from("users").select("onboarding_completed,is_active").eq("id", currentSession.user.id).maybeSingle()
       if (!mounted) return
-
       if (error) {
         console.error("Failed to load SafeTag signup status", error)
         setOnboardingCompleted(null)
@@ -206,11 +191,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     setSession(data.session ?? null)
     if (data.session) {
-      const { data: profile, error: profileError } = await supabase
-        .from("users")
-        .select("onboarding_completed,is_active")
-        .eq("id", data.session.user.id)
-        .maybeSingle()
+      const { data: profile, error: profileError } = await supabase.from("users").select("onboarding_completed,is_active").eq("id", data.session.user.id).maybeSingle()
       if (!profileError) {
         if (profile?.is_active === false) {
           await supabase.auth.signOut()
@@ -231,44 +212,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const invokePasswordFunction = async (action: "set" | "verify" | "status", password?: string) => {
-    const { data, error } = await supabase.functions.invoke("safetag-password", {
-      body: password === undefined ? { action } : { action, password },
-    })
-
+    const { data, error } = await supabase.functions.invoke("safetag-password", { body: password === undefined ? { action } : { action, password } })
     if (error) {
       const functionError = error as typeof error & { context?: Response }
       const response = functionError.context
-
       if (response) {
         let responseBody: { error?: string; message?: string } | null = null
-        try {
-          responseBody = await response.clone().json()
-        } catch {
-          responseBody = null
-        }
-
-        if (responseBody?.error === "invalid_password" && (response.status === 400 || response.status === 401)) {
-          throw new Error("비밀번호가 올바르지 않습니다.")
-        }
-
-        if (responseBody?.error === "rate_limited" || response.status === 429) {
-          throw new Error(responseBody?.message || "잠시 후 다시 시도해주세요.")
-        }
-
-        if (response.status >= 500) {
-          throw new Error("일시적인 오류가 발생했습니다. 잠시 후 다시 시도해주세요.")
-        }
+        try { responseBody = await response.clone().json() } catch { responseBody = null }
+        if (responseBody?.error === "invalid_password" && (response.status === 400 || response.status === 401)) throw new Error("비밀번호가 올바르지 않습니다.")
+        if (responseBody?.error === "rate_limited" || response.status === 429) throw new Error(responseBody?.message || "잠시 후 다시 시도해주세요.")
+        if (response.status >= 500) throw new Error("일시적인 오류가 발생했습니다. 잠시 후 다시 시도해주세요.")
       }
-
       throw new Error("비밀번호 인증 서버에 연결할 수 없습니다. 잠시 후 다시 시도해주세요.")
     }
-
     if (data?.error) {
       if (data.error === "invalid_password") throw new Error("비밀번호가 올바르지 않습니다.")
       if (data.error === "rate_limited") throw new Error(data.message || "잠시 후 다시 시도해주세요.")
       throw new Error(data.message || "비밀번호 인증을 처리하지 못했습니다.")
     }
-
     return data as { configured: boolean; verified: boolean }
   }
 
@@ -284,59 +245,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const signInWithGoogle = async () => {
-    try {
-      await assertServiceFeatureEnabled("login_google")
-    } catch (error) {
-      toast({ title: "Google 로그인 점검 중", description: error instanceof Error ? error.message : "잠시 후 다시 이용해주세요.", variant: "destructive" })
-      return
-    }
-    const redirectTo = getAuthRedirect("/dashboard")
-    const result = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo } })
-    if (result.error) {
-      console.error("Google sign-in failed", result.error)
-      toast({ title: "로그인에 실패했습니다.", description: "Google 로그인을 시작하지 못했습니다.", variant: "destructive" })
-    }
+    try { await assertServiceFeatureEnabled("login_google") } catch (error) { toast({ title: "Google 로그인 점검 중", description: error instanceof Error ? error.message : "잠시 후 다시 이용해주세요.", variant: "destructive" }); return }
+    const result = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: getAuthRedirect("/dashboard") } })
+    if (result.error) { console.error("Google sign-in failed", result.error); toast({ title: "로그인에 실패했습니다.", description: "Google 로그인을 시작하지 못했습니다.", variant: "destructive" }) }
   }
 
   const signInWithKakao = async () => {
-    try {
-      await assertServiceFeatureEnabled("login_kakao")
-    } catch (error) {
-      toast({ title: "Kakao 로그인 점검 중", description: error instanceof Error ? error.message : "잠시 후 다시 이용해주세요.", variant: "destructive" })
-      return
-    }
-    const redirectTo = getAuthRedirect("/dashboard")
-    const result = await supabase.auth.signInWithOAuth({ provider: "kakao", options: { redirectTo } })
-    if (result.error) {
-      console.error("Kakao sign-in failed", result.error)
-      toast({ title: "로그인에 실패했습니다.", description: "카카오 로그인을 시작하지 못했습니다.", variant: "destructive" })
-    }
+    try { await assertServiceFeatureEnabled("login_kakao") } catch (error) { toast({ title: "Kakao 로그인 점검 중", description: error instanceof Error ? error.message : "잠시 후 다시 이용해주세요.", variant: "destructive" }); return }
+    const result = await supabase.auth.signInWithOAuth({ provider: "kakao", options: { redirectTo: getAuthRedirect("/dashboard") } })
+    if (result.error) { console.error("Kakao sign-in failed", result.error); toast({ title: "로그인에 실패했습니다.", description: "카카오 로그인을 시작하지 못했습니다.", variant: "destructive" }) }
   }
 
   const signInWithNaver = async () => {
-    try {
-      await assertServiceFeatureEnabled("login_naver")
-    } catch (error) {
-      toast({ title: "Naver 로그인 점검 중", description: error instanceof Error ? error.message : "잠시 후 다시 이용해주세요.", variant: "destructive" })
-      return
-    }
-    const redirectTo = getAuthRedirect("/auth/callback")
-    const result = await supabase.auth.signInWithOAuth({
-      provider: "custom:naver",
-      options: { redirectTo, skipBrowserRedirect: true },
-    })
-
-    if (result.error) {
-      console.error("Naver sign-in failed", result.error)
-      toast({ title: "로그인에 실패했습니다.", description: "로그인을 시작하지 못했습니다.", variant: "destructive" })
-      return
-    }
-
-    if (result.data?.url) {
-      window.location.assign(result.data.url)
-      return
-    }
-
+    try { await assertServiceFeatureEnabled("login_naver") } catch (error) { toast({ title: "Naver 로그인 점검 중", description: error instanceof Error ? error.message : "잠시 후 다시 이용해주세요.", variant: "destructive" }); return }
+    const result = await supabase.auth.signInWithOAuth({ provider: "custom:naver", options: { redirectTo: getAuthRedirect("/auth/callback"), skipBrowserRedirect: true } })
+    if (result.error) { console.error("Naver sign-in failed", result.error); toast({ title: "로그인에 실패했습니다.", description: "로그인을 시작하지 못했습니다.", variant: "destructive" }); return }
+    if (result.data?.url) { window.location.assign(result.data.url); return }
     console.error("Naver sign-in did not return an authorization URL")
     toast({ title: "로그인에 실패했습니다.", description: "네이버 로그인 인증창을 시작하지 못했습니다.", variant: "destructive" })
   }
@@ -344,11 +268,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithEmail = async (email: string, password: string) => {
     await assertServiceFeatureEnabled("login_email")
     const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password })
-    if (error) {
-      const friendly = mapEmailAuthError(error)
-      throw new Error(friendly ?? "이메일 또는 비밀번호가 올바르지 않습니다.")
-    }
-
+    if (error) throw new Error(mapEmailAuthError(error) ?? "이메일 또는 비밀번호가 올바르지 않습니다.")
     if (!data.user) throw new Error("이메일 또는 비밀번호가 올바르지 않습니다.")
     if (!data.user.email_confirmed_at) {
       await supabase.auth.signOut()
@@ -359,48 +279,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUpWithEmail = async (name: string, email: string, password: string) => {
     await assertServiceFeatureEnabled("signup")
     const normalizedEmail = email.trim().toLowerCase()
-    const { data, error } = await supabase.auth.signUp({
-      email: normalizedEmail,
-      password,
-      options: {
-        data: { full_name: name.trim() },
-        emailRedirectTo: getAuthRedirect("/verify-email"),
-      },
-    })
-
-    if (error) {
-      const friendly = mapEmailAuthError(error)
-      throw new Error(friendly ?? "회원가입을 시작하지 못했습니다. 잠시 후 다시 시도해주세요.")
-    }
+    const { data, error } = await supabase.auth.signUp({ email: normalizedEmail, password, options: { data: { full_name: name.trim() } } })
+    if (error) throw new Error(mapEmailAuthError(error) ?? "회원가입을 시작하지 못했습니다. 잠시 후 다시 시도해주세요.")
     if (!data.user) throw new Error("회원가입을 시작하지 못했습니다.")
-
     if (data.session) {
       await supabase.auth.signOut()
       throw new Error("이메일 인증이 활성화되지 않은 상태입니다. Supabase Auth의 이메일 확인 설정을 확인해주세요.")
     }
-
     return { email: normalizedEmail }
+  }
+
+  const verifySignupCode = async (email: string, code: string) => {
+    const normalizedEmail = email.trim().toLowerCase()
+    const normalizedCode = code.replace(/\D/g, "")
+    if (!/^\d{6}$/.test(normalizedCode)) throw new Error("6자리 인증번호를 입력해주세요.")
+    const { data, error } = await supabase.auth.verifyOtp({ email: normalizedEmail, token: normalizedCode, type: "signup" })
+    if (error) {
+      const message = error.message.toLowerCase()
+      if (error.status === 429 || message.includes("rate limit") || message.includes("too many requests")) throw new Error("인증 요청이 너무 많습니다. 잠시 후 다시 시도해주세요.")
+      if (message.includes("expired") || message.includes("invalid") || message.includes("otp")) throw new Error("인증번호가 올바르지 않거나 만료되었습니다. 새 인증번호를 요청해주세요.")
+      throw new Error("이메일 인증을 완료하지 못했습니다. 잠시 후 다시 시도해주세요.")
+    }
+    if (!data.session || !data.user) throw new Error("이메일 인증을 완료하지 못했습니다. 다시 시도해주세요.")
+    await refreshSession()
   }
 
   const resendSignupEmail = async (email: string) => {
     await assertServiceFeatureEnabled("signup")
-    const { error } = await supabase.auth.resend({
-      type: "signup",
-      email: email.trim().toLowerCase(),
-      options: { emailRedirectTo: getAuthRedirect("/verify-email") },
-    })
+    const { error } = await supabase.auth.resend({ type: "signup", email: email.trim().toLowerCase() })
     if (error) {
-      if (error.status === 429 || error.message.toLowerCase().includes("rate limit") || error.message.toLowerCase().includes("too many requests")) {
-        throw new Error("인증 메일 요청이 너무 많습니다. 잠시 후 다시 시도해주세요.")
-      }
-      throw new Error("인증 메일을 다시 보내지 못했습니다. 잠시 후 다시 시도해주세요.")
+      if (error.status === 429 || error.message.toLowerCase().includes("rate limit") || error.message.toLowerCase().includes("too many requests")) throw new Error("인증번호 요청이 너무 많습니다. 잠시 후 다시 시도해주세요.")
+      throw new Error("인증번호를 다시 보내지 못했습니다. 잠시 후 다시 시도해주세요.")
     }
   }
 
   const resetPasswordForEmail = async (email: string) => {
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-      redirectTo: getAuthRedirect("/update-password"),
-    })
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: getAuthRedirect("/update-password") })
     if (error) throw new Error(error.message)
   }
 
@@ -411,27 +325,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const completeSignup = async (termsVersion: string, privacyVersion: string) => {
     await assertServiceFeatureEnabled("signup")
-    const { error } = await supabase.rpc("complete_signup", {
-      p_terms_version: termsVersion,
-      p_privacy_version: privacyVersion,
-    })
+    const { error } = await supabase.rpc("complete_signup", { p_terms_version: termsVersion, p_privacy_version: privacyVersion })
     if (error) throw new Error(error.message)
     setOnboardingCompleted(true)
   }
 
   const signOut = async () => {
     const { error } = await supabase.auth.signOut()
-    if (error) {
-      console.error("Sign-out failed", error)
-      toast({ title: "로그아웃에 실패했습니다.", description: error.message, variant: "destructive" })
-    }
+    if (error) { console.error("Sign-out failed", error); toast({ title: "로그아웃에 실패했습니다.", description: error.message, variant: "destructive" }) }
   }
 
-  return (
-    <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, onboardingCompleted, passwordStatus, refreshSession, refreshPasswordStatus, setSafeTagPassword, verifySafeTagPassword, signInWithGoogle, signInWithKakao, signInWithNaver, signInWithEmail, signUpWithEmail, resendSignupEmail, resetPasswordForEmail, updatePassword, completeSignup, signOut }}>
-      {children}
-    </AuthContext.Provider>
-  )
+  return <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, onboardingCompleted, passwordStatus, refreshSession, refreshPasswordStatus, setSafeTagPassword, verifySafeTagPassword, signInWithGoogle, signInWithKakao, signInWithNaver, signInWithEmail, signUpWithEmail, verifySignupCode, resendSignupEmail, resetPasswordForEmail, updatePassword, completeSignup, signOut }}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {
