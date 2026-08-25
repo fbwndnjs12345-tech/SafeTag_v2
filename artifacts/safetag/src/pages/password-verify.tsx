@@ -46,6 +46,12 @@ export default function PasswordVerifyPage() {
           {error && <p className="rounded-xl border border-destructive/20 bg-destructive/5 px-3.5 py-3 text-sm text-destructive">{error}</p>}
           <Button type="submit" className="w-full h-11 rounded-xl" disabled={!password || submitting}>{submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <LockKeyhole className="h-4 w-4" />}{submitting ? "인증 중..." : "인증하기"}</Button>
         </form>
+        <div className="space-y-2 text-center">
+          <p className="text-xs text-muted-foreground">비밀번호를 잊으셨나요?</p>
+          <button type="button" onClick={() => navigate("/forgot-password")} className="min-h-11 px-3 text-sm font-medium text-primary underline underline-offset-4 hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-md">
+            비밀번호 재설정
+          </button>
+        </div>
         <p className="text-xs leading-relaxed text-center text-muted-foreground">인증이 완료되면 일정 시간 동안 SafeTag 서비스를 이용할 수 있습니다.</p>
       </div>
     </div>
