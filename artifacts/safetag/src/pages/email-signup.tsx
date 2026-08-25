@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { useAuth } from "@/hooks/use-auth"
+import { isDisposableEmail, isValidEmail, normalizeEmail } from "@/lib/email-validation"
 
 export default function EmailSignupPage() {
   const { signUpWithEmail } = useAuth()
@@ -21,8 +22,10 @@ export default function EmailSignupPage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const normalizedEmail = normalizeEmail(email)
   const passwordMismatch = confirmPassword.length > 0 && password !== confirmPassword
-  const valid = name.trim().length >= 1 && email.includes("@") && password.length >= 8 && password === confirmPassword && termsAgreed && privacyAgreed
+  const emailValid = isValidEmail(normalizedEmail)
+  const valid = name.trim().length >= 1 && emailValid && password.length >= 8 && password === confirmPassword && termsAgreed && privacyAgreed
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -30,10 +33,17 @@ export default function EmailSignupPage() {
     setSubmitting(true)
     setError(null)
     try {
-      const result = await signUpWithEmail(name, email, password)
+      if (await isDisposableEmail(normalizedEmail)) {
+        throw new Error("일회용 또는 임시 이메일 주소는 사용할 수 없습니다. 일반 이메일 주소를 사용해주세요.")
+      }
+
+      const result = await signUpWithEmail(name, normalizedEmail, password)
       navigate(`/verify-email?email=${encodeURIComponent(result.email)}`)
     } catch (err) {
-      setError(err instanceof Error ? err.message : "회원가입을 시작하지 못했습니다.")
+      const message = err instanceof Error ? err.message : "회원가입을 시작하지 못했습니다."
+      setError(message.includes("disposable_email_not_allowed")
+        ? "일회용 또는 임시 이메일 주소는 사용할 수 없습니다. 일반 이메일 주소를 사용해주세요."
+        : message)
     } finally {
       setSubmitting(false)
     }
@@ -50,7 +60,7 @@ export default function EmailSignupPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2"><Label htmlFor="signup-name">이름</Label><Input id="signup-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="이름을 입력하세요" autoComplete="name" /></div>
-          <div className="space-y-2"><Label htmlFor="signup-email">이메일</Label><Input id="signup-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" inputMode="email" /></div>
+          <div className="space-y-2"><Label htmlFor="signup-email">이메일</Label><Input id="signup-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" inputMode="email" aria-invalid={email.length > 0 && !emailValid} />{email.length > 0 && !emailValid && <p className="text-xs text-destructive">올바른 이메일 주소를 입력해주세요.</p>}</div>
           <div className="space-y-2"><Label htmlFor="signup-password">비밀번호</Label><div className="relative"><Input id="signup-password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="8자 이상" autoComplete="new-password" className="pr-11" /><button type="button" aria-label={showPassword ? "비밀번호 숨기기" : "비밀번호 보기"} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground" onClick={() => setShowPassword((value) => !value)}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div><p className="text-xs text-muted-foreground">비밀번호는 8자 이상으로 설정해주세요.</p></div>
           <div className="space-y-2"><Label htmlFor="signup-password-confirm">비밀번호 확인</Label><div className="relative"><Input id="signup-password-confirm" type={showConfirmPassword ? "text" : "password"} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="비밀번호를 다시 입력하세요" autoComplete="new-password" className="pr-11" aria-invalid={passwordMismatch} /><button type="button" aria-label={showConfirmPassword ? "비밀번호 확인 숨기기" : "비밀번호 확인 보기"} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground" onClick={() => setShowConfirmPassword((value) => !value)}>{showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div>{passwordMismatch && <p className="text-xs text-destructive">비밀번호가 일치하지 않습니다.</p>}</div>
 
