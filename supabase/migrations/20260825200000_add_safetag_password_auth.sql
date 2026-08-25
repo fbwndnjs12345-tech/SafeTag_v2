@@ -18,6 +18,14 @@ $$;
 revoke execute on function public.safetag_password_verified() from public;
 grant execute on function public.safetag_password_verified() to authenticated;
 
+-- Allow this migration to be safely replayed after a managed production migration
+-- has already provisioned the same policies.
+drop policy if exists "SafeTag password required for items" on public.items;
+drop policy if exists "SafeTag password required for scan reads" on public.scans;
+drop policy if exists "SafeTag password required for message reads" on public.messages;
+drop policy if exists "SafeTag password required for notifications" on public.notifications;
+drop policy if exists "SafeTag password required for item image writes" on storage.objects;
+
 -- 사용자의 실제 서비스 데이터는 SafeTag 자체 비밀번호 인증이 완료된
 -- 현재 Auth 세션에서만 접근할 수 있도록 restrictive policy를 추가한다.
 
