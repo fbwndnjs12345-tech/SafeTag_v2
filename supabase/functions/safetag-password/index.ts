@@ -134,6 +134,32 @@ Deno.serve(async (req) => {
     return json({ configured, verified }, 200, cors)
   }
 
+  if (action === "reset") {
+    if (!configured || !user.email) return json({ error: "password_not_configured" }, 400, cors)
+
+    const password = body.password
+    if (!isPasswordValid(password)) return json({ error: "password_too_short" }, 400, cors)
+
+    const nextMetadata = {
+      ...metadata,
+      safetag_password_configured: hasSocialIdentity(user) ? true : metadata.safetag_password_configured,
+      safetag_password_verified_session_id: null,
+      safetag_password_verified_until: null,
+    }
+
+    const { error: resetError } = await adminClient.auth.admin.updateUserById(user.id, {
+      password,
+      app_metadata: nextMetadata,
+    })
+
+    if (resetError) {
+      console.error("SafeTag password reset failed", resetError)
+      return json({ error: "password_reset_failed" }, 400, cors)
+    }
+
+    return json({ configured: true, verified: false }, 200, cors)
+  }
+
   if (!hasSocialIdentity(user)) return json({ error: "social_auth_required" }, 403, cors)
 
   if (action === "set") {
