@@ -76,6 +76,26 @@ function getVerifiedStatusFromSession(user: SupabaseUser | null, session: Sessio
   return { isSocialAccount, configured, verified }
 }
 
+function mapEmailAuthError(error: { message?: string; status?: number } | null | undefined) {
+  const message = error?.message?.toLowerCase() ?? ""
+  if (message.includes("email not confirmed") || message.includes("email_not_confirmed")) {
+    return "이메일 인증을 완료한 후 로그인해주세요."
+  }
+  if (message.includes("invalid login credentials") || message.includes("invalid_credentials") || error?.status === 400) {
+    return "이메일 또는 비밀번호가 올바르지 않습니다."
+  }
+  if (message.includes("rate limit") || message.includes("too many requests") || error?.status === 429) {
+    return "요청이 너무 많습니다. 잠시 후 다시 시도해주세요."
+  }
+  if (message.includes("already registered") || message.includes("already been registered") || message.includes("user already registered")) {
+    return "이미 가입된 이메일입니다. 로그인해주세요."
+  }
+  if (message.includes("disposable_email_not_allowed")) {
+    return "일회용 또는 임시 이메일 주소는 사용할 수 없습니다. 일반 이메일 주소를 사용해주세요."
+  }
+  return null
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
@@ -323,10 +343,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithEmail = async (email: string, password: string) => {
     await assertServiceFeatureEnabled("login_email")
-    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
-    if (error) throw new Error(error.message)
+    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password })
+    if (error) {
+      const friendly = mapEmailAuthError(error)
+      throw new Error(friendly ?? "이메일 또는 비밀번호가 올바르지 않습니다.")
+    }
 
-    if (!data.user) throw new Error("로그인에 실패했습니다.")
+    if (!data.user) throw new Error("이메일 또는 비밀번호가 올바르지 않습니다.")
     if (!data.user.email_confirmed_at) {
       await supabase.auth.signOut()
       throw new Error("이메일 인증을 완료한 후 로그인해주세요.")
@@ -345,7 +368,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
     })
 
-    if (error) throw new Error(error.message)
+    if (error) {
+      const friendly = mapEmailAuthError(error)
+      throw new Error(friendly ?? "회원가입을 시작하지 못했습니다. 잠시 후 다시 시도해주세요.")
+    }
     if (!data.user) throw new Error("회원가입을 시작하지 못했습니다.")
 
     if (data.session) {
@@ -363,7 +389,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email: email.trim().toLowerCase(),
       options: { emailRedirectTo: getAuthRedirect("/verify-email") },
     })
-    if (error) throw new Error(error.message)
+    if (error) {
+      if (error.status === 429 || error.message.toLowerCase().includes("rate limit") || error.message.toLowerCase().includes("too many requests")) {
+        throw new Error("인증 메일 요청이 너무 많습니다. 잠시 후 다시 시도해주세요.")
+      }
+      throw new Error("인증 메일을 다시 보내지 못했습니다. 잠시 후 다시 시도해주세요.")
+    }
   }
 
   const resetPasswordForEmail = async (email: string) => {
