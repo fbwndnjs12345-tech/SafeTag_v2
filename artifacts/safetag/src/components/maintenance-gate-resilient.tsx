@@ -15,7 +15,7 @@ const MAINTENANCE_CHECK_TIMEOUT_MS = 3000
 const isPublicQrPath = (pathname: string) => /^\/scan\/[^/]+(?:\/contact)?\/?$/.test(pathname)
 const isAdminPath = (pathname: string) => pathname === "/admin" || pathname.startsWith("/admin/")
 const isMaintenancePath = (pathname: string) => pathname === "/maintenance"
-const isAuthCallbackPath = (pathname: string) => ["/verify-email", "/update-password"].includes(pathname)
+const isAuthCallbackPath = (pathname: string) => ["/auth/callback", "/verify-email", "/update-password"].includes(pathname)
 
 export default function MaintenanceGate({ children }: { children: ReactNode }) {
   const [location] = useLocation()
