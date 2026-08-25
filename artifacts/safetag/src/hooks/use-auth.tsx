@@ -41,17 +41,13 @@ const getAuthRedirect = (path: string) => `${window.location.origin}${getBasePat
 
 function getPasswordStatus(user: SupabaseUser | null): SafeTagPasswordStatus {
   if (!user) return { isSocialAccount: false, configured: false, verified: false }
-
   const providers = new Set((user.identities ?? []).map((identity) => identity.provider))
   const isSocialAccount = [...providers].some((provider) => SOCIAL_PROVIDERS.has(provider))
   const hasEmailIdentity = providers.has("email")
   const configured = Boolean(user.app_metadata?.safetag_password_configured === true || (hasEmailIdentity && !isSocialAccount))
   const verifiedUntil = Number(user.app_metadata?.safetag_password_verified_until ?? 0)
   const verifiedSessionId = user.app_metadata?.safetag_password_verified_session_id
-  const verified = isSocialAccount && configured && verifiedSessionId === user.app_metadata?.__current_session_id
-    ? verifiedUntil > Math.floor(Date.now() / 1000)
-    : false
-
+  const verified = isSocialAccount && configured && verifiedSessionId === user.app_metadata?.__current_session_id ? verifiedUntil > Math.floor(Date.now() / 1000) : false
   return { isSocialAccount, configured, verified }
 }
 
@@ -69,9 +65,7 @@ function getVerifiedStatusFromSession(user: SupabaseUser | null, session: Sessio
     try {
       const payload = JSON.parse(atob(currentSessionId.replace(/-/g, "+").replace(/_/g, "/"))) as { session_id?: string }
       sessionId = payload.session_id ?? null
-    } catch {
-      sessionId = null
-    }
+    } catch { sessionId = null }
   }
   const verified = isSocialAccount && configured && verifiedSessionId === sessionId && verifiedUntil > Math.floor(Date.now() / 1000)
   return { isSocialAccount, configured, verified }
@@ -111,7 +105,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let mounted = true
-
     const loadOnboardingStatus = async (currentSession: Session | null) => {
       if (!currentSession) {
         if (mounted) {
@@ -121,14 +114,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         return
       }
-
       const { error: ensureError } = await supabase.rpc("ensure_current_user_profile")
       if (ensureError) {
         console.error("Failed to ensure SafeTag profile", ensureError)
         if (mounted) setOnboardingCompleted(null)
         return
       }
-
       const { data, error } = await supabase.from("users").select("onboarding_completed,is_active").eq("id", currentSession.user.id).maybeSingle()
       if (!mounted) return
       if (error) {
@@ -137,7 +128,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setLoading(false)
         return
       }
-
       if (data?.is_active === false) {
         if (!disabledRedirected.current) {
           disabledRedirected.current = true
@@ -150,13 +140,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         return
       }
-
       disabledRedirected.current = false
       setOnboardingCompleted(data?.onboarding_completed ?? false)
       setPasswordStatus(getVerifiedStatusFromSession(currentSession.user, currentSession))
       setLoading(false)
     }
-
     void supabase.auth.getSession().then(({ data, error }) => {
       if (!mounted) return
       if (error) {
@@ -170,13 +158,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(data.session ?? null)
       void loadOnboardingStatus(data.session ?? null)
     })
-
     const { data: listener } = supabase.auth.onAuthStateChange((_, newSession) => {
       if (!mounted) return
       setSession(newSession)
       void loadOnboardingStatus(newSession)
     })
-
     return () => {
       mounted = false
       listener.subscription.unsubscribe()
@@ -293,7 +279,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const normalizedEmail = email.trim().toLowerCase()
     const normalizedCode = code.replace(/\D/g, "")
     if (!/^\d{6}$/.test(normalizedCode)) throw new Error("6자리 인증번호를 입력해주세요.")
-    const { data, error } = await supabase.auth.verifyOtp({ email: normalizedEmail, token: normalizedCode, type: "signup" })
+    const { data, error } = await supabase.auth.verifyOtp({ email: normalizedEmail, token: normalizedCode, type: "email" })
     if (error) {
       const message = error.message.toLowerCase()
       if (error.status === 429 || message.includes("rate limit") || message.includes("too many requests")) throw new Error("인증 요청이 너무 많습니다. 잠시 후 다시 시도해주세요.")
