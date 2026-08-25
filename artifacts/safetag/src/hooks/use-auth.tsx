@@ -214,8 +214,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.functions.invoke("safetag-password", {
       body: password === undefined ? { action } : { action, password },
     })
-    if (error) throw new Error(error.message || "비밀번호 인증을 처리하지 못했습니다.")
-    if (data?.error) throw new Error(data.error === "invalid_password" ? "비밀번호가 올바르지 않습니다." : data.message || "비밀번호 인증을 처리하지 못했습니다.")
+
+    if (error) {
+      const functionError = error as typeof error & { context?: Response }
+      const response = functionError.context
+
+      if (response) {
+        let responseBody: { error?: string; message?: string } | null = null
+        try {
+          responseBody = await response.clone().json()
+        } catch {
+          responseBody = null
+        }
+
+        if (responseBody?.error === "invalid_password" && (response.status === 400 || response.status === 401)) {
+          throw new Error("비밀번호가 올바르지 않습니다.")
+        }
+
+        if (responseBody?.error === "rate_limited" || response.status === 429) {
+          throw new Error(responseBody?.message || "잠시 후 다시 시도해주세요.")
+        }
+
+        if (response.status >= 500) {
+          throw new Error("일시적인 오류가 발생했습니다. 잠시 후 다시 시도해주세요.")
+        }
+      }
+
+      throw new Error("비밀번호 인증 서버에 연결할 수 없습니다. 잠시 후 다시 시도해주세요.")
+    }
+
+    if (data?.error) {
+      if (data.error === "invalid_password") throw new Error("비밀번호가 올바르지 않습니다.")
+      if (data.error === "rate_limited") throw new Error(data.message || "잠시 후 다시 시도해주세요.")
+      throw new Error(data.message || "비밀번호 인증을 처리하지 못했습니다.")
+    }
+
     return data as { configured: boolean; verified: boolean }
   }
 
