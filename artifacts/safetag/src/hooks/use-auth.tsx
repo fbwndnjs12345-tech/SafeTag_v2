@@ -4,12 +4,22 @@ import { supabase } from "@/lib/supabase"
 import { useToast } from "@/hooks/use-toast"
 import { assertServiceFeatureEnabled } from "@/lib/service-features"
 
+interface SafeTagPasswordStatus {
+  isSocialAccount: boolean
+  configured: boolean
+  verified: boolean
+}
+
 interface AuthContextValue {
   session: Session | null
   user: SupabaseUser | null
   loading: boolean
   onboardingCompleted: boolean | null
+  passwordStatus: SafeTagPasswordStatus
   refreshSession: () => Promise<Session | null>
+  refreshPasswordStatus: () => Promise<SafeTagPasswordStatus>
+  setSafeTagPassword: (password: string) => Promise<void>
+  verifySafeTagPassword: (password: string) => Promise<void>
   signInWithGoogle: () => Promise<void>
   signInWithKakao: () => Promise<void>
   signInWithNaver: () => Promise<void>
@@ -24,15 +34,69 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
+const SOCIAL_PROVIDERS = new Set(["google", "kakao", "custom:naver", "naver"])
 const getBasePath = () => import.meta.env.BASE_URL.replace(/\/$/, "")
 const getAuthRedirect = (path: string) => `${window.location.origin}${getBasePath()}${path}`
+
+function getPasswordStatus(user: SupabaseUser | null): SafeTagPasswordStatus {
+  if (!user) return { isSocialAccount: false, configured: false, verified: false }
+
+  const providers = new Set((user.identities ?? []).map((identity) => identity.provider))
+  const isSocialAccount = [...providers].some((provider) => SOCIAL_PROVIDERS.has(provider))
+  const hasEmailIdentity = providers.has("email")
+  const configured = Boolean(user.app_metadata?.safetag_password_configured === true || (hasEmailIdentity && !isSocialAccount))
+  const verifiedUntil = Number(user.app_metadata?.safetag_password_verified_until ?? 0)
+  const verifiedSessionId = user.app_metadata?.safetag_password_verified_session_id
+  const verified = isSocialAccount && configured && verifiedSessionId === user.app_metadata?.__current_session_id
+    ? verifiedUntil > Math.floor(Date.now() / 1000)
+    : false
+
+  return { isSocialAccount, configured, verified }
+}
+
+function getVerifiedStatusFromSession(user: SupabaseUser | null, session: Session | null): SafeTagPasswordStatus {
+  if (!user) return { isSocialAccount: false, configured: false, verified: false }
+  const providers = new Set((user.identities ?? []).map((identity) => identity.provider))
+  const isSocialAccount = [...providers].some((provider) => SOCIAL_PROVIDERS.has(provider))
+  const hasEmailIdentity = providers.has("email")
+  const configured = Boolean(user.app_metadata?.safetag_password_configured === true || (hasEmailIdentity && !isSocialAccount))
+  const verifiedUntil = Number(user.app_metadata?.safetag_password_verified_until ?? 0)
+  const verifiedSessionId = user.app_metadata?.safetag_password_verified_session_id
+  const currentSessionId = session?.access_token ? session.user?.id && session.access_token.split(".")[1] : null
+  let sessionId: string | null = null
+  if (currentSessionId) {
+    try {
+      const payload = JSON.parse(atob(currentSessionId.replace(/-/g, "+").replace(/_/g, "/"))) as { session_id?: string }
+      sessionId = payload.session_id ?? null
+    } catch {
+      sessionId = null
+    }
+  }
+  const verified = isSocialAccount && configured && verifiedSessionId === sessionId && verifiedUntil > Math.floor(Date.now() / 1000)
+  return { isSocialAccount, configured, verified }
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
   const [onboardingCompleted, setOnboardingCompleted] = useState<boolean | null>(null)
+  const [passwordStatus, setPasswordStatus] = useState<SafeTagPasswordStatus>({ isSocialAccount: false, configured: false, verified: false })
   const disabledRedirected = useRef(false)
   const { toast } = useToast()
+
+  const refreshPasswordStatus = async () => {
+    const { data, error } = await supabase.auth.getUser()
+    if (error || !data.user) {
+      const empty = { isSocialAccount: false, configured: false, verified: false }
+      setPasswordStatus(empty)
+      return empty
+    }
+    const { data: refreshed } = await supabase.auth.refreshSession()
+    const currentSession = refreshed.session ?? session
+    const next = getVerifiedStatusFromSession(data.user, currentSession)
+    setPasswordStatus(next)
+    return next
+  }
 
   useEffect(() => {
     let mounted = true
@@ -41,6 +105,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!currentSession) {
         if (mounted) {
           setOnboardingCompleted(null)
+          setPasswordStatus({ isSocialAccount: false, configured: false, verified: false })
           setLoading(false)
         }
         return
@@ -73,6 +138,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           disabledRedirected.current = true
           setSession(null)
           setOnboardingCompleted(null)
+          setPasswordStatus({ isSocialAccount: false, configured: false, verified: false })
           setLoading(false)
           await supabase.auth.signOut()
           window.location.assign(`${getBasePath()}/login?error=account_disabled`)
@@ -82,6 +148,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       disabledRedirected.current = false
       setOnboardingCompleted(data?.onboarding_completed ?? false)
+      setPasswordStatus(getVerifiedStatusFromSession(currentSession.user, currentSession))
       setLoading(false)
     }
 
@@ -91,6 +158,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         console.error("Failed to load Supabase session", error)
         setSession(null)
         setOnboardingCompleted(null)
+        setPasswordStatus({ isSocialAccount: false, configured: false, verified: false })
         setLoading(false)
         return
       }
@@ -111,7 +179,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const refreshSession = async () => {
-    const { data, error } = await supabase.auth.getSession()
+    const { data, error } = await supabase.auth.refreshSession()
     if (error) {
       console.error("Failed to refresh Supabase session", error)
       return null
@@ -129,14 +197,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           window.location.assign(`${getBasePath()}/login?error=account_disabled`)
           setSession(null)
           setOnboardingCompleted(null)
+          setPasswordStatus({ isSocialAccount: false, configured: false, verified: false })
           return null
         }
         setOnboardingCompleted(profile?.onboarding_completed ?? false)
       }
+      setPasswordStatus(getVerifiedStatusFromSession(data.session.user, data.session))
     } else {
       setOnboardingCompleted(null)
+      setPasswordStatus({ isSocialAccount: false, configured: false, verified: false })
     }
     return data.session ?? null
+  }
+
+  const invokePasswordFunction = async (action: "set" | "verify" | "status", password?: string) => {
+    const { data, error } = await supabase.functions.invoke("safetag-password", {
+      body: password === undefined ? { action } : { action, password },
+    })
+    if (error) throw new Error(error.message || "비밀번호 인증을 처리하지 못했습니다.")
+    if (data?.error) throw new Error(data.error === "invalid_password" ? "비밀번호가 올바르지 않습니다." : data.message || "비밀번호 인증을 처리하지 못했습니다.")
+    return data as { configured: boolean; verified: boolean }
+  }
+
+  const setSafeTagPassword = async (password: string) => {
+    if (password.length < 8) throw new Error("비밀번호는 8자 이상으로 설정해주세요.")
+    await invokePasswordFunction("set", password)
+    await refreshSession()
+  }
+
+  const verifySafeTagPassword = async (password: string) => {
+    await invokePasswordFunction("verify", password)
+    await refreshSession()
   }
 
   const signInWithGoogle = async () => {
@@ -273,7 +364,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, onboardingCompleted, refreshSession, signInWithGoogle, signInWithKakao, signInWithNaver, signInWithEmail, signUpWithEmail, resendSignupEmail, resetPasswordForEmail, updatePassword, completeSignup, signOut }}>
+    <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, onboardingCompleted, passwordStatus, refreshSession, refreshPasswordStatus, setSafeTagPassword, verifySafeTagPassword, signInWithGoogle, signInWithKakao, signInWithNaver, signInWithEmail, signUpWithEmail, resendSignupEmail, resetPasswordForEmail, updatePassword, completeSignup, signOut }}>
       {children}
     </AuthContext.Provider>
   )
