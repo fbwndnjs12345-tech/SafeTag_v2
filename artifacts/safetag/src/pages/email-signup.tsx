@@ -19,6 +19,7 @@ export default function EmailSignupPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [existingAccount, setExistingAccount] = useState(false)
 
   const normalizedEmail = normalizeEmail(email)
   const passwordMismatch = confirmPassword.length > 0 && password !== confirmPassword
@@ -30,13 +31,16 @@ export default function EmailSignupPage() {
     if (!valid || submitting) return
     setSubmitting(true)
     setError(null)
+    setExistingAccount(false)
     try {
       if (await isDisposableEmail(normalizedEmail)) throw new Error("일회용 또는 임시 이메일 주소는 사용할 수 없습니다. 일반 이메일 주소를 사용해주세요.")
       const result = await signUpWithEmail(name, normalizedEmail, password)
       navigate(`/verify-email?email=${encodeURIComponent(result.email)}`)
     } catch (err) {
       const message = err instanceof Error ? err.message : "회원가입을 시작하지 못했습니다."
-      setError(message.includes("disposable_email_not_allowed") ? "일회용 또는 임시 이메일 주소는 사용할 수 없습니다. 일반 이메일 주소를 사용해주세요." : message)
+      const isExisting = message.includes("이미 가입된 이메일입니다")
+      setExistingAccount(isExisting)
+      setError(isExisting ? "이미 가입된 이메일입니다. 로그인해서 이용해주세요." : (message.includes("disposable_email_not_allowed") ? "일회용 또는 임시 이메일 주소는 사용할 수 없습니다. 일반 이메일 주소를 사용해주세요." : message))
     } finally {
       setSubmitting(false)
     }
@@ -55,7 +59,7 @@ export default function EmailSignupPage() {
           <div className="space-y-2"><Label htmlFor="signup-password">비밀번호</Label><div className="relative"><Input id="signup-password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="8자 이상" autoComplete="new-password" className="pr-11" /><button type="button" aria-label={showPassword ? "비밀번호 숨기기" : "비밀번호 보기"} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground" onClick={() => setShowPassword((value) => !value)}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div><p className="text-xs text-muted-foreground">비밀번호는 8자 이상으로 설정해주세요.</p></div>
           <div className="space-y-2"><Label htmlFor="signup-password-confirm">비밀번호 확인</Label><div className="relative"><Input id="signup-password-confirm" type={showConfirmPassword ? "text" : "password"} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="비밀번호를 다시 입력하세요" autoComplete="new-password" className="pr-11" aria-invalid={passwordMismatch} /><button type="button" aria-label={showConfirmPassword ? "비밀번호 확인 숨기기" : "비밀번호 보기"} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground" onClick={() => setShowConfirmPassword((value) => !value)}>{showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div>{passwordMismatch && <p className="text-xs text-destructive">비밀번호가 일치하지 않습니다.</p>}</div>
 
-          {error && <p className="rounded-xl border border-destructive/20 bg-destructive/5 px-3.5 py-3 text-sm text-destructive">{error}</p>}
+          {error && <div className="space-y-3 rounded-xl border border-destructive/20 bg-destructive/5 px-3.5 py-3 text-sm text-destructive"><p>{error}</p>{existingAccount && <Button type="button" variant="outline" className="h-10 w-full rounded-xl" onClick={() => navigate("/login")}>로그인하기</Button>}</div>}
           <Button type="submit" className="w-full h-11 rounded-xl" disabled={!valid || submitting}>{submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}{submitting ? "처리 중..." : "인증번호 받기"}</Button>
         </form>
 
