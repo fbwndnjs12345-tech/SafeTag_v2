@@ -278,7 +278,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const verifySignupCode = async (email: string, code: string) => {
     const normalizedEmail = email.trim().toLowerCase()
     const normalizedCode = code.replace(/\D/g, "")
-    if (!/^\d{6}$/.test(normalizedCode)) throw new Error("6자리 인증번호를 입력해주세요.")
+    if (!/^\d{8}$/.test(normalizedCode)) throw new Error("8자리 인증번호를 입력해주세요.")
     const { data, error } = await supabase.auth.verifyOtp({ email: normalizedEmail, token: normalizedCode, type: "email" })
     if (error) {
       const message = error.message.toLowerCase()
