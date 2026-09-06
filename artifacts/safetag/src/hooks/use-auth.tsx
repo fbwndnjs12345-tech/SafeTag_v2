@@ -268,6 +268,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.auth.signUp({ email: normalizedEmail, password, options: { data: { full_name: name.trim() } } })
     if (error) throw new Error(mapEmailAuthError(error) ?? "회원가입을 시작하지 못했습니다. 잠시 후 다시 시도해주세요.")
     if (!data.user) throw new Error("회원가입을 시작하지 못했습니다.")
+    // With email confirmation enabled, Supabase intentionally returns an obfuscated
+    // user for an already-confirmed account instead of exposing an existence error.
+    // An empty identities array is the safe client-side signal that the response is
+    // obfuscated; do not query auth.users from the browser to determine existence.
+    if (Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      throw new Error("이미 가입된 이메일입니다. 로그인해주세요.")
+    }
     if (data.session) {
       await supabase.auth.signOut()
       throw new Error("이메일 인증이 활성화되지 않은 상태입니다. Supabase Auth의 이메일 확인 설정을 확인해주세요.")
