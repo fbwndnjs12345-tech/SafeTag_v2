@@ -36,7 +36,7 @@ export default function VerifyEmailPage() {
 
   const handleVerify = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (verifying || !/^\d{6}$/.test(code) || !email) return
+    if (verifying || !/^\d{8}$/.test(code) || !email) return
     setVerifying(true)
     setError(null)
     try {
@@ -50,7 +50,7 @@ export default function VerifyEmailPage() {
   }
 
   const handleCodeChange = (value: string) => {
-    const digits = value.replace(/\D/g, "").slice(0, 6)
+    const digits = value.replace(/\D/g, "").slice(0, 8)
     setCode(digits)
     setError(null)
   }
@@ -79,13 +79,13 @@ export default function VerifyEmailPage() {
           <Link href="/login" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"><ArrowLeft className="h-4 w-4" />로그인으로</Link>
         </div>
         <div className="flex flex-col items-center gap-3"><SafeTagLogo className="h-14 w-14 rounded-3xl bg-background p-1 shadow-soft-lg" /><span className="text-2xl font-bold">SafeTag</span></div>
-        <div className="space-y-2 text-center"><h1 className="text-2xl font-bold">이메일을 확인해주세요</h1><p className="text-sm leading-6 text-muted-foreground">{email || "입력하신 이메일"}으로 6자리 인증번호를 보냈습니다.<br />메일에 표시된 인증번호를 입력해주세요.</p></div>
+        <div className="space-y-2 text-center"><h1 className="text-2xl font-bold">이메일을 확인해주세요</h1><p className="text-sm leading-6 text-muted-foreground">{email || "입력하신 이메일"}으로 8자리 인증번호를 보냈습니다.<br />메일에 표시된 인증번호를 입력해주세요.</p></div>
 
         <form onSubmit={handleVerify} className="space-y-4">
-          <div className="space-y-2"><label htmlFor="email-verification-code" className="text-sm font-medium">인증번호</label><Input id="email-verification-code" value={code} onChange={(event) => handleCodeChange(event.target.value)} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="6자리 숫자" className="h-12 text-center text-xl font-semibold tracking-[0.35em]" aria-label="6자리 이메일 인증번호" /></div>
+          <div className="space-y-2"><label htmlFor="email-verification-code" className="text-sm font-medium">인증번호</label><Input id="email-verification-code" value={code} onChange={(event) => handleCodeChange(event.target.value)} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{8}" maxLength={8} placeholder="8자리 숫자" className="h-12 text-center text-xl font-semibold tracking-[0.35em]" aria-label="8자리 이메일 인증번호" /></div>
           {error && <p className="rounded-xl border border-destructive/20 bg-destructive/5 px-3.5 py-3 text-sm text-destructive">{error}</p>}
           {resent && <p className="flex items-center justify-center gap-2 text-sm text-success"><CheckCircle2 className="h-4 w-4" />새 인증번호를 보냈습니다.</p>}
-          <Button type="submit" className="w-full h-11 rounded-xl" disabled={code.length !== 6 || verifying}>{verifying ? <Loader2 className="h-4 w-4 animate-spin" /> : null}{verifying ? "인증 중..." : "이메일 인증"}</Button>
+          <Button type="submit" className="w-full h-11 rounded-xl" disabled={code.length !== 8 || verifying}>{verifying ? <Loader2 className="h-4 w-4 animate-spin" /> : null}{verifying ? "인증 중..." : "이메일 인증"}</Button>
         </form>
 
         <div className="rounded-2xl border border-border bg-muted/30 p-4 text-center text-sm text-muted-foreground">인증번호는 일정 시간이 지나면 만료됩니다. 메일이 보이지 않으면 스팸함도 확인해주세요.</div>
