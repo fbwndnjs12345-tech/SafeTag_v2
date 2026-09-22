@@ -147,7 +147,7 @@ export default function RegisterPage() {
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 w-full max-w-xs">
-            <Link href={`/dashboard/items/${createdItemId}/qr`} className="flex-1">
+            <Link href={`/dashboard/items?item=${encodeURIComponent(createdItemId)}&view=qr`} className="flex-1">
               <Button className="w-full gap-2">
                 <QrCode className="h-4 w-4" />
                 QR코드 보기
