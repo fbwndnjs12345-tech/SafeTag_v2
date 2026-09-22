@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { useParams, Link } from "wouter"
+import { useParams, useSearch, Link } from "wouter"
 import {
   ArrowLeft, Download, RefreshCw, Eye, EyeOff, FileImage,
   FileText, Package, ShieldOff, ShieldCheck, Loader2,
@@ -31,7 +31,7 @@ const QR_DESIGNS: Array<{ value: QrDesign; label: string; description: string }>
 ]
 
 export default function ItemQrPage() {
-  const { id } = useParams<{ id: string }>()
+  const { id: routeId } = useParams<{ id: string }>(); const search = useSearch(); const id = routeId ?? new URLSearchParams(search).get("item") ?? undefined
   const { data: item, isLoading, isError } = useItem(id)
   const regenerate = useRegenerateQrToken()
   const setActive = useSetQrActive()
