@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { Link, useParams } from "wouter"
+import { Link, useParams, useSearch } from "wouter"
 import { ArrowLeft, Clock3, Loader2, MapPin, MoreVertical, Pencil, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -54,7 +54,7 @@ function loadKakaoMaps() {
 }
 
 export default function DashboardItemScansPage() {
-  const { id } = useParams<{ id: string }>()
+  const { id: routeId } = useParams<{ id: string }>(); const search = useSearch(); const id = routeId ?? new URLSearchParams(search).get("item") ?? undefined
   const { toast } = useToast()
   const { data: item, isLoading: itemLoading, isError: itemError } = useItem(id)
   const [scans, setScans] = useState<ScanRecord[]>([])
