@@ -26,7 +26,19 @@ function ItemCard({ item, onDelete }: { item: DisplayItem; onDelete: (id: string
   const [, setLocation] = useLocation()
   const statusInfo = ITEM_STATUSES[item.status]
   const badgeVariant: "success" | "destructive" | "default" = item.status === "active" ? "success" : item.status === "lost" ? "destructive" : "default"
-  return <Card className="h-full overflow-hidden border-border/80 shadow-soft-sm hover:shadow-soft-lg transition-all duration-200 group flex flex-col">
+  const openItem = () => setLocation(`/dashboard/items/${item.id}/qr`)
+  const handleCardClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement
+    if (target.closest("a,button,input,select,textarea,[role=\"button\"]")) return
+    openItem()
+  }
+  const handleCardKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Enter" && event.key !== " ") return
+    if ((event.target as HTMLElement).closest("a,button,input,select,textarea,[role=\"button\"]")) return
+    event.preventDefault()
+    openItem()
+  }
+  return <Card onClick={handleCardClick} onKeyDown={handleCardKeyDown} role="link" tabIndex={0} aria-label={`${item.name} 자세히 보기`} className="h-full cursor-pointer overflow-hidden border-border/80 shadow-soft-sm hover:shadow-soft-lg transition-all duration-200 group flex flex-col">
     <div className="relative h-44 xs:h-48 sm:h-44 md:h-48 lg:h-52 bg-gradient-to-br from-muted to-accent flex items-center justify-center overflow-hidden shrink-0">
       {item.imageUrl ? <img src={item.imageUrl} alt={item.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" loading="lazy" /> : <ImageOff className="h-11 w-11 sm:h-12 sm:w-12 text-muted-foreground/30 group-hover:text-muted-foreground/50 transition-colors" />}
       <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2"><div className="flex min-w-0 flex-wrap items-center gap-1.5"><Badge variant={badgeVariant} className="text-[11px] sm:text-xs shadow-soft">{statusInfo?.label ?? item.status}</Badge>{item.isShared && <Badge variant="secondary" className="gap-1 text-[11px] sm:text-xs"><UsersRound className="h-3 w-3" />공동 사용</Badge>}</div>{!item.isShared && <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={`${item.name} 메뉴`} className="h-8 w-8 shrink-0 rounded-xl bg-background/80 backdrop-blur-sm hover:bg-background shadow-soft"><MoreVertical className="h-4 w-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="w-44"><DropdownMenuItem asChild><Link href={`/dashboard/items/${item.id}/qr`} className="gap-2 cursor-pointer"><Eye className="h-4 w-4" />자세히 보기</Link></DropdownMenuItem><DropdownMenuItem asChild><Link href={`/dashboard/items/${item.id}/scans`} className="gap-2 cursor-pointer"><MapPin className="h-4 w-4" />스캔 위치</Link></DropdownMenuItem><DropdownMenuItem className="gap-2 cursor-pointer" onSelect={() => setLocation(`/dashboard/items?edit=${item.id}`)}><Pencil className="h-4 w-4" />수정</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem className="gap-2 cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10" onClick={() => onDelete(item.id)}><Trash2 className="h-4 w-4" />삭제</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}</div>
