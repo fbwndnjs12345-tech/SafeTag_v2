@@ -375,7 +375,7 @@ export default function DashboardItemScansPage() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" sideOffset={6} className="w-32">
-                            <DropdownMenuItem asChild><Link href={`/dashboard/items/${item.id}/scans/${scan.id}/edit`} className="cursor-pointer"><Pencil className="mr-2 h-4 w-4" />편집</Link></DropdownMenuItem>
+                            <DropdownMenuItem asChild><Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&scan=${encodeURIComponent(scan.id)}&view=scan-edit`} className="cursor-pointer"><Pencil className="mr-2 h-4 w-4" />편집</Link></DropdownMenuItem>
                             <DropdownMenuItem onSelect={() => setDeleteId(scan.id)} className="cursor-pointer text-destructive focus:text-destructive"><Trash2 className="mr-2 h-4 w-4" />삭제</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
