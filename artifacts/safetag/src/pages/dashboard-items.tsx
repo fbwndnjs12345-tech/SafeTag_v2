@@ -58,7 +58,7 @@ function ItemCard({ item, onDelete }: { item: DisplayItem; onDelete: (id: string
           {item.color && <span className="text-[11px] sm:text-xs bg-muted text-muted-foreground rounded-lg px-2 py-1">{item.color}</span>}
         </div>
       </div>
-      {item.isShared ? <Link href={`/dashboard/items/${item.id}/qr`} className="mt-3"><Button variant="outline" size="sm" className="w-full min-h-9 gap-1.5 text-xs"><Eye className="h-3.5 w-3.5" />물품 확인</Button></Link> : <div className="grid grid-cols-2 gap-2 pt-3"><Link href={`/dashboard/items/${item.id}/qr`}><Button variant="outline" size="sm" className="w-full min-h-9 gap-1.5 text-xs"><Eye className="h-3.5 w-3.5" />보기</Button></Link><Link href={`/dashboard/items/${item.id}/scans`}><Button variant="outline" size="sm" className="w-full min-h-9 gap-1.5 text-xs"><MapPin className="h-3.5 w-3.5" />위치</Button></Link></div>}
+      {item.isShared ? <Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=qr`} className="mt-3"><Button variant="outline" size="sm" className="w-full min-h-9 gap-1.5 text-xs"><Eye className="h-3.5 w-3.5" />물품 확인</Button></Link> : <div className="grid grid-cols-2 gap-2 pt-3"><Link href={`/dashboard/items/${item.id}/qr`}><Button variant="outline" size="sm" className="w-full min-h-9 gap-1.5 text-xs"><Eye className="h-3.5 w-3.5" />보기</Button></Link><Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=scans`}><Button variant="outline" size="sm" className="w-full min-h-9 gap-1.5 text-xs"><MapPin className="h-3.5 w-3.5" />위치</Button></Link></div>}
     </CardContent>
   </Card>
 }
