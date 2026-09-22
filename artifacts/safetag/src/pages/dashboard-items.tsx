@@ -1,4 +1,5 @@
 import { useState } from "react"
+import type { MouseEvent as ReactMouseEvent, KeyboardEvent as ReactKeyboardEvent } from "react"
 import { Link, useLocation } from "wouter"
 import { useSearch as useBrowserSearch } from "wouter/use-browser-location"
 import { MoreVertical, Pencil, Trash2, Eye, PlusCircle, Search, Package, ImageOff, MapPin, UsersRound } from "lucide-react"
@@ -27,12 +28,12 @@ function ItemCard({ item, onDelete }: { item: DisplayItem; onDelete: (id: string
   const statusInfo = ITEM_STATUSES[item.status]
   const badgeVariant: "success" | "destructive" | "default" = item.status === "active" ? "success" : item.status === "lost" ? "destructive" : "default"
   const openItem = () => setLocation(`/dashboard/items/${item.id}/qr`)
-  const handleCardClick = (event: React.MouseEvent<HTMLDivElement>) => {
+  const handleCardClick = (event: ReactMouseEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement
     if (target.closest("a,button,input,select,textarea,[role=\"button\"]")) return
     openItem()
   }
-  const handleCardKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+  const handleCardKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "Enter" && event.key !== " ") return
     if ((event.target as HTMLElement).closest("a,button,input,select,textarea,[role=\"button\"]")) return
     event.preventDefault()
