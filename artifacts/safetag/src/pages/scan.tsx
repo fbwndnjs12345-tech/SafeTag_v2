@@ -24,7 +24,7 @@ function ScanBrandHeader() {
 
 function ScanShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-muted/40 flex flex-col">
+    <div className="public-shell min-h-screen bg-muted/40 flex flex-col">
       <ScanBrandHeader />
       <div className="flex-1 flex items-center justify-center px-4 pb-10">{children}</div>
     </div>
