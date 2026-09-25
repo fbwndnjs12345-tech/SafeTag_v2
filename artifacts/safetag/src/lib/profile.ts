@@ -102,6 +102,11 @@ export async function updateCurrentProfile(name: string, avatarFile: File | null
     },
   })
   if (authUpdateError) {
+    const rollback = await supabase
+      .from("users")
+      .update({ full_name: authData.user.user_metadata?.full_name ?? null, avatar_url: previousAvatarUrl, updated_at: new Date().toISOString() })
+      .eq("id", userId)
+    if (rollback.error) console.error("Failed to roll back profile after auth update failure", rollback.error)
     await removeAvatar(uploadedAvatarPath)
     throw new Error(authUpdateError.message)
   }
