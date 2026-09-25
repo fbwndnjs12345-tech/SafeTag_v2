@@ -117,7 +117,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { error: ensureError } = await supabase.rpc("ensure_current_user_profile")
       if (ensureError) {
         console.error("Failed to ensure SafeTag profile", ensureError)
-        if (mounted) setOnboardingCompleted(null)
+        if (mounted) {
+          setOnboardingCompleted(null)
+          setPasswordStatus({ isSocialAccount: false, configured: false, verified: false })
+          setLoading(false)
+        }
         return
       }
       const { data, error } = await supabase.from("users").select("onboarding_completed,is_active").eq("id", currentSession.user.id).maybeSingle()
@@ -161,7 +165,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: listener } = supabase.auth.onAuthStateChange((_, newSession) => {
       if (!mounted) return
       setSession(newSession)
-      void loadOnboardingStatus(newSession)
+      window.setTimeout(() => {
+        if (!mounted) return
+        void loadOnboardingStatus(newSession)
+      }, 0)
     })
     return () => {
       mounted = false
