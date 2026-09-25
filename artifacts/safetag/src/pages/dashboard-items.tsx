@@ -127,11 +127,11 @@ export default function ItemsPage() {
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="min-w-0">
                   <label className="sr-only" htmlFor="item-status-filter">상태</label>
-                  <Select value={statusFilter} onValueChange={setStatusFilter}><SelectTrigger id="item-status-filter" className="h-10.5 w-full px-3 text-sm font-medium bg-background"><SelectValue placeholder="모든 상태" /></SelectTrigger><SelectContent><SelectItem value="all">모든 상태</SelectItem>{statusOptions.filter((status) => status !== "all").map((status) => { const label = ITEM_STATUSES[status as keyof typeof ITEM_STATUSES]?.label ?? status; return <SelectItem key={status} value={status}>{label}</SelectItem> })}</SelectContent></Select>
+                  <Select value={statusFilter} onValueChange={setStatusFilter}><SelectTrigger id="item-status-filter" className="h-11 w-full px-3 text-sm font-medium bg-background"><SelectValue placeholder="모든 상태" /></SelectTrigger><SelectContent><SelectItem value="all">모든 상태</SelectItem>{statusOptions.filter((status) => status !== "all").map((status) => { const label = ITEM_STATUSES[status as keyof typeof ITEM_STATUSES]?.label ?? status; return <SelectItem key={status} value={status}>{label}</SelectItem> })}</SelectContent></Select>
                 </div>
                 <div className="min-w-0">
                   <label className="sr-only" htmlFor="item-category-filter">카테고리</label>
-                  <Select value={categoryFilter} onValueChange={setCategoryFilter}><SelectTrigger id="item-category-filter" className="h-10.5 w-full px-3 text-sm font-medium bg-background"><SelectValue placeholder="모든 카테고리" /></SelectTrigger><SelectContent><SelectItem value="all">모든 카테고리</SelectItem>{ITEM_CATEGORIES.map((cat) => <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>)}</SelectContent></Select>
+                  <Select value={categoryFilter} onValueChange={setCategoryFilter}><SelectTrigger id="item-category-filter" className="h-11 w-full px-3 text-sm font-medium bg-background"><SelectValue placeholder="모든 카테고리" /></SelectTrigger><SelectContent><SelectItem value="all">모든 카테고리</SelectItem>{ITEM_CATEGORIES.map((cat) => <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>)}</SelectContent></Select>
                 </div>
               </div>
             </div>
