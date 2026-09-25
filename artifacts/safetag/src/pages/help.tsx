@@ -168,7 +168,7 @@ export default function HelpPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="public-shell min-h-screen bg-background">
       <header className="border-b border-border/60 bg-background/80 backdrop-blur-xl">
         <div className="container mx-auto flex h-16 max-w-4xl items-center px-4 md:px-6">
           <Link href="/landing" className="flex items-center gap-2.5" aria-label="SafeTag 홈으로 이동"><SafeTagLogo className="h-9 w-9 rounded-2xl bg-background p-1 shadow-sm" /><span className="text-xl font-bold tracking-tight">SafeTag</span></Link>
