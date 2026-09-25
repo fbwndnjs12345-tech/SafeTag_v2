@@ -42,9 +42,8 @@ export const APP_URL = import.meta.env.VITE_APP_URL || "http://localhost:3000"
 // otherwise fall back to the origin the app is currently running on, so the
 // QR always resolves correctly whether previewed, deployed, or redeployed
 // under a different domain — never hardcode a specific host here.
-export const QR_BASE_URL = `${
-  import.meta.env.VITE_APP_URL || (typeof window !== "undefined" ? window.location.origin : "")
-}/scan`
+const QR_ORIGIN = (import.meta.env.VITE_APP_URL || (typeof window !== "undefined" ? window.location.origin : "")).replace(/\/+$/, "")
+export const QR_BASE_URL = `${QR_ORIGIN}/scan`
 
 // Item photo upload limits
 export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024 // 5MB
