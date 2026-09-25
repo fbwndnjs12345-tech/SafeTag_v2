@@ -96,23 +96,53 @@ export default function ItemsPage() {
     <PageHeader title="내 물건" description={`등록한 물품을 한곳에서 관리하세요. ${isLoading || sharedItemsLoading ? "불러오는 중..." : `총 ${displayItems.length}개 표시됨`}`} actions={<div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:flex"><Link href="/dashboard/transfers" className="min-w-0"><Button variant="outline" className="w-full sm:w-auto h-10 sm:h-9 gap-1.5 sm:gap-2 px-3 sm:px-4 text-xs sm:text-sm"><UsersRound className="h-4 w-4 shrink-0" />공유 · 양도</Button></Link><Link href="/dashboard/register" className={atLimit ? "pointer-events-none min-w-0" : "min-w-0"}><Button disabled={atLimit} className="w-full sm:w-auto h-10 sm:h-9 gap-1.5 sm:gap-2 px-3 sm:px-4 text-xs sm:text-sm"><PlusCircle className="h-4 w-4 shrink-0" />{atLimit ? "등록 한도 도달" : "물건 등록"}</Button></Link></div>} />
     {sharedItemsError && <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">공동 사용 중인 물품을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</div>}{isError && <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">물건 목록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</div>}
     {!hasNoItemsAtAll && <Card className="border-border/80 shadow-soft-sm overflow-hidden"><CardContent className="space-y-5 px-4 pt-7 pb-4.5 sm:space-y-6 sm:px-6 sm:pt-8 sm:pb-6 lg:px-7">
-      <div className="grid gap-5 lg:grid-cols-2 lg:items-end lg:gap-6">
+      <div className="space-y-5 sm:space-y-6">
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-3">
             <label htmlFor="item-search" className="text-sm font-semibold text-foreground">물품 검색</label>
             {search.trim() && <span className="text-xs font-medium text-muted-foreground">{filtered.length}개 결과</span>}
           </div>
-          <div className="relative flex items-center">
+          <div className="relative">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" aria-hidden="true" />
             <Input id="item-search" type="search" inputMode="search" autoComplete="off" placeholder="물건 이름, 설명, 브랜드, 색상 검색..." aria-label="물품 검색" className="h-12 sm:h-[52px] pl-10 pr-4 text-sm sm:text-[15px] leading-5 bg-background" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
         </div>
-        <div className="space-y-2">
-          <div className="text-sm font-semibold text-foreground">물품 구분</div>
-          <div className="grid grid-cols-3 gap-2" role="group" aria-label="물품 구분">{sourceOptions.map((source) => { const count = source === "all" ? displayItems.length : source === "owned" ? ownDisplayItems.length : sharedDisplayItems.length; const label = source === "all" ? "전체" : source === "owned" ? "내 물건" : "공동 사용"; const selected = sourceFilter === source; return <button type="button" key={source} onClick={() => setSourceFilter(source)} aria-pressed={selected} className={`min-h-11 rounded-xl border px-2.5 py-1.5 flex items-center justify-center gap-1.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${selected ? "border-primary bg-primary text-primary-foreground shadow-soft" : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"}`}><span className="whitespace-nowrap">{label}</span><span className={`shrink-0 inline-flex min-w-5 h-5 items-center justify-center rounded-full px-1.5 text-[11px] leading-none ${selected ? "bg-primary-foreground/15 text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{count}</span></button> })}</div></div>
+
+        <div className="rounded-xl border border-border/70 bg-muted/20 p-3 sm:p-4">
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.85fr)] lg:items-center lg:gap-6">
+            <div className="space-y-2">
+              <div className="text-sm font-semibold text-foreground">물품 구분</div>
+              <div className="grid grid-cols-3 gap-2" role="group" aria-label="물품 구분">
+                {sourceOptions.map((source) => {
+                  const count = source === "all" ? displayItems.length : source === "owned" ? ownDisplayItems.length : sharedDisplayItems.length
+                  const label = source === "all" ? "전체" : source === "owned" ? "내 물건" : "공동 사용"
+                  const selected = sourceFilter === source
+                  return <button type="button" key={source} onClick={() => setSourceFilter(source)} aria-pressed={selected} className={`min-h-10 rounded-lg border px-2.5 py-1.5 flex items-center justify-center gap-1.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${selected ? "border-primary bg-primary text-primary-foreground shadow-soft" : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"}`}><span className="whitespace-nowrap">{label}</span><span className={`shrink-0 inline-flex min-w-5 h-5 items-center justify-center rounded-full px-1.5 text-[11px] leading-none ${selected ? "bg-primary-foreground/15 text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{count}</span></button>
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-sm font-semibold text-foreground">상세 필터</div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="min-w-0">
+                  <label className="sr-only" htmlFor="item-status-filter">상태</label>
+                  <Select value={statusFilter} onValueChange={setStatusFilter}><SelectTrigger id="item-status-filter" className="h-10.5 w-full px-3 text-sm font-medium bg-background"><SelectValue placeholder="모든 상태" /></SelectTrigger><SelectContent><SelectItem value="all">모든 상태</SelectItem>{statusOptions.filter((status) => status !== "all").map((status) => { const label = ITEM_STATUSES[status as keyof typeof ITEM_STATUSES]?.label ?? status; return <SelectItem key={status} value={status}>{label}</SelectItem> })}</SelectContent></Select>
+                </div>
+                <div className="min-w-0">
+                  <label className="sr-only" htmlFor="item-category-filter">카테고리</label>
+                  <Select value={categoryFilter} onValueChange={setCategoryFilter}><SelectTrigger id="item-category-filter" className="h-10.5 w-full px-3 text-sm font-medium bg-background"><SelectValue placeholder="모든 카테고리" /></SelectTrigger><SelectContent><SelectItem value="all">모든 카테고리</SelectItem>{ITEM_CATEGORIES.map((cat) => <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>)}</SelectContent></Select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-4">
+          <p className="text-sm font-medium tabular-nums text-muted-foreground"><span className="text-foreground">{filtered.length}개</span>의 물품</p>
+          {hasActiveFilters && <Button type="button" variant="ghost" size="sm" className="h-9 shrink-0 px-3 text-sm" onClick={resetFilters}>필터 초기화</Button>}
+        </div>
       </div>
-      <div className="space-y-2.5 border-t border-border/60 pt-5 sm:pt-6"><div className="text-sm font-semibold text-foreground">상세 필터</div><div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2.5"><div className="min-w-0"><label className="sr-only" htmlFor="item-status-filter">상태</label><Select value={statusFilter} onValueChange={setStatusFilter}><SelectTrigger id="item-status-filter" className="h-11 w-full px-3 text-sm font-medium bg-background"><SelectValue placeholder="모든 상태" /></SelectTrigger><SelectContent><SelectItem value="all">모든 상태</SelectItem>{statusOptions.filter((status) => status !== "all").map((status) => { const label = ITEM_STATUSES[status as keyof typeof ITEM_STATUSES]?.label ?? status; return <SelectItem key={status} value={status}>{label}</SelectItem> })}</SelectContent></Select></div><div className="min-w-0"><label className="sr-only" htmlFor="item-category-filter">카테고리</label><Select value={categoryFilter} onValueChange={setCategoryFilter}><SelectTrigger id="item-category-filter" className="h-10 w-full px-3"><SelectValue placeholder="모든 카테고리" /></SelectTrigger><SelectContent><SelectItem value="all">모든 카테고리</SelectItem>{ITEM_CATEGORIES.map((cat) => <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>)}</SelectContent></Select></div></div></div>
-      <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-5 sm:pt-6"><p className="text-sm font-medium tabular-nums text-muted-foreground"><span className="text-foreground">{filtered.length}개</span>의 물품</p>{hasActiveFilters && <Button type="button" variant="ghost" size="sm" className="h-9 shrink-0 px-3 text-sm" onClick={resetFilters}>필터 초기화</Button>}</div>
     </CardContent></Card>}
     {!hasNoItemsAtAll && <div className={`rounded-xl border px-3 py-2.5 sm:px-3.5 ${atLimit ? "border-destructive/30 bg-destructive/5" : "border-border/70 bg-muted/30"}`}><div className="flex items-center justify-between gap-3"><p className="text-xs sm:text-sm font-semibold">내 물품 등록</p><p className="text-xs sm:text-sm font-bold tabular-nums">{quotaLoading ? "-" : `${itemCount} / ${itemLimit}`}</p></div></div>}
     {isLoading || sharedItemsLoading ? <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-5"><ItemCardSkeleton /><ItemCardSkeleton /><ItemCardSkeleton /></div> : filtered.length > 0 ? <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-5">{filtered.map((item) => <ItemCard key={`${item.isShared ? "shared" : "owned"}-${item.id}`} item={item} onDelete={setDeleteId} />)}</div> : <EmptyState icon={<Package className="h-8 w-8" />} title={displayItems.length === 0 ? "아직 등록된 물건이 없습니다." : "검색 결과가 없습니다."} description={displayItems.length === 0 ? "QR코드로 물건을 안전하게 지켜보세요. 첫 물건을 등록하고 나만의 QR 태그를 만들어보세요." : "검색어나 필터 조건을 변경해보세요."} action={displayItems.length === 0 ? <Link href="/dashboard/register"><Button>첫 물건 등록하기</Button></Link> : undefined} />}
