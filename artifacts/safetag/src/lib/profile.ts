@@ -26,6 +26,24 @@ function rowToProfile(row: ProfileRow): Profile {
   }
 }
 
+function getOwnedAvatarPath(avatarUrl: string | null | undefined, userId: string): string | null {
+  if (!avatarUrl) return null
+  try {
+    const pathname = new URL(avatarUrl).pathname
+    const prefix = "/storage/v1/object/public/" + AVATARS_BUCKET + "/" + userId + "/"
+    if (!pathname.startsWith(prefix)) return null
+    return decodeURIComponent(pathname.slice(prefix.length)) || null
+  } catch {
+    return null
+  }
+}
+
+async function removeAvatar(path: string | null | undefined) {
+  if (!path) return
+  const { error } = await supabase.storage.from(AVATARS_BUCKET).remove([path])
+  if (error) console.error("Failed to remove avatar", error)
+}
+
 export async function updateCurrentProfile(name: string, avatarFile: File | null): Promise<Profile> {
   const { data: authData, error: authError } = await supabase.auth.getUser()
   if (authError || !authData.user) {
@@ -40,7 +58,9 @@ export async function updateCurrentProfile(name: string, avatarFile: File | null
   const { error: profileEnsureError } = await supabase.rpc("ensure_current_user_profile")
   if (profileEnsureError) throw new Error(profileEnsureError.message)
 
-  let avatarUrl = (authData.user.user_metadata?.avatar_url as string | undefined) ?? null
+  const previousAvatarUrl = (authData.user.user_metadata?.avatar_url as string | undefined) ?? null
+  let avatarUrl = previousAvatarUrl
+  let uploadedAvatarPath: string | null = null
 
   if (avatarFile) {
     const validationError = validateImageFile(avatarFile)
@@ -52,6 +72,7 @@ export async function updateCurrentProfile(name: string, avatarFile: File | null
 
     const ext = optimized.type === "image/png" ? "png" : optimized.type === "image/webp" ? "webp" : "jpg"
     const path = `${userId}/${crypto.randomUUID()}.${ext}`
+    uploadedAvatarPath = path
     const { error: uploadError } = await supabase.storage.from(AVATARS_BUCKET).upload(path, optimized, {
       contentType: optimized.type,
       upsert: false,
@@ -68,7 +89,10 @@ export async function updateCurrentProfile(name: string, avatarFile: File | null
     .select("id, email, full_name, avatar_url")
     .single()
 
-  if (error) throw new Error(error.message)
+  if (error) {
+    await removeAvatar(uploadedAvatarPath)
+    throw new Error(error.message)
+  }
 
   const { error: authUpdateError } = await supabase.auth.updateUser({
     data: {
@@ -77,7 +101,17 @@ export async function updateCurrentProfile(name: string, avatarFile: File | null
       avatar_url: avatarUrl,
     },
   })
-  if (authUpdateError) throw new Error(authUpdateError.message)
+  if (authUpdateError) {
+    await removeAvatar(uploadedAvatarPath)
+    throw new Error(authUpdateError.message)
+  }
+
+  if (uploadedAvatarPath) {
+    const previousPath = getOwnedAvatarPath(previousAvatarUrl, userId)
+    if (previousPath && previousPath !== uploadedAvatarPath) {
+      await removeAvatar(previousPath)
+    }
+  }
 
   return rowToProfile(data as ProfileRow)
 }
