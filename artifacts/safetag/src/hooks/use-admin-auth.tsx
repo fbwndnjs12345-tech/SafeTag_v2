@@ -95,14 +95,17 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       }
 
       setLoading(true)
-      void checkAdmin().then(async (authorized) => {
+      window.setTimeout(() => {
         if (!mounted) return
-        setIsAdmin(authorized)
-        const finalAdmin = authorized ? await checkFinalAdmin() : false
-        if (!mounted) return
-        setIsFinalAdmin(finalAdmin)
-        setLoading(false)
-      })
+        void checkAdmin().then(async (authorized) => {
+          if (!mounted) return
+          setIsAdmin(authorized)
+          const finalAdmin = authorized ? await checkFinalAdmin() : false
+          if (!mounted) return
+          setIsFinalAdmin(finalAdmin)
+          setLoading(false)
+        })
+      }, 0)
     })
 
     return () => {
