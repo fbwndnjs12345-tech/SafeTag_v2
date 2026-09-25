@@ -80,7 +80,7 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="public-shell min-h-screen bg-background">
       <header className="border-b border-border/60 bg-background/80 backdrop-blur-xl">
         <div className="container mx-auto flex h-16 max-w-3xl items-center justify-between px-4 md:px-6">
           <Link href="/landing" className="flex items-center gap-2.5">
