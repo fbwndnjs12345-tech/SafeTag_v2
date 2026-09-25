@@ -13,7 +13,14 @@ const ITEMS_KEY = ["items"] as const
 export function useItems() { const { user } = useAuth(); return useQuery({ queryKey: [...ITEMS_KEY, user?.id], queryFn: fetchItems, enabled: !!user }) }
 export function useItemQuota() { const { user } = useAuth(); return useQuery({ queryKey: ["item-quota", user?.id], queryFn: fetchItemQuota, enabled: !!user, refetchOnWindowFocus: true }) }
 export function useItemTransfers() { const { user } = useAuth(); return useQuery({ queryKey: ["item-transfers", user?.id], queryFn: fetchMyItemTransfers, enabled: !!user, refetchOnWindowFocus: true }) }
-export function useItem(id: string | undefined) { return useQuery({ queryKey: [...ITEMS_KEY, "detail", id], queryFn: () => fetchItem(id as string), enabled: !!id }) }
+export function useItem(id: string | undefined) {
+  const { user } = useAuth()
+  return useQuery({
+    queryKey: [...ITEMS_KEY, "detail", user?.id, id],
+    queryFn: () => fetchItem(id as string),
+    enabled: !!user && !!id,
+  })
+}
 export function usePublicItem(qrToken: string | undefined) { return useQuery({ queryKey: ["public-item", qrToken], queryFn: () => fetchPublicItemByQrToken(qrToken as string), enabled: !!qrToken, retry: false }) }
 
 export function useFinderConversationToken(qrToken: string | undefined, enabled: boolean) {
@@ -31,7 +38,7 @@ export function useMarkAllOwnerMessagesRead() { const queryClient = useQueryClie
 export function useSendOwnerMessage(conversationId: string | undefined) { const queryClient = useQueryClient(); return useMessageMutation({ mutationFn: (message: string) => { if (!conversationId) throw new Error("대화를 선택해주세요."); return sendOwnerMessage(conversationId, message) }, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["owner-messages"] }); queryClient.invalidateQueries({ queryKey: ["owner-message-conversations"] }) } }) }
 
 export function useCreateItem() { const { user } = useAuth(); const { toast } = useToast(); const queryClient = useQueryClient(); return useMutation({ mutationFn: (input: Omit<CreateItemInput, "userId">) => { if (!user) throw new Error("로그인이 필요합니다."); return createItem({ ...input, userId: user.id }) }, onSuccess: (item) => { queryClient.invalidateQueries({ queryKey: ITEMS_KEY }); queryClient.invalidateQueries({ queryKey: ["item-quota", user?.id] }); toast({ title: "물건이 등록되었습니다!", description: `${item.name} QR코드가 생성되었습니다.` }) }, onError: (error: Error) => { toast({ title: "등록에 실패했습니다.", description: error.message || "잠시 후 다시 시도해주세요.", variant: "destructive" }) } }) }
-export function useUpdateItem() { const { toast } = useToast(); const queryClient = useQueryClient(); return useMutation({ mutationFn: (input: UpdateItemInput) => updateItem(input), onSuccess: (item) => { queryClient.invalidateQueries({ queryKey: ITEMS_KEY }); queryClient.invalidateQueries({ queryKey: [...ITEMS_KEY, "detail", item.id] }); toast({ title: "물건 정보가 수정되었습니다." }) }, onError: (error: Error) => { toast({ title: "수정에 실패했습니다.", description: error.message, variant: "destructive" }) } }) }
+export function useUpdateItem() { const { toast } = useToast(); const queryClient = useQueryClient(); return useMutation({ mutationFn: (input: UpdateItemInput) => updateItem(input), onSuccess: (item) => { queryClient.invalidateQueries({ queryKey: ITEMS_KEY }); queryClient.invalidateQueries({ queryKey: [...ITEMS_KEY, "detail", user?.id, item.id] }); toast({ title: "물건 정보가 수정되었습니다." }) }, onError: (error: Error) => { toast({ title: "수정에 실패했습니다.", description: error.message, variant: "destructive" }) } }) }
 export function useDeleteItem() { const { toast } = useToast(); const queryClient = useQueryClient(); return useMutation({ mutationFn: deleteItem, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ITEMS_KEY }); queryClient.invalidateQueries({ queryKey: ["item-quota"] }); toast({ title: "물건이 삭제되었습니다." }) }, onError: (error: Error) => { toast({ title: "삭제에 실패했습니다.", description: error.message, variant: "destructive" }) } }) }
 export function useUpdateItemStatus() { const { toast } = useToast(); const queryClient = useQueryClient(); return useMutation({ mutationFn: ({ id, status }: { id: string; status: ItemStatus }) => updateItemStatus(id, status), onSuccess: (item) => { queryClient.invalidateQueries({ queryKey: ITEMS_KEY }); queryClient.invalidateQueries({ queryKey: [...ITEMS_KEY, "detail", item.id] }); toast({ title: "상태가 변경되었습니다." }) }, onError: (error: Error) => { toast({ title: "상태 변경에 실패했습니다.", description: error.message, variant: "destructive" }) } }) }
 export function useRegenerateQrToken() { const { toast } = useToast(); const queryClient = useQueryClient(); return useMutation({ mutationFn: regenerateQrToken, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ITEMS_KEY }); toast({ title: "새 QR코드가 생성되었습니다.", description: "이전 QR코드는 더 이상 사용할 수 없습니다." }) }, onError: (error: Error) => { toast({ title: "QR코드 재생성에 실패했습니다.", description: error.message, variant: "destructive" }) } }) }
