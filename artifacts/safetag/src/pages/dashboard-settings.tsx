@@ -54,15 +54,6 @@ export default function SettingsPage() {
 
   const canDeleteAccount = deletePhrase === DELETE_PHRASE && deleteAcknowledgement === DELETE_ACKNOWLEDGEMENT
 
-  useEffect(() => {
-    return () => {
-      setAvatarPreview((previous) => {
-        if (previous) URL.revokeObjectURL(previous)
-        return null
-      })
-    }
-  }, [])
-
   const handleAvatarSelect = (file: File | undefined) => {
     if (!file) return
     const validationError = validateImageFile(file)
