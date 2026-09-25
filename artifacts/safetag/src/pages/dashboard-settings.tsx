@@ -54,6 +54,15 @@ export default function SettingsPage() {
 
   const canDeleteAccount = deletePhrase === DELETE_PHRASE && deleteAcknowledgement === DELETE_ACKNOWLEDGEMENT
 
+  useEffect(() => {
+    return () => {
+      setAvatarPreview((previous) => {
+        if (previous) URL.revokeObjectURL(previous)
+        return null
+      })
+    }
+  }, [])
+
   const handleAvatarSelect = (file: File | undefined) => {
     if (!file) return
     const validationError = validateImageFile(file)
@@ -75,7 +84,10 @@ export default function SettingsPage() {
       const profile = await updateCurrentProfile(name, avatarFile)
       setName(profile.fullName)
       setAvatarFile(null)
-      setAvatarPreview(null)
+      setAvatarPreview((previous) => {
+        if (previous) URL.revokeObjectURL(previous)
+        return null
+      })
       toast({ title: "프로필이 저장되었습니다." })
     } catch (error) {
       console.error("Failed to save profile", error)
