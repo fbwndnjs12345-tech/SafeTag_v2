@@ -8,7 +8,7 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "min-w-0 overflow-hidden rounded-[1.5rem] border border-border/70 bg-card text-card-foreground shadow-[0_1px_2px_rgba(15,23,42,.04),0_10px_30px_rgba(15,23,42,.06)] transition-shadow duration-200",
+      "min-w-0 overflow-hidden rounded-xl border border-border/70 bg-card text-card-foreground shadow-[0_1px_2px_rgba(15,23,42,.03),0_8px_24px_rgba(15,23,42,.04)] transition-shadow duration-200",
       className
     )}
     {...props}
@@ -22,7 +22,7 @@ const CardHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex min-w-0 flex-col space-y-1.5 p-5 md:p-6", className)}
+    className={cn("flex min-w-0 flex-col space-y-1.5 p-5 md:p-5", className)}
     {...props}
   />
 ))
@@ -34,7 +34,7 @@ const CardTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <h3
     ref={ref}
-    className={cn("min-w-0 break-words text-lg font-bold leading-tight tracking-tight md:text-xl", className)}
+    className={cn("min-w-0 break-words text-base font-semibold leading-tight tracking-tight md:text-base", className)}
     {...props}
   />
 ))
@@ -46,7 +46,7 @@ const CardDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn("min-w-0 break-words text-sm text-muted-foreground leading-relaxed", className)}
+    className={cn("min-w-0 break-words text-sm text-muted-foreground leading-6", className)}
     {...props}
   />
 ))
@@ -56,7 +56,7 @@ const CardContent = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("min-w-0 p-5 pt-0 md:p-6 md:pt-0", className)} {...props} />
+  <div ref={ref} className={cn("min-w-0 p-5 pt-0 md:p-5 md:pt-0", className)} {...props} />
 ))
 CardContent.displayName = "CardContent"
 
