@@ -29,8 +29,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div className="min-h-screen bg-muted/30 text-foreground">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-border bg-background md:flex md:flex-col">
+    <div className="admin-shell min-h-screen bg-muted/30 text-foreground">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[232px] border-r border-border bg-background md:flex md:flex-col">
         <div className="flex h-16 shrink-0 items-center gap-2 border-b border-border px-5">
           <SafeTagLogo className="h-9 w-9 rounded-2xl bg-background p-1 shadow-sm" />
           <div className="min-w-0"><p className="font-bold leading-tight">SafeTag</p><p className="text-xs text-muted-foreground">Admin</p></div>
@@ -58,7 +58,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </nav>
       </aside>
 
-      <div className="min-w-0 md:pl-64">
+      <div className="min-w-0 md:pl-[232px]">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur md:px-6">
           <Button variant="ghost" size="icon" className="md:hidden" aria-label="메뉴 열기" onClick={() => setMobileOpen(true)}><Menu className="h-5 w-5" /></Button>
           <div className="ml-auto hidden max-w-[60%] min-w-0 truncate text-sm text-muted-foreground md:block" title={user?.email ?? undefined}>{user?.email}</div>
