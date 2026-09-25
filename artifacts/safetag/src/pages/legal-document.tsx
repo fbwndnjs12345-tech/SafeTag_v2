@@ -122,7 +122,7 @@ export function LegalDocumentPage({ documentType }: { documentType: "terms" | "p
     window.scrollTo({ top: 0, left: 0, behavior: "auto" })
   }, [renderedDocument])
 
-  if (loading) return <div className="min-h-screen bg-background"><div className="container mx-auto max-w-5xl px-4 py-24 text-center text-sm text-muted-foreground">문서를 불러오는 중...</div></div>
+  if (loading) return <div className="public-shell min-h-screen bg-background"><div className="container mx-auto max-w-5xl px-4 py-24 text-center text-sm text-muted-foreground">문서를 불러오는 중...</div></div>
   if (error || !renderedDocument) return <div className="min-h-screen bg-background"><div className="container mx-auto max-w-5xl px-4 py-24 text-center"><p className="text-base font-semibold">문서를 불러오지 못했습니다.</p><p className="mt-2 text-sm text-muted-foreground">잠시 후 다시 시도해주세요.</p></div></div>
 
   return (
