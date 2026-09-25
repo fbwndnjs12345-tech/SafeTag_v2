@@ -179,6 +179,14 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
 
 
 /* Product-wide visual normalization: restrained radii, hierarchy-first surfaces, and consistent dashboard density. */
+.dashboard-shell input:not([type="file"]),
+.dashboard-shell textarea,
+.dashboard-shell select { border-radius: .625rem; }
+.dashboard-shell input:not([type="file"]),
+.dashboard-shell select { min-height: 2.5rem; }
+.dashboard-shell textarea { min-height: 5rem; }
+.dashboard-shell button.rounded-2xl { border-radius: .625rem; }
+
 .dashboard-shell .rounded-2xl { border-radius: .75rem; }
 .dashboard-shell .rounded-3xl { border-radius: 1rem; }
 .dashboard-shell .rounded-\[2rem\] { border-radius: 1rem; }
