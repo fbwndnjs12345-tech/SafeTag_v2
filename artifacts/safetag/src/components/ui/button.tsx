@@ -17,8 +17,8 @@ const buttonVariants = cva(
         success: "bg-success text-success-foreground hover:bg-success/90 shadow-sm shadow-success/10 active:scale-[0.98]",
       },
       size: {
-        default: "min-h-10 h-auto px-4 py-2 rounded-2xl",
-        sm: "min-h-9 h-auto rounded-xl px-3 py-1.5 text-xs",
+        default: "h-10 min-h-10 px-4 py-2 rounded-[10px]",
+        sm: "h-9 min-h-9 rounded-[9px] px-3 py-1.5 text-xs",
         lg: "min-h-11 h-auto rounded-2xl px-5 py-2 text-base",
         icon: "h-10 w-10 rounded-2xl",
       },
