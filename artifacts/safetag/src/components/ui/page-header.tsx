@@ -10,7 +10,7 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, description, actions, eyebrow, className = "" }: PageHeaderProps) {
   return (
-    <header className={`page-header ${className}`}>
+    <header className={`page-header ${className}`.trim()}>
       <div className="page-header-copy">
         {eyebrow && <p className="page-header-eyebrow">{eyebrow}</p>}
         <h1 className="page-header-title">{title}</h1>
