@@ -203,7 +203,7 @@ export default function ScanContactPage() {
             <div
               ref={messageListRef}
               onScroll={handleMessageScroll}
-              className="max-h-[min(40dvh,24rem)] min-h-[7rem] space-y-3 overflow-y-auto overscroll-contain rounded-2xl bg-muted/50 p-3.5 touch-pan-y md:p-4"
+              className="h-[min(40dvh,24rem)] min-h-[7rem] shrink-0 space-y-3 overflow-y-auto overscroll-contain rounded-2xl bg-muted/50 p-3.5 touch-pan-y md:p-4"
             >
               {conversation.isStarting || messagesLoading ? (
                 <div className="space-y-3">
@@ -223,16 +223,6 @@ export default function ScanContactPage() {
               )}
             </div>
 
-            {sent && (
-              <div className="flex items-start gap-3 rounded-2xl bg-success/10 p-3.5 text-sm text-success">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-                <div>
-                  <p className="font-semibold">메시지가 전송되었습니다.</p>
-                  <p className="mt-1 text-success/80">주인이 확인하면 답변을 보낼 수 있습니다.</p>
-                </div>
-              </div>
-            )}
-
             {sendMutation.isError && (
               <p className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">
                 {sendMutation.error instanceof Error
@@ -241,12 +231,14 @@ export default function ScanContactPage() {
               </p>
             )}
 
-            <div className="space-y-2 border-t border-border pt-3 md:pt-4">
-              <Textarea
-                ref={textareaRef}
-                value={draft}
-                maxLength={MAX_MESSAGE_LENGTH}
-                onChange={(event) => {
+            <div className="border-t border-border pt-3 md:pt-4">
+              <div className="rounded-[1.35rem] border border-input bg-background p-2 shadow-sm transition-colors focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10">
+                <div className="flex items-end gap-2">
+                  <Textarea
+                    ref={textareaRef}
+                    value={draft}
+                    maxLength={MAX_MESSAGE_LENGTH}
+                    onChange={(event) => {
                   setDraft(event.target.value)
                   setSent(false)
                   sendMutation.reset()
@@ -262,22 +254,35 @@ export default function ScanContactPage() {
                 placeholder="주인에게 메시지를 입력하세요."
                 aria-label="주인에게 보낼 메시지"
                 disabled={sendMutation.isPending}
-                className="min-h-[76px] max-h-36 overflow-y-auto rounded-2xl px-3.5 py-3 md:min-h-[84px]"
-              />
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs tabular-nums text-muted-foreground">
-                  {draft.length}/{MAX_MESSAGE_LENGTH}
-                </span>
-                <Button
-                  size="sm"
-                  onClick={handleSend}
-                  disabled={sendMutation.isPending || !draft.trim() || !conversation.conversationToken}
-                  className="min-h-10 gap-1.5 rounded-xl px-3.5"
-                >
-                  {sendMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <MessageCircle className="h-3.5 w-3.5" />}
-                  {sendMutation.isPending ? "보내는 중..." : "메시지 보내기"}
-                </Button>
+                    className="min-h-11 max-h-32 flex-1 resize-none border-0 bg-transparent px-2.5 py-2 text-sm shadow-none focus-visible:ring-0"
+                  />
+                  <Button
+                    size="icon"
+                    aria-label="메시지 보내기"
+                    onClick={handleSend}
+                    disabled={sendMutation.isPending || !draft.trim() || !conversation.conversationToken}
+                    className="h-10 w-10 shrink-0 rounded-full"
+                  >
+                    {sendMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageCircle className="h-4 w-4" />}
+                  </Button>
+                </div>
+                <div className="flex items-center justify-between px-2.5 pt-1">
+                  <span className="text-[11px] tabular-nums text-muted-foreground">{draft.length}/{MAX_MESSAGE_LENGTH}</span>
+                  <span className="text-[11px] text-muted-foreground">Enter로 보내기</span>
+                </div>
               </div>
+            </div>
+
+            <div className="min-h-[3.75rem]" aria-live="polite">
+              {sent && (
+                <div className="flex items-start gap-3 rounded-2xl bg-success/10 p-3.5 text-sm text-success">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                  <div>
+                    <p className="font-semibold">메시지가 전송되었습니다.</p>
+                    <p className="mt-1 text-success/80">주인이 확인하면 답변을 보낼 수 있습니다.</p>
+                  </div>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>

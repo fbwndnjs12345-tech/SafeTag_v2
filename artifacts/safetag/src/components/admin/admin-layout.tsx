@@ -63,7 +63,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Button variant="ghost" size="icon" className="md:hidden" aria-label="메뉴 열기" onClick={() => setMobileOpen(true)}><Menu className="h-5 w-5" /></Button>
           <div className="ml-auto hidden max-w-[60%] min-w-0 truncate text-sm text-muted-foreground md:block" title={user?.email ?? undefined}>{user?.email}</div>
         </header>
-        <main className="mx-auto w-full max-w-7xl min-w-0 p-4 md:p-6 lg:p-8">{children}</main>
+        <main className="admin-main mx-auto w-full max-w-7xl min-w-0 p-4 md:p-7 lg:p-8">{children}</main>
       </div>
     </div>
   )

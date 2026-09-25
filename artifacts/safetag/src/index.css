@@ -148,6 +148,16 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
   isolation: isolate;
 }
 
+/* Shared form rhythm: consistent readable control geometry across all screens. */
+.dashboard-main label:not(.sr-only),
+.admin-main label:not(.sr-only) { line-height: 1.35; }
+.dashboard-main input,
+.dashboard-main textarea,
+.dashboard-main [role="combobox"],
+.admin-main input,
+.admin-main textarea,
+.admin-main [role="combobox"] { line-height: 1.4; }
+
 .dashboard-shell::before {
   content: "";
   position: fixed;
