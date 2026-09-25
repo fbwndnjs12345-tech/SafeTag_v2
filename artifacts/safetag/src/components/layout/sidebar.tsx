@@ -30,10 +30,10 @@ export function Sidebar() {
 
   return (
     <aside className={cn(
-      "hidden md:flex flex-col h-screen sticky top-0 bg-card/90 backdrop-blur-md border-r border-border/80 transition-[width] duration-200 ease-out z-30 shadow-[0_0_0_1px_rgba(255,255,255,.35),8px_0_32px_rgba(15,23,42,.04)]",
-      collapsed ? "w-[76px]" : "w-[248px]"
+      "hidden md:flex flex-col h-screen sticky top-0 bg-card border-r border-border/80 transition-[width] duration-200 ease-out z-30",
+      collapsed ? "w-[68px]" : "w-[232px]"
     )}>
-      <div className={cn("flex h-16 items-center gap-3 px-4 border-b border-border/70 bg-background/40", collapsed && "justify-center px-2")}>
+      <div className={cn("flex h-14 items-center gap-3 px-4 border-b border-border/70 bg-background/40", collapsed && "justify-center px-2")}>
         <SafeTagLogo className="h-9 w-9 rounded-xl bg-background p-1 shadow-sm shrink-0" />
         {!collapsed && <span className="text-lg font-bold tracking-tight text-foreground">SafeTag</span>}
       </div>
@@ -45,7 +45,7 @@ export function Sidebar() {
           const Icon = item.icon
           return (
             <Link key={item.href} href={item.href} className={cn(
-              "group flex min-h-10 items-center gap-3 rounded-2xl px-3 py-2 text-sm font-medium transition-colors",
+              "group flex min-h-10 items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium transition-colors",
               active ? "bg-primary text-primary-foreground shadow-md shadow-primary/10" : "text-muted-foreground hover:bg-accent hover:text-foreground",
               collapsed && "justify-center px-2"
             )} title={collapsed ? item.label : undefined}>
@@ -58,7 +58,7 @@ export function Sidebar() {
       </nav>
 
       <div className="space-y-1.5 border-t border-border/70 bg-background/30 p-2.5">
-        <Link href="/dashboard/settings" className={cn("flex min-w-0 items-center gap-2.5 rounded-2xl p-2 hover:bg-accent transition-colors", collapsed && "justify-center")}>
+        <Link href="/dashboard/settings" className={cn("flex min-w-0 items-center gap-2.5 rounded-[10px] p-2 hover:bg-accent transition-colors", collapsed && "justify-center")}>
           <Avatar className="h-8 w-8 shrink-0"><AvatarImage src={avatarUrl} /><AvatarFallback>{displayName.slice(0, 2)}</AvatarFallback></Avatar>
           {!collapsed && <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{displayName}</p><p className="truncate text-[11px] text-muted-foreground">{user?.email}</p></div>}
         </Link>
