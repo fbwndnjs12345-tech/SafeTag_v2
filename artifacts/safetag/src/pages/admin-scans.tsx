@@ -63,5 +63,5 @@ function AdminScanDetail({ id }: { id: string }) {
 
 function Info({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) { return <div className="min-w-0"><p className="text-xs text-muted-foreground">{label}</p><p className={`mt-1 break-all text-sm font-medium ${mono ? "font-mono text-xs" : ""}`}>{value}</p></div> }
 function SectionTitle({ title }: { title: string }) { return <div className="border-b border-border px-5 py-4"><h2 className="font-semibold">{title}</h2></div> }
-function State({ text }: { text: string }) { return <p className="p-8 text-sm text-muted-foreground">{text}</p> }
+function State({ text }: { text: string }) { return <div className="flex min-h-32 items-center justify-center p-8 text-center text-sm text-muted-foreground">{text}</div> }
 function formatDate(value: string) { return new Date(value).toLocaleString("ko-KR") }
