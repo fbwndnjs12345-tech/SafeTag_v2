@@ -63,9 +63,13 @@ function getVerifiedStatusFromSession(user: SupabaseUser | null, session: Sessio
   let sessionId: string | null = null
   if (currentSessionId) {
     try {
-      const payload = JSON.parse(atob(currentSessionId.replace(/-/g, "+").replace(/_/g, "/"))) as { session_id?: string }
+      const base64 = currentSessionId.replace(/-/g, "+").replace(/_/g, "/")
+      const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=")
+      const payload = JSON.parse(atob(padded)) as { session_id?: string }
       sessionId = payload.session_id ?? null
-    } catch { sessionId = null }
+    } catch {
+      sessionId = null
+    }
   }
   const verified = isSocialAccount && configured && verifiedSessionId === sessionId && verifiedUntil > Math.floor(Date.now() / 1000)
   return { isSocialAccount, configured, verified }
