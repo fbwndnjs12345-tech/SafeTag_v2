@@ -86,7 +86,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; scrollbar-gutter: st
   main > div[class*="max-w-xl"] img.h-64 { width: min(72vw,18rem); height: min(72vw,18rem); }
   [data-radix-popper-content-wrapper] { max-width: calc(100vw - 1rem); }
   .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  table { display: block; width: max-content; min-width: 100%; max-width: none; overflow-x: visible; }\n  .table-scroll, .overflow-x-auto { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  table { display: block; width: max-content; min-width: 100%; max-width: none; overflow-x: visible; }
+  .table-scroll, .overflow-x-auto { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
   th, td { overflow-wrap: anywhere; word-break: break-word; }
   .break-words, .break-all { overflow-wrap: anywhere; }
 }
@@ -169,4 +170,10 @@ html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; scrollbar-gutter: st
   .dashboard-shell .page-header-actions > * { min-width: 0; }
   .dashboard-shell h1 { font-size: 1.375rem; }
 }
-\n@media (max-width: 639px) {\n  [role="dialog"] { max-width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); }\n  [data-radix-dialog-content] { max-width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); overflow-y: auto; }\n  input, textarea, select, button { max-width: 100%; }\n  .dashboard-shell { padding-bottom: env(safe-area-inset-bottom); }\n}\n
+
+@media (max-width: 639px) {
+  [role="dialog"] { max-width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); }
+  [data-radix-dialog-content] { max-width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); overflow-y: auto; }
+  input, textarea, select, button { max-width: 100%; }
+  .dashboard-shell { padding-bottom: env(safe-area-inset-bottom); }
+}
