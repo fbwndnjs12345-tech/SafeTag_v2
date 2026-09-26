@@ -9,8 +9,14 @@ create table if not exists public.admin_permissions (
   primary key (user_id, permission_key),
   constraint admin_permissions_key_check check (
     permission_key in (
-      'dashboard','users','items','scans','messages',
-      'maintenance','settings','admins'
+      'dashboard.view',
+      'users.view','users.manage',
+      'items.view','items.manage',
+      'scans.view','scans.manage',
+      'messages.view','messages.manage',
+      'maintenance.view','maintenance.manage',
+      'settings.view','settings.manage',
+      'admins.view','admins.add','admins.remove','admins.permissions','admins.final'
     )
   )
 );
@@ -98,8 +104,14 @@ as $func$
 declare
   root_admin uuid := '35d265d9-12e6-497c-bf5d-4ef389a94bfb'::uuid;
   allowed text[] := array[
-    'dashboard','users','items','scans','messages',
-    'maintenance','settings','admins'
+    'dashboard.view',
+      'users.view','users.manage',
+      'items.view','items.manage',
+      'scans.view','scans.manage',
+      'messages.view','messages.manage',
+      'maintenance.view','maintenance.manage',
+      'settings.view','settings.manage',
+      'admins.view','admins.add','admins.remove','admins.permissions','admins.final'
   ];
   permission text;
 begin
