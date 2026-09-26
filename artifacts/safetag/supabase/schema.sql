@@ -1,4 +1,4 @@
--- SafeTag — complete Supabase schema, relationships, RLS, and Storage setup.
+-- SafeTag — bootstrap Supabase schema.\n-- Production deployments must also apply every file under supabase/migrations/.\n-- This file is retained for reference/bootstrap use; migration files are authoritative.
 --
 -- How to apply:
 --   1. Open your Supabase project dashboard → SQL Editor.
@@ -231,8 +231,7 @@ create policy "Users can delete own items"
   on public.items for delete
   using (auth.uid() = user_id);
 
--- scans: the item's owner can view scans of their items; any authenticated
--- user can log a scan (e.g. a finder scanning someone else's QR tag).
+-- scans: scan rows are created by protected QR/finder RPCs.
 drop policy if exists "Item owners can view scans" on public.scans;
 create policy "Item owners can view scans"
   on public.scans for select
@@ -245,9 +244,6 @@ create policy "Item owners can view scans"
   );
 
 drop policy if exists "Authenticated users can create scans" on public.scans;
-create policy "Authenticated users can create scans"
-  on public.scans for insert
-  with check (auth.role() = 'authenticated');
 
 -- messages: only the item owner or the original sender can read a thread;
 -- either party may post a new message as themselves once the scan/thread
