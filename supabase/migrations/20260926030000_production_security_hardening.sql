@@ -18,6 +18,8 @@ alter function public.get_owner_message_conversations() set search_path = public
 alter function public.get_owner_messages(uuid) set search_path = public, pg_catalog;
 
 -- Bound unauthenticated QR scan creation to reduce abuse/scan-row flooding.
+-- The advisory transaction lock makes the per-item counter concurrency-safe:
+-- concurrent requests cannot all pass the count check before inserting.
 create or replace function public.start_finder_conversation(p_qr_token uuid)
 returns table(conversation_token uuid)
 language plpgsql
@@ -28,6 +30,7 @@ declare
   v_item_id uuid;
   v_conversation_token uuid;
   v_recent_scans integer;
+  v_key bigint;
 begin
   if not public.is_service_feature_write_allowed('qr_scan',null)
      or not public.is_service_feature_write_allowed('public_qr',null) then
@@ -38,6 +41,10 @@ begin
   from public.items i
   where i.qr_token=p_qr_token and i.qr_active=true;
   if v_item_id is null then raise exception 'INVALID_OR_INACTIVE_QR'; end if;
+
+  v_key:=hashtextextended(v_item_id::text,0);
+  perform pg_advisory_xact_lock(v_key);
+
   select count(*)::integer into v_recent_scans
   from public.scans s
   where s.item_id=v_item_id and s.created_at >= now() - interval '1 minute';
@@ -66,6 +73,7 @@ declare
   v_latitude double precision;
   v_longitude double precision;
   v_recent_scans integer;
+  v_key bigint;
 begin
   if not public.is_service_feature_write_allowed('qr_scan',null)
      or not public.is_service_feature_write_allowed('public_qr',null) then
@@ -76,6 +84,10 @@ begin
   from public.items i
   where i.qr_token=p_qr_token and i.qr_active=true;
   if v_item_id is null then raise exception 'INVALID_OR_INACTIVE_QR'; end if;
+
+  v_key:=hashtextextended(v_item_id::text,0);
+  perform pg_advisory_xact_lock(v_key);
+
   select count(*)::integer into v_recent_scans
   from public.scans s
   where s.item_id=v_item_id and s.created_at >= now() - interval '1 minute';
