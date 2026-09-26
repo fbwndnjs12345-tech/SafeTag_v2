@@ -237,7 +237,7 @@ export default function DashboardMessagesPage() {
 
 
 
-  const filteredConversations = itemConversations.filter((conversation) => {
+  const filteredConversations = sortedConversations.filter((conversation) => {
     const query = conversationSearch.trim().toLowerCase()
     if (!query) return true
     return conversation.itemName.toLowerCase().includes(query) || conversation.latestMessage.toLowerCase().includes(query)
@@ -337,7 +337,7 @@ export default function DashboardMessagesPage() {
                     const isSelected = conversation.conversationId === selectedConversationId
                     return (
                       <button
-                        key={conversation.itemId}
+                        key={conversation.conversationId}
                         type="button"
                         onClick={() => setSelectedConversationId(conversation.conversationId)}
                         className={`group w-full rounded-2xl border px-3.5 py-3 text-left transition-all duration-200 ${
