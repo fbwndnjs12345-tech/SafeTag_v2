@@ -25,6 +25,39 @@ begin
   foreach permission_key in array coalesce(p_permissions, array[]::text[]) loop
     if not (permission_key = any(allowed)) then raise exception 'Invalid permission'; end if;
   end loop;
+
+  -- A manage/action permission is only meaningful when its corresponding view permission exists.
+  p_permissions := array(
+    select permission_key
+    from unnest(coalesce(p_permissions, array[]::text[])) as x(permission_key)
+    where permission_key in (
+      'dashboard.view','users.view','users.manage',
+      'items.view','items.manage',
+      'scans.view','scans.manage',
+      'messages.view','messages.manage',
+      'maintenance.view','maintenance.manage',
+      'settings.view','settings.manage',
+      'admins.view','admins.add','admins.remove','admins.permissions','admins.final'
+    )
+    and (
+      permission_key not in (
+        'users.manage','items.manage','scans.manage','messages.manage',
+        'maintenance.manage','settings.manage',
+        'admins.add','admins.remove','admins.permissions','admins.final'
+      )
+      or (
+        permission_key = 'users.manage' and 'users.view' = any(coalesce(p_permissions, array[]::text[]))
+        or permission_key = 'items.manage' and 'items.view' = any(coalesce(p_permissions, array[]::text[]))
+        or permission_key = 'scans.manage' and 'scans.view' = any(coalesce(p_permissions, array[]::text[]))
+        or permission_key = 'messages.manage' and 'messages.view' = any(coalesce(p_permissions, array[]::text[]))
+        or permission_key = 'maintenance.manage' and 'maintenance.view' = any(coalesce(p_permissions, array[]::text[]))
+        or permission_key = 'settings.manage' and 'settings.view' = any(coalesce(p_permissions, array[]::text[]))
+        or permission_key in ('admins.add','admins.remove','admins.permissions','admins.final')
+          and 'admins.view' = any(coalesce(p_permissions, array[]::text[]))
+      )
+    )
+  );
+
   delete from public.admin_permissions where user_id = p_user_id;
   insert into public.admin_permissions(user_id, permission_key)
   select p_user_id, x.permission_key
