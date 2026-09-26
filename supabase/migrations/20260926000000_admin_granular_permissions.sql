@@ -66,11 +66,11 @@ create or replace function public.admin_get_permissions(p_user_id uuid)
 returns table (
   permission_key text
 )
-language sql
+language plpgsql
 security definer
 stable
 set search_path = ''
-as $$
+as $
 begin
   if (select auth.uid()) <> '35d265d9-12e6-497c-bf5d-4ef389a94bfb'::uuid then
     raise exception 'Not authorized';
