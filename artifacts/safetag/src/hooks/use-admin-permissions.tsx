@@ -106,6 +106,7 @@ export async function getAdminPermissions(userId: string): Promise<AdminPermissi
 }
 
 export async function setAdminPermissions(userId: string, permissions: AdminPermission[]) {
-  const normalizedPermissions = normalizeAdminPermissions(permissions)\n  const { error } = await supabase.rpc("admin_set_permissions", { p_user_id: userId, p_permissions: normalizedPermissions })
+  const normalizedPermissions = normalizeAdminPermissions(permissions)
+  const { error } = await supabase.rpc("admin_set_permissions", { p_user_id: userId, p_permissions: normalizedPermissions })
   if (error) throw new Error(error.message)
 }
