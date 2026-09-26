@@ -222,9 +222,6 @@ export default function DashboardMessagesPage() {
   const [selectedItemId, setSelectedItemId] = useState<string>()
   const [selectedConversationId, setSelectedConversationId] = useState<string>()
   const [conversationSearch, setConversationSearch] = useState("")
-  const [isDesktop, setIsDesktop] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches,
-  )
 
   const sortedConversations = [...conversations].sort(
     (left, right) =>
@@ -235,7 +232,10 @@ export default function DashboardMessagesPage() {
   const filteredConversations = sortedConversations.filter((conversation) => {
     const query = conversationSearch.trim().toLowerCase()
     if (!query) return true
-    return conversation.itemName.toLowerCase().includes(query) || conversation.latestMessage.toLowerCase().includes(query)
+    return (
+      conversation.itemName.toLowerCase().includes(query) ||
+      conversation.latestMessage.toLowerCase().includes(query)
+    )
   })
 
   const itemGroups = Array.from(
@@ -255,64 +255,106 @@ export default function DashboardMessagesPage() {
       .values(),
   )
 
-  const selectedItem = itemGroups.find((item) => item.itemId === selectedItemId)
+  const selectedItem = conversations.find((conversation) => conversation.itemId === selectedItemId)
+  const selectedItemConversations = selectedItemId
+    ? sortedConversations.filter((conversation) => conversation.itemId === selectedItemId)
+    : []
   const selectedConversation = conversations.find(
     (conversation) => conversation.conversationId === selectedConversationId,
   )
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(min-width: 768px)")
-    const handleMediaChange = () => setIsDesktop(mediaQuery.matches)
-    handleMediaChange()
-    mediaQuery.addEventListener?.("change", handleMediaChange)
-    return () => mediaQuery.removeEventListener?.("change", handleMediaChange)
-  }, [])
+  const handleBackToItems = () => {
+    setSelectedItemId(undefined)
+    setSelectedConversationId(undefined)
+  }
 
-  useEffect(() => {
-    if (!isDesktop) return
-    if (!selectedItemId && itemGroups.length > 0) {
-      const firstItem = itemGroups[0]
-      setSelectedItemId(firstItem.itemId)
-      setSelectedConversationId(firstItem.conversations[0]?.conversationId)
-      return
-    }
-    const currentItem = itemGroups.find((item) => item.itemId === selectedItemId)
-    if (!currentItem) {
-      if (itemGroups.length > 0) {
-        const firstItem = itemGroups[0]
-        setSelectedItemId(firstItem.itemId)
-        setSelectedConversationId(firstItem.conversations[0]?.conversationId)
-      } else {
-        setSelectedItemId(undefined)
-        setSelectedConversationId(undefined)
-      }
-      return
-    }
-    if (!currentItem.conversations.some((conversation) => conversation.conversationId === selectedConversationId)) {
-      setSelectedConversationId(currentItem.conversations[0]?.conversationId)
-    }
-  }, [isDesktop, itemGroups, selectedItemId, selectedConversationId])
+  const handleBackToConversations = () => {
+    setSelectedConversationId(undefined)
+  }
 
-  useEffect(() => {
-    if (itemGroups.length === 0) {
-      setSelectedItemId(undefined)
-      setSelectedConversationId(undefined)
-      return
-    }
-    if (selectedItemId && !itemGroups.some((item) => item.itemId === selectedItemId)) {
-      setSelectedItemId(undefined)
-      setSelectedConversationId(undefined)
-    }
-  }, [itemGroups, selectedItemId])
+  if (selectedConversation) {
+    return (
+      <div className="mx-auto flex min-h-[calc(100dvh-7rem)] max-w-4xl flex-col gap-4 animate-fade-in md:gap-6">
+        <ConversationPanel
+          conversationId={selectedConversation.conversationId}
+          itemName={selectedConversation.itemName}
+          onBack={handleBackToConversations}
+        />
+      </div>
+    )
+  }
 
-  const showingMobileConversation = !isDesktop && !!selectedConversationId
+  if (selectedItemId && selectedItem) {
+    return (
+      <div className="mx-auto flex min-h-[calc(100dvh-7rem)] max-w-3xl flex-col gap-4 animate-fade-in md:gap-6">
+        <button
+          type="button"
+          onClick={handleBackToItems}
+          className="inline-flex w-fit items-center gap-2 rounded-xl px-2 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          물품 목록
+        </button>
+
+        <PageHeader
+          title={selectedItem.itemName}
+          description="이 물품과 연결된 습득자별 대화입니다."
+        />
+
+        <Card className="rounded-3xl border-border/70 shadow-sm">
+          <CardHeader className="border-b border-border/70 px-5 py-4 md:px-6">
+            <CardTitle className="text-base">대화 목록</CardTitle>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {selectedItemConversations.length}개의 대화
+            </p>
+          </CardHeader>
+          <CardContent className="p-2.5 md:p-3">
+            <div className="space-y-1.5">
+              {selectedItemConversations.map((conversation) => (
+                <button
+                  key={conversation.conversationId}
+                  type="button"
+                  onClick={() => setSelectedConversationId(conversation.conversationId)}
+                  className="group w-full rounded-2xl border border-transparent px-4 py-3.5 text-left transition-all duration-200 hover:border-border/70 hover:bg-muted/55"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+                      <UserRound className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold">대화</span>
+                        <span className="shrink-0 text-[11px] text-muted-foreground">
+                          {formatConversationDate(conversation.latestMessageAt)}
+                        </span>
+                      </span>
+                      <span className="mt-1 flex min-w-0 gap-1.5 text-xs text-muted-foreground">
+                        <span className="shrink-0 font-medium text-foreground/70">
+                          {conversation.latestSenderType === "finder" ? "습득자" : "나"}:
+                        </span>
+                        <span className="truncate">{conversation.latestMessage}</span>
+                      </span>
+                    </span>
+                    {conversation.unreadCount > 0 && (
+                      <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
+                        {conversation.unreadCount}
+                      </span>
+                    )}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
 
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-7rem)] max-w-6xl flex-col gap-4 animate-fade-in md:gap-6">
+    <div className="mx-auto flex min-h-[calc(100dvh-7rem)] max-w-4xl flex-col gap-4 animate-fade-in md:gap-6">
       <PageHeader
-        className={showingMobileConversation ? "hidden md:flex" : ""}
         title="메시지"
-        description="물품별로 습득자와의 대화를 모아 확인하세요."
+        description="물품을 선택하면 해당 물품의 대화를 확인할 수 있습니다."
       />
 
       {isError ? (
@@ -322,92 +364,82 @@ export default function DashboardMessagesPage() {
           </CardContent>
         </Card>
       ) : isLoading ? (
-        <div className="grid gap-6 md:grid-cols-[minmax(280px,0.78fr)_minmax(0,1.6fr)]">
-          <Card className="rounded-3xl p-4"><div className="space-y-3"><Skeleton className="h-16 w-full rounded-2xl" /><Skeleton className="h-16 w-full rounded-2xl" /><Skeleton className="h-16 w-full rounded-2xl" /></div></Card>
-          <Skeleton className="min-h-[560px] rounded-3xl" />
-        </div>
+        <Card className="rounded-3xl p-4">
+          <div className="space-y-3">
+            <Skeleton className="h-16 w-full rounded-2xl" />
+            <Skeleton className="h-16 w-full rounded-2xl" />
+            <Skeleton className="h-16 w-full rounded-2xl" />
+          </div>
+        </Card>
       ) : conversations.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center gap-3 p-12 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><MessageCircle className="h-6 w-6" /></div>
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <MessageCircle className="h-6 w-6" />
+            </div>
             <h2 className="font-bold">아직 메시지가 없습니다.</h2>
-            <p className="text-sm text-muted-foreground">등록한 물건의 QR 코드를 통해 습득자가 연락하면 이곳에 표시됩니다.</p>
+            <p className="text-sm text-muted-foreground">
+              등록한 물건의 QR 코드를 통해 습득자가 연락하면 이곳에 표시됩니다.
+            </p>
           </CardContent>
         </Card>
       ) : (
-        <div className="grid min-h-0 flex-1 gap-4 md:grid-cols-[minmax(250px,0.65fr)_minmax(260px,0.85fr)_minmax(0,1.5fr)] md:gap-5">
-          <Card className={`h-fit overflow-hidden rounded-3xl border-border/70 shadow-sm ${showingMobileConversation ? "hidden md:block" : "block"}`}>
-            <CardHeader className="border-b border-border/70 px-4 py-4 md:px-5">
-              <CardTitle className="text-base">물품</CardTitle>
-              <p className="mt-1 text-xs text-muted-foreground">{itemGroups.length}개의 물품</p>
-              <div className="relative mt-3">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input value={conversationSearch} onChange={(e) => setConversationSearch(e.target.value)} placeholder="물품명 또는 메시지 검색" aria-label="물품 및 메시지 검색" className="h-10 w-full rounded-xl border border-input bg-muted/30 pl-9 pr-3 text-sm outline-none focus:border-primary/50 focus:bg-background focus:ring-2 focus:ring-primary/10" />
-              </div>
-            </CardHeader>
-            <CardContent className="p-2.5 md:p-3">
-              <div className="space-y-1.5">
-                {itemGroups.map((item) => {
-                  const isSelected = item.itemId === selectedItemId
-                  const unreadCount = item.conversations.reduce((total, conversation) => total + conversation.unreadCount, 0)
-                  return (
-                    <button key={item.itemId} type="button" onClick={() => { setSelectedItemId(item.itemId); setSelectedConversationId(isDesktop ? item.conversations[0]?.conversationId : undefined) }} className={`group w-full rounded-2xl border px-3.5 py-3 text-left transition-all duration-200 ${isSelected ? "border-primary/20 bg-primary/5 shadow-sm" : "border-transparent hover:border-border/70 hover:bg-muted/55"}`}>
-                      <div className="flex items-center gap-3">
-                        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isSelected ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}><Package className="h-4 w-4" /></span>
-                        <span className="min-w-0 flex-1">
-                          <span className="flex items-center justify-between gap-2"><span className={`truncate text-sm ${isSelected ? "font-bold" : "font-semibold"}`}>{item.itemName}</span>{unreadCount > 0 && <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">{unreadCount}</span>}</span>
-                          <span className="mt-1 block truncate text-xs text-muted-foreground">{item.conversations.length}개의 대화 · {item.conversations[0].latestMessage}</span>
+        <Card className="rounded-3xl border-border/70 shadow-sm">
+          <CardHeader className="border-b border-border/70 px-5 py-4 md:px-6">
+            <CardTitle className="text-base">물품</CardTitle>
+            <p className="mt-1 text-xs text-muted-foreground">{itemGroups.length}개의 물품</p>
+            <div className="relative mt-3">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                value={conversationSearch}
+                onChange={(event) => setConversationSearch(event.target.value)}
+                placeholder="물품명 또는 메시지 검색"
+                aria-label="물품 및 메시지 검색"
+                className="h-10 w-full rounded-xl border border-input bg-muted/30 pl-9 pr-3 text-sm outline-none focus:border-primary/50 focus:bg-background focus:ring-2 focus:ring-primary/10"
+              />
+            </div>
+          </CardHeader>
+          <CardContent className="p-2.5 md:p-3">
+            <div className="space-y-1.5">
+              {itemGroups.map((item) => {
+                const unreadCount = item.conversations.reduce(
+                  (total, conversation) => total + conversation.unreadCount,
+                  0,
+                )
+                return (
+                  <button
+                    key={item.itemId}
+                    type="button"
+                    onClick={() => setSelectedItemId(item.itemId)}
+                    className="group w-full rounded-2xl border border-transparent px-4 py-3.5 text-left transition-all duration-200 hover:border-border/70 hover:bg-muted/55"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
+                        <Package className="h-5 w-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="truncate text-sm font-semibold">{item.itemName}</span>
+                          {unreadCount > 0 && (
+                            <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
+                              {unreadCount}
+                            </span>
+                          )}
                         </span>
-                      </div>
-                    </button>
-                  )
-                })}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className={`h-fit overflow-hidden rounded-3xl border-border/70 shadow-sm ${showingMobileConversation ? "hidden md:block" : "block"}`}>
-            <CardHeader className="border-b border-border/70 px-4 py-4 md:px-5">
-              <CardTitle className="truncate text-base">{selectedItem?.itemName ?? "물품을 선택하세요"}</CardTitle>
-              <p className="mt-1 text-xs text-muted-foreground">{selectedItem ? `${selectedItem.conversations.length}개의 대화` : "물품을 선택하면 대화가 표시됩니다."}</p>
-            </CardHeader>
-            <CardContent className="p-2.5 md:p-3">
-              {selectedItem ? (
-                <div className="space-y-1.5">
-                  {selectedItem.conversations.map((conversation) => {
-                    const isSelected = conversation.conversationId === selectedConversationId
-                    return (
-                      <button key={conversation.conversationId} type="button" onClick={() => setSelectedConversationId(conversation.conversationId)} className={`group w-full rounded-2xl border px-3.5 py-3 text-left transition-all duration-200 ${isSelected ? "border-primary/20 bg-primary/5 shadow-sm" : "border-transparent hover:border-border/70 hover:bg-muted/55"}`}>
-                        <div className="flex items-center gap-3">
-                          <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isSelected ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}><UserRound className="h-4 w-4" /></span>
-                          <span className="min-w-0 flex-1">
-                            <span className="flex items-center justify-between gap-2"><span className="text-sm font-semibold">대화</span><span className="shrink-0 text-[11px] text-muted-foreground">{formatConversationDate(conversation.latestMessageAt)}</span></span>
-                            <span className="mt-1 flex min-w-0 gap-1.5 text-xs text-muted-foreground"><span className="shrink-0 font-medium text-foreground/70">{conversation.latestSenderType === "finder" ? "습득자" : "나"}:</span><span className="truncate">{conversation.latestMessage}</span></span>
-                          </span>
-                          {conversation.unreadCount > 0 && <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">{conversation.unreadCount}</span>}
-                        </div>
-                      </button>
-                    )
-                  })}
-                </div>
-              ) : (
-                <div className="flex min-h-48 items-center justify-center text-sm text-muted-foreground">물품을 선택하세요.</div>
-              )}
-            </CardContent>
-          </Card>
-
-          {selectedConversation ? (
-            <ConversationPanel conversationId={selectedConversation.conversationId} itemName={selectedConversation.itemName} onBack={() => setSelectedConversationId(undefined)} />
-          ) : (
-            <Card className="hidden min-h-[560px] rounded-3xl border-border/70 shadow-sm md:flex">
-              <CardContent className="flex flex-col items-center justify-center gap-3 text-center">
-                <MessageCircle className="h-8 w-8 text-muted-foreground/45" />
-                <p className="font-semibold">대화를 선택하세요.</p>
-                <p className="text-sm text-muted-foreground">물품을 선택한 뒤 해당 물품의 대화를 선택하세요.</p>
-              </CardContent>
-            </Card>
-          )}
-        </div>
+                        <span className="mt-1 block truncate text-xs text-muted-foreground">
+                          {item.conversations.length}개의 대화 · {item.conversations[0].latestMessage}
+                        </span>
+                      </span>
+                      <span className="text-muted-foreground transition-transform group-hover:translate-x-0.5">
+                        <ArrowLeft className="h-4 w-4 rotate-180" />
+                      </span>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+          </CardContent>
+        </Card>
       )}
     </div>
   )
