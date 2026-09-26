@@ -87,8 +87,8 @@ create policy "Users can view accessible profiles"
     or (select is_safetag_admin())
   );
 
-revoke all on function public.get_effective_service_feature(text,uuid) from anon;
-revoke all on function public.is_service_feature_write_allowed(text,uuid) from anon;
+revoke all on function public.get_effective_service_feature(text,uuid) from anon, authenticated;
+revoke all on function public.is_service_feature_write_allowed(text,uuid) from anon, authenticated;
 revoke all on function public.protect_user_item_limit() from anon, authenticated;
 
 revoke all on function public.guard_service_feature_writes() from anon, authenticated;
