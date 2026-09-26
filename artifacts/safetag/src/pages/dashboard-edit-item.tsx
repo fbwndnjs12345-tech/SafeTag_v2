@@ -44,10 +44,19 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
 
   useEffect(() => {
     if (!item) return
+
+    // 기존 데이터가 category value(예: "electronics")가 아닌
+    // 표시명(예: "전자기기")으로 저장된 경우에도 Select가 현재 값을
+    // 정확히 인식하도록 value를 정규화한다.
+    const categoryValue =
+      ITEM_CATEGORIES.find((category) => category.value === item.category)?.value ??
+      ITEM_CATEGORIES.find((category) => category.label === item.category)?.value ??
+      ""
+
     reset({
       name: item.name,
       description: item.description,
-      category: item.category,
+      category: categoryValue,
       brand: item.brand ?? "",
       color: item.color ?? "",
       status: item.status,
