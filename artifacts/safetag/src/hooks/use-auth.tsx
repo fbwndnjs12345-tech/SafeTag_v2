@@ -27,7 +27,7 @@ interface AuthContextValue {
   signUpWithEmail: (name: string, email: string, password: string) => Promise<{ email: string }>
   verifySignupCode: (email: string, code: string) => Promise<void>
   resendSignupEmail: (email: string) => Promise<void>
-  resetPasswordForEmail: (email: string) => Promise<void>
+  resetPasswordForEmail: (email: string) => Promise<string>
   updatePassword: (password: string) => Promise<void>
   completeSignup: (termsVersion: string, privacyVersion: string) => Promise<void>
   signOut: () => Promise<void>
@@ -318,8 +318,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const resetPasswordForEmail = async (email: string) => {
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: getAuthRedirect("/update-password") })
-    if (error) throw new Error(error.message)
+    const { data, error } = await supabase.functions.invoke("password-reset-request", {
+      body: { email: email.trim().toLowerCase() },
+    })
+    if (error) {
+      const functionError = error as typeof error & { context?: Response }
+      const response = functionError.context
+      if (response) {
+        let responseBody: { error?: string; message?: string } | null = null
+        try { responseBody = await response.clone().json() } catch { responseBody = null }
+        if (response.status === 404 && responseBody?.error === "email_not_registered") {
+          throw new Error("가입된 이메일이 아닙니다. SafeTag에 가입한 이메일을 입력해주세요.")
+        }
+        if (response.status === 429 || responseBody?.error === "rate_limited") {
+          throw new Error("요청이 너무 많습니다. 잠시 후 다시 시도해주세요.")
+        }
+        if (responseBody?.message) throw new Error(responseBody.message)
+      }
+      throw new Error("비밀번호 재설정 메일을 보내지 못했습니다. 잠시 후 다시 시도해주세요.")
+    }
+    if (!data?.ok || typeof data.maskedEmail !== "string") {
+      throw new Error("비밀번호 재설정 메일을 보내지 못했습니다. 잠시 후 다시 시도해주세요.")
+    }
+    return data.maskedEmail
   }
 
   const updatePassword = async (password: string) => {
