@@ -76,7 +76,7 @@ language plpgsql
 security definer
 stable
 set search_path = ''
-as $
+as $func$
 begin
   if (select auth.uid()) <> '35d265d9-12e6-497c-bf5d-4ef389a94bfb'::uuid then
     raise exception 'Not authorized';
@@ -153,8 +153,10 @@ insert into public.admin_permissions(user_id, permission_key)
 select a.user_id, permission
 from public.admins a
 cross join unnest(array[
-  'dashboard','users','items','scans','messages',
-  'maintenance','settings','admins'
+  'dashboard.view','users.view','users.manage','items.view','items.manage',
+  'scans.view','scans.manage','messages.view','messages.manage',
+  'maintenance.view','maintenance.manage','settings.view','settings.manage',
+  'admins.view','admins.add','admins.remove','admins.permissions','admins.final'
 ]) as permission
 where a.user_id <> '35d265d9-12e6-497c-bf5d-4ef389a94bfb'::uuid
 on conflict do nothing;
