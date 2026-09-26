@@ -45,12 +45,12 @@ export function Sidebar() {
           const Icon = item.icon
           return (
             <Link key={item.href} href={item.href} className={cn(
-              "group flex min-h-10 items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium transition-colors",
+              "group flex min-h-10 items-center gap-3 rounded-[10px] px-3 py-2 text-left text-sm font-medium transition-colors",
               active ? "bg-primary text-primary-foreground shadow-md shadow-primary/10" : "text-muted-foreground hover:bg-accent hover:text-foreground",
               collapsed && "justify-center px-2"
             )} title={collapsed ? item.label : undefined}>
               <Icon className="h-[18px] w-[18px] shrink-0" />
-              {!collapsed && <span className="min-w-0 flex-1 whitespace-nowrap">{item.label}</span>}
+              {!collapsed && <span className="min-w-0 flex-1 whitespace-nowrap text-left">{item.label}</span>}
               {!collapsed && item.label === "내 물건" && <Badge variant={active ? "secondary" : "muted"} className="shrink-0 px-1.5 py-0 text-[10px]">{isItemsLoading ? "…" : items.length}</Badge>}
             </Link>
           )
