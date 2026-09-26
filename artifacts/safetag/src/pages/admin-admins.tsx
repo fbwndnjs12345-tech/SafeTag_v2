@@ -3,7 +3,7 @@ import { Search, ShieldCheck, UserPlus, Trash2, X, Crown, SlidersHorizontal } fr
 import AdminLayout from "@/components/admin/admin-layout"
 import { useAdminAuth } from "@/hooks/use-admin-auth"
 import { ADMIN_ADMINS_PAGE_SIZE, useAdminAdminsPage, useAdminUserCandidates } from "@/hooks/use-admin-admins"
-import { ADMIN_PERMISSION_KEYS, ADMIN_PERMISSION_LABELS, getAdminPermissions, setAdminPermissions, type AdminPermission, useAdminPermissions } from "@/hooks/use-admin-permissions"
+import { ADMIN_PERMISSION_KEYS, ADMIN_PERMISSION_LABELS, getAdminPermissions, setAdminPermissions, getAdminPermissionDependency, type AdminPermission, useAdminPermissions } from "@/hooks/use-admin-permissions"
 
 const ROOT_ADMIN_ID = "35d265d9-12e6-497c-bf5d-4ef389a94bfb"
 const ROOT_ADMIN_EMAIL = "fbwndnjs12345@gmail.com"
@@ -163,7 +163,12 @@ function PermissionDialog({ admin, onClose, onSaved }: { admin: AdminRow; onClos
   useEffect(() => {
     void getAdminPermissions(admin.user_id).then(setSelected).catch((e) => setError(e instanceof Error ? e.message : "권한을 불러오지 못했습니다.")).finally(() => setLoading(false))
   }, [admin.user_id])
-  const toggle = (permission: AdminPermission) => setSelected((current) => current.includes(permission) ? current.filter((key) => key !== permission) : [...current, permission])
+  const toggle = (permission: AdminPermission) => setSelected((current) => {
+    const dependency = getAdminPermissionDependency(permission)
+    if (current.includes(permission)) return current.filter((key) => key !== permission)
+    if (dependency && !current.includes(dependency)) return current
+    return [...current, permission]
+  })
   const save = async () => {
     setSaving(true); setError("")
     try { await setAdminPermissions(admin.user_id, selected); await onSaved() }
@@ -177,7 +182,14 @@ function PermissionDialog({ admin, onClose, onSaved }: { admin: AdminRow; onClos
         <button type="button" onClick={onClose} disabled={saving} className="rounded-lg p-1 hover:bg-muted"><X className="h-5 w-5" /></button>
       </div>
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-5 py-4">
-        {loading ? <State text="권한을 불러오는 중..." /> : ADMIN_PERMISSION_KEYS.map((permission) => <label key={permission} className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-border p-3 hover:bg-muted/40"><span><span className="block text-sm font-medium">{ADMIN_PERMISSION_LABELS[permission]}</span><span className="block text-xs text-muted-foreground">{permission.endsWith(".view") ? "해당 관리 영역을 조회할 수 있습니다." : "해당 영역의 변경 작업을 사용할 수 있습니다."}</span></span><input type="checkbox" checked={selected.includes(permission)} onChange={() => toggle(permission)} className="h-4 w-4 accent-[hsl(var(--primary))]" /></label>)}
+        {loading ? <State text="권한을 불러오는 중..." /> : ADMIN_PERMISSION_KEYS.map((permission) => {
+          const dependency = getAdminPermissionDependency(permission)
+          const dependencyEnabled = !dependency || selected.includes(dependency)
+          return <label key={permission} className={`flex items-center justify-between gap-4 rounded-xl border border-border p-3 ${dependencyEnabled ? "cursor-pointer hover:bg-muted/40" : "cursor-not-allowed opacity-50"}`}>
+            <span><span className="block text-sm font-medium">{ADMIN_PERMISSION_LABELS[permission]}</span><span className="block text-xs text-muted-foreground">{permission.endsWith(".view") ? "해당 관리 영역을 조회할 수 있습니다." : dependency ? `먼저 ${ADMIN_PERMISSION_LABELS[dependency]} 권한이 필요합니다.` : "해당 영역의 변경 작업을 사용할 수 있습니다."}</span></span>
+            <input type="checkbox" checked={selected.includes(permission)} disabled={!dependencyEnabled} onChange={() => toggle(permission)} className="h-4 w-4 accent-[hsl(var(--primary))]" />
+          </label>
+        })}
       </div>
       {error && <p className="mx-5 mb-3 rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
       <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-border px-5 py-4 sm:flex-row sm:justify-end"><button type="button" disabled={saving} onClick={onClose} className="rounded-xl border border-border px-4 py-2.5 text-sm">취소</button><button type="button" disabled={loading || saving} onClick={() => void save()} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50">{saving ? "저장 중..." : "권한 저장"}</button></div>
