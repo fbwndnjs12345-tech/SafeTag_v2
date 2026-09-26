@@ -2,18 +2,19 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { supabase } from "@/lib/supabase"
 import { useAdminAuth } from "@/hooks/use-admin-auth"
 
-export const ADMIN_PERMISSION_KEYS = ["dashboard","users","items","scans","messages","maintenance","settings","admins"] as const
+export const ADMIN_PERMISSION_KEYS = ["dashboard.view","users.view","users.manage","items.view","items.manage","scans.view","scans.manage","messages.view","messages.manage","maintenance.view","maintenance.manage","settings.view","settings.manage","admins.view","admins.add","admins.remove","admins.permissions","admins.final"] as const
 export type AdminPermission = (typeof ADMIN_PERMISSION_KEYS)[number]
 
 export const ADMIN_PERMISSION_LABELS: Record<AdminPermission, string> = {
-  dashboard: "대시보드",
-  users: "사용자 관리",
-  items: "물품 관리",
-  scans: "스캔 기록",
-  messages: "메시지 관리",
-  maintenance: "서비스 점검",
-  settings: "관리자 설정",
-  admins: "관리자 관리",
+  "dashboard.view": "대시보드 조회",
+  "users.view": "사용자 조회", "users.manage": "사용자 관리/조치",
+  "items.view": "물품 조회", "items.manage": "물품 관리/조치",
+  "scans.view": "스캔 기록 조회", "scans.manage": "스캔 기록 관리",
+  "messages.view": "메시지 조회", "messages.manage": "메시지 관리/조치",
+  "maintenance.view": "점검 상태 조회", "maintenance.manage": "점검 모드 변경",
+  "settings.view": "관리자 설정 조회", "settings.manage": "관리자 설정 변경",
+  "admins.view": "관리자 목록 조회", "admins.add": "관리자 추가", "admins.remove": "관리자 제거",
+  "admins.permissions": "관리자 권한 변경", "admins.final": "최종 관리자 변경",
 }
 
 interface AdminPermissionContextValue {
