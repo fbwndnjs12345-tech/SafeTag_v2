@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react"
-import { Link } from "wouter"
 import { ArrowLeft, CheckCheck, MessageCircle, Package, Search, Send, UserRound } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -236,7 +235,14 @@ export default function DashboardMessagesPage() {
       right.conversationId.localeCompare(left.conversationId),
   )
 
-  const filteredConversations = sortedConversations.filter((conversation) => {
+  // 카카오톡의 채팅방처럼 같은 물품은 하나의 목록 항목으로 묶습니다.
+  // 현재 메시지 구조를 유지하면서, 해당 물품의 가장 최근 대화를 대표 대화로 표시합니다.
+  const itemConversations = sortedConversations.reduce<typeof sortedConversations>((groups, conversation) => {
+    if (!groups.some((item) => item.itemId === conversation.itemId)) groups.push(conversation)
+    return groups
+  }, [])
+
+  const filteredConversations = itemConversations.filter((conversation) => {
     const query = conversationSearch.trim().toLowerCase()
     if (!query) return true
     return conversation.itemName.toLowerCase().includes(query) || conversation.latestMessage.toLowerCase().includes(query)
@@ -324,7 +330,7 @@ export default function DashboardMessagesPage() {
               </div>
             </CardHeader>
             <CardContent className="p-2.5 md:p-3">
-              <div className="max-h-[min(62vh,40rem)] space-y-1.5 overflow-y-auto pr-1">
+              <div className="space-y-1.5 pr-1">
                 {filteredConversations.length === 0 ? (
                   <div className="flex flex-col items-center justify-center gap-2 px-4 py-10 text-center">
                     <Search className="h-6 w-6 text-muted-foreground/50" />
