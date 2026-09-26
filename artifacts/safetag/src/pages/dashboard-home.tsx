@@ -56,10 +56,6 @@ function formatDate(dateStr: string) {
   return d.toLocaleDateString("ko-KR", { month: "short", day: "numeric" })
 }
 
-const quickActions = [
-  { href: "/dashboard/settings", label: "설정", icon: Tag, description: "프로필 및 설정 관리", color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
-]
-
 export default function DashboardPage() {
   const { user } = useAuth()
   const displayName = getUserDisplayName(user)
@@ -116,14 +112,6 @@ export default function DashboardPage() {
                 </Card>
               )
             })}
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="space-y-4"><h2 className="text-lg font-bold">빠른 실행</h2><div className="space-y-3">{quickActions.map((action) => { const Icon = action.icon; return <Link key={action.href} href={action.href}><div className={`flex cursor-pointer items-center gap-4 rounded-2xl p-4 transition-all shadow-soft active:scale-[0.98] ${action.color}`}><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20"><Icon className="h-5 w-5" /></div><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{action.label}</p><p className="mt-0.5 truncate text-xs opacity-80">{action.description}</p></div><ArrowRight className="h-4 w-4 shrink-0 opacity-60" /></div></Link> })}</div></div>
-        <div className="space-y-4 lg:col-span-2">
-          <div className="flex items-center justify-between"><h2 className="text-lg font-bold">최근 활동</h2><Link href="/dashboard/activity"><Button variant="ghost" size="sm" className="gap-1 text-xs text-muted-foreground">전체 보기 <ArrowRight className="h-3.5 w-3.5" /></Button></Link></div>
-          {isActivityLoading ? <Card><CardContent className="p-0">{Array.from({ length: 3 }).map((_, i) => <div key={i} className={`flex items-start gap-4 p-4 ${i < 2 ? "border-b border-border" : ""}`}><Skeleton className="h-9 w-9 shrink-0 rounded-xl" /><div className="min-w-0 flex-1 space-y-2"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-full" /></div><Skeleton className="h-3 w-16 shrink-0" /></div>)}</CardContent></Card> : activity.length === 0 ? <Card><CardContent className="p-6"><EmptyState icon={<Bell className="h-8 w-8" />} title="아직 활동 내역이 없습니다." description="QR 스캔, 알림, 메시지 같은 실제 활동이 생기면 여기에 표시됩니다." /></CardContent></Card> : <Card><CardContent className="p-0">{activity.map((entry, i) => { const { icon: Icon, color } = getActivityIcon(entry.type); return <div key={entry.id} className={`flex items-start gap-4 p-4 ${i < activity.length - 1 ? "border-b border-border" : ""}`}><div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${color}`}><Icon className="h-4 w-4" /></div><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{entry.itemName}</p><p className="mt-0.5 break-words text-xs text-muted-foreground">{entry.message}</p></div><div className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground"><Clock className="h-3 w-3" /><span>{formatDate(entry.createdAt)}</span></div></div> })}</CardContent></Card>}
-        </div>
       </div>
 
       <div className="space-y-4">
