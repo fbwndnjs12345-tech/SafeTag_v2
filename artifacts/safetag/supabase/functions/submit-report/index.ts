@@ -15,6 +15,13 @@ const MAX_EMAIL_LENGTH = 254
 const MAX_URL_LENGTH = 2_048
 const RATE_LIMIT_COUNT = 5
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1_000
+const MAX_RATE_LIMIT_KEYS = 10_000
+const ALLOWED_ORIGINS = new Set([
+  "https://safetag.kr",
+  "https://www.safetag.kr",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+])
 
 const rateLimitStore = new Map<string, number[]>()
 
@@ -24,6 +31,8 @@ function json(data: unknown, status = 200, headers: HeadersInit = {}) {
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "no-referrer",
       ...headers,
     },
   })
@@ -54,6 +63,12 @@ function getClientIp(req: Request) {
 
 function checkRateLimit(ip: string) {
   const now = Date.now()
+  if (rateLimitStore.size >= MAX_RATE_LIMIT_KEYS && !rateLimitStore.has(ip)) {
+    for (const [key, times] of rateLimitStore) {
+      if (times.every((time) => now - time >= RATE_LIMIT_WINDOW_MS)) rateLimitStore.delete(key)
+      if (rateLimitStore.size < MAX_RATE_LIMIT_KEYS) break
+    }
+  }
   const recent = (rateLimitStore.get(ip) ?? []).filter((time) => now - time < RATE_LIMIT_WINDOW_MS)
   if (recent.length >= RATE_LIMIT_COUNT) {
     rateLimitStore.set(ip, recent)
@@ -84,12 +99,15 @@ function formatKoreaTime() {
 }
 
 function corsHeaders(origin: string | null): HeadersInit {
-  return {
-    "access-control-allow-origin": origin || "*",
+  const headers: HeadersInit = {
     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type",
     "access-control-allow-methods": "POST, OPTIONS",
     "vary": "Origin",
   }
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    headers["access-control-allow-origin"] = origin
+  }
+  return headers
 }
 
 Deno.serve(async (req: Request) => {
@@ -98,6 +116,10 @@ Deno.serve(async (req: Request) => {
 
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors })
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405, cors)
+
+  if (origin && !ALLOWED_ORIGINS.has(origin)) {
+    return json({ error: "origin_not_allowed" }, 403, cors)
+  }
 
   const contentLength = Number(req.headers.get("content-length") ?? "0")
   if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
@@ -120,19 +142,15 @@ Deno.serve(async (req: Request) => {
   const message = typeof body.message === "string" ? body.message.trim() : ""
   const pageUrl = typeof body.pageUrl === "string" ? body.pageUrl.trim() : ""
 
-  if (!REPORT_TYPES.includes(type as (typeof REPORT_TYPES)[number])) {
-    return json({ error: "invalid_report_type" }, 400, cors)
-  }
-  if (!isValidEmail(email)) {
-    return json({ error: "invalid_email" }, 400, cors)
-  }
-  if (message.length < MIN_MESSAGE_LENGTH || message.length > MAX_MESSAGE_LENGTH) {
-    return json({ error: "invalid_message" }, 400, cors)
-  }
+  if (!REPORT_TYPES.includes(type as (typeof REPORT_TYPES)[number])) return json({ error: "invalid_report_type" }, 400, cors)
+  if (!isValidEmail(email)) return json({ error: "invalid_email" }, 400, cors)
+  if (message.length < MIN_MESSAGE_LENGTH || message.length > MAX_MESSAGE_LENGTH) return json({ error: "invalid_message" }, 400, cors)
+
   if (pageUrl) {
     if (pageUrl.length > MAX_URL_LENGTH) return json({ error: "invalid_url" }, 400, cors)
     try {
-      new URL(pageUrl)
+      const url = new URL(pageUrl)
+      if (!["http:", "https:"].includes(url.protocol)) return json({ error: "invalid_url" }, 400, cors)
     } catch {
       return json({ error: "invalid_url" }, 400, cors)
     }
@@ -154,9 +172,6 @@ Deno.serve(async (req: Request) => {
         ...Object.values(publishableKeys),
       ])
 
-      // supabase.functions.invoke() can send the project's public API key as
-      // Authorization when there is no user session. That is not a user JWT
-      // and must not be passed to auth.getUser(). Public reports stay public.
       if (!projectApiKeys.has(token) && supabaseUrl && projectApiKeys.size > 0) {
         const { createClient } = await import("npm:@supabase/supabase-js@2")
         const supabase = createClient(supabaseUrl, projectApiKeys.values().next().value as string, {
@@ -164,9 +179,7 @@ Deno.serve(async (req: Request) => {
         })
         const { data, error } = await supabase.auth.getUser(token)
         if (error || !data.user) return json({ error: "invalid_authorization" }, 401, cors)
-        if (data.user.email && data.user.email.toLowerCase() !== email) {
-          return json({ error: "email_mismatch" }, 400, cors)
-        }
+        if (data.user.email && data.user.email.toLowerCase() !== email) return json({ error: "email_mismatch" }, 400, cors)
       }
     } catch (error) {
       console.error("report auth validation failed", error)
@@ -185,7 +198,6 @@ Deno.serve(async (req: Request) => {
   const resendApiKey = Deno.env.get("RESEND_API_KEY")
   const from = Deno.env.get("RESEND_FROM_EMAIL")
   const to = Deno.env.get("RESEND_REPORT_TO") ?? "report@safetag.kr"
-
   if (!resendApiKey || !from) {
     console.error("report email configuration is missing")
     return json({ error: "service_unavailable" }, 503, cors)
@@ -201,26 +213,18 @@ Deno.serve(async (req: Request) => {
   const subject = `[SafeTag 신고] ${type}`
   const html = `<!doctype html><html lang="ko"><body style="font-family:Arial,sans-serif;line-height:1.7;color:#111827"><h2>SafeTag 신고 접수</h2><p><strong>신고 ID</strong><br>${escapeHtml(reportId)}</p><p><strong>신고 유형</strong><br>${safeType}</p><p><strong>신고자 이메일</strong><br>${safeEmail}</p><p><strong>신고 대상 URL</strong><br>${safeUrl}</p><p><strong>신고 내용</strong><br>${safeMessage}</p><p><strong>접수 시간</strong><br>${escapeHtml(receivedAt)}</p></body></html>`
   const text = [
-    "SafeTag 신고 접수",
-    "",
+    "SafeTag 신고 접수", "",
     `신고 ID: ${reportId}`,
     `신고 유형: ${type}`,
     `신고자 이메일: ${email}`,
     `신고 대상 URL: ${pageUrl || "(없음)"}`,
-    "",
-    "신고 내용",
-    message,
-    "",
-    `접수 시간: ${receivedAt}`,
+    "", "신고 내용", message, "", `접수 시간: ${receivedAt}`,
   ].join("\n")
 
   try {
     const resendResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: {
-        authorization: `Bearer ${resendApiKey}`,
-        "content-type": "application/json",
-      },
+      headers: { authorization: `Bearer ${resendApiKey}`, "content-type": "application/json" },
       body: JSON.stringify({
         from,
         to: [to],
@@ -228,9 +232,7 @@ Deno.serve(async (req: Request) => {
         subject,
         html,
         text,
-        headers: {
-          "X-SafeTag-Report-ID": reportId,
-        },
+        headers: { "X-SafeTag-Report-ID": reportId },
       }),
     })
 
