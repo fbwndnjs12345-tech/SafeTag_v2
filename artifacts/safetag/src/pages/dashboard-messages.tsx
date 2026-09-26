@@ -265,7 +265,49 @@ export default function DashboardMessagesPage() {
     const handleMediaChange = () => setIsDesktop(mediaQuery.matches)
     handleMediaChange()
     mediaQuery.addEventListener?.("change", handleMediaChange)
-    return (
+    return () => mediaQuery.removeEventListener?.("change", handleMediaChange)
+  }, [])
+
+  useEffect(() => {
+    if (!isDesktop) return
+    if (!selectedItemId && itemGroups.length > 0) {
+      const firstItem = itemGroups[0]
+      setSelectedItemId(firstItem.itemId)
+      setSelectedConversationId(firstItem.conversations[0]?.conversationId)
+      return
+    }
+    const currentItem = itemGroups.find((item) => item.itemId === selectedItemId)
+    if (!currentItem) {
+      if (itemGroups.length > 0) {
+        const firstItem = itemGroups[0]
+        setSelectedItemId(firstItem.itemId)
+        setSelectedConversationId(firstItem.conversations[0]?.conversationId)
+      } else {
+        setSelectedItemId(undefined)
+        setSelectedConversationId(undefined)
+      }
+      return
+    }
+    if (!currentItem.conversations.some((conversation) => conversation.conversationId === selectedConversationId)) {
+      setSelectedConversationId(currentItem.conversations[0]?.conversationId)
+    }
+  }, [isDesktop, itemGroups, selectedItemId, selectedConversationId])
+
+  useEffect(() => {
+    if (itemGroups.length === 0) {
+      setSelectedItemId(undefined)
+      setSelectedConversationId(undefined)
+      return
+    }
+    if (selectedItemId && !itemGroups.some((item) => item.itemId === selectedItemId)) {
+      setSelectedItemId(undefined)
+      setSelectedConversationId(undefined)
+    }
+  }, [itemGroups, selectedItemId])
+
+  const showingMobileConversation = !isDesktop && !!selectedConversationId
+
+  return (
     <div className="mx-auto flex min-h-[calc(100dvh-7rem)] max-w-6xl flex-col gap-4 animate-fade-in md:gap-6">
       <PageHeader
         className={showingMobileConversation ? "hidden md:flex" : ""}
