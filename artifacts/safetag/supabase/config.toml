@@ -1,3 +1,5 @@
 [functions.submit-report]
 verify_jwt = false
-[functions.password-reset-request]\nverify_jwt = false\n
+
+[functions.password-reset-request]
+verify_jwt = false
