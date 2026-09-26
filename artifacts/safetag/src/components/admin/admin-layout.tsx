@@ -7,14 +7,14 @@ import { useAdminAuth } from "@/hooks/use-admin-auth"
 import { useAdminPermissions, type AdminPermission } from "@/hooks/use-admin-permissions"
 
 const navItems = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard, permission: "dashboard" as AdminPermission },
-  { href: "/admin/users", label: "사용자", icon: Users, permission: "users" as AdminPermission },
-  { href: "/admin/items", label: "물품", icon: Package, permission: "items" as AdminPermission },
-  { href: "/admin/scans", label: "스캔 기록", icon: ScanLine, permission: "scans" as AdminPermission },
-  { href: "/admin/messages", label: "메시지", icon: MessageSquare, permission: "messages" as AdminPermission },
-  { href: "/admin/maintenance", label: "서비스 점검", icon: Wrench, permission: "maintenance" as AdminPermission },
-  { href: "/admin/admins", label: "관리자 관리", icon: ShieldCheck, permission: "admins" as AdminPermission },
-  { href: "/admin/settings", label: "설정", icon: Settings, permission: "settings" as AdminPermission },
+  { href: "/admin", label: "Dashboard", icon: LayoutDashboard, permission: "dashboard.view" as AdminPermission },
+  { href: "/admin/users", label: "사용자", icon: Users, permission: "users.view" as AdminPermission },
+  { href: "/admin/items", label: "물품", icon: Package, permission: "items.view" as AdminPermission },
+  { href: "/admin/scans", label: "스캔 기록", icon: ScanLine, permission: "scans.view" as AdminPermission },
+  { href: "/admin/messages", label: "메시지", icon: MessageSquare, permission: "messages.view" as AdminPermission },
+  { href: "/admin/maintenance", label: "서비스 점검", icon: Wrench, permission: "maintenance.view" as AdminPermission },
+  { href: "/admin/admins", label: "관리자 관리", icon: ShieldCheck, permission: "admins.view" as AdminPermission },
+  { href: "/admin/settings", label: "설정", icon: Settings, permission: "settings.view" as AdminPermission },
 ]
 
 const navClass = "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -56,7 +56,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Button variant="ghost" size="icon" aria-label="메뉴 닫기" onClick={() => setMobileOpen(false)}><X className="h-5 w-5" /></Button>
         </div>
         <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto p-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-          {navItems.map(({ href, label, icon: Icon }) => { const active = location === href || (href !== "/admin" && location.startsWith(href)); return <Link key={href} href={href} onClick={() => setMobileOpen(false)} aria-current={active ? "page" : undefined} className={`${navClass} ${active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}><Icon className="h-4 w-4 shrink-0" />{label}</Link> })}
+          {navItems.filter((item) => hasPermission(item.permission)).map(({ href, label, icon: Icon }) => { const active = location === href || (href !== "/admin" && location.startsWith(href)); return <Link key={href} href={href} onClick={() => setMobileOpen(false)} aria-current={active ? "page" : undefined} className={`${navClass} ${active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}><Icon className="h-4 w-4 shrink-0" />{label}</Link> })}
         </nav>
       </aside>
 
