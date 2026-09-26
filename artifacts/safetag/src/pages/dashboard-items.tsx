@@ -17,6 +17,9 @@ import { useItems, useDeleteItem, useItemQuota } from "@/hooks/use-items"
 import { useMySharedItems } from "@/hooks/use-item-sharing"
 import type { Item } from "@/types"
 import DashboardEditItemPage from "@/pages/dashboard-edit-item"
+import DashboardItemQrPage from "@/pages/dashboard-item-qr"
+import DashboardItemScansPage from "@/pages/dashboard-item-scans"
+import DashboardEditScanPage from "@/pages/dashboard-edit-scan"
 
 const categoryLabel = (cat: string) => ITEM_CATEGORIES.find((c) => c.value === cat)?.label ?? cat
 const dateLabel = (iso: string) => new Date(iso).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" })
@@ -65,8 +68,14 @@ export default function ItemsPage() {
   const [categoryFilter, setCategoryFilter] = useState("all")
   const [sourceFilter, setSourceFilter] = useState("all")
   const [deleteId, setDeleteId] = useState<string | null>(null)
-  const editId = new URLSearchParams(searchQuery).get("edit")
+  const searchParams = new URLSearchParams(searchQuery)
+  const editId = searchParams.get("edit")
+  const itemId = searchParams.get("item")
+  const view = searchParams.get("view")
   if (editId) return <DashboardEditItemPage itemId={editId} />
+  if (itemId && view === "qr") return <DashboardItemQrPage />
+  if (itemId && view === "scans") return <DashboardItemScansPage />
+  if (itemId && view === "scan-edit" && searchParams.get("scan")) return <DashboardEditScanPage />
 
   const ownDisplayItems: DisplayItem[] = items.map((item) => ({ ...item, isShared: false }))
   const sharedDisplayItems: DisplayItem[] = sharedItems.map((item) => ({ id: item.id, name: item.name, description: item.description, category: item.category as Item["category"], brand: item.brand, color: item.color, status: item.status as Item["status"], imageUrl: item.imageUrl, qrToken: item.qrToken, qrActive: item.qrActive, qrDesign: item.qrDesign, createdAt: item.createdAt, updatedAt: item.updatedAt, userId: item.userId, isShared: true, ownerName: item.ownerName, ownerEmail: item.ownerEmail }))
