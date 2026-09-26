@@ -74,7 +74,7 @@ export default function AdminAdminsPage() {
   return <AdminLayout><div className="space-y-5">
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div><h1 className="text-2xl font-bold">관리자 관리</h1><p className="mt-1 text-sm text-muted-foreground">SafeTag Admin에 접근할 수 있는 관리자 membership을 관리합니다.</p></div>
-      <button type="button" disabled={!hasPermission("admins.add")} onClick={() => { setActionError(""); setAddOpen(true) }} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground"><UserPlus className="h-4 w-4" />관리자 추가</button>
+      {hasPermission("admins.add") && <button type="button" onClick={() => { setActionError(""); setAddOpen(true) }} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground"><UserPlus className="h-4 w-4" />관리자 추가</button>}
     </div>
 
     <form onSubmit={submitSearch} className="flex min-w-0 flex-col gap-2 sm:flex-row">
