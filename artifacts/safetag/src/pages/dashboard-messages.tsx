@@ -219,14 +219,11 @@ function ConversationPanel({
 
 export default function DashboardMessagesPage() {
   const { data: conversations = [], isLoading, isError } = useOwnerMessageConversations()
+  const [selectedItemId, setSelectedItemId] = useState<string>()
   const [selectedConversationId, setSelectedConversationId] = useState<string>()
   const [conversationSearch, setConversationSearch] = useState("")
   const [isDesktop, setIsDesktop] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches,
-  )
-
-  const selectedConversation = conversations.find(
-    (conversation) => conversation.conversationId === selectedConversationId,
   )
 
   const sortedConversations = [...conversations].sort(
@@ -235,21 +232,33 @@ export default function DashboardMessagesPage() {
       right.conversationId.localeCompare(left.conversationId),
   )
 
-
-
-  const conversationNumberById = new Map<string, number>()
-  const itemConversationCounts = new Map<string, number>()
-  for (const conversation of sortedConversations) {
-    const nextNumber = (itemConversationCounts.get(conversation.itemId) ?? 0) + 1
-    itemConversationCounts.set(conversation.itemId, nextNumber)
-    conversationNumberById.set(conversation.conversationId, nextNumber)
-  }
-
   const filteredConversations = sortedConversations.filter((conversation) => {
     const query = conversationSearch.trim().toLowerCase()
     if (!query) return true
     return conversation.itemName.toLowerCase().includes(query) || conversation.latestMessage.toLowerCase().includes(query)
   })
+
+  const itemGroups = Array.from(
+    filteredConversations.reduce((groups, conversation) => {
+      const existing = groups.get(conversation.itemId)
+      if (existing) {
+        existing.conversations.push(conversation)
+      } else {
+        groups.set(conversation.itemId, {
+          itemId: conversation.itemId,
+          itemName: conversation.itemName,
+          conversations: [conversation],
+        })
+      }
+      return groups
+    }, new Map<string, { itemId: string; itemName: string; conversations: typeof filteredConversations }>())
+      .values(),
+  )
+
+  const selectedItem = itemGroups.find((item) => item.itemId === selectedItemId)
+  const selectedConversation = conversations.find(
+    (conversation) => conversation.conversationId === selectedConversationId,
+  )
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(min-width: 768px)")
@@ -400,4 +409,57 @@ export default function DashboardMessagesPage() {
       )}
     </div>
   )
-}
+}      ) : (
+        <div className="grid min-h-0 flex-1 gap-4 md:grid-cols-[minmax(250px,0.65fr)_minmax(260px,0.85fr)_minmax(0,1.5fr)] md:gap-5">
+          <Card className={`h-fit overflow-hidden rounded-3xl border-border/70 shadow-sm ${showingMobileConversation || showingMobileConversationList ? "hidden md:block" : "block"}`}>
+            <CardHeader className="border-b border-border/70 px-4 py-4 md:px-5">
+              <CardTitle className="text-base">물품</CardTitle>
+              <p className="mt-1 text-xs text-muted-foreground">{itemGroups.length}개의 물품</p>
+              <div className="relative mt-3">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <input value={conversationSearch} onChange={(e) => setConversationSearch(e.target.value)} placeholder="물품명 또는 메시지 검색" aria-label="물품 및 메시지 검색" className="h-10 w-full rounded-xl border border-input bg-muted/30 pl-9 pr-3 text-sm outline-none transition focus:border-primary/50 focus:bg-background focus:ring-2 focus:ring-primary/10" />
+              </div>
+            </CardHeader>
+            <CardContent className="p-2.5 md:p-3">
+              <div className="space-y-1.5">
+                {itemGroups.map((item) => {
+                  const isSelected = item.itemId === selectedItemId
+                  const unreadCount = item.conversations.reduce((total, conversation) => total + conversation.unreadCount, 0)
+                  return (
+                    <button key={item.itemId} type="button" onClick={() => { setSelectedItemId(item.itemId); setSelectedConversationId(isDesktop ? item.conversations[0]?.conversationId : undefined) }} className={`group w-full rounded-2xl border px-3.5 py-3 text-left transition-all duration-200 ${isSelected ? "border-primary/20 bg-primary/5 shadow-sm" : "border-transparent hover:border-border/70 hover:bg-muted/55"}`}>
+                      <div className="flex items-center gap-3">
+                        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isSelected ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}><Package className="h-4 w-4" /></span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center justify-between gap-2"><span className={`truncate text-sm ${isSelected ? "font-bold" : "font-semibold"}`}>{item.itemName}</span>{unreadCount > 0 && <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">{unreadCount}</span>}</span>
+                          <span className="mt-1 block text-xs text-muted-foreground">{item.conversations.length}개의 대화 · {item.conversations[0].latestMessage}</span>
+                        </span>
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+            </CardContent>
+          </Card>
+          <Card className={`h-fit overflow-hidden rounded-3xl border-border/70 shadow-sm ${showingMobileConversation ? "hidden md:block" : "block"}`}>
+            <CardHeader className="border-b border-border/70 px-4 py-4 md:px-5">
+              <CardTitle className="truncate text-base">{selectedItem?.itemName ?? "물품을 선택하세요"}</CardTitle>
+              <p className="mt-1 text-xs text-muted-foreground">{selectedItem ? `${selectedItem.conversations.length}개의 대화` : "물품을 선택하면 대화가 표시됩니다."}</p>
+            </CardHeader>
+            <CardContent className="p-2.5 md:p-3">
+              {selectedItem ? <div className="space-y-1.5">{selectedItem.conversations.map((conversation) => {
+                const isSelected = conversation.conversationId === selectedConversationId
+                return <button key={conversation.conversationId} type="button" onClick={() => setSelectedConversationId(conversation.conversationId)} className={`group w-full rounded-2xl border px-3.5 py-3 text-left transition-all duration-200 ${isSelected ? "border-primary/20 bg-primary/5 shadow-sm" : "border-transparent hover:border-border/70 hover:bg-muted/55"}`}>
+                  <div className="flex items-center gap-3">
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isSelected ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}><UserRound className="h-4 w-4" /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between gap-2"><span className="text-sm font-semibold">대화</span><span className="text-[11px] text-muted-foreground">{formatConversationDate(conversation.latestMessageAt)}</span></span>
+                      <span className="mt-1 flex min-w-0 gap-1.5 text-xs text-muted-foreground"><span className="shrink-0 font-medium text-foreground/70">{conversation.latestSenderType === "finder" ? "습득자" : "나"}:</span><span className="truncate">{conversation.latestMessage}</span></span>
+                    </span>
+                    {conversation.unreadCount > 0 && <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">{conversation.unreadCount}</span>}
+                  </div>
+                </button>
+              })}</div> : <div className="flex min-h-48 items-center justify-center text-sm text-muted-foreground">물품을 선택하세요.</div>}
+            </CardContent>
+          </Card>
+          {selectedConversation ? <ConversationPanel conversationId={selectedConversation.conversationId} itemName={selectedConversation.itemName} onBack={() => setSelectedConversationId(undefined)} /> : <Card className="hidden min-h-[560px] rounded-3xl border-border/70 shadow-sm md:flex"><CardContent className="flex flex-col items-center justify-center gap-3 text-center"><MessageCircle className="h-8 w-8 text-muted-foreground/45" /><p className="font-semibold">대화를 선택하세요.</p><p className="text-sm text-muted-foreground">물품을 선택한 뒤 해당 물품의 대화를 선택하세요.</p></CardContent></Card>}
+        </div>
