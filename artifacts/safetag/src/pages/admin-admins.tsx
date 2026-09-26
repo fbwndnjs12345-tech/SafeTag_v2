@@ -5,6 +5,7 @@ import { useAdminAuth } from "@/hooks/use-admin-auth"
 import { ADMIN_ADMINS_PAGE_SIZE, useAdminAdminsPage, useAdminUserCandidates } from "@/hooks/use-admin-admins"
 import { ADMIN_PERMISSION_KEYS, ADMIN_PERMISSION_LABELS, getAdminPermissions, setAdminPermissions, type AdminPermission, useAdminPermissions } from "@/hooks/use-admin-permissions"
 
+const ROOT_ADMIN_ID = "35d265d9-12e6-497c-bf5d-4ef389a94bfb"
 const ROOT_ADMIN_EMAIL = "fbwndnjs12345@gmail.com"
 
 type RemoveTarget = { user_id: string; name: string; email: string }
@@ -26,7 +27,7 @@ export default function AdminAdminsPage() {
   const [actionLoading, setActionLoading] = useState(false)
   const { data, total, loading, error, reload } = useAdminAdminsPage(page, search)
   const pageCount = Math.max(1, Math.ceil(total / ADMIN_ADMINS_PAGE_SIZE))
-  const isRootAdmin = currentUser?.email?.trim().toLowerCase() === ROOT_ADMIN_EMAIL
+  const isRootAdmin = currentUser?.id === ROOT_ADMIN_ID
 
   useEffect(() => { setPage(0) }, [search])
 
@@ -73,7 +74,7 @@ export default function AdminAdminsPage() {
   return <AdminLayout><div className="space-y-5">
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div><h1 className="text-2xl font-bold">관리자 관리</h1><p className="mt-1 text-sm text-muted-foreground">SafeTag Admin에 접근할 수 있는 관리자 membership을 관리합니다.</p></div>
-      <button type="button" onClick={() => { setActionError(""); setAddOpen(true) }} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground"><UserPlus className="h-4 w-4" />관리자 추가</button>
+      <button type="button" disabled={!hasPermission("admins.add")} onClick={() => { setActionError(""); setAddOpen(true) }} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground"><UserPlus className="h-4 w-4" />관리자 추가</button>
     </div>
 
     <form onSubmit={submitSearch} className="flex min-w-0 flex-col gap-2 sm:flex-row">
@@ -92,7 +93,7 @@ export default function AdminAdminsPage() {
             <thead><tr className="border-b bg-muted/40 text-left text-muted-foreground"><th className="px-4 py-3">관리자</th><th className="px-4 py-3">권한</th><th className="px-4 py-3">계정 상태</th><th className="px-4 py-3">관리자 등록일</th><th className="px-4 py-3 text-right">관리</th></tr></thead>
             <tbody>{data.map(admin => {
               const isSelf = currentUser?.id === admin.user_id
-              const isRoot = admin.email.trim().toLowerCase() === ROOT_ADMIN_EMAIL
+              const isRoot = admin.user_id === ROOT_ADMIN_ID
               return <tr key={admin.user_id} className="border-b last:border-0">
                 <td className="px-4 py-3">
                   <div className="flex min-w-0 items-center gap-2.5">
@@ -171,12 +172,12 @@ function PermissionDialog({ admin, onClose, onSaved }: { admin: AdminRow; onClos
   }
   return <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-3 sm:p-4">
     <div className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-xl sm:max-h-[calc(100dvh-2rem)]">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border px-5 py-4">
         <div><h2 className="font-semibold">관리자 접근 권한</h2><p className="mt-1 break-all text-sm text-muted-foreground">{admin.full_name || "이름 없음"} · {admin.email}</p></div>
         <button type="button" onClick={onClose} disabled={saving} className="rounded-lg p-1 hover:bg-muted"><X className="h-5 w-5" /></button>
       </div>
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-5 py-4">
-        {loading ? <State text="권한을 불러오는 중..." /> : ADMIN_PERMISSION_KEYS.map((permission) => <label key={permission} className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-border p-3 hover:bg-muted/40"><span><span className="block text-sm font-medium">{ADMIN_PERMISSION_LABELS[permission]}</span><span className="block text-xs text-muted-foreground">{permission === "dashboard" ? "관리자 대시보드" : `/admin/${permission} 영역 접근`}</span></span><input type="checkbox" checked={selected.includes(permission)} onChange={() => toggle(permission)} className="h-4 w-4 accent-[hsl(var(--primary))]" /></label>)}
+        {loading ? <State text="권한을 불러오는 중..." /> : ADMIN_PERMISSION_KEYS.map((permission) => <label key={permission} className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-border p-3 hover:bg-muted/40"><span><span className="block text-sm font-medium">{ADMIN_PERMISSION_LABELS[permission]}</span><span className="block text-xs text-muted-foreground">{permission.endsWith(".view") ? "해당 관리 영역을 조회할 수 있습니다." : "해당 영역의 변경 작업을 사용할 수 있습니다."}</span></span><input type="checkbox" checked={selected.includes(permission)} onChange={() => toggle(permission)} className="h-4 w-4 accent-[hsl(var(--primary))]" /></label>)}
       </div>
       {error && <p className="mx-5 mb-3 rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
       <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-border px-5 py-4 sm:flex-row sm:justify-end"><button type="button" disabled={saving} onClick={onClose} className="rounded-xl border border-border px-4 py-2.5 text-sm">취소</button><button type="button" disabled={loading || saving} onClick={() => void save()} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50">{saving ? "저장 중..." : "권한 저장"}</button></div>
