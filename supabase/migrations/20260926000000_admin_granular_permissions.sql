@@ -24,7 +24,7 @@ language sql
 security definer
 stable
 set search_path = ''
-as $$
+as $func$
   select
     exists (
       select 1 from public.admins a
@@ -39,7 +39,7 @@ as $$
           and ap.permission_key = p_permission
       )
     );
-$$;
+$func$;
 
 revoke all on function public.is_safetag_admin_permission(text) from public, anon;
 grant execute on function public.is_safetag_admin_permission(text) to authenticated;
@@ -52,12 +52,12 @@ language sql
 security definer
 stable
 set search_path = ''
-as $$
+as $func$
   select ap.permission_key
   from public.admin_permissions ap
   where ap.user_id = (select auth.uid())
   order by ap.permission_key;
-$$;
+$func$;
 
 revoke all on function public.admin_get_my_permissions() from public, anon;
 grant execute on function public.admin_get_my_permissions() to authenticated;
@@ -81,7 +81,7 @@ begin
     where ap.user_id = p_user_id
     order by ap.permission_key;
 end;
-$$;
+$func$;
 
 revoke all on function public.admin_get_permissions(uuid) from public, anon;
 grant execute on function public.admin_get_permissions(uuid) to authenticated;
@@ -94,7 +94,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $func$
 declare
   root_admin uuid := '35d265d9-12e6-497c-bf5d-4ef389a94bfb'::uuid;
   allowed text[] := array[
@@ -130,7 +130,7 @@ begin
 
   return true;
 end;
-$$;
+$func$;
 
 revoke all on function public.admin_set_permissions(uuid, text[]) from public, anon;
 grant execute on function public.admin_set_permissions(uuid, text[]) to authenticated;
