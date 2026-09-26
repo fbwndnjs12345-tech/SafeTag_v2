@@ -237,6 +237,14 @@ export default function DashboardMessagesPage() {
 
 
 
+  const conversationNumberById = new Map<string, number>()
+  const itemConversationCounts = new Map<string, number>()
+  for (const conversation of sortedConversations) {
+    const nextNumber = (itemConversationCounts.get(conversation.itemId) ?? 0) + 1
+    itemConversationCounts.set(conversation.itemId, nextNumber)
+    conversationNumberById.set(conversation.conversationId, nextNumber)
+  }
+
   const filteredConversations = sortedConversations.filter((conversation) => {
     const query = conversationSearch.trim().toLowerCase()
     if (!query) return true
@@ -361,11 +369,15 @@ export default function DashboardMessagesPage() {
                                 {formatConversationDate(conversation.latestMessageAt)}
                               </span>
                             </span>
-                            <span className="mt-1 block truncate text-xs leading-5 text-muted-foreground">
+                            <span className="mt-1 flex min-w-0 items-center gap-1.5 text-xs leading-5 text-muted-foreground">
+                              <span className="shrink-0 font-semibold text-foreground/70">습득자 #{conversationNumberById.get(conversation.conversationId) ?? 1}</span>
+                              <span className="text-muted-foreground/50">·</span>
+                              <span className="truncate">
                               <span className="font-medium text-foreground/70">
                                 {conversation.latestSenderType === "finder" ? "습득자" : "나"}:
                               </span>{" "}
                               {conversation.latestMessage}
+                              </span>
                             </span>
                           </span>
                         </div>
