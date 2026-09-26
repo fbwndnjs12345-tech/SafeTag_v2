@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   QrCode,
-  PlusCircle,
   ArrowRight,
   TrendingUp,
   Scan,
@@ -58,8 +57,6 @@ function formatDate(dateStr: string) {
 }
 
 const quickActions = [
-  { href: "/dashboard/register", label: "물건 등록", icon: PlusCircle, description: "새 물건에 QR 태그 달기", color: "bg-primary text-white hover:bg-primary/90" },
-  { href: "/dashboard/items", label: "내 물건", icon: Package, description: "등록된 물건 관리하기", color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
   { href: "/dashboard/settings", label: "설정", icon: Tag, description: "프로필 및 설정 관리", color: "bg-secondary text-secondary-foreground hover:bg-secondary/80" },
 ]
 
@@ -87,7 +84,6 @@ export default function DashboardPage() {
       <PageHeader
         title={`안녕하세요, ${displayName}님 👋`}
         description="SafeTag에서 내 물건과 분실물 정보를 한눈에 관리하세요."
-        actions={<Link href="/dashboard/register"><Button size="sm" className="shrink-0 gap-2"><PlusCircle className="h-4 w-4" /><span className="hidden sm:inline">물건 등록</span></Button></Link>}
       />
 
       {lostItems.length > 0 && (
@@ -132,7 +128,7 @@ export default function DashboardPage() {
 
       <div className="space-y-4">
         <div className="flex items-center justify-between"><h2 className="text-lg font-bold">최근 등록 물건</h2><Link href="/dashboard/items"><Button variant="ghost" size="sm" className="gap-1 text-xs text-muted-foreground">전체 보기 <ArrowRight className="h-3.5 w-3.5" /></Button></Link></div>
-        {isItemsLoading ? <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 3 }).map((_, i) => <Card key={i} className="overflow-hidden"><Skeleton className="h-32 w-full rounded-none" /><CardContent className="space-y-2 p-4"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-1/3" /></CardContent></Card>)}</div> : items.length === 0 ? <Card><CardContent className="flex flex-col items-center gap-3 p-8 text-center"><div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted"><Package className="h-6 w-6 text-muted-foreground" /></div><p className="text-sm font-medium">등록된 물건이 없습니다.</p><Link href="/dashboard/register"><Button size="sm" className="gap-2"><PlusCircle className="h-4 w-4" />첫 물건 등록하기</Button></Link></CardContent></Card> : <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{items.slice(0, 3).map((item) => { const statusInfo = ITEM_STATUSES[item.status]; const badgeVariant = item.status === "active" ? "success" : item.status === "lost" ? "destructive" : "default"; return <Link key={item.id} href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=qr`}><Card className="cursor-pointer overflow-hidden transition-shadow hover:shadow-soft-lg"><div className="flex h-32 items-center justify-center overflow-hidden bg-gradient-to-br from-primary/5 to-primary/10">{item.imageUrl ? <img src={item.imageUrl} alt={item.name} className="h-full w-full object-cover" /> : <QrCode className="h-12 w-12 text-primary/30" />}</div><CardContent className="space-y-2.5 p-4"><div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="truncate text-sm font-semibold">{item.name}</p><p className="text-xs text-muted-foreground">{categoryLabel(item.category)}</p></div><Badge variant={badgeVariant} className="shrink-0 text-xs">{statusInfo?.label ?? item.status}</Badge></div></CardContent></Card></Link> })}</div>}
+        {isItemsLoading ? <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 3 }).map((_, i) => <Card key={i} className="overflow-hidden"><Skeleton className="h-32 w-full rounded-none" /><CardContent className="space-y-2 p-4"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-1/3" /></CardContent></Card>)}</div> : items.length === 0 ? <Card><CardContent className="flex flex-col items-center gap-3 p-8 text-center"><div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted"><Package className="h-6 w-6 text-muted-foreground" /></div><p className="text-sm font-medium">등록된 물건이 없습니다.</p></CardContent></Card> : <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{items.slice(0, 3).map((item) => { const statusInfo = ITEM_STATUSES[item.status]; const badgeVariant = item.status === "active" ? "success" : item.status === "lost" ? "destructive" : "default"; return <Link key={item.id} href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=qr`}><Card className="cursor-pointer overflow-hidden transition-shadow hover:shadow-soft-lg"><div className="flex h-32 items-center justify-center overflow-hidden bg-gradient-to-br from-primary/5 to-primary/10">{item.imageUrl ? <img src={item.imageUrl} alt={item.name} className="h-full w-full object-cover" /> : <QrCode className="h-12 w-12 text-primary/30" />}</div><CardContent className="space-y-2.5 p-4"><div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="truncate text-sm font-semibold">{item.name}</p><p className="text-xs text-muted-foreground">{categoryLabel(item.category)}</p></div><Badge variant={badgeVariant} className="shrink-0 text-xs">{statusInfo?.label ?? item.status}</Badge></div></CardContent></Card></Link> })}</div>}
       </div>
     </div>
   )
