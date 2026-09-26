@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import { Link } from "wouter"
 import { ArrowLeft, CheckCheck, MessageCircle, Package, Search, Send, UserRound } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -87,42 +87,18 @@ function ConversationPanel({
   const { data: ownerMessages, isLoading, isError } = useOwnerMessages(conversationId)
   const messages = ownerMessages ?? []
   const sendMutation = useSendOwnerMessage(conversationId)
-  const messageListRef = useRef<HTMLDivElement>(null)
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const stickToBottomRef = useRef(true)
-  const hasLoadedMessagesRef = useRef(false)
+  const [textareaRef, setTextareaRef] = useState<HTMLTextAreaElement | null>(null)
 
   useEffect(() => {
     setDraft("")
-    hasLoadedMessagesRef.current = false
-    stickToBottomRef.current = true
   }, [conversationId])
 
   useEffect(() => {
-    const textarea = textareaRef.current
+    const textarea = textareaRef
     if (!textarea) return
     textarea.style.height = "auto"
     textarea.style.height = `${Math.min(textarea.scrollHeight, 144)}px`
-  }, [draft])
-
-  const handleMessageScroll = () => {
-    const element = messageListRef.current
-    if (!element) return
-    stickToBottomRef.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80
-  }
-
-  useEffect(() => {
-    const element = messageListRef.current
-    if (!element || isLoading || !messages.length) return
-
-    const shouldScroll = !hasLoadedMessagesRef.current || stickToBottomRef.current
-    hasLoadedMessagesRef.current = true
-    if (!shouldScroll) return
-
-    requestAnimationFrame(() => {
-      element.scrollTop = element.scrollHeight
-    })
-  }, [messages, isLoading])
+  }, [draft, textareaRef])
 
   const handleSend = async () => {
     try {
@@ -138,7 +114,7 @@ function ConversationPanel({
   }
 
   return (
-    <Card className="flex h-[calc(100dvh-8.5rem)] min-h-[30rem] flex-col overflow-hidden rounded-3xl border-border/70 shadow-sm md:h-[min(76vh,48rem)] md:min-h-[36rem]">
+    <Card className="flex flex-col overflow-hidden rounded-3xl border-border/70 shadow-sm">
       <CardHeader className="shrink-0 border-b border-border/70 bg-background/95 px-4 py-3.5 backdrop-blur md:px-6 md:py-4">
         {onBack && (
           <button
@@ -158,11 +134,9 @@ function ConversationPanel({
         </CardTitle>
       </CardHeader>
 
-      <CardContent className="flex min-h-0 flex-1 flex-col gap-3 p-2.5 md:gap-4 md:p-4">
+      <CardContent className="flex flex-col gap-3 p-2.5 md:gap-4 md:p-4">
         <div
-          ref={messageListRef}
-          onScroll={handleMessageScroll}
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-2xl bg-muted/25 px-3 py-5 touch-pan-y md:px-6 md:py-6"
+          className="rounded-2xl bg-muted/25 px-3 py-5 md:px-6 md:py-6"
         >
           {isLoading ? (
             <div className="space-y-5">
@@ -208,7 +182,7 @@ function ConversationPanel({
           <div className="rounded-2xl border border-input bg-background p-2 shadow-sm transition-colors focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10">
             <div className="flex items-end gap-2">
               <Textarea
-                ref={textareaRef}
+                ref={setTextareaRef}
                 value={draft}
                 maxLength={MAX_MESSAGE_LENGTH}
                 onChange={(event) => setDraft(event.target.value)}
