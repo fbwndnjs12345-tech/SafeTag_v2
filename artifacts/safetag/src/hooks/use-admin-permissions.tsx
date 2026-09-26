@@ -5,6 +5,31 @@ import { useAdminAuth } from "@/hooks/use-admin-auth"
 export const ADMIN_PERMISSION_KEYS = ["dashboard.view","users.view","users.manage","items.view","items.manage","scans.view","scans.manage","messages.view","messages.manage","maintenance.view","maintenance.manage","settings.view","settings.manage","admins.view","admins.add","admins.remove","admins.permissions","admins.final"] as const
 export type AdminPermission = (typeof ADMIN_PERMISSION_KEYS)[number]
 
+const ADMIN_PERMISSION_DEPENDENCIES: Partial<Record<AdminPermission, AdminPermission>> = {
+  "users.manage": "users.view",
+  "items.manage": "items.view",
+  "scans.manage": "scans.view",
+  "messages.manage": "messages.view",
+  "maintenance.manage": "maintenance.view",
+  "settings.manage": "settings.view",
+  "admins.add": "admins.view",
+  "admins.remove": "admins.view",
+  "admins.permissions": "admins.view",
+  "admins.final": "admins.view",
+}
+
+export function normalizeAdminPermissions(permissions: AdminPermission[]): AdminPermission[] {
+  const selected = new Set(permissions)
+  for (const [permission, dependency] of Object.entries(ADMIN_PERMISSION_DEPENDENCIES) as [AdminPermission, AdminPermission][]) {
+    if (selected.has(permission) && !selected.has(dependency)) selected.delete(permission)
+  }
+  return ADMIN_PERMISSION_KEYS.filter((permission) => selected.has(permission))
+}
+
+export function getAdminPermissionDependency(permission: AdminPermission): AdminPermission | null {
+  return ADMIN_PERMISSION_DEPENDENCIES[permission] ?? null
+}
+
 export const ADMIN_PERMISSION_LABELS: Record<AdminPermission, string> = {
   "dashboard.view": "대시보드 조회",
   "users.view": "사용자 조회", "users.manage": "사용자 관리/조치",
@@ -81,6 +106,6 @@ export async function getAdminPermissions(userId: string): Promise<AdminPermissi
 }
 
 export async function setAdminPermissions(userId: string, permissions: AdminPermission[]) {
-  const { error } = await supabase.rpc("admin_set_permissions", { p_user_id: userId, p_permissions: permissions })
+  const normalizedPermissions = normalizeAdminPermissions(permissions)\n  const { error } = await supabase.rpc("admin_set_permissions", { p_user_id: userId, p_permissions: normalizedPermissions })
   if (error) throw new Error(error.message)
 }
