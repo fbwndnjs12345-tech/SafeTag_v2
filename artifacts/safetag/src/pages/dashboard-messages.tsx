@@ -379,8 +379,6 @@ export default function DashboardMessagesPage() {
                               </span>
                             </span>
                             <span className="mt-1 flex min-w-0 items-center gap-1.5 text-xs leading-5 text-muted-foreground">
-                              <span className="shrink-0 font-semibold text-foreground/70">습득자 #{conversationNumberById.get(conversation.conversationId) ?? 1}</span>
-                              <span className="text-muted-foreground/50">·</span>
                               <span className="truncate">
                               <span className="font-medium text-foreground/70">
                                 {conversation.latestSenderType === "finder" ? "습득자" : "나"}:
