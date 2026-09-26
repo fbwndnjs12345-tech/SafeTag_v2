@@ -97,13 +97,13 @@ export default function DashboardPage() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {isItemsLoading
           ? Array.from({ length: 4 }).map((_, i) => (
-              <Card key={i} className="overflow-hidden"><CardContent className="flex min-h-[160px] flex-col justify-center space-y-3 p-5"><Skeleton className="h-3 w-20" /><Skeleton className="h-8 w-12" /><Skeleton className="h-3 w-14" /></CardContent></Card>
+              <Card key={i} className="overflow-hidden"><CardContent className="flex min-h-[120px] flex-col justify-center space-y-3 p-4"><Skeleton className="h-3 w-20" /><Skeleton className="h-8 w-12" /><Skeleton className="h-3 w-14" /></CardContent></Card>
             ))
           : stats.map((stat) => {
               const Icon = stat.icon
               return (
                 <Card key={stat.title} className="overflow-hidden">
-                  <CardContent className="flex min-h-[160px] items-center justify-center px-5 py-6">
+                  <CardContent className="flex min-h-[120px] items-center justify-center px-4 py-4">
                     <div className="flex w-full translate-y-0.5 items-center justify-between gap-3">
                       <div className="space-y-2">
                         <p className="text-xs font-medium text-muted-foreground">{stat.title}</p>
