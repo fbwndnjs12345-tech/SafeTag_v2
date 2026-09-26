@@ -235,12 +235,7 @@ export default function DashboardMessagesPage() {
       right.conversationId.localeCompare(left.conversationId),
   )
 
-  // 카카오톡의 채팅방처럼 같은 물품은 하나의 목록 항목으로 묶습니다.
-  // 현재 메시지 구조를 유지하면서, 해당 물품의 가장 최근 대화를 대표 대화로 표시합니다.
-  const itemConversations = sortedConversations.reduce<typeof sortedConversations>((groups, conversation) => {
-    if (!groups.some((item) => item.itemId === conversation.itemId)) groups.push(conversation)
-    return groups
-  }, [])
+
 
   const filteredConversations = itemConversations.filter((conversation) => {
     const query = conversationSearch.trim().toLowerCase()
