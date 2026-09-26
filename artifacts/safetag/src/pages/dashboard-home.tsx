@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   QrCode,
+  PlusCircle,
   ArrowRight,
   TrendingUp,
   Scan,
