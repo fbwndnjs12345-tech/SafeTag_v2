@@ -267,15 +267,7 @@ export default function DashboardMessagesPage() {
         className={showingMobileConversation ? "hidden md:flex" : ""}
         title="메시지"
         description="물품을 습득한 사람과 주고받은 메시지를 확인하세요."
-        actions={
-          <Link
-            href="/dashboard"
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-input bg-background px-3 text-sm font-semibold shadow-sm transition-colors hover:bg-muted"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            대시보드
-          </Link>
-        }
+
       />
 
       {isError ? (
