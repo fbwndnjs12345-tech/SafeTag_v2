@@ -4,16 +4,17 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { useAdminAuth } from "@/hooks/use-admin-auth"
+import { useAdminPermissions, type AdminPermission } from "@/hooks/use-admin-permissions"
 
 const navItems = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/users", label: "사용자", icon: Users },
-  { href: "/admin/items", label: "물품", icon: Package },
-  { href: "/admin/scans", label: "스캔 기록", icon: ScanLine },
-  { href: "/admin/messages", label: "메시지", icon: MessageSquare },
-  { href: "/admin/maintenance", label: "서비스 점검", icon: Wrench },
-  { href: "/admin/admins", label: "관리자 관리", icon: ShieldCheck },
-  { href: "/admin/settings", label: "설정", icon: Settings },
+  { href: "/admin", label: "Dashboard", icon: LayoutDashboard, permission: "dashboard" as AdminPermission },
+  { href: "/admin/users", label: "사용자", icon: Users, permission: "users" as AdminPermission },
+  { href: "/admin/items", label: "물품", icon: Package, permission: "items" as AdminPermission },
+  { href: "/admin/scans", label: "스캔 기록", icon: ScanLine, permission: "scans" as AdminPermission },
+  { href: "/admin/messages", label: "메시지", icon: MessageSquare, permission: "messages" as AdminPermission },
+  { href: "/admin/maintenance", label: "서비스 점검", icon: Wrench, permission: "maintenance" as AdminPermission },
+  { href: "/admin/admins", label: "관리자 관리", icon: ShieldCheck, permission: "admins" as AdminPermission },
+  { href: "/admin/settings", label: "설정", icon: Settings, permission: "settings" as AdminPermission },
 ]
 
 const navClass = "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -21,6 +22,7 @@ const navClass = "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-s
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation()
   const { user, signOut } = useAdminAuth()
+  const { hasPermission } = useAdminPermissions()
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const logout = async () => {
@@ -36,7 +38,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="min-w-0"><p className="font-bold leading-tight">SafeTag</p><p className="text-xs text-muted-foreground">Admin</p></div>
         </div>
         <nav aria-label="관리자 메뉴" className="flex-1 space-y-1 overflow-y-auto p-3">
-          {navItems.map(({ href, label, icon: Icon }) => {
+          {navItems.filter((item) => hasPermission(item.permission)).map(({ href, label, icon: Icon }) => {
             const active = href === "/admin" ? location === "/admin" : location.startsWith(href)
             return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`${navClass} ${active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}><Icon className="h-4 w-4 shrink-0" />{label}</Link>
           })}
