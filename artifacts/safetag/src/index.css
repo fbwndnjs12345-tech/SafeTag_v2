@@ -173,10 +173,10 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
 }
 
 @media (max-width: 640px) {
-  .dashboard-shell .page-header { align-items: center; flex-direction: column; text-align: center; }
+  .dashboard-shell .page-header { align-items: flex-start; flex-direction: column; text-align: left; }
   .dashboard-shell .page-header-copy { width: 100%; }
   .dashboard-shell .page-header-title, .dashboard-shell .page-header-description, .dashboard-shell .page-header-eyebrow { max-width: 100%; }
-  .dashboard-shell .page-header-description { margin-left: auto; margin-right: auto; }
+  .dashboard-shell .page-header-description { margin-left: 0; margin-right: 0; }
   .dashboard-shell .page-header-actions { width: 100%; justify-content: stretch; }
   .dashboard-shell .page-header-actions > * { min-width: 0; }
   .dashboard-shell h1 { font-size: 1.375rem; }
@@ -228,7 +228,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
   .dashboard-shell .page-header-copy { width: 100%; }
   .dashboard-shell .page-header-title, .dashboard-shell .page-header-description, .dashboard-shell .page-header-eyebrow { max-width: 100%; }
   .dashboard-shell .page-header-description { margin-left: auto; margin-right: auto; }
-  .dashboard-shell .page-header-actions { width: 100%; justify-content: center; }
+  .dashboard-shell .page-header-actions { width: 100%; justify-content: flex-start; }
 }
 
 
