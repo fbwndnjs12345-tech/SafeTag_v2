@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { supabase } from "@/lib/supabase"
 import { useAdminAuth } from "@/hooks/use-admin-auth"
 
-export const ADMIN_PERMISSION_KEYS = ["dashboard.view","users.view","users.manage","items.view","items.manage","scans.view","scans.manage","messages.view","messages.manage","maintenance.view","maintenance.manage","settings.view","settings.manage","admins.view","admins.add","admins.remove","admins.permissions","admins.final"] as const
+export const ADMIN_PERMISSION_KEYS = ["dashboard.view","users.view","users.manage","items.view","items.manage","scans.view","scans.manage","messages.view","messages.manage","maintenance.view","maintenance.manage","settings.view","settings.manage","admins.view","admins.add","admins.remove","admins.permissions","admins.final","qr.view","qr.manage"] as const
 export type AdminPermission = (typeof ADMIN_PERMISSION_KEYS)[number]
 
 const ADMIN_PERMISSION_DEPENDENCIES: Partial<Record<AdminPermission, AdminPermission>> = {
@@ -40,6 +40,7 @@ export const ADMIN_PERMISSION_LABELS: Record<AdminPermission, string> = {
   "settings.view": "관리자 설정 조회", "settings.manage": "관리자 설정 변경",
   "admins.view": "관리자 목록 조회", "admins.add": "관리자 추가", "admins.remove": "관리자 제거",
   "admins.permissions": "관리자 권한 변경", "admins.final": "최종 관리자 변경",
+  "qr.view": "QR 스티커 조회", "qr.manage": "QR 스티커 관리",
 }
 
 interface AdminPermissionContextValue {
