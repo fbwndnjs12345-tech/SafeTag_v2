@@ -16,7 +16,7 @@ const scanSessionKey = (qrToken: string) => `safetag:qr-scan-session:${qrToken}`
 
 function ScanBrandHeader() {
   return (
-    <div className="flex items-center justify-center gap-2 py-6">
+    <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-center gap-2 py-5 sm:py-6">
       <SafeTagLogo className="h-8 w-8 rounded-xl bg-background p-1 shadow-sm" />
       <span className="text-lg font-bold tracking-tight">SafeTag</span>
     </div>
@@ -25,9 +25,9 @@ function ScanBrandHeader() {
 
 function ScanShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="public-shell min-h-[100svh] bg-muted/40 flex flex-col">
+    <div className="public-shell relative min-h-[100svh] bg-muted/40 flex flex-col">
       <ScanBrandHeader />
-      <div className="flex-1 flex items-center justify-center px-4 py-6 sm:py-8 lg:py-10">{children}</div>
+      <div className="flex min-h-[100svh] items-center justify-center px-4 py-16 sm:py-12">{children}</div>
     </div>
   )
 }
