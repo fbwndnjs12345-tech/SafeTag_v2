@@ -6,7 +6,8 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ITEM_CATEGORIES, ITEM_STATUSES } from "@/constants"
-import { usePublicItem } from "@/hooks/use-items"
+import { usePublicItem, useQrStickerStatus } from "@/hooks/use-items"
+import { useAuth } from "@/hooks/use-auth"
 import { markFinderScanLocationUnavailable, startFinderConversation, storeFinderConversationToken, updateFinderScanLocation } from "@/lib/messages"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 
@@ -36,6 +37,8 @@ export default function ScanPage() {
   const { qrToken } = useParams<{ qrToken: string }>()
   const [, navigate] = useLocation()
   const { data: item, isLoading, isError } = usePublicItem(qrToken)
+  const { data: stickerStatus, isLoading: stickerStatusLoading } = useQrStickerStatus(qrToken)
+  const { user } = useAuth()
   const [scanToken, setScanToken] = useState<string | null>(null)
   const [locationStatus, setLocationStatus] = useState<"pending" | "requesting" | "saved" | "unavailable">("pending")
   const [locationError, setLocationError] = useState<string | null>(null)
@@ -107,6 +110,27 @@ export default function ScanPage() {
             <Skeleton className="h-56 w-full rounded-2xl" />
             <Skeleton className="h-6 w-40" />
             <Skeleton className="h-4 w-24" />
+          </CardContent>
+        </Card>
+      </ScanShell>
+    )
+  }
+
+  if (!item && !isError && !stickerStatusLoading && (stickerStatus === "available" || stickerStatus === "delivered")) {
+    return (
+      <ScanShell>
+        <Card className="w-full max-w-md rounded-3xl shadow-soft-lg animate-fade-in">
+          <CardContent className="p-8 flex flex-col items-center gap-5 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-primary/10 text-primary"><Package className="h-8 w-8" /></div>
+            <div>
+              <h1 className="text-xl font-extrabold">새 SafeTag QR 스티커입니다</h1>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">이 스티커는 아직 물건에 연결되지 않았습니다. 스티커를 붙인 물건을 등록하면 이 QR이 해당 물건의 분실물 연결 태그가 됩니다.</p>
+            </div>
+            {user ? (
+              <Link href={`/dashboard/register?qr=${encodeURIComponent(qrToken ?? "")}`} className="w-full"><Button size="lg" className="w-full rounded-2xl">이 QR을 내 물건에 등록</Button></Link>
+            ) : (
+              <div className="w-full space-y-2"><Link href="/login" className="block w-full"><Button size="lg" className="w-full rounded-2xl">로그인 후 물건 등록</Button></Link><p className="text-xs text-muted-foreground">로그인한 뒤 이 QR을 다시 스캔하면 바로 등록할 수 있습니다.</p></div>
+            )}
           </CardContent>
         </Card>
       </ScanShell>
