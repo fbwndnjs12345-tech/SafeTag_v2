@@ -75,6 +75,7 @@ export default function RegisterPage() {
   const watchedCategory = watch("category")
   const watchedName = watch("name")
   const isSubmitting = createItem.isPending
+  const canRegister = stickerStatus === "delivered"
 
   const applyPhotoFile = (file: File) => {
     const validationError = validateImageFile(file)
@@ -129,6 +130,23 @@ export default function RegisterPage() {
       setCreatedItemName(item.name)
     }
     setStage(null)
+  }
+
+  if (!qrToken || (!stickerStatusLoading && !canRegister && !createdItemId)) {
+    return (
+      <div className="mx-auto max-w-xl animate-fade-in py-8">
+        <Card className="overflow-hidden rounded-3xl border-primary/15 shadow-soft-lg">
+          <CardContent className="flex flex-col items-center gap-5 p-8 text-center sm:p-10">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary"><QrCode className="h-8 w-8" /></div>
+            <div className="space-y-2">
+              <h1 className="text-xl font-bold">SafeTag QR 스티커가 필요합니다</h1>
+              <p className="text-sm leading-6 text-muted-foreground">SafeTag에서 구매하고 배송 처리된 실물 QR 스티커만 물건에 연결할 수 있습니다.</p>
+            </div>
+            <Link href="/dashboard/items"><Button variant="outline">내 물건으로 돌아가기</Button></Link>
+          </CardContent>
+        </Card>
+      </div>
+    )
   }
 
   if (createdItemId) {
