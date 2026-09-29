@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter"
-import { LayoutDashboard, Users, Package, ScanLine, MessageSquare, Settings, LogOut, Menu, X, ShieldCheck, Wrench, QrCode } from "lucide-react"
+import { LayoutDashboard, Users, Package, ScanLine, MessageSquare, Settings, LogOut, Menu, X, ShieldCheck, Wrench, QrCode, ShoppingCart, Flag, ScrollText } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
@@ -11,6 +11,9 @@ const navItems = [
   { href: "/admin/users", label: "사용자", icon: Users, permission: "users.view" as AdminPermission },
   { href: "/admin/items", label: "물품", icon: Package, permission: "items.view" as AdminPermission },
   { href: "/admin/qr-stickers", label: "QR 스티커", icon: QrCode, permission: "qr.view" as AdminPermission },
+  { href: "/admin/orders", label: "주문 / 배송", icon: ShoppingCart, permission: "orders.view" as AdminPermission },
+  { href: "/admin/reports", label: "신고", icon: Flag, permission: "reports.view" as AdminPermission },
+  { href: "/admin/audit-logs", label: "운영 로그", icon: ScrollText, permission: "audit.view" as AdminPermission },
   { href: "/admin/scans", label: "스캔 기록", icon: ScanLine, permission: "scans.view" as AdminPermission },
   { href: "/admin/messages", label: "메시지", icon: MessageSquare, permission: "messages.view" as AdminPermission },
   { href: "/admin/maintenance", label: "서비스 점검", icon: Wrench, permission: "maintenance.view" as AdminPermission },
