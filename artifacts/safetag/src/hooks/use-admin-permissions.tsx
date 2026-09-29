@@ -43,6 +43,9 @@ export const ADMIN_PERMISSION_LABELS: Record<AdminPermission, string> = {
   "settings.view": "관리자 설정 조회", "settings.manage": "관리자 설정 변경",
   "admins.view": "관리자 목록 조회", "admins.add": "관리자 추가", "admins.remove": "관리자 제거",
   "admins.permissions": "관리자 권한 변경", "admins.final": "최종 관리자 변경",
+  "orders.view": "주문 조회", "orders.manage": "주문/배송 관리",
+  "reports.view": "신고 조회", "reports.manage": "신고 처리",
+  "audit.view": "운영 로그 조회",
 }
 
 interface AdminPermissionContextValue {
