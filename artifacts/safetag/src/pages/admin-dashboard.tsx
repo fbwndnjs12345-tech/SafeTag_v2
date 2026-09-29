@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react"
-import { Activity, MessageSquare, Package, Users } from "lucide-react"
+import { Activity, MessageSquare, Package, Users, QrCode, ShoppingCart, Flag } from "lucide-react"
 import AdminLayout from "@/components/admin/admin-layout"
 import { getAdminCount, useAdminItems, useAdminMessages, useAdminScans, useAdminUsers } from "@/hooks/use-admin-data"
+import { useAdminOperationsSummary } from "@/hooks/use-admin-operations"
 
 const cards = [
   { key: "users", label: "전체 사용자", icon: Users },
@@ -13,6 +14,7 @@ const cards = [
 export default function AdminDashboardPage() {
   const [counts, setCounts] = useState<Record<string, number>>({}); const [error, setError] = useState<Error | null>(null)
   const users = useAdminUsers(5), items = useAdminItems(5), scans = useAdminScans(5), messages = useAdminMessages(5)
+  const ops = useAdminOperationsSummary()
   useEffect(() => { Promise.all(cards.map(async ({ key }) => [key, await getAdminCount(key)])).then(values => setCounts(Object.fromEntries(values))).catch(setError) }, [])
   const loading = users.loading || items.loading || scans.loading || messages.loading
   const queryError = error || users.error || items.error || scans.error || messages.error
@@ -23,7 +25,7 @@ export default function AdminDashboardPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map(({ key, label, icon: Icon }) => <div key={key} className="rounded-2xl border border-border bg-card p-5 shadow-sm"><div className="flex items-center justify-between"><span className="text-sm text-muted-foreground">{label}</span><Icon className="h-5 w-5 text-muted-foreground" /></div><p className="mt-3 text-3xl font-bold">{loading ? "—" : counts[key] ?? 0}</p></div>)}
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">\n        <OpsCard label="QR 재고" value={ops.data.qr_available} sub={`예약 ${ops.data.qr_reserved ?? 0} · 배송 ${ops.data.qr_delivered ?? 0} · 등록 ${ops.data.qr_registered ?? 0}`} icon={QrCode} />\n        <OpsCard label="진행 중 주문" value={ops.data.orders_open} sub="주문 / 배송 관리" icon={ShoppingCart} />\n        <OpsCard label="미처리 신고" value={ops.data.reports_open} sub="신고 관리" icon={Flag} />\n        <OpsCard label="24시간 스캔" value={ops.data.scans_24h} sub={`24시간 메시지 ${ops.data.messages_24h ?? 0}건`} icon={Activity} />\n      </div>\n      <div className="grid gap-4 lg:grid-cols-2">
         <ActivityList title="최근 가입 사용자" loading={users.loading} empty={!users.data.length} items={users.data.map(x => ({ title: x.full_name || x.email, sub: x.email, date: x.created_at }))} />
         <ActivityList title="최근 물품 등록" loading={items.loading} empty={!items.data.length} items={items.data.map(x => ({ title: x.name, sub: `상태: ${x.status}`, date: x.created_at }))} />
         <ActivityList title="최근 스캔" loading={scans.loading} empty={!scans.data.length} items={scans.data.map(x => ({ title: x.location || "위치 정보 없음", sub: `물품 ID: ${x.item_id}`, date: x.created_at }))} />
