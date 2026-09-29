@@ -58,7 +58,7 @@ export default function RegisterPage() {
   const [stage, setStage] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const createItem = useCreateItem()
-  const { data: stickerStatus, isLoading: stickerStatusLoading } = useQrStickerStatus(qrToken || undefined)
+  const { data: stickerStatus, isLoading: stickerStatusLoading } = useQrStickerStatus(hasValidQrToken ? qrToken : undefined)
 
   const {
     register,
