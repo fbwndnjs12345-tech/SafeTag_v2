@@ -15,7 +15,8 @@ declare
     'messages.view','messages.manage',
     'maintenance.view','maintenance.manage',
     'settings.view','settings.manage',
-    'admins.view','admins.add','admins.remove','admins.permissions','admins.final'
+    'admins.view','admins.add','admins.remove','admins.permissions','admins.final',
+    'qr.view','qr.manage','orders.view','orders.manage','reports.view','reports.manage','audit.view'
   ];
   permission_key text;
 begin
@@ -37,12 +38,13 @@ begin
       'messages.view','messages.manage',
       'maintenance.view','maintenance.manage',
       'settings.view','settings.manage',
-      'admins.view','admins.add','admins.remove','admins.permissions','admins.final'
+      'admins.view','admins.add','admins.remove','admins.permissions','admins.final',
+      'qr.view','qr.manage','orders.view','orders.manage','reports.view','reports.manage','audit.view'
     )
     and (
       permission_key not in (
         'users.manage','items.manage','scans.manage','messages.manage',
-        'maintenance.manage','settings.manage',
+        'maintenance.manage','settings.manage','qr.manage','orders.manage','reports.manage',
         'admins.add','admins.remove','admins.permissions','admins.final'
       )
       or (
@@ -54,6 +56,9 @@ begin
         or permission_key = 'settings.manage' and 'settings.view' = any(coalesce(p_permissions, array[]::text[]))
         or permission_key in ('admins.add','admins.remove','admins.permissions','admins.final')
           and 'admins.view' = any(coalesce(p_permissions, array[]::text[]))
+        or permission_key = 'qr.manage' and 'qr.view' = any(coalesce(p_permissions, array[]::text[]))
+        or permission_key = 'orders.manage' and 'orders.view' = any(coalesce(p_permissions, array[]::text[]))
+        or permission_key = 'reports.manage' and 'reports.view' = any(coalesce(p_permissions, array[]::text[]))
       )
     )
   );
