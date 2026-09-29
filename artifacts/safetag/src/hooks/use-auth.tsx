@@ -20,9 +20,9 @@ interface AuthContextValue {
   refreshPasswordStatus: () => Promise<SafeTagPasswordStatus>
   setSafeTagPassword: (password: string) => Promise<void>
   verifySafeTagPassword: (password: string) => Promise<void>
-  signInWithGoogle: () => Promise<void>
-  signInWithKakao: () => Promise<void>
-  signInWithNaver: () => Promise<void>
+  signInWithGoogle: (redirectPath?: string) => Promise<void>
+  signInWithKakao: (redirectPath?: string) => Promise<void>
+  signInWithNaver: (redirectPath?: string) => Promise<void>
   signInWithEmail: (email: string, password: string) => Promise<void>
   signUpWithEmail: (name: string, email: string, password: string) => Promise<{ email: string }>
   verifySignupCode: (email: string, code: string) => Promise<void>
@@ -241,19 +241,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await refreshSession()
   }
 
-  const signInWithGoogle = async () => {
+  const signInWithGoogle = async (redirectPath?: string) => {
     try { await assertServiceFeatureEnabled("login_google") } catch (error) { toast({ title: "Google 로그인 점검 중", description: error instanceof Error ? error.message : "잠시 후 다시 이용해주세요.", variant: "destructive" }); return }
-    const result = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: getAuthRedirect("/dashboard") } })
+    const result = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: getAuthRedirect(redirectPath ?? "/dashboard") } })
     if (result.error) { console.error("Google sign-in failed", result.error); toast({ title: "로그인에 실패했습니다.", description: "Google 로그인을 시작하지 못했습니다.", variant: "destructive" }) }
   }
 
-  const signInWithKakao = async () => {
+  const signInWithKakao = async (redirectPath?: string) => {
     try { await assertServiceFeatureEnabled("login_kakao") } catch (error) { toast({ title: "Kakao 로그인 점검 중", description: error instanceof Error ? error.message : "잠시 후 다시 이용해주세요.", variant: "destructive" }); return }
-    const result = await supabase.auth.signInWithOAuth({ provider: "kakao", options: { redirectTo: getAuthRedirect("/dashboard") } })
+    const result = await supabase.auth.signInWithOAuth({ provider: "kakao", options: { redirectTo: getAuthRedirect(redirectPath ?? "/dashboard") } })
     if (result.error) { console.error("Kakao sign-in failed", result.error); toast({ title: "로그인에 실패했습니다.", description: "카카오 로그인을 시작하지 못했습니다.", variant: "destructive" }) }
   }
 
-  const signInWithNaver = async () => {
+  const signInWithNaver = async (redirectPath?: string) => {
     try { await assertServiceFeatureEnabled("login_naver") } catch (error) { toast({ title: "Naver 로그인 점검 중", description: error instanceof Error ? error.message : "잠시 후 다시 이용해주세요.", variant: "destructive" }); return }
     const result = await supabase.auth.signInWithOAuth({ provider: "custom:naver", options: { redirectTo: getAuthRedirect("/auth/callback"), skipBrowserRedirect: true } })
     if (result.error) { console.error("Naver sign-in failed", result.error); toast({ title: "로그인에 실패했습니다.", description: "로그인을 시작하지 못했습니다.", variant: "destructive" }); return }
