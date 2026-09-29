@@ -30,6 +30,8 @@ export async function registerItemWithSticker(input: RegisterItemWithStickerInpu
   if (error) {
     if (error.message.includes("QR_STICKER_NOT_FOUND")) throw new Error("유효한 SafeTag QR 스티커가 아닙니다.")
     if (error.message.includes("QR_STICKER_ALREADY_REGISTERED")) throw new Error("이미 다른 물건에 등록된 QR 스티커입니다.")
+    if (error.message.includes("QR_STICKER_NOT_DELIVERED")) throw new Error("구매 후 배송 처리된 SafeTag QR 스티커만 등록할 수 있습니다.")
+    if (error.message.includes("QR_STICKER_NOT_ASSIGNED_TO_USER")) throw new Error("이 SafeTag QR 스티커는 현재 계정에 배송된 스티커가 아닙니다.")
     if (error.message.includes("QR_STICKER_REQUIRED")) throw new Error("QR 스티커를 먼저 스캔해주세요.")
     if (error.message.startsWith("ITEM_LIMIT_REACHED:")) {
       const limit = error.message.split(":")[1] || "5"
