@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { supabase } from "@/lib/supabase"
 import { useAdminAuth } from "@/hooks/use-admin-auth"
 
-export const ADMIN_PERMISSION_KEYS = ["dashboard.view","users.view","users.manage","items.view","items.manage","scans.view","scans.manage","messages.view","messages.manage","maintenance.view","maintenance.manage","settings.view","settings.manage","admins.view","admins.add","admins.remove","admins.permissions","admins.final","qr.view","qr.manage"] as const
+export const ADMIN_PERMISSION_KEYS = ["dashboard.view","users.view","users.manage","items.view","items.manage","scans.view","scans.manage","messages.view","messages.manage","maintenance.view","maintenance.manage","settings.view","settings.manage","admins.view","admins.add","admins.remove","admins.permissions","admins.final","qr.view","qr.manage","orders.view","orders.manage","reports.view","reports.manage","audit.view"] as const
 export type AdminPermission = (typeof ADMIN_PERMISSION_KEYS)[number]
 
 const ADMIN_PERMISSION_DEPENDENCIES: Partial<Record<AdminPermission, AdminPermission>> = {
@@ -17,6 +17,8 @@ const ADMIN_PERMISSION_DEPENDENCIES: Partial<Record<AdminPermission, AdminPermis
   "admins.permissions": "admins.view",
   "admins.final": "admins.view",
   "qr.manage": "qr.view",
+  "orders.manage": "orders.view",
+  "reports.manage": "reports.view",
 }
 
 export function normalizeAdminPermissions(permissions: AdminPermission[]): AdminPermission[] {
