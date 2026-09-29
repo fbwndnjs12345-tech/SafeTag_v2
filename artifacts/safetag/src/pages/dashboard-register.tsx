@@ -19,15 +19,13 @@ import { StatusAlert } from "@/components/ui/feedback"
 import { PageHeader } from "@/components/ui/page-header"
 import { ITEM_CATEGORIES, ACCEPTED_IMAGE_TYPES, type ItemCategory } from "@/constants"
 import { validateImageFile } from "@/lib/image"
-import { useCreateItem } from "@/hooks/use-items"
-import type { QrDesign } from "@/types"
+import { useCreateItem, useQrStickerStatus } from "@/hooks/use-items"
 
 const formSchema = z.object({
   name: z.string().min(1, "물건 이름을 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
   description: z.string().max(300, "최대 300자 이내로 입력해주세요.").optional(),
   category: z.string().min(1, "카테고리를 선택해주세요."),
   color: z.string().max(20).optional(),
-  qrDesign: z.enum(["basic", "rounded", "dots"]),
 })
 
 type FormData = z.infer<typeof formSchema>
@@ -54,11 +52,13 @@ export default function RegisterPage() {
   const [photoError, setPhotoError] = useState<string | null>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [createdItemId, setCreatedItemId] = useState<string | null>(null)
+  const [qrToken] = useState(() => new URLSearchParams(window.location.search).get("qr")?.trim() ?? "")
   const [createdItemName, setCreatedItemName] = useState<string>("")
   const [progress, setProgress] = useState(0)
   const [stage, setStage] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const createItem = useCreateItem()
+  const { data: stickerStatus, isLoading: stickerStatusLoading } = useQrStickerStatus(qrToken || undefined)
 
   const {
     register,
@@ -69,7 +69,7 @@ export default function RegisterPage() {
     formState: { errors },
   } = useForm<FormData>({
     resolver: zodResolver(formSchema),
-    defaultValues: { name: "", description: "", category: "", color: "", qrDesign: "basic" },
+    defaultValues: { name: "", description: "", category: "", color: "" },
   })
 
   const watchedCategory = watch("category")
@@ -116,7 +116,7 @@ export default function RegisterPage() {
       description: data.description,
       category: data.category as ItemCategory,
       color: data.color,
-      qrDesign: data.qrDesign,
+      qrToken,
       photo: photoFile,
       onProgress: (nextStage, percent) => {
         setStage(nextStage)
@@ -143,7 +143,7 @@ export default function RegisterPage() {
             <p className="text-muted-foreground leading-relaxed">
               <strong className="text-foreground">{createdItemName}</strong>이 성공적으로 등록되었습니다.
               <br />
-              QR코드가 생성되어 물건에 부착할 수 있습니다.
+              SafeTag QR 스티커가 이 물건에 연결되었습니다. 스티커는 이미 물건에 붙어 있으므로 별도 출력이 필요하지 않습니다.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 w-full max-w-xs">
@@ -355,42 +355,6 @@ export default function RegisterPage() {
                 {...register("color")}
               />
             </div>
-          </CardContent>
-        </Card>
-
-        {/* QR design */}
-        <Card>
-          <CardHeader className="pb-4">
-            <CardTitle className="text-base flex items-center gap-2">
-              <QrCode className="h-4 w-4" />
-              QR 디자인
-            </CardTitle>
-            <CardDescription>물건을 등록할 때 선택한 QR 디자인은 이후 변경할 수 없습니다.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Controller
-              name="qrDesign"
-              control={control}
-              render={({ field }) => (
-                <div className="grid grid-cols-3 gap-2">
-                  {QR_DESIGNS.map((option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      onClick={() => field.onChange(option.value)}
-                      className={`rounded-2xl border p-3 text-left transition-all ${
-                        field.value === option.value
-                          ? "border-primary bg-primary/5 ring-2 ring-primary/20"
-                          : "border-border hover:border-primary/40 hover:bg-muted/50"
-                      }`}
-                    >
-                      <span className="block text-sm font-semibold">{option.label}</span>
-                      <span className="mt-1 block text-[11px] leading-tight text-muted-foreground">{option.description}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            />
           </CardContent>
         </Card>
 
