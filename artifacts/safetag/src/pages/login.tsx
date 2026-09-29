@@ -12,6 +12,8 @@ import { SafeTagLogo } from "@/components/ui/safetag-logo"
 export default function LoginPage() {
   const { user, loading, onboardingCompleted, signInWithGoogle, signInWithKakao, signInWithNaver, signInWithEmail } = useAuth()
   const [, navigate] = useLocation()
+  const redirectTarget = (() => { const value = new URLSearchParams(window.location.search).get("redirect"); return value && value.startsWith("/") && !value.startsWith("//") ? value : null })()
+  const finishLogin = () => navigate(redirectTarget ?? "/dashboard")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
@@ -19,7 +21,7 @@ export default function LoginPage() {
   const [emailError, setEmailError] = useState<string | null>(null)
 
   if (!loading && user && onboardingCompleted === false) return <Redirect to="/signup" />
-  if (!loading && user && onboardingCompleted === true) return <Redirect to="/dashboard" />
+  if (!loading && user && onboardingCompleted === true) return <Redirect to={redirectTarget ?? "/dashboard"} />
 
   const handleGoogleSignIn = async () => { setIsSigningIn("google"); try { await signInWithGoogle() } finally { setIsSigningIn(null) } }
   const handleKakaoSignIn = async () => { setIsSigningIn("kakao"); try { await signInWithKakao() } finally { setIsSigningIn(null) } }
@@ -32,7 +34,7 @@ export default function LoginPage() {
     setEmailError(null)
     try {
       await signInWithEmail(email, password)
-      navigate("/dashboard")
+      finishLogin()
     } catch (error) {
       setEmailError(error instanceof Error ? error.message : "이메일 로그인에 실패했습니다.")
     } finally {
