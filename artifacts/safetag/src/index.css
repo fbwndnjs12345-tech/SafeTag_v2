@@ -315,3 +315,24 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
   .dashboard-shell .page-header-title,
   .admin-shell .page-header-title { font-size: 1.375rem; }
 }
+/* Desktop/tablet optical vertical alignment: Pretendard glyph metrics can make
+   text/icons look slightly high inside fixed-height controls. Keep mobile unchanged. */
+@media (min-width: 768px) {
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea {
+    line-height: 1.35;
+  }
+
+  button,
+  [role="button"] {
+    align-items: center;
+  }
+
+  button > svg,
+  [role="button"] > svg {
+    transform: translateY(0.5px);
+  }
+}
