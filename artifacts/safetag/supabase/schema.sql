@@ -322,3 +322,26 @@ create policy "Users can delete their own item images"
     bucket_id = 'item-images'
     and (storage.foldername(name))[1] = auth.uid()::text
   );
+
+
+-- ---------------------------------------------------------------------------
+-- Physical QR sticker inventory
+-- ---------------------------------------------------------------------------
+create table if not exists public.qr_stickers (
+  id uuid primary key default gen_random_uuid(),
+  qr_token uuid not null unique default gen_random_uuid(),
+  status text not null default 'available' check (status in ('available','reserved','delivered','registered','retired')),
+  item_id uuid references public.items(id) on delete set null,
+  user_id uuid references public.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  assigned_at timestamptz,
+  registered_at timestamptz
+);
+alter table public.qr_stickers enable row level security;
+revoke all on table public.qr_stickers from anon, authenticated;
+grant all on table public.qr_stickers to service_role;
+create index if not exists qr_stickers_status_idx on public.qr_stickers(status);
+create index if not exists qr_stickers_item_id_idx on public.qr_stickers(item_id);
+
+-- New items are linked to a physical sticker. Existing item QR tokens are
+-- backfilled into qr_stickers by migration 20260929020000.
