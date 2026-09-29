@@ -117,7 +117,7 @@ export default function ScanPage() {
     )
   }
 
-  if (!item && !isError && !stickerStatusLoading && (stickerStatus === "available" || stickerStatus === "delivered")) {
+  if (!item && !isError && !stickerStatusLoading && stickerStatus === "delivered") {
     return (
       <ScanShell>
         <Card className="relative w-full max-w-lg overflow-hidden rounded-[2rem] border-0 bg-card shadow-2xl animate-fade-in">
