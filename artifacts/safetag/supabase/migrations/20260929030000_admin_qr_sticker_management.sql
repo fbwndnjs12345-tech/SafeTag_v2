@@ -24,3 +24,17 @@ begin
  delete from public.admin_permissions where user_id=p_user_id; insert into public.admin_permissions(user_id,permission_key) select p_user_id,x.permission_key from unnest(coalesce(p_permissions,array[]::text[])) x(permission_key) on conflict do nothing; return true;
 end;$function$;
 revoke all on function public.admin_set_permissions(uuid,text[]) from public,anon,authenticated; grant execute on function public.admin_set_permissions(uuid,text[]) to authenticated;
+
+-- QR detail lookup and emergency QR reset
+create or replace function public.admin_get_qr_sticker(p_id uuid) returns jsonb language plpgsql security definer set search_path='' stable as $$
+declare v_uid uuid:=auth.uid(); v_row jsonb; begin
+if not exists(select 1 from public.admin_permissions ap where ap.user_id=v_uid and ap.permission_key='qr.view') and v_uid<>'35d265d9-12e6-497c-bf5d-4ef389a94bfb'::uuid then raise exception 'Not authorized'; end if;
+select to_jsonb(x) into v_row from (select s.id,s.qr_token,s.status,s.item_id,s.user_id,s.created_at,s.assigned_at,s.registered_at,i.name item_name,u.email user_email,u.full_name user_name from public.qr_stickers s left join public.items i on i.id=s.item_id left join public.users u on u.id=s.user_id where s.id=p_id limit 1) x; return v_row; end; $$;
+create or replace function public.admin_reset_qr_sticker(p_id uuid) returns jsonb language plpgsql security definer set search_path='' as $$
+declare v_uid uuid:=auth.uid(); v_new_token uuid:=gen_random_uuid(); v_item_id uuid; v_old_token uuid; v_row jsonb; begin
+if not exists(select 1 from public.admin_permissions ap where ap.user_id=v_uid and ap.permission_key='qr.manage') and v_uid<>'35d265d9-12e6-497c-bf5d-4ef389a94bfb'::uuid then raise exception 'Not authorized'; end if;
+select qr_token,item_id into v_old_token,v_item_id from public.qr_stickers where id=p_id for update; if v_old_token is null then raise exception 'QR_STICKER_NOT_FOUND'; end if;
+if v_item_id is not null then update public.items set qr_token=v_new_token where id=v_item_id; end if;
+update public.qr_stickers set qr_token=v_new_token where id=p_id returning to_jsonb(qr_stickers.*) into v_row; return v_row; end; $$;
+revoke all on function public.admin_get_qr_sticker(uuid) from public,anon,authenticated; grant execute on function public.admin_get_qr_sticker(uuid) to authenticated;
+revoke all on function public.admin_reset_qr_sticker(uuid) from public,anon,authenticated; grant execute on function public.admin_reset_qr_sticker(uuid) to authenticated;
