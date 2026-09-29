@@ -1,11 +1,12 @@
 import { Link, useLocation } from "wouter"
-import { LayoutDashboard, Package, Settings, MessageCircle } from "lucide-react"
+import { LayoutDashboard, Package, Settings, MessageCircle, ShoppingBag } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const navItems = [
   { href: "/dashboard", label: "홈", icon: LayoutDashboard, exact: true },
   { href: "/dashboard/items", label: "내 물건", icon: Package },
   { href: "/dashboard/messages", label: "메시지", icon: MessageCircle },
+  { href: "/qr-order", label: "QR 구매", icon: ShoppingBag },
   { href: "/dashboard/settings", label: "설정", icon: Settings },
 ]
 
