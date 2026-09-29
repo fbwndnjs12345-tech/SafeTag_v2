@@ -12,6 +12,8 @@ export default function AuthCallbackPage() {
 
     const handleCallback = async () => {
       const params = new URLSearchParams(window.location.search)
+      const storedRedirect = (() => { try { const value = window.sessionStorage.getItem("safetag:post-login-redirect"); if (value) window.sessionStorage.removeItem("safetag:post-login-redirect"); return value && value.startsWith("/") && !value.startsWith("//") ? value : null } catch { return null } })()
+      const redirectTarget = storedRedirect ?? "/dashboard"
       const error = params.get("error")
       const code = params.get("code")
 
@@ -22,7 +24,7 @@ export default function AuthCallbackPage() {
 
       const { data: existingSession } = await supabase.auth.getSession()
       if (existingSession.session) {
-        if (mounted) navigate("/dashboard", { replace: true })
+        if (mounted) navigate(redirectTarget, { replace: true })
         return
       }
 
