@@ -33,7 +33,7 @@ export function getAdminPermissionDependency(permission: AdminPermission): Admin
 export const ADMIN_PERMISSION_LABELS: Record<AdminPermission, string> = {
   "dashboard.view": "대시보드 조회",
   "users.view": "사용자 조회", "users.manage": "사용자 관리/조치",
-  "items.view": "물품 조회", "items.manage": "물품 관리/조치",
+  "items.view": "물품 조회", "items.manage": "물품 관리/조치", "qr.view": "QR 스티커 조회", "qr.manage": "QR 스티커 관리",
   "scans.view": "스캔 기록 조회", "scans.manage": "스캔 기록 관리",
   "messages.view": "메시지 조회", "messages.manage": "메시지 관리/조치",
   "maintenance.view": "점검 상태 조회", "maintenance.manage": "점검 모드 변경",
