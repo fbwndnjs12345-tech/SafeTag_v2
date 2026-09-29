@@ -205,6 +205,30 @@ Deno.serve(async (req: Request) => {
 
   const reportId = createReportId()
   const receivedAt = formatKoreaTime()
+
+  const secretKeysRaw = Deno.env.get("SUPABASE_SECRET_KEYS")
+  let supabaseAdmin: any = null
+  try {
+    const secretKeys = secretKeysRaw ? JSON.parse(secretKeysRaw) as Record<string, string> : {}
+    const secretKey = secretKeys.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")
+    if (secretKey && supabaseUrl) {
+      const { createClient } = await import("npm:@supabase/supabase-js@2")
+      supabaseAdmin = createClient(supabaseUrl, secretKey, { auth: { persistSession: false, autoRefreshToken: false } })
+    }
+  } catch (error) {
+    console.error("report admin client init failed", error)
+  }
+  if (supabaseAdmin) {
+    const { error: reportInsertError } = await supabaseAdmin.from("admin_reports").insert({ id: reportId, report_type: type, email, message, page_url: pageUrl || null })
+    if (reportInsertError) {
+      console.error("report persistence failed", reportInsertError)
+      return json({ error: "service_unavailable" }, 503, cors)
+    }
+  } else {
+    console.error("report persistence client is unavailable")
+    return json({ error: "service_unavailable" }, 503, cors)
+  }
   const safeType = escapeHtml(type)
   const safeEmail = escapeHtml(email)
   const safeMessage = escapeHtml(message).replaceAll("\n", "<br />")
