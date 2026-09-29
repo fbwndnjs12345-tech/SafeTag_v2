@@ -14,6 +14,7 @@ export default function LoginPage() {
   const [, navigate] = useLocation()
   const redirectTarget = (() => { const value = new URLSearchParams(window.location.search).get("redirect"); return value && value.startsWith("/") && !value.startsWith("//") ? value : null })()
   const finishLogin = () => navigate(redirectTarget ?? "/dashboard")
+  const saveOAuthRedirect = () => { if (!redirectTarget) return; try { window.sessionStorage.setItem("safetag:post-login-redirect", redirectTarget) } catch { /* Optional browser storage. */ } }
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
@@ -23,9 +24,9 @@ export default function LoginPage() {
   if (!loading && user && onboardingCompleted === false) return <Redirect to="/signup" />
   if (!loading && user && onboardingCompleted === true) return <Redirect to={redirectTarget ?? "/dashboard"} />
 
-  const handleGoogleSignIn = async () => { setIsSigningIn("google"); try { await signInWithGoogle() } finally { setIsSigningIn(null) } }
-  const handleKakaoSignIn = async () => { setIsSigningIn("kakao"); try { await signInWithKakao() } finally { setIsSigningIn(null) } }
-  const handleNaverSignIn = async () => { setIsSigningIn("naver"); try { await signInWithNaver() } finally { setIsSigningIn(null) } }
+  const handleGoogleSignIn = async () => { saveOAuthRedirect(); setIsSigningIn("google"); try { await signInWithGoogle() } finally { setIsSigningIn(null) } }
+  const handleKakaoSignIn = async () => { saveOAuthRedirect(); setIsSigningIn("kakao"); try { await signInWithKakao() } finally { setIsSigningIn(null) } }
+  const handleNaverSignIn = async () => { saveOAuthRedirect(); setIsSigningIn("naver"); try { await signInWithNaver() } finally { setIsSigningIn(null) } }
 
   const handleEmailSignIn = async (event: React.FormEvent) => {
     event.preventDefault()
