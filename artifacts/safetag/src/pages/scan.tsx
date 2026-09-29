@@ -25,9 +25,9 @@ function ScanBrandHeader() {
 
 function ScanShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="public-shell min-h-screen bg-muted/40 flex flex-col">
+    <div className="public-shell min-h-[100svh] bg-muted/40 flex flex-col">
       <ScanBrandHeader />
-      <div className="flex-1 flex items-center justify-center px-4 pb-10">{children}</div>
+      <div className="flex-1 flex items-center justify-center px-4 py-6 sm:py-8 lg:py-10">{children}</div>
     </div>
   )
 }
@@ -120,19 +120,48 @@ export default function ScanPage() {
   if (!item && !isError && !stickerStatusLoading && (stickerStatus === "available" || stickerStatus === "delivered")) {
     return (
       <ScanShell>
-        <Card className="w-full max-w-md rounded-3xl shadow-soft-lg animate-fade-in">
-          <CardContent className="p-8 flex flex-col items-center gap-5 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-primary/10 text-primary"><Package className="h-8 w-8" /></div>
-            <div>
-              <h1 className="text-xl font-extrabold">SafeTag에 오신 것을 환영합니다</h1>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">이 QR 스티커는 아직 물건에 등록되지 않았습니다. 스티커를 붙인 물건의 정보를 등록하면 분실 시 안전하게 주인과 연결할 수 있습니다.</p>
+        <Card className="relative w-full max-w-lg overflow-hidden rounded-[2rem] border-0 bg-card shadow-2xl animate-fade-in">
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-primary/70 to-primary/20" />
+          <div className="relative overflow-hidden px-6 pb-7 pt-10 text-center sm:px-10 sm:pt-12">
+            <div className="absolute -right-20 -top-20 h-52 w-52 rounded-full bg-primary/10 blur-2xl" />
+            <div className="absolute -left-20 bottom-0 h-44 w-44 rounded-full bg-primary/5 blur-2xl" />
+            <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-[1.75rem] bg-primary/10 text-primary shadow-inner ring-8 ring-primary/5">
+              <Package className="h-9 w-9" />
             </div>
-            {user ? (
-              <Link href={`/dashboard/register?qr=${encodeURIComponent(qrToken ?? "")}`} className="w-full"><Button size="lg" className="w-full rounded-2xl">이 QR을 내 물건에 등록</Button></Link>
-            ) : (
-              <div className="w-full space-y-2"><Link href="/login" className="block w-full"><Button size="lg" className="w-full rounded-2xl">로그인 후 물건 등록</Button></Link><p className="text-xs text-muted-foreground">로그인한 뒤 이 QR을 다시 스캔하면 바로 등록할 수 있습니다.</p></div>
-            )}
-          </CardContent>
+            <div className="relative mt-7">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-primary">WELCOME TO SAFETAG</p>
+              <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">새로운 SafeTag QR입니다</h1>
+              <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-muted-foreground sm:text-base">
+                이 QR 스티커는 아직 물건에 연결되지 않았어요.<br className="hidden sm:block" />
+                스티커를 붙인 물건을 등록하면 분실 시 안전하게 주인과 연결할 수 있어요.
+              </p>
+            </div>
+            <div className="relative mt-7 grid gap-2 text-left sm:grid-cols-3">
+              {[["01","스티커를 붙여요"],["02","물건 정보를 등록해요"],["03","분실 시 연결돼요"]].map(([n,t])=>(
+                <div key={n} className="rounded-2xl border border-border/70 bg-muted/40 p-3">
+                  <span className="text-[10px] font-bold text-primary">{n}</span>
+                  <p className="mt-1 text-xs font-semibold leading-5">{t}</p>
+                </div>
+              ))}
+            </div>
+            <div className="relative mt-7">
+              {user ? (
+                <Link href={`/dashboard/register?qr=${encodeURIComponent(qrToken)}`} className="block w-full">
+                  <Button size="lg" className="h-13 w-full rounded-2xl text-sm font-bold shadow-lg shadow-primary/20">이 QR을 내 물건에 등록 <span className="ml-1">→</span></Button>
+                </Link>
+              ) : (
+                <div className="space-y-3">
+                  <Link href={`/login?redirect=${encodeURIComponent("/dashboard/register?qr="+qrToken)}`} className="block w-full">
+                    <Button size="lg" className="h-13 w-full rounded-2xl text-sm font-bold shadow-lg shadow-primary/20">로그인하고 바로 등록하기 <span className="ml-1">→</span></Button>
+                  </Link>
+                  <p className="text-xs text-muted-foreground">로그인하면 이 QR의 등록 화면으로 자동 이동합니다.</p>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="border-t border-border/70 bg-muted/20 px-6 py-4 text-center sm:px-10">
+            <p className="text-xs text-muted-foreground">SafeTag QR 스티커 하나로 내 물건을 더 안전하게 지켜보세요.</p>
+          </div>
         </Card>
       </ScanShell>
     )
