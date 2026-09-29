@@ -24,9 +24,9 @@ export default function LoginPage() {
   if (!loading && user && onboardingCompleted === false) return <Redirect to="/signup" />
   if (!loading && user && onboardingCompleted === true) return <Redirect to={redirectTarget ?? "/dashboard"} />
 
-  const handleGoogleSignIn = async () => { saveOAuthRedirect(); setIsSigningIn("google"); try { await signInWithGoogle() } finally { setIsSigningIn(null) } }
-  const handleKakaoSignIn = async () => { saveOAuthRedirect(); setIsSigningIn("kakao"); try { await signInWithKakao() } finally { setIsSigningIn(null) } }
-  const handleNaverSignIn = async () => { saveOAuthRedirect(); setIsSigningIn("naver"); try { await signInWithNaver() } finally { setIsSigningIn(null) } }
+  const handleGoogleSignIn = async () => { saveOAuthRedirect(); setIsSigningIn("google"); try { await signInWithGoogle(redirectTarget ?? undefined) } finally { setIsSigningIn(null) } }
+  const handleKakaoSignIn = async () => { saveOAuthRedirect(); setIsSigningIn("kakao"); try { await signInWithKakao(redirectTarget ?? undefined) } finally { setIsSigningIn(null) } }
+  const handleNaverSignIn = async () => { saveOAuthRedirect(); setIsSigningIn("naver"); try { await signInWithNaver(redirectTarget ?? undefined) } finally { setIsSigningIn(null) } }
 
   const handleEmailSignIn = async (event: React.FormEvent) => {
     event.preventDefault()
