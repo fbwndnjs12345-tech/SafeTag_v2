@@ -34,7 +34,8 @@ function ScanShell({ children }: { children: React.ReactNode }) {
 
 /** Public, unauthenticated item page reached by scanning an item's QR code. */
 export default function ScanPage() {
-  const { qrToken } = useParams<{ qrToken: string }>()
+  const { qrToken: routeQrToken } = useParams<{ qrToken: string }>()
+  const qrToken = routeQrToken || new URLSearchParams(window.location.search).get("qr")?.trim() || ""
   const [, navigate] = useLocation()
   const { data: item, isLoading, isError } = usePublicItem(qrToken)
   const { data: stickerStatus, isLoading: stickerStatusLoading } = useQrStickerStatus(qrToken)
@@ -123,8 +124,8 @@ export default function ScanPage() {
           <CardContent className="p-8 flex flex-col items-center gap-5 text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-primary/10 text-primary"><Package className="h-8 w-8" /></div>
             <div>
-              <h1 className="text-xl font-extrabold">새 SafeTag QR 스티커입니다</h1>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">이 스티커는 아직 물건에 연결되지 않았습니다. 스티커를 붙인 물건을 등록하면 이 QR이 해당 물건의 분실물 연결 태그가 됩니다.</p>
+              <h1 className="text-xl font-extrabold">SafeTag에 오신 것을 환영합니다</h1>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">이 QR 스티커는 아직 물건에 등록되지 않았습니다. 스티커를 붙인 물건의 정보를 등록하면 분실 시 안전하게 주인과 연결할 수 있습니다.</p>
             </div>
             {user ? (
               <Link href={`/dashboard/register?qr=${encodeURIComponent(qrToken ?? "")}`} className="w-full"><Button size="lg" className="w-full rounded-2xl">이 QR을 내 물건에 등록</Button></Link>
