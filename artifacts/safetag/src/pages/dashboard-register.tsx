@@ -58,6 +58,7 @@ export default function RegisterPage() {
   const [stage, setStage] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const createItem = useCreateItem()
+  const hasValidQrToken = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(qrToken)
   const { data: stickerStatus, isLoading: stickerStatusLoading } = useQrStickerStatus(hasValidQrToken ? qrToken : undefined)
 
   const {
@@ -76,8 +77,6 @@ export default function RegisterPage() {
   const watchedName = watch("name")
   const isSubmitting = createItem.isPending
   const canRegister = stickerStatus === "delivered"
-  const hasValidQrToken = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(qrToken)
-
   const applyPhotoFile = (file: File) => {
     const validationError = validateImageFile(file)
     if (validationError) {
