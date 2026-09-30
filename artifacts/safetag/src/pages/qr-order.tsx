@@ -3,7 +3,6 @@ import { Link } from "wouter"
 import { Check, ChevronRight, Minus, Package, Plus, ShieldCheck, Truck, X } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/hooks/use-auth"
-import DashboardLayout from "@/components/layout/dashboard-layout"
 
 declare global { interface Window { daum?: { Postcode: new (options:{oncomplete:(data:{zonecode:string;roadAddress:string;jibunAddress:string})=>void})=>{open:()=>void} } } }
 
@@ -20,7 +19,7 @@ export default function QrOrderPage(){
  useEffect(()=>{if(!document.getElementById("daum-postcode-script")){const s=document.createElement("script");s.id="daum-postcode-script";s.src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";s.async=true;document.body.appendChild(s)}},[])
  const loadOrders=async()=>{setLoading(true);const {data}=await supabase.rpc("list_my_qr_orders");if(!data){}else setOrders((data??[]) as Order[]);setLoading(false)}
  const submit=async(e:React.FormEvent)=>{e.preventDefault();setMessage("");if(!name.trim()||!phone.trim()||!postal.trim()||!address.trim()){setMessage("받는 분과 배송지를 먼저 입력해주세요.");setAddressOpen(true);return}setSubmitting(true);const {data,error}=await supabase.rpc("create_qr_order",{p_quantity:quantity,p_recipient_name:name,p_recipient_phone:phone,p_postal_code:postal,p_address:address,p_address_detail:detail||null});setSubmitting(false);if(error){const map:Record<string,string>={INSUFFICIENT_QR_STOCK:"현재 구매 가능한 QR 스티커 재고가 부족합니다.",DELIVERY_INFO_REQUIRED:"배송 정보를 모두 입력해주세요.",INVALID_QUANTITY:"수량을 확인해주세요."};setMessage(map[error.message]??"주문을 생성하지 못했습니다. 잠시 후 다시 시도해주세요.");return}const order=data as {id:string};window.location.assign("/qr-order/checkout?orderId="+encodeURIComponent(order.id))}
- return <DashboardLayout>
+ return <>
   <div className="space-y-6">
    <div>
     <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">QR 스티커 구매</h1>
@@ -93,7 +92,7 @@ export default function QrOrderPage(){
    </section>
   </div>
   {addressOpen&&<AddressModal onClose={()=>setAddressOpen(false)} onSelect={d=>{setPostal(d.zonecode);setAddress(d.roadAddress||d.jibunAddress);setDetail("");setAddressOpen(false)}}/>}
- </DashboardLayout>
+ </>
 }
 function qrCell(i:number){const x=i%7,y=Math.floor(i/7);return (x<2&&y<2)||(x>4&&y<2)||(x<2&&y>4)||((x*13+y*7)%5<2)}
 function Info({title,text}:{title:string;text:string}){return <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs font-medium text-muted-foreground">{title}</p><p className="mt-1 text-sm font-semibold">{text}</p></div>}
