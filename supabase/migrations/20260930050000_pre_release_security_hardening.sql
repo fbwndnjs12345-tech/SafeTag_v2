@@ -47,3 +47,4 @@ begin
  update public.qr_stickers set qr_token=v_new_token where id=p_id returning to_jsonb(qr_stickers.*) into v_row;
  return v_row;
 end; $$;
+revoke all on function public.prevent_direct_qr_token_change() from public,anon,authenticated;
