@@ -29,7 +29,7 @@ function toIso(value: string) {
 
 export default function AdminMaintenancePage() {
   const { isAdmin, isMaintenanceController } = useAdminAuth()
-  const [state, setState] = useState<MaintenanceState>({ enabled: false, message: DEFAULT_MESSAGE, expected_end_at: null, allow_qr: true })
+  const [state, setState] = useState<MaintenanceState>({ enabled: false, message: DEFAULT_MESSAGE, expected_end_at: null, allow_qr: true, allow_admin_login: false })
   const [expectedEnd, setExpectedEnd] = useState("")
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
