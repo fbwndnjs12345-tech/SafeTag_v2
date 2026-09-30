@@ -11,7 +11,7 @@ import ServiceFeatureControl from "@/components/admin/service-feature-control"
 
 const DEFAULT_MESSAGE = "SafeTag 서비스 점검 중입니다.\n보다 안정적인 서비스 제공을 위해\n현재 시스템 점검을 진행하고 있습니다.\n잠시 후 다시 이용해 주세요."
 
-type MaintenanceState = { enabled: boolean; message: string; expected_end_at: string | null; allow_qr: boolean }
+type MaintenanceState = { enabled: boolean; message: string; expected_end_at: string | null; allow_qr: boolean; allow_admin_login: boolean }
 
 function toLocalInput(value: string | null) {
   if (!value) return ""
@@ -35,6 +35,8 @@ export default function AdminMaintenancePage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
   const [saved, setSaved] = useState(false)
+  const [maintenanceAdmins, setMaintenanceAdmins] = useState<Array<{ user_id: string; email: string | null; full_name: string | null; is_final_admin: boolean; allowed: boolean }>>([])
+  const [adminAccessLoading, setAdminAccessLoading] = useState(false)
 
   const applyLoadedState = (next: MaintenanceState) => {
     const normalized = {
@@ -42,10 +44,19 @@ export default function AdminMaintenancePage() {
       message: next.message || DEFAULT_MESSAGE,
       expected_end_at: next.expected_end_at ?? null,
       allow_qr: next.allow_qr !== false,
+      allow_admin_login: next.allow_admin_login === true,
     }
     setState(normalized)
     setExpectedEnd(toLocalInput(normalized.expected_end_at))
     return normalized
+  }
+
+  const loadAdminAccess = async () => {
+    if (!isAdmin) return
+    setAdminAccessLoading(true)
+    const { data, error: accessError } = await supabase.rpc("admin_get_maintenance_admin_access")
+    if (!accessError && data) setMaintenanceAdmins(data as typeof maintenanceAdmins)
+    setAdminAccessLoading(false)
   }
 
   const load = async () => {
@@ -58,7 +69,7 @@ export default function AdminMaintenancePage() {
     setLoading(false)
   }
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => { void load(); void loadAdminAccess() }, [isAdmin])
 
   const save = async (nextState: MaintenanceState = state) => {
     if (!isMaintenanceController) {
@@ -100,6 +111,23 @@ export default function AdminMaintenancePage() {
     return true
   }
 
+  const toggleAdminLogin = async () => {
+    if (!isFinalAdmin || !isAdmin) return
+    const next = !state.allow_admin_login
+    const { data, error: accessError } = await supabase.rpc("admin_set_maintenance_admin_login", { p_enabled: next })
+    if (accessError) { setError("점검 중 관리자 로그인 설정을 변경하지 못했습니다."); return }
+    setState((current) => ({ ...current, allow_admin_login: data === true }))
+  }
+
+  const toggleAdminAccess = async (userId: string, allowed: boolean) => {
+    if (!isFinalAdmin || userId === "35d265d9-12e6-497c-bf5d-4ef389a94bfb") return
+    setAdminAccessLoading(true)
+    const { error: accessError } = await supabase.rpc("admin_set_maintenance_admin_access", { p_user_id: userId, p_allowed: allowed })
+    if (accessError) setError("점검 중 관리자 접근 권한을 변경하지 못했습니다.")
+    else await loadAdminAccess()
+    setAdminAccessLoading(false)
+  }
+
   const toggleMaintenance = () => {
     if (!isMaintenanceController || loading || saving) return
     const nextState = { ...state, enabled: !state.enabled }
@@ -123,6 +151,15 @@ export default function AdminMaintenancePage() {
         {!isMaintenanceController ? <div className="flex items-start gap-3 rounded-2xl bg-muted/50 p-4 text-sm"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" /><p>현재 계정은 점검 설정 조회만 가능합니다. 전체 점검 설정 변경은 최종 관리자만 할 수 있습니다.</p></div> : null}
         {error ? <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p> : null}
         {saved ? <p className="rounded-xl bg-primary/10 px-3 py-2 text-sm text-primary">전체 점검 설정이 저장되었습니다.</p> : null}
+        {isMaintenanceController ? <div className="rounded-2xl border border-border p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div><p className="text-sm font-medium">점검 중 관리자 로그인</p><p className="mt-1 text-xs text-muted-foreground">켜면 점검 페이지에 로그인 버튼이 표시됩니다. 로그인 후 아래에서 허용한 관리자만 점검 중에도 전체 기능을 사용할 수 있습니다.</p></div>
+            {isFinalAdmin ? <Button type="button" variant={state.allow_admin_login ? "default" : "outline"} onClick={() => void toggleAdminLogin()} disabled={loading || saving}>{state.allow_admin_login ? "켜짐" : "꺼짐"}</Button> : <span className="text-sm text-muted-foreground">조회 전용</span>}
+          </div>
+          {state.allow_admin_login ? <div className="mt-4 border-t pt-4"><p className="text-sm font-medium">점검 중 사용 허용 관리자</p><p className="mt-1 text-xs text-muted-foreground">루트 관리자 계정은 항상 허용됩니다. 아래에서 다른 관리자별로 접근 여부를 선택할 수 있습니다.</p>
+            {adminAccessLoading ? <p className="mt-3 text-sm text-muted-foreground">관리자 목록을 불러오는 중...</p> : <div className="mt-3 space-y-2">{maintenanceAdmins.map((admin) => <label key={admin.user_id} className="flex items-center justify-between gap-3 rounded-xl border p-3"><span className="min-w-0"><span className="block truncate text-sm font-medium">{admin.full_name || admin.email || "관리자"}</span><span className="block truncate text-xs text-muted-foreground">{admin.email || admin.user_id}</span></span><input type="checkbox" checked={admin.allowed} disabled={!isFinalAdmin || admin.user_id === "35d265d9-12e6-497c-bf5d-4ef389a94bfb" || adminAccessLoading} onChange={(event) => void toggleAdminAccess(admin.user_id, event.target.checked)} className="h-4 w-4" /></label>)}</div>}
+          </div> : null}
+        </div> : null}
         {isMaintenanceController ? <div className="flex justify-end"><Button onClick={() => void save()} disabled={!canEdit} className="gap-2"><Save className="h-4 w-4" />{saving ? "저장 중..." : "저장"}</Button></div> : null}
       </CardContent></Card>
 
