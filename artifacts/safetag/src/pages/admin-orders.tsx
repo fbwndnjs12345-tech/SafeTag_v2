@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { Clipboard, PackageCheck, RefreshCw, Truck, X } from "lucide-react"
 import AdminLayout from "@/components/admin/admin-layout"
-import { createQrOrder, getAdminQrOrder, updateQrOrderStatus, useAdminQrOrders, type QrOrderDetail } from "@/hooks/use-admin-operations"
+import { createQrOrder, updateQrOrderStatus, useAdminQrOrders } from "@/hooks/use-admin-operations"\nimport { supabase } from "@/lib/supabase"\ntype QrOrderDetail = { id:string; order_number:string; buyer_email:string; buyer_name:string|null; quantity:number; status:string; note:string|null; created_at:string; updated_at:string; paid_at:string|null; shipped_at:string|null; delivered_at:string|null; cancelled_at:string|null; recipient_name:string; recipient_phone:string; postal_code:string; address:string; address_detail:string|null; payment_method:string|null; payment_amount:number|null; stickers:{id:string;qr_token:string;status:string}[] }
 
 const labels:Record<string,string>={pending:"주문 대기",paid:"결제 확인",preparing:"상품 준비",shipped:"배송 중",delivered:"배송 완료",cancelled:"취소"}
 const nextStatuses:Record<string,string[]>={pending:["paid","cancelled"],paid:["preparing","cancelled"],preparing:["shipped","cancelled"],shipped:["delivered"],delivered:["delivered"],cancelled:["cancelled"]}
@@ -35,7 +35,7 @@ export default function AdminOrdersPage(){
  </AdminLayout>
 }
 
-function useOrderDetail(id:string|null){const [data,setData]=useState<QrOrderDetail|null>(null),[loading,setLoading]=useState(false),[error,setError]=useState("");useEffect(()=>{if(!id){setData(null);return}setLoading(true);setError("");getAdminQrOrder(id).then(setData).catch(e=>setError(e.message)).finally(()=>setLoading(false))},[id]);return{data,loading,error}}
+function useOrderDetail(id:string|null){const [data,setData]=useState<QrOrderDetail|null>(null),[loading,setLoading]=useState(false),[error,setError]=useState("");useEffect(()=>{if(!id){setData(null);return}setLoading(true);setError("");supabase.rpc("admin_get_qr_order",{p_order_id:id}).then(({data,error})=>{if(error)throw new Error(error.message);setData(data as QrOrderDetail)}).catch(e=>setError(e instanceof Error?e.message:"주문 상세를 불러오지 못했습니다.")).finally(()=>setLoading(false))},[id]);return{data,loading,error}}
 
 function OrderDrawer({detail,onClose,onRefresh}:{detail:{data:QrOrderDetail|null;loading:boolean;error:string};onClose:()=>void;onRefresh:()=>void}){
  const d=detail.data
