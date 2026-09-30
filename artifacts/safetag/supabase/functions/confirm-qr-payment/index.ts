@@ -40,7 +40,7 @@ Deno.serve(async req => {
   if (Number(checkout.total_amount)!==amount) return json({error:"payment_amount_mismatch"},400,origin)
 
   const expectedAuth=btoa(unescape(encodeURIComponent(tossSecretKey+":")))
-  const response=await fetch("https://api.tosspayments.com/v1/payments/confirm",{method:"POST",headers:{"Authorization":`Basic ${expectedAuth}`,"Content-Type":"application/json"},body:JSON.stringify({paymentKey,orderId:checkout.order_number,amount})})
+  const response=await fetch("https://api.tosspayments.com/v1/payments/confirm",{method:"POST",headers:{"Authorization":`Basic ${expectedAuth}`,"Content-Type":"application/json"},body:JSON.stringify({paymentKey,orderId:checkout.id,amount})})
   const result=await response.json()
   if (!response.ok) { console.error("Toss payment confirmation failed",response.status,result); return json({error:"payment_confirmation_failed",message:result?.message ?? "결제 승인에 실패했습니다."},400,origin) }
 
