@@ -20,6 +20,7 @@ import { PageHeader } from "@/components/ui/page-header"
 import { ITEM_CATEGORIES, ACCEPTED_IMAGE_TYPES, type ItemCategory } from "@/constants"
 import { validateImageFile } from "@/lib/image"
 import { useCreateItem, useQrStickerStatus } from "@/hooks/use-items"
+import type { QrDesign } from "@/lib/qr"
 
 const formSchema = z.object({
   name: z.string().min(1, "물건 이름을 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
@@ -66,7 +67,6 @@ export default function RegisterPage() {
     handleSubmit,
     control,
     watch,
-    reset,
     formState: { errors },
   } = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -171,21 +171,12 @@ export default function RegisterPage() {
                 QR코드 보기
               </Button>
             </Link>
-            <Button
-              variant="outline"
-              className="flex-1"
-              onClick={() => {
-                setCreatedItemId(null)
-                reset()
-                removePhoto()
-              }}
-            >
-              다른 물건 등록
-            </Button>
+            <Link href="/dashboard/items" className="flex-1">
+              <Button variant="outline" className="w-full">
+                내 물건 보기
+              </Button>
+            </Link>
           </div>
-          <Link href="/dashboard/items" className="text-sm text-muted-foreground hover:text-foreground">
-            내 물건 목록으로 이동
-          </Link>
         </div>
       </div>
     )
