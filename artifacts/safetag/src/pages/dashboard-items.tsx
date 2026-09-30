@@ -60,7 +60,6 @@ function ItemCardSkeleton() { return <Card className="overflow-hidden"><Skeleton
 export default function ItemsPage() {
   const searchQuery = useBrowserSearch()
   const { data: items = [], isLoading, isError } = useItems()
-  const { data: quota, isLoading: quotaLoading } = useItemQuota()
   const { data: sharedItems = [], isLoading: sharedItemsLoading, isError: sharedItemsError } = useMySharedItems()
   const deleteItem = useDeleteItem()
   const [search, setSearch] = useState("")
@@ -91,9 +90,6 @@ export default function ItemsPage() {
   })
   const confirmDelete = () => { if (deleteId) { deleteItem.mutate(deleteId); setDeleteId(null) } }
   const hasNoItemsAtAll = !isLoading && !sharedItemsLoading && displayItems.length === 0
-  const itemCount = quota?.itemCount ?? items.length
-  const itemLimit = quota?.itemLimit ?? 5
-  const atLimit = !quotaLoading && itemCount >= itemLimit
   const statusOptions = ["all", "active", "lost", "recovered"]
   const sourceOptions = ["all", "owned", "shared"]
   const hasActiveFilters = search.trim().length > 0 || statusFilter !== "all" || categoryFilter !== "all" || sourceFilter !== "all"
