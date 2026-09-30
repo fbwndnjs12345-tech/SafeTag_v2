@@ -13,7 +13,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { PageHeader } from "@/components/ui/page-header"
 import { ITEM_CATEGORIES, ITEM_STATUSES } from "@/constants"
-import { useItems, useDeleteItem, useItemQuota } from "@/hooks/use-items"
+import { useItems, useDeleteItem } from "@/hooks/use-items"
 import { useMySharedItems } from "@/hooks/use-item-sharing"
 import type { Item } from "@/types"
 import DashboardEditItemPage from "@/pages/dashboard-edit-item"
@@ -103,7 +103,7 @@ export default function ItemsPage() {
     <PageHeader
       title="내 물건"
       description={`등록한 물품을 한곳에서 관리하세요. ${isLoading || sharedItemsLoading ? "불러오는 중..." : `총 ${displayItems.length}개 표시됨`}`}
-      actions={<div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:flex"><Link href="/dashboard/transfers" className="min-w-0"><Button variant="outline" className="w-full sm:w-auto h-10 sm:h-9 gap-1.5 sm:gap-2 px-3 sm:px-4 text-xs sm:text-sm"><UsersRound className="h-4 w-4 shrink-0" />공유 · 양도</Button></Link><Link href="/dashboard/register" className={atLimit ? "pointer-events-none min-w-0" : "min-w-0"}><Button disabled={atLimit} className="w-full sm:w-auto h-10 sm:h-9 gap-1.5 sm:gap-2 px-3 sm:px-4 text-xs sm:text-sm"><PlusCircle className="h-4 w-4 shrink-0" />{atLimit ? "등록 한도 도달" : "물건 등록"}</Button></Link></div>}
+      actions={<div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:flex"><Link href="/dashboard/transfers" className="min-w-0"><Button variant="outline" className="w-full sm:w-auto h-10 sm:h-9 gap-1.5 sm:gap-2 px-3 sm:px-4 text-xs sm:text-sm"><UsersRound className="h-4 w-4 shrink-0" />공유 · 양도</Button></Link><Link href="/dashboard/register" className="min-w-0"><Button className="w-full sm:w-auto h-10 sm:h-9 gap-1.5 sm:gap-2 px-3 sm:px-4 text-xs sm:text-sm"><PlusCircle className="h-4 w-4 shrink-0" />{"물건 등록"}</Button></Link></div>}
     />
     {sharedItemsError && <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">공동 사용 중인 물품을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</div>}
     {isError && <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">물건 목록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</div>}
