@@ -209,6 +209,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const invokePasswordFunction = async (action: "set" | "verify" | "status", password?: string) => {
+    // OAuth/signup flows can leave the client holding a nearly-expired access token.
+    // Refresh first so the password Edge Function always receives the current session.
+    const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession()
+    if (refreshError || !refreshed.session) throw new Error("비밀번호 인증 서버에 연결할 수 없습니다. 잠시 후 다시 시도해주세요.")
+    setSession(refreshed.session)
     const { data, error } = await supabase.functions.invoke("safetag-password", { body: password === undefined ? { action } : { action, password } })
     if (error) {
       const functionError = error as typeof error & { context?: Response }
