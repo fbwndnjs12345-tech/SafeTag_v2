@@ -1,1 +1,66 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SafeTag 이메일 인증</title></head><body style="margin:0;padding:0;background:#f4f7fb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans KR',Arial,sans-serif;color:#172033;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f4f7fb;"><tr><td align="center" style="padding:32px 16px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background:#fff;border:1px solid #e5eaf2;border-radius:16px;overflow:hidden;"><tr><td style="height:5px;background:#2563eb;font-size:0;line-height:0;">&nbsp;</td></tr><tr><td style="padding:28px 32px 20px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td><img src="https://safetag.kr/safetag-logo.png" width="40" height="40" alt="SafeTag" style="display:block;border-radius:12px;"></td><td align="right" style="font-size:16px;font-weight:700;color:#172033;">SafeTag</td></tr></table></td></tr><tr><td style="padding:8px 32px 36px;"><h1 style="margin:0;font-size:28px;line-height:36px;letter-spacing:-.03em;color:#111827;">이메일을 인증해주세요</h1><p style="margin:12px 0 0;font-size:15px;line-height:24px;color:#667085;">SafeTag 회원가입을 계속하려면 아래 인증번호를 입력해주세요.</p><div style="margin:28px 0 20px;padding:22px 16px;text-align:center;background:#eff6ff;border:1px solid #dbeafe;border-radius:12px;"><div style="font-size:34px;line-height:42px;font-weight:700;letter-spacing:.18em;color:#1d4ed8;">{{ .Token }}</div></div><p style="margin:0;font-size:13px;line-height:21px;color:#667085;">인증번호는 이메일 인증 설정에 지정된 시간 동안 유효합니다.</p><p style="margin:20px 0 0;font-size:13px;line-height:21px;color:#667085;">본인이 요청하지 않은 경우 이 메일을 무시해주세요.</p></td></tr><tr><td style="padding:20px 32px 28px;border-top:1px solid #eef2f6;"><p style="margin:0;font-size:12px;line-height:19px;color:#98a2b3;">SafeTag · 잃어버린 물건, 다시 찾을 수 있게.</p><p style="margin:6px 0 0;font-size:12px;line-height:19px;color:#98a2b3;">safetag.kr</p></td></tr></table></td></tr></table></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SafeTag 이메일 인증</title>
+</head>
+<body style="margin:0;padding:0;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Segoe UI',Roboto,'Noto Sans KR','Malgun Gothic',Arial,sans-serif;color:#191919;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#ffffff;">
+  <tr><td height="28" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+  <tr><td align="center">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:732px;margin:0 auto;background:#ffffff;">
+      <tr><td style="padding:0 16px;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+          <tr>
+            <td style="background:#2563eb;padding:0 24px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr><td height="26" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+                <tr>
+                  <td style="font-size:18px;line-height:22px;font-weight:700;color:#ffffff;">SafeTag</td>
+                </tr>
+                <tr><td height="26" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+              </table>
+            </td>
+          </tr>
+          <tr><td style="padding:0 8px;">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+              <tr><td height="48" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+              <tr><td style="font-size:28px;line-height:36px;font-weight:700;letter-spacing:-0.7px;color:#191919;">이메일 인증번호입니다.</td></tr>
+              <tr><td height="34" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+              <tr><td>
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f7f9fc;">
+                  <tr><td height="20" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+                  <tr><td align="center" style="font-size:34px;line-height:42px;font-weight:700;letter-spacing:4px;color:#191919;">{{ .Token }}</td></tr>
+                  <tr><td height="20" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+                </table>
+              </td></tr>
+              <tr><td height="30" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+              <tr><td>
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                  <tr><td width="10" valign="top" style="font-size:15px;line-height:22px;">·</td><td style="font-size:15px;line-height:22px;color:#595959;">SafeTag 회원가입을 위해 요청된 인증번호입니다.</td></tr>
+                  <tr><td colspan="2" height="8" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+                  <tr><td width="10" valign="top" style="font-size:15px;line-height:22px;">·</td><td style="font-size:15px;line-height:22px;color:#595959;">인증번호는 이메일 인증 설정에 지정된 시간 동안 유효합니다.</td></tr>
+                  <tr><td colspan="2" height="8" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+                  <tr><td width="10" valign="top" style="font-size:15px;line-height:22px;">·</td><td style="font-size:15px;line-height:22px;color:#595959;">직접 요청하지 않았다면 이 메일을 무시해주세요.</td></tr>
+                </table>
+              </td></tr>
+              <tr><td height="58" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+              <tr><td style="border-top:2px solid #191919;font-size:0;line-height:0;">&nbsp;</td></tr>
+              <tr><td height="18" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+              <tr><td style="font-size:18px;line-height:22px;font-weight:700;color:#191919;">SafeTag</td></tr>
+              <tr><td height="18" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+              <tr><td style="font-size:14px;line-height:21px;color:#767676;letter-spacing:-0.1px;">본 메일은 SafeTag 서비스 이용을 위해 자동으로 발송되었습니다.<br>SafeTag 관련 문의는 서비스 내 도움말 및 지원을 이용해주세요.</td></tr>
+              <tr><td height="16" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+              <tr><td style="font-size:14px;line-height:21px;color:#767676;">Copyright © SafeTag. All rights reserved.</td></tr>
+              <tr><td height="60" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+            </table>
+          </td></tr>
+        </table>
+      </td></tr>
+    </table>
+  </td></tr>
+  <tr><td height="28" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+</table>
+</body>
+</html>
