@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from "react"
-import { Wrench } from "lucide-react"
+import { LogIn, Wrench } from "lucide-react"
 import { supabase } from "@/lib/supabase"
+import { useLocation } from "wouter"
 
 interface MaintenanceState {
   enabled: boolean
   message: string
   expected_end_at: string | null
   allow_qr: boolean
+  allow_admin_login: boolean
 }
 
 const DEFAULT_MESSAGE_KO = "SafeTag 서비스 점검 중입니다.\n보다 안정적인 서비스 제공을 위해\n현재 시스템 점검을 진행하고 있습니다.\n잠시 후 다시 이용해 주세요."
@@ -15,6 +17,7 @@ const DEFAULT_MESSAGE_EN = "We are currently performing maintenance to provide a
 export default function MaintenancePage() {
   const [state, setState] = useState<MaintenanceState | null>(null)
   const [language, setLanguage] = useState(() => localStorage.getItem("safetag-language") === "en" ? "en" : "ko")
+  const [, navigate] = useLocation()
 
   useEffect(() => {
     let mounted = true
@@ -60,7 +63,8 @@ export default function MaintenancePage() {
               <p className="mt-1 text-sm font-semibold">{expectedEnd}</p>
             </div>
           ) : null}
-          <p className="mt-7 text-sm text-muted-foreground">
+          {state?.allow_admin_login ? <button type="button" onClick={() => navigate(`/login?redirect=${encodeURIComponent("/maintenance")}`)} className="mt-7 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"><LogIn className="h-4 w-4" />{language === "en" ? "Administrator login" : "관리자 로그인"}</button> : null}
+          <p className="mt-4 text-sm text-muted-foreground">
             {language === "en" ? "Contact: " : "문의: "}
             <a href="mailto:support@safetag.kr" className="font-medium text-primary underline-offset-4 hover:underline">
               support@safetag.kr
