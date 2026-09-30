@@ -7,15 +7,17 @@ import MaintenancePage from "@/pages/maintenance"
 interface MaintenanceState {
   enabled: boolean
   allow_qr: boolean
+  allow_admin_login: boolean
+  admin_access: boolean
 }
 
-const DEFAULT_STATE: MaintenanceState = { enabled: false, allow_qr: true }
+const DEFAULT_STATE: MaintenanceState = { enabled: false, allow_qr: true, allow_admin_login: false, admin_access: false }
 const MAINTENANCE_CHECK_TIMEOUT_MS = 3000
 
 const isPublicQrPath = (pathname: string) => /^\/scan\/[^/]+(?:\/contact)?\/?$/.test(pathname)
 const isAdminPath = (pathname: string) => pathname === "/admin" || pathname.startsWith("/admin/")
 const isMaintenancePath = (pathname: string) => pathname === "/maintenance"
-const isAuthCallbackPath = (pathname: string) => ["/auth/callback", "/verify-email", "/update-password"].includes(pathname)
+const isAuthCallbackPath = (pathname: string) => ["/auth/callback", "/verify-email", "/update-password", "/login", "/admin/login"].includes(pathname)
 
 export default function MaintenanceGate({ children }: { children: ReactNode }) {
   const [location] = useLocation()
@@ -74,7 +76,7 @@ export default function MaintenanceGate({ children }: { children: ReactNode }) {
 
   if (!state.enabled) return <>{children}</>
 
-  const allowed = isAdminPath(location) || isMaintenancePath(location) || isAuthCallbackPath(location) || (state.allow_qr && isPublicQrPath(location))
+  const allowed = state.admin_access || isMaintenancePath(location) || isAuthCallbackPath(location) || (state.allow_qr && isPublicQrPath(location))
   if (allowed) return <>{children}</>
 
   return <MaintenancePage />
