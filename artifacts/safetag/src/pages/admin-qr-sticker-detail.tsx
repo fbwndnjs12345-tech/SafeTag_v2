@@ -8,7 +8,7 @@ import { generateQrDataUrl } from "@/lib/qr"
 type Row={id:string;qr_token:string;status:string;product_type:"sticker"|"png";item_id:string|null;user_id:string|null;created_at:string;assigned_at:string|null;registered_at:string|null;asset_email_sent_at:string|null;item_name:string|null;user_email:string|null;user_name:string|null}
 const labels:Record<string,string>={available:"미판매",reserved:"예약",delivered:"배송됨",registered:"등록됨",retired:"폐기"}
 const productLabels={sticker:"실물 스티커",png:"PNG 파일"}
-const registrationUrl=(token:string)=>`https://safetag.kr/dashboard/register?qr=${encodeURIComponent(token)}`
+const registrationUrl=(token:string)=>`https://safetag.kr/login?redirect=${encodeURIComponent(`/dashboard/register?qr=${token}`)}`
 
 export default function AdminQrStickerDetailPage(){
  const {id}=useParams<{id:string}>()
