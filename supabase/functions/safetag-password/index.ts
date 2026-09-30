@@ -40,7 +40,10 @@ Deno.serve(async(req)=>{
  if(!supabaseUrl||!publishableKey||!secretKey)return json({error:"service_unavailable"},503,cors)
  const userClient=createClient(supabaseUrl,publishableKey,{auth:{persistSession:false,autoRefreshToken:false}})
  const adminClient=createClient(supabaseUrl,secretKey,{auth:{persistSession:false,autoRefreshToken:false}})
- const {data:userData,error:userError}=await userClient.auth.getUser(token);if(userError||!userData.user)return json({error:"invalid_authorization"},401,cors)
+ // The Edge gateway has already validated the bearer token. Validate it with the
+ // privileged client as well so ES256/publishable-key verification changes do not
+ // incorrectly reject an otherwise authenticated session.
+ const {data:userData,error:userError}=await adminClient.auth.getUser(token);if(userError||!userData.user)return json({error:"invalid_authorization"},401,cors)
  const user=userData.user
  let currentSessionId:string|undefined;try{currentSessionId=decodeJwtPayload(token).session_id}catch{return json({error:"invalid_authorization"},401,cors)}
  if(!currentSessionId)return json({error:"session_id_missing"},401,cors)
