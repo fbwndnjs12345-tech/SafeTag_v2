@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react"
-import { Clipboard, ExternalLink, PackageCheck, RefreshCw, Truck, X } from "lucide-react"
+import { useEffect, useMemo, useState } from "react"
+import { Clipboard, PackageCheck, RefreshCw, Truck, X } from "lucide-react"
 import AdminLayout from "@/components/admin/admin-layout"
 import { createQrOrder, getAdminQrOrder, updateQrOrderStatus, useAdminQrOrders, type QrOrderDetail } from "@/hooks/use-admin-operations"
 
@@ -35,7 +35,7 @@ export default function AdminOrdersPage(){
  </AdminLayout>
 }
 
-function useOrderDetail(id:string|null){const [data,setData]=useState<QrOrderDetail|null>(null),[loading,setLoading]=useState(false),[error,setError]=useState("");useMemo(()=>{if(!id){setData(null);return}setLoading(true);setError("");getAdminQrOrder(id).then(setData).catch(e=>setError(e.message)).finally(()=>setLoading(false))},[id]);return{data,loading,error}}
+function useOrderDetail(id:string|null){const [data,setData]=useState<QrOrderDetail|null>(null),[loading,setLoading]=useState(false),[error,setError]=useState("");useEffect(()=>{if(!id){setData(null);return}setLoading(true);setError("");getAdminQrOrder(id).then(setData).catch(e=>setError(e.message)).finally(()=>setLoading(false))},[id]);return{data,loading,error}}
 
 function OrderDrawer({detail,onClose,onRefresh}:{detail:{data:QrOrderDetail|null;loading:boolean;error:string};onClose:()=>void;onRefresh:()=>void}){
  const d=detail.data
