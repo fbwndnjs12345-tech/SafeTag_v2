@@ -83,6 +83,8 @@ export default function DashboardPage() {
         description="SafeTag에서 내 물건과 분실물 정보를 한눈에 관리하세요."
       />
 
+      <Link href="/qr-order" className="block rounded-2xl border border-primary/20 bg-primary/5 p-5 transition-colors hover:bg-primary/10"><div className="flex items-center justify-between gap-4"><div className="min-w-0"><p className="text-sm font-bold text-primary">SafeTag QR 스티커가 필요하신가요?</p><p className="mt-1 text-sm text-muted-foreground">실물 QR 스티커를 주문하고 배송받은 뒤 물건에 부착하세요.</p></div><div className="flex shrink-0 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">QR 구매 <ArrowRight className="h-4 w-4"/></div></div></Link>
+
       {lostItems.length > 0 && (
         <div className="flex items-start gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
