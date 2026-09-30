@@ -23,7 +23,6 @@ export default function QrOrderPage(){
  return <DashboardLayout>
   <div className="space-y-6">
    <div>
-    <div className="flex items-center gap-2 text-xs font-semibold text-primary"><Package className="h-4 w-4"/>SafeTag Store</div>
     <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">QR 스티커 구매</h1>
     <p className="mt-1 text-sm text-muted-foreground">물건에 부착하고, 발견자가 QR을 스캔하면 안전하게 연락할 수 있습니다.</p>
    </div>
