@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Link } from "wouter"
-import { ArrowLeft, Check, ChevronRight, Minus, Package, Plus, ShieldCheck, Truck, X } from "lucide-react"
+import { Check, ChevronRight, Minus, Package, Plus, ShieldCheck, Truck, X } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/hooks/use-auth"
 import DashboardLayout from "@/components/layout/dashboard-layout"
@@ -97,6 +97,7 @@ export default function QrOrderPage(){
  </DashboardLayout>
 }
 function qrCell(i:number){const x=i%7,y=Math.floor(i/7);return (x<2&&y<2)||(x>4&&y<2)||(x<2&&y>4)||((x*13+y*7)%5<2)}
+function Info({title,text}:{title:string;text:string}){return <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs font-medium text-muted-foreground">{title}</p><p className="mt-1 text-sm font-semibold">{text}</p></div>}
 function Feature({icon:Icon,title,text}:{icon:typeof ShieldCheck;title:string;text:string}){return <div className="rounded-2xl border bg-background p-5"><Icon className="h-5 w-5 text-primary"/><h3 className="mt-4 font-semibold">{title}</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">{text}</p></div>}
 function Row({label,value,bold=false}:{label:string;value:number;bold?:boolean}){return <div className={bold?"flex items-center justify-between text-base font-bold":"flex items-center justify-between"}><span className={bold?"":"text-muted-foreground"}>{label}</span><span>{value.toLocaleString("ko-KR")}원</span></div>}
 function Field({label,value,onChange,placeholder,inputMode}:{label:string;value:string;onChange:(v:string)=>void;placeholder:string;inputMode?:"tel"}){return <label><span className="text-sm font-semibold">{label}</span><input value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder} inputMode={inputMode} className="mt-2 h-12 w-full rounded-xl border bg-background px-4 text-sm outline-none focus:ring-2 focus:ring-primary/20"/></label>}
