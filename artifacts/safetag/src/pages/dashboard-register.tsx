@@ -19,7 +19,7 @@ import { StatusAlert } from "@/components/ui/feedback"
 import { PageHeader } from "@/components/ui/page-header"
 import { ITEM_CATEGORIES, ACCEPTED_IMAGE_TYPES, type ItemCategory } from "@/constants"
 import { validateImageFile } from "@/lib/image"
-import { useCreateItem, useQrStickerStatus } from "@/hooks/use-items"\nimport type { QrDesign } from "@/lib/qr"
+import { useCreateItem, useQrStickerStatus } from "@/hooks/use-items"
 
 const formSchema = z.object({
   name: z.string().min(1, "물건 이름을 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
