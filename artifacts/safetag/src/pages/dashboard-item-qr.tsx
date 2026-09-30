@@ -9,11 +9,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { StatusAlert } from "@/components/ui/feedback"
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel,
-  AlertDialogContent, AlertDialogDescription,
-  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
 import { ITEM_CATEGORIES, ITEM_STATUSES } from "@/constants"
 import { useItem, useSetQrActive } from "@/hooks/use-items"
 import { generateQrDataUrl, downloadQrPng, downloadQrPdf, qrTokenToUrl, type QrDesign } from "@/lib/qr"
