@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 import { useParams, useSearch, Link } from "wouter"
 import {
-  ArrowLeft, Download, RefreshCw, Eye, EyeOff, FileImage,
+  ArrowLeft, Download, Eye, EyeOff, FileImage,
   FileText, Package, ShieldOff, ShieldCheck, Loader2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -15,7 +15,7 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { ITEM_CATEGORIES, ITEM_STATUSES } from "@/constants"
-import { useItem, useRegenerateQrToken, useSetQrActive } from "@/hooks/use-items"
+import { useItem, useSetQrActive } from "@/hooks/use-items"
 import { generateQrDataUrl, downloadQrPng, downloadQrPdf, qrTokenToUrl, type QrDesign } from "@/lib/qr"
 
 const categoryLabel = (cat: string) =>
@@ -33,12 +33,10 @@ const QR_DESIGNS: Array<{ value: QrDesign; label: string; description: string }>
 export default function ItemQrPage() {
   const { id: routeId } = useParams<{ id: string }>(); const search = useSearch(); const id = routeId ?? new URLSearchParams(search).get("item") ?? undefined
   const { data: item, isLoading, isError } = useItem(id)
-  const regenerate = useRegenerateQrToken()
   const setActive = useSetQrActive()
 
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null)
   const [revealToken, setRevealToken] = useState(false)
-  const [confirmRegenerate, setConfirmRegenerate] = useState(false)
   const [downloading, setDownloading] = useState<string | null>(null)
 
   useEffect(() => {
@@ -101,12 +99,6 @@ export default function ItemQrPage() {
     } finally {
       setDownloading(null)
     }
-  }
-
-  const handleRegenerate = () => {
-    regenerate.mutate(item.id)
-    setConfirmRegenerate(false)
-    setRevealToken(false)
   }
 
   const handleToggleActive = () => {
@@ -229,13 +221,9 @@ export default function ItemQrPage() {
       <Card>
         <CardHeader className="pb-4">
           <CardTitle className="text-base">QR코드 관리</CardTitle>
-          <CardDescription>QR코드를 재생성하거나 활성 상태를 변경할 수 있습니다.</CardDescription>
+          <CardDescription>실물 SafeTag QR 스티커의 활성 상태를 관리할 수 있습니다.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          <Button variant="outline" className="w-full justify-start gap-3 h-12 rounded-2xl" onClick={() => setConfirmRegenerate(true)} disabled={regenerate.isPending}>
-            {regenerate.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4 text-muted-foreground" />}
-            QR코드 재생성
-          </Button>
           <Button
             variant="outline"
             className={`w-full justify-start gap-3 h-12 rounded-2xl ${item.qrActive ? "text-destructive border-destructive/30 hover:bg-destructive/5 hover:text-destructive" : "text-success border-success/30 hover:bg-success/5 hover:text-success"}`}
@@ -248,20 +236,6 @@ export default function ItemQrPage() {
         </CardContent>
       </Card>
 
-      <AlertDialog open={confirmRegenerate} onOpenChange={setConfirmRegenerate}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>QR코드를 재생성하시겠어요?</AlertDialogTitle>
-            <AlertDialogDescription>
-              새 QR코드가 생성되고 이전 QR코드는 즉시 무효화됩니다. 이미 인쇄한 QR코드가 있다면 더 이상 작동하지 않으니 새로 인쇄해야 합니다.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>취소</AlertDialogCancel>
-            <AlertDialogAction onClick={handleRegenerate}>재생성</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   )
 }
