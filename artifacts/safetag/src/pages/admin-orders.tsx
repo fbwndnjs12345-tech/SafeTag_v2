@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react"
 import { Clipboard, PackageCheck, RefreshCw, Truck, X } from "lucide-react"
 import AdminLayout from "@/components/admin/admin-layout"
-import { createQrOrder, updateQrOrderStatus, useAdminQrOrders } from "@/hooks/use-admin-operations"\nimport { supabase } from "@/lib/supabase"\ntype QrOrderDetail = { id:string; order_number:string; buyer_email:string; buyer_name:string|null; quantity:number; status:string; note:string|null; created_at:string; updated_at:string; paid_at:string|null; shipped_at:string|null; delivered_at:string|null; cancelled_at:string|null; recipient_name:string; recipient_phone:string; postal_code:string; address:string; address_detail:string|null; payment_method:string|null; payment_amount:number|null; stickers:{id:string;qr_token:string;status:string}[] }
+import { createQrOrder, updateQrOrderStatus, useAdminQrOrders } from "@/hooks/use-admin-operations"
+import { supabase } from "@/lib/supabase"
+type QrOrderDetail = { id:string; order_number:string; buyer_email:string; buyer_name:string|null; quantity:number; status:string; note:string|null; created_at:string; updated_at:string; paid_at:string|null; shipped_at:string|null; delivered_at:string|null; cancelled_at:string|null; recipient_name:string; recipient_phone:string; postal_code:string; address:string; address_detail:string|null; payment_method:string|null; payment_amount:number|null; stickers:{id:string;qr_token:string;status:string}[] }
 
 const labels:Record<string,string>={pending:"주문 대기",paid:"결제 확인",preparing:"상품 준비",shipped:"배송 중",delivered:"배송 완료",cancelled:"취소"}
 const nextStatuses:Record<string,string[]>={pending:["paid","cancelled"],paid:["preparing","cancelled"],preparing:["shipped","cancelled"],shipped:["delivered"],delivered:["delivered"],cancelled:["cancelled"]}
