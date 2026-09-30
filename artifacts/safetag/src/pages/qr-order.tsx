@@ -15,6 +15,7 @@ export default function QrOrderPage(){
  const [quantity,setQuantity]=useState(1),[name,setName]=useState(""),[phone,setPhone]=useState(""),[postal,setPostal]=useState(""),[address,setAddress]=useState(""),[detail,setDetail]=useState("")
  const [addressOpen,setAddressOpen]=useState(false),[orders,setOrders]=useState<Order[]>([]),[loading,setLoading]=useState(true),[submitting,setSubmitting]=useState(false),[message,setMessage]=useState("")
  const subtotal=quantity*UNIT_PRICE,total=subtotal+SHIPPING
+ const canSubmit=Boolean(name.trim()&&phone.trim()&&postal.trim()&&address.trim()&&detail.trim())&&!submitting
  useEffect(()=>{if(user)void loadOrders()},[user])
  useEffect(()=>{if(!document.getElementById("daum-postcode-script")){const s=document.createElement("script");s.id="daum-postcode-script";s.src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";s.async=true;document.body.appendChild(s)}},[])
  const loadOrders=async()=>{setLoading(true);const {data}=await supabase.rpc("list_my_qr_orders");if(!data){}else setOrders((data??[]) as Order[]);setLoading(false)}
@@ -65,7 +66,7 @@ export default function QrOrderPage(){
       <button type="button" onClick={()=>setAddressOpen(true)} className="mt-4 flex w-full items-center justify-between rounded-xl border border-border bg-background p-4 text-left hover:bg-muted/40">
        <span><span className="block text-xs text-muted-foreground">{postal?"우편번호 "+postal:"배송지"}</span><span className="mt-1 block truncate text-sm font-semibold">{address||"주소를 검색해주세요"}</span></span><ChevronRight className="h-4 w-4 text-muted-foreground"/>
       </button>
-      {address&&<label className="mt-3 block"><span className="text-sm font-semibold">상세 주소</span><input value={detail} onChange={e=>setDetail(e.target.value)} placeholder="동·호수, 건물명 등" className="mt-2 h-11 w-full rounded-xl border border-border bg-background px-4 text-sm outline-none focus:ring-2 focus:ring-primary/20"/></label>}
+      {address&&<label className="mt-3 block"><span className="text-sm font-semibold">상세 주소</span><input value={detail} onChange={e=>setDetail(e.target.value)} placeholder="동·호수, 건물명 등" required className="mt-2 h-11 w-full rounded-xl border border-border bg-background px-4 text-sm outline-none focus:ring-2 focus:ring-primary/20"/></label>}
      </section>
 
      <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
@@ -80,7 +81,7 @@ export default function QrOrderPage(){
      <form onSubmit={submit} className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
       <div className="flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">3</span><h2 className="font-bold">주문 요약</h2></div>
       <div className="mt-5 space-y-3 text-sm"><Row label={`QR 스티커 ${quantity}매`} value={subtotal}/><Row label="배송비" value={SHIPPING}/><div className="border-t border-border pt-4"><Row label="총 결제 금액" value={total} bold/></div></div>
-      <button disabled={submitting} className="mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50">{submitting?"주문 생성 중...":"결제하고 주문하기"}<ChevronRight className="h-4 w-4"/></button>
+      <button type="submit" disabled={!canSubmit} className="mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">{submitting?"주문 생성 중...":"결제하고 주문하기"}<ChevronRight className="h-4 w-4"/></button>
       <p className="mt-3 text-center text-[11px] leading-5 text-muted-foreground">결제 단계에서 결제수단을 선택할 수 있습니다.</p>
      </form>
     </aside>
