@@ -19,7 +19,7 @@ import { StatusAlert } from "@/components/ui/feedback"
 import { PageHeader } from "@/components/ui/page-header"
 import { ITEM_CATEGORIES, ACCEPTED_IMAGE_TYPES, type ItemCategory } from "@/constants"
 import { validateImageFile } from "@/lib/image"
-import { useCreateItem, useQrStickerStatus } from "@/hooks/use-items"
+import { useCreateItem, useQrStickerStatus } from "@/hooks/use-items"\nimport type { QrDesign } from "@/lib/qr"
 
 const formSchema = z.object({
   name: z.string().min(1, "물건 이름을 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
@@ -405,7 +405,7 @@ export default function RegisterPage() {
         )}
 
         <StatusAlert variant="info" title="안내">
-          등록 후 고유 QR코드가 생성됩니다. QR코드를 출력해 물건에 부착하세요.
+          구매한 SafeTag QR을 연결한 뒤 물건에 부착하세요. QR은 구매자 계정에 배정된 고유 QR입니다.
           누군가 스캔하면 개인정보 없이 연락받을 수 있습니다.
         </StatusAlert>
 
