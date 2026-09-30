@@ -1,89 +1,45 @@
 import { useEffect, useState } from "react"
-import { Link, useLocation } from "wouter"
-import { ArrowLeft, CheckCircle2, Package, ShoppingBag } from "lucide-react"
+import { Link } from "wouter"
+import { ArrowLeft, CheckCircle2, ChevronRight, MapPin, Minus, Package, Plus, ShoppingBag, X } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/hooks/use-auth"
 
-type Order={id:string;order_number:string;quantity:number;status:string;created_at:string;paid_at:string|null;shipped_at:string|null;delivered_at:string|null;recipient_name:string;recipient_phone:string;postal_code:string;address:string;address_detail:string|null}
+declare global { interface Window { daum?: { Postcode: new (options:{oncomplete:(data:{zonecode:string;roadAddress:string;jibunAddress:string})=>void})=>{open:()=>void} } } }
 
+type Order={id:string;order_number:string;quantity:number;status:string;created_at:string;paid_at:string|null;shipped_at:string|null;delivered_at:string|null;recipient_name:string;recipient_phone:string;postal_code:string;address:string;address_detail:string|null}
 const statusLabels:Record<string,string>={pending:"주문 접수",paid:"결제 확인",preparing:"상품 준비",shipped:"배송 중",delivered:"배송 완료",cancelled:"주문 취소"}
+const UNIT_PRICE=4900
+const FREE_SHIPPING=30000
+const SHIPPING=3000
 
 export default function QrOrderPage(){
-  const {user}=useAuth()
-  const [,navigate]=useLocation()
-  const [quantity,setQuantity]=useState(1)
-  const [name,setName]=useState("")
-  const [phone,setPhone]=useState("")
-  const [postal,setPostal]=useState("")
-  const [address,setAddress]=useState("")
-  const [detail,setDetail]=useState("")
-  const [orders,setOrders]=useState<Order[]>([])
-  const [loading,setLoading]=useState(true)
-  const [submitting,setSubmitting]=useState(false)
-  const [message,setMessage]=useState("")
-  const [success,setSuccess]=useState("")
-
-  useEffect(()=>{if(user){void loadOrders()}},[user])
-
-  const loadOrders=async()=>{
-    setLoading(true)
-    const {data,error}=await supabase.rpc("list_my_qr_orders")
-    if(error)setMessage(error.message)
-    else setOrders((data??[]) as Order[])
-    setLoading(false)
-  }
-
-  const submit=async(e:React.FormEvent)=>{
-    e.preventDefault()
-    setMessage("");setSuccess("")
-    if(!name.trim()||!phone.trim()||!postal.trim()||!address.trim()){setMessage("배송 정보를 모두 입력해주세요.");return}
-    setSubmitting(true)
-    const {data,error}=await supabase.rpc("create_qr_order",{p_quantity:quantity,p_recipient_name:name,p_recipient_phone:phone,p_postal_code:postal,p_address:address,p_address_detail:detail||null})
-    setSubmitting(false)
-    if(error){
-      const map:Record<string,string>={INSUFFICIENT_QR_STOCK:"현재 구매 가능한 QR 스티커 재고가 부족합니다.",DELIVERY_INFO_REQUIRED:"배송 정보를 모두 입력해주세요.",INVALID_QUANTITY:"수량을 확인해주세요."}
-      setMessage(map[error.message]??"주문을 생성하지 못했습니다. 잠시 후 다시 시도해주세요.")
-      return
-    }
-    setSuccess(`주문이 접수되었습니다. 주문번호: ${(data as {order_number:string}).order_number}`)
-    await loadOrders()
-  }
-
-  return <div className="mx-auto max-w-3xl space-y-6 pb-10">
-    <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4"/>대시보드</Link>
-    <section className="overflow-hidden rounded-3xl border bg-card shadow-sm">
-      <div className="bg-gradient-to-br from-primary/10 via-background to-background p-6 sm:p-8">
-        <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><ShoppingBag className="h-6 w-6"/></div>
-          <div><h1 className="text-2xl font-bold">SafeTag QR 스티커 구매</h1><p className="mt-1 text-sm text-muted-foreground">실물 QR 스티커를 배송받은 뒤 QR을 스캔해 물건을 등록할 수 있습니다.</p></div>
-        </div>
-        <div className="mt-5 rounded-2xl border bg-background/80 p-4 text-sm">
-          <p className="font-semibold">현재 주문 방식</p>
-          <p className="mt-1 text-muted-foreground">주문 접수 후 SafeTag 운영자가 결제를 확인하고 배송을 진행합니다. 결제 연동은 준비 중입니다.</p>
-        </div>
-      </div>
-      <form onSubmit={submit} className="space-y-5 p-6 sm:p-8">
-        <div><label className="text-sm font-semibold">수량</label><div className="mt-2 flex items-center gap-3"><button type="button" onClick={()=>setQuantity(q=>Math.max(1,q-1))} className="h-10 w-10 rounded-xl border">−</button><span className="w-8 text-center font-semibold">{quantity}</span><button type="button" onClick={()=>setQuantity(q=>Math.min(20,q+1))} className="h-10 w-10 rounded-xl border">+</button><span className="text-xs text-muted-foreground">최대 20개</span></div></div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="받는 분" value={name} onChange={setName} placeholder="이름"/>
-          <Field label="연락처" value={phone} onChange={setPhone} placeholder="010-0000-0000" inputMode="tel"/>
-          <Field label="우편번호" value={postal} onChange={setPostal} placeholder="우편번호"/>
-          <Field label="주소" value={address} onChange={setAddress} placeholder="기본 주소" wide/>
-          <Field label="상세 주소" value={detail} onChange={setDetail} placeholder="동/호수 등 (선택)" wide/>
-        </div>
-        {message&&<div className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">{message}</div>}
-        {success&&<div className="flex gap-2 rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm"><CheckCircle2 className="h-5 w-5 shrink-0 text-primary"/><span>{success}</span></div>}
-        <button disabled={submitting} className="w-full rounded-xl bg-primary px-4 py-3 font-semibold text-primary-foreground disabled:opacity-50">{submitting?"주문 접수 중...":"QR 스티커 주문하기"}</button>
-      </form>
+ const {user}=useAuth()
+ const [quantity,setQuantity]=useState(1),[name,setName]=useState(""),[phone,setPhone]=useState(""),[postal,setPostal]=useState(""),[address,setAddress]=useState(""),[detail,setDetail]=useState("")
+ const [addressOpen,setAddressOpen]=useState(false),[orders,setOrders]=useState<Order[]>([]),[loading,setLoading]=useState(true),[submitting,setSubmitting]=useState(false),[message,setMessage]=useState(""),[success,setSuccess]=useState("")
+ const subtotal=quantity*UNIT_PRICE,shipping=subtotal>=FREE_SHIPPING?0:SHIPPING,total=subtotal+shipping
+ useEffect(()=>{if(user)void loadOrders()},[user])
+ useEffect(()=>{if(!document.getElementById("daum-postcode-script")){const s=document.createElement("script");s.id="daum-postcode-script";s.src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";s.async=true;document.body.appendChild(s)}},[])
+ const loadOrders=async()=>{setLoading(true);const {data,error}=await supabase.rpc("list_my_qr_orders");if(error)setMessage(error.message);else setOrders((data??[]) as Order[]);setLoading(false)}
+ const openAddress=()=>{setAddressOpen(true)}
+ const submit=async(e:React.FormEvent)=>{e.preventDefault();setMessage("");setSuccess("");if(!name.trim()||!phone.trim()||!postal.trim()||!address.trim()){setMessage("받는 분과 배송지를 입력해주세요.");setAddressOpen(true);return}setSubmitting(true);const {data,error}=await supabase.rpc("create_qr_order",{p_quantity:quantity,p_recipient_name:name,p_recipient_phone:phone,p_postal_code:postal,p_address:address,p_address_detail:detail||null});setSubmitting(false);if(error){const map:Record<string,string>={INSUFFICIENT_QR_STOCK:"현재 구매 가능한 QR 스티커 재고가 부족합니다.",DELIVERY_INFO_REQUIRED:"배송 정보를 모두 입력해주세요.",INVALID_QUANTITY:"수량을 확인해주세요."};setMessage(map[error.message]??"주문을 생성하지 못했습니다. 잠시 후 다시 시도해주세요.");return}setSuccess("주문이 접수되었습니다. 주문번호: "+String((data as {order_number:string}).order_number));await loadOrders();window.scrollTo({top:0,behavior:"smooth"})}
+ return <div className="min-h-screen bg-muted/20 pb-16">
+  <header className="border-b bg-background/95 backdrop-blur"><div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6"><Link href="/dashboard" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4"/>대시보드</Link><span className="text-sm font-bold">SafeTag Store</span></div></header>
+  <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
+   <div className="mb-8"><p className="text-xs font-bold uppercase tracking-[.18em] text-primary">SAFETAG STORE</p><h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">SafeTag QR 스티커</h1><p className="mt-2 text-sm text-muted-foreground">물건에 부착하고, 발견자가 QR을 스캔하면 안전하게 연락할 수 있습니다.</p></div>
+   <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[1fr_380px]">
+    <section className="space-y-5">
+     <div className="rounded-3xl border bg-card p-5 shadow-sm sm:p-7"><div className="flex gap-5"><div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl bg-primary/10 sm:h-36 sm:w-36"><div className="rounded-xl border-4 border-foreground bg-background p-3"><div className="grid grid-cols-5 gap-1">{Array.from({length:25}).map((_,i)=><span key={i} className={i%3===0||[0,4,20,24].includes(i)?"h-2.5 w-2.5 rounded-sm bg-foreground":"h-2.5 w-2.5 rounded-sm bg-transparent"}/>)}</div></div></div><div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-3"><div><h2 className="text-lg font-bold">SafeTag QR 스티커 1매</h2><p className="mt-1 text-sm text-muted-foreground">실물 스티커 · 개별 QR 토큰</p></div><p className="whitespace-nowrap text-lg font-bold">{UNIT_PRICE.toLocaleString("ko-KR")}원</p></div><div className="mt-5 flex items-center gap-2"><span className="text-xs text-muted-foreground">수량</span><div className="flex items-center rounded-xl border bg-background"><button type="button" aria-label="수량 줄이기" onClick={()=>setQuantity(q=>Math.max(1,q-1))} className="flex h-10 w-10 items-center justify-center hover:bg-muted"><Minus className="h-4 w-4"/></button><span className="w-10 text-center text-sm font-semibold">{quantity}</span><button type="button" aria-label="수량 늘리기" onClick={()=>setQuantity(q=>Math.min(20,q+1))} className="flex h-10 w-10 items-center justify-center hover:bg-muted"><Plus className="h-4 w-4"/></button></div><span className="text-xs text-muted-foreground">최대 20매</span></div></div></div><div className="mt-6 grid gap-3 sm:grid-cols-3"><Info title="배송" text={shipping===0?"무료 배송":"3,000원"}/><Info title="등록" text="배송 완료 후 바로 등록"/><Info title="보안" text="개별 QR 토큰 발급"/></div></div>
+     <div className="rounded-3xl border bg-card shadow-sm"><div className="border-b p-5 sm:p-7"><h2 className="font-bold">배송 정보</h2><p className="mt-1 text-sm text-muted-foreground">주소 선택을 눌러 정확한 배송지를 입력하세요.</p></div><div className="p-5 sm:p-7"><div className="grid gap-4 sm:grid-cols-2"><Field label="받는 분" value={name} onChange={setName} placeholder="이름"/><Field label="연락처" value={phone} onChange={setPhone} placeholder="010-0000-0000" inputMode="tel"/></div><button type="button" onClick={openAddress} className="mt-4 flex w-full items-center justify-between rounded-2xl border bg-background p-4 text-left hover:bg-muted/40"><span className="flex min-w-0 items-center gap-3"><MapPin className="h-5 w-5 shrink-0 text-primary"/><span className="min-w-0"><span className="block text-xs text-muted-foreground">{postal?"우편번호 "+postal:"주소 선택"}</span><span className="mt-1 block truncate text-sm font-medium">{address||"우편번호와 기본 주소를 선택하세요"}</span></span></span><ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground"/></button>{address&&<label className="mt-3 block"><span className="text-sm font-semibold">상세 주소</span><input value={detail} onChange={e=>setDetail(e.target.value)} placeholder="동·호수, 건물명 등" className="mt-2 h-12 w-full rounded-xl border bg-background px-4 text-sm outline-none focus:ring-2 focus:ring-primary/20"/></label>}</div></div>
+     {message&&<div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">{message}</div>}{success&&<div className="flex gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm"><CheckCircle2 className="h-5 w-5 shrink-0 text-primary"/><span>{success}</span></div>}
     </section>
-
-    <section className="rounded-3xl border bg-card p-6 sm:p-8">
-      <div className="flex items-center gap-3"><Package className="h-5 w-5 text-primary"/><h2 className="text-lg font-bold">내 주문</h2></div>
-      {loading?<p className="mt-5 text-sm text-muted-foreground">주문을 불러오는 중...</p>:!orders.length?<p className="mt-5 text-sm text-muted-foreground">아직 주문한 QR 스티커가 없습니다.</p>:<div className="mt-5 space-y-3">{orders.map(o=><div key={o.id} className="rounded-2xl border p-4"><div className="flex flex-wrap items-center justify-between gap-2"><div><p className="font-semibold">{o.order_number}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString("ko-KR")} · QR {o.quantity}개</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">{statusLabels[o.status]??o.status}</span></div>{o.status==="delivered"&&<p className="mt-3 text-sm text-primary">배송이 완료되었습니다. 배송받은 QR을 스캔해 물건을 등록하세요.</p>}</div>)}</div>}
-    </section>
-  </div>
+    <aside className="h-fit lg:sticky lg:top-6"><div className="rounded-3xl border bg-card p-5 shadow-sm sm:p-6"><h2 className="font-bold">주문 요약</h2><div className="mt-5 space-y-3 text-sm"><Row label={"상품 "+quantity+"개"} value={subtotal.toLocaleString("ko-KR")+"원"}/><Row label="배송비" value={shipping===0?"무료":shipping.toLocaleString("ko-KR")+"원"}/><div className="border-t pt-4"><Row label="총 주문 금액" value={total.toLocaleString("ko-KR")+"원"} bold/></div></div><button disabled={submitting} className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3.5 font-semibold text-primary-foreground shadow-sm disabled:opacity-50">{submitting?"주문 처리 중...":"주문하기"}<ChevronRight className="h-4 w-4"/></button><p className="mt-3 text-center text-[11px] leading-5 text-muted-foreground">주문 접수 후 결제 확인 및 배송이 진행됩니다.</p></div></aside>
+   </form>
+   <section className="mt-8 rounded-3xl border bg-card p-5 shadow-sm sm:p-7"><div className="flex items-center gap-3"><Package className="h-5 w-5 text-primary"/><div><h2 className="font-bold">주문 내역</h2><p className="text-xs text-muted-foreground">최근 주문 50건</p></div></div>{loading?<p className="mt-5 text-sm text-muted-foreground">주문을 불러오는 중...</p>:!orders.length?<div className="mt-6 rounded-2xl bg-muted/40 p-8 text-center"><ShoppingBag className="mx-auto h-8 w-8 text-muted-foreground"/><p className="mt-3 text-sm font-medium">아직 주문 내역이 없습니다.</p></div>:<div className="mt-5 divide-y">{orders.map(o=><div key={o.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">{o.order_number}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString("ko-KR")} · QR {o.quantity}개</p></div><div className="flex items-center gap-3"><span className="rounded-full bg-muted px-3 py-1.5 text-xs font-medium">{statusLabels[o.status]??o.status}</span>{o.status==="delivered"&&<span className="text-xs font-semibold text-primary">QR 등록 가능</span>}</div></div>)}</div>}</section>
+  </main>
+  {addressOpen&&<AddressModal onClose={()=>setAddressOpen(false)} onSelect={d=>{setPostal(d.zonecode);setAddress(d.roadAddress||d.jibunAddress);setDetail("");setAddressOpen(false)}}/>}
+ </div>
 }
-
-function Field({label,value,onChange,placeholder,inputMode,wide=false}:{label:string;value:string;onChange:(v:string)=>void;placeholder:string;inputMode?:"tel";wide?:boolean}){
-  return <label className={wide?"sm:col-span-2":""}><span className="text-sm font-semibold">{label}</span><input value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder} inputMode={inputMode} className="mt-2 h-11 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-primary/20"/></label>
-}
+function AddressModal({onClose,onSelect}:{onClose:()=>void;onSelect:(d:{zonecode:string;roadAddress:string;jibunAddress:string})=>void}){const [ready,setReady]=useState(!!window.daum);useEffect(()=>{if(window.daum){setReady(true);return}const timer=window.setInterval(()=>{if(window.daum){setReady(true);window.clearInterval(timer)}},200);return()=>window.clearInterval(timer)},[]);const open=()=>{if(window.daum)new window.daum.Postcode({oncomplete:onSelect}).open()};useEffect(()=>{if(ready)open()},[ready]);return <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-6"><div className="w-full max-w-xl rounded-t-3xl bg-background shadow-2xl sm:rounded-3xl"><div className="flex items-center justify-between border-b px-5 py-4"><div><h2 className="font-bold">배송지 주소 검색</h2><p className="mt-1 text-xs text-muted-foreground">도로명 주소를 검색하고 선택하세요.</p></div><button type="button" onClick={onClose} className="rounded-xl p-2 hover:bg-muted" aria-label="닫기"><X className="h-5 w-5"/></button></div><div className="p-5"><button type="button" onClick={open} disabled={!ready} className="w-full rounded-2xl bg-primary px-4 py-3 font-semibold text-primary-foreground disabled:opacity-50">{ready?"주소 검색 열기":"주소 검색 준비 중..."}</button><p className="mt-3 text-center text-xs text-muted-foreground">주소를 선택하면 아래에서 상세 주소를 입력할 수 있습니다.</p></div></div></div>}
+function Info({title,text}:{title:string;text:string}){return <div className="rounded-2xl bg-muted/40 p-3"><p className="text-xs text-muted-foreground">{title}</p><p className="mt-1 text-sm font-semibold">{text}</p></div>}
+function Row({label,value,bold=false}:{label:string;value:string;bold?:boolean}){return <div className={bold?"flex items-center justify-between text-base font-bold":"flex items-center justify-between"}><span className={bold?"":"text-muted-foreground"}>{label}</span><span>{value}</span></div>}
+function Field({label,value,onChange,placeholder,inputMode}:{label:string;value:string;onChange:(v:string)=>void;placeholder:string;inputMode?:"tel"}){return <label><span className="text-sm font-semibold">{label}</span><input value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder} inputMode={inputMode} className="mt-2 h-12 w-full rounded-xl border bg-background px-4 text-sm outline-none focus:ring-2 focus:ring-primary/20"/></label>}
