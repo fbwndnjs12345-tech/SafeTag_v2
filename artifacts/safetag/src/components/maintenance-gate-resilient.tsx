@@ -15,7 +15,6 @@ const DEFAULT_STATE: MaintenanceState = { enabled: false, allow_qr: true, allow_
 const MAINTENANCE_CHECK_TIMEOUT_MS = 3000
 
 const isPublicQrPath = (pathname: string) => /^\/scan\/[^/]+(?:\/contact)?\/?$/.test(pathname)
-const isAdminPath = (pathname: string) => pathname === "/admin" || pathname.startsWith("/admin/")
 const isMaintenancePath = (pathname: string) => pathname === "/maintenance"
 const isAuthCallbackPath = (pathname: string) => ["/auth/callback", "/verify-email", "/update-password", "/login", "/admin/login"].includes(pathname)
 
