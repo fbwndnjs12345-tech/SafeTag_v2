@@ -54,7 +54,7 @@ export default {
           <tr><td style="background:#2563eb;padding:0 24px;">
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
               <tr><td height="26" style="font-size:0;line-height:0;">&nbsp;</td></tr>
-              <tr><td style="font-size:18px;line-height:22px;font-weight:700;color:#ffffff;">SafeTag</td></tr>
+              <tr><td><table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td style="padding-right:10px;"><img src="https://safetag.kr/safetag-logo.png" width="28" height="28" alt="" style="display:block;border-radius:7px;background:#ffffff;"></td><td style="font-size:18px;line-height:22px;font-weight:700;color:#ffffff;">SafeTag</td></tr></table></td></tr>
               <tr><td height="26" style="font-size:0;line-height:0;">&nbsp;</td></tr>
             </table>
           </td></tr>
