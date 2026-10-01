@@ -46,7 +46,7 @@ export default function SettingsPage() {
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
   const avatarInputRef = useRef<HTMLInputElement>(null)
-  const [notifications, setNotifications] = useState({ email: true, push: true, scan: true })
+  const [scanNotificationsEnabled, setScanNotificationsEnabled] = useState(true)
   const [showDeleteAccount, setShowDeleteAccount] = useState(false)
   const [deletePhrase, setDeletePhrase] = useState("")
   const [deleteAcknowledgement, setDeleteAcknowledgement] = useState("")
@@ -63,6 +63,15 @@ export default function SettingsPage() {
     void loadAppVersion()
     return () => { mounted = false }
   }, [])
+
+  useEffect(() => {
+    if (!user?.id) return
+    let mounted = true
+    supabase.from("users").select("scan_notifications_enabled").eq("id", user.id).maybeSingle().then(({ data }) => {
+      if (mounted && data) setScanNotificationsEnabled(data.scan_notifications_enabled !== false)
+    })
+    return () => { mounted = false }
+  }, [user?.id])
 
   const canDeleteAccount = deletePhrase === DELETE_PHRASE && deleteAcknowledgement === DELETE_ACKNOWLEDGEMENT
 
@@ -136,10 +145,21 @@ export default function SettingsPage() {
     }
   }
 
+  const handleScanNotificationChange = async (enabled: boolean) => {
+    if (!user?.id) return
+    const previous = scanNotificationsEnabled
+    setScanNotificationsEnabled(enabled)
+    const { error } = await supabase.from("users").update({ scan_notifications_enabled: enabled, updated_at: new Date().toISOString() }).eq("id", user.id)
+    if (error) {
+      setScanNotificationsEnabled(previous)
+      toast({ title: "알림 설정을 저장하지 못했습니다.", description: error.message, variant: "destructive" })
+      return
+    }
+    toast({ title: enabled ? "QR 스캔 알림이 켜졌습니다." : "QR 스캔 알림이 꺼졌습니다." })
+  }
+
   const accountSettings: SettingRow[] = [
-    { icon: Bell, label: "이메일 알림", description: "QR 스캔 시 이메일 알림", action: <Switch checked={notifications.email} onCheckedChange={(v) => setNotifications((p) => ({ ...p, email: v }))} /> },
-    { icon: Smartphone, label: "푸시 알림", description: "앱 푸시 알림 수신", action: <Switch checked={notifications.push} onCheckedChange={(v) => setNotifications((p) => ({ ...p, push: v }))} /> },
-    { icon: Shield, label: "QR 스캔 알림", description: "내 QR 스캔 시 즉시 알림", action: <Switch checked={notifications.scan} onCheckedChange={(v) => setNotifications((p) => ({ ...p, scan: v }))} /> },
+    { icon: Bell, label: "QR 스캔 알림", description: "내 QR이 스캔되면 SafeTag 알림으로 알려드립니다.", action: <Switch checked={scanNotificationsEnabled} onCheckedChange={handleScanNotificationChange} /> },
   ]
 
   const privacySettings: SettingRow[] = [
