@@ -491,7 +491,7 @@ export default function LanguageDomBridge() {
       if (!parent) return false
       const tag = parent.tagName
       if (parent.closest("[data-language-option], [data-no-translate]")) return false
-      return !["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "INPUT", "SELECT", "OPTION"].includes(tag)
+      return !["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "INPUT", "SELECT"].includes(tag)
     }
 
     const walk = (root: Node) => {
@@ -514,6 +514,28 @@ export default function LanguageDomBridge() {
       restoring = false
     }
 
+    const translateAttributes = () => {
+      document.querySelectorAll<HTMLElement>("body *").forEach((element) => {
+        if (element.closest("[data-language-option], [data-no-translate]")) return
+        const attributes = [
+          { name: "placeholder", original: "languageOriginalPlaceholder", translated: "languageTranslatedPlaceholder" },
+          { name: "aria-label", original: "languageOriginalAriaLabel", translated: "languageTranslatedAriaLabel" },
+          { name: "title", original: "languageOriginalTitle", translated: "languageTranslatedTitle" },
+        ] as const
+        for (const attribute of attributes) {
+          const value = element.getAttribute(attribute.name)
+          if (!value) continue
+          const original = element.dataset[attribute.original] ?? value
+          if (!element.dataset[attribute.original]) element.dataset[attribute.original] = value
+          const translated = translateText(original, t)
+          if (translated !== value) {
+            element.setAttribute(attribute.name, translated)
+            element.dataset[attribute.translated] = "true"
+          }
+        }
+      })
+    }
+
     const translate = () => {
       if (!document.body) return
       if (language === "ko") {
@@ -527,6 +549,7 @@ export default function LanguageDomBridge() {
         const translated = translateText(original, t)
         if (node.nodeValue !== translated) node.nodeValue = translated
       })
+      translateAttributes()
     }
 
     translate()
