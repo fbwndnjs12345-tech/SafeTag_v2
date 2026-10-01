@@ -465,7 +465,9 @@ function translateText(value: string, t: (key: string) => string) {
   const countPatterns: Array<[RegExp, (match: RegExpMatchArray) => string]> = [
     [/^(\d+)개의\s*물품$/, m => `${m[1]} items`],
     [/^총\s*(\d+)개의\s*물품$/, m => `Total ${m[1]} items`],
+    [/^총\s*(\d+)개\s*표시됨$/, m => `Total ${m[1]} items shown`],
     [/^총\s*(\d+)개$/, m => `Total ${m[1]}`],
+    [/^(\d+)개의\s*대화$/, m => `${m[1]} conversations`],
     [/^(\d+)개의\s*물건$/, m => `${m[1]} items`],
     [/^표시\s*결과\s*(\d+)개$/, m => `${m[1]} results`],
   ]
