@@ -217,6 +217,7 @@ export default function LanguageDomBridge() {
       const parent = node.parentElement
       if (!parent) return false
       const tag = parent.tagName
+      if (parent.closest("[data-language-option], [data-no-translate]")) return false
       return !["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "INPUT", "SELECT", "OPTION"].includes(tag)
     }
 
