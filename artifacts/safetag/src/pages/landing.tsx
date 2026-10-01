@@ -63,7 +63,7 @@ export default function LandingPage() {
             </div>
           </div>
           <nav className="hidden min-h-11 items-center justify-center gap-1 border-t border-border/50 md:flex">
-            ${navLinks.map((link) => <button key={link.id} onClick={() => scrollTo(link.id)} className={`px-4 py-2 text-sm font-medium rounded-xl transition-colors ${activeSection === link.id ? "text-primary bg-primary/8" : "text-muted-foreground hover:text-foreground hover:bg-accent"}`}>{link.label}</button>)}
+            {navLinks.map((link) => <button key={link.id} onClick={() => scrollTo(link.id)} className={`px-4 py-2 text-sm font-medium rounded-xl transition-colors ${activeSection === link.id ? "text-primary bg-primary/8" : "text-muted-foreground hover:text-foreground hover:bg-accent"}`}>{link.label}</button>)}
             <Link href="/help" className="px-4 py-2 text-sm font-medium rounded-xl text-muted-foreground transition-colors hover:text-foreground hover:bg-accent">도움말</Link>
           </nav>
         </div>
