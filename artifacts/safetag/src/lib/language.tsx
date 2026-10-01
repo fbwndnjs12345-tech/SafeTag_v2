@@ -135,7 +135,6 @@ const translations: Record<string, string> = {
   "비밀번호가 변경되었습니다.": "Your password has been changed.",
   "비밀번호를 변경하지 못했습니다.": "We couldn't change your password.",
 
-}
 
   "액세서리": "Accessories",
   "자전거": "Bicycles",
