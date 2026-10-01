@@ -37,6 +37,20 @@ const translations: Record<string, string> = {
   "관리자 계정": "Administrator account", "현재 로그인한 관리자 계정 정보입니다.": "Information about the signed-in administrator account.", "관리자 권한": "Administrator role", "확인되지 않음": "Not verified", "앱 버전": "App version", "사용자 화면에 표시되는 SafeTag 버전을 관리합니다.": "Manage the SafeTag version shown to users.", "현재 버전": "Current version", "새 버전": "New version", "마지막 수정": "Last updated", "마지막 수정자": "Last updated by", "서비스 정보": "Service information", "SafeTag에서 사용하는 기본 연락처입니다.": "SafeTag contact information.", "지원 이메일": "Support email", "신고 이메일": "Report email", "법률 문서 관리": "Legal document management", "SafeTag의 공식 문서를 확인하고 관리자 권한으로 수정합니다.": "View and edit official SafeTag documents as an administrator.", "개인정보 처리방침": "Privacy policy", "버전": "Version", "보기": "View", "법률 문서 바로가기": "Legal document shortcuts", "사용자에게 공개되는 현재 문서를 확인합니다.": "View the current documents published to users.", "문의 및 신고": "Contact & report", "SafeTag 이용 안내와 문의 방법을 확인합니다.": "Get SafeTag help and contact information.", "자주 묻는 질문과 문제 해결 방법": "Frequently asked questions and troubleshooting", "SafeTag 서비스 이용약관": "SafeTag terms of service", "개인정보 처리 및 보호에 관한 안내": "Information about personal data processing and protection.", "앱 버전은 1~32자 이내로 입력해주세요.": "Enter an app version between 1 and 32 characters.", "앱 버전 정보를 불러오지 못했습니다.": "Failed to load app version information.",
   "이용약관 수정": "Edit terms of service", "개인정보 처리방침 수정": "Edit privacy policy", "저장하면 일반 사용자에게 공개되는 문서 내용이 즉시 변경됩니다.": "Saving immediately changes the document shown to users.", "제목": "Title", "본문": "Content", "제목, 버전, 본문은 모두 입력해야 합니다.": "Title, version, and content are required.", "다른 관리자가 문서를 먼저 수정했습니다. 최신 내용을 다시 불러온 후 수정해주세요.": "Another administrator updated this document first. Reload the latest version and try again.",
   "최종 관리자": "Final administrator", "권한 제거": "Remove access", "권한을 변경할 수 없습니다.": "Permissions cannot be changed.",
+  "비밀번호 재설정": "Password reset",
+  "비밀번호 재설정 메일": "Password reset email",
+  "비밀번호 재설정 링크": "Password reset link",
+  "비밀번호 재설정 메일을 보내지 못했습니다. 잠시 후 다시 시도해주세요.": "We couldn't send the password reset email. Please try again later.",
+  "비밀번호 재설정 링크를 보내드립니다.": "We'll send you a password reset link.",
+  "비밀번호를 잊으셨나요?": "Forgot your password?",
+  "새 비밀번호 설정": "Set a new password",
+  "새 비밀번호": "New password",
+  "새 비밀번호 확인": "Confirm new password",
+  "새 비밀번호를 입력하면 SafeTag 비밀번호가 변경됩니다.": "Enter a new password to change your SafeTag password.",
+  "새 비밀번호로 다시 로그인해주세요.": "Please sign in again with your new password.",
+  "비밀번호가 변경되었습니다.": "Your password has been changed.",
+  "비밀번호를 변경하지 못했습니다.": "We couldn't change your password.",
+
 }
 
 const reverseTranslations = Object.fromEntries(Object.entries(translations).map(([ko, en]) => [en, ko]))
@@ -44,40 +58,7 @@ const reverseTranslations = Object.fromEntries(Object.entries(translations).map(
 function translateString(value: string, language: AppLanguage) {
   if (!value) return value
   const dictionary = language === "en" ? translations : reverseTranslations
-  if (dictionary[value]) return dictionary[value]
-
-  const keys = Object.keys(dictionary).sort((a, b) => b.length - a.length)
-  let result = value
-  for (const key of keys) {
-    if (!result.includes(key)) continue
-    result = result.split(key).join(dictionary[key])
-  }
-  return result
-}
-
-function translateDocument(language: AppLanguage) {
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-  const nodes: Text[] = []
-  let node: Node | null
-  while ((node = walker.nextNode())) nodes.push(node as Text)
-  for (const textNode of nodes) {
-    const parent = textNode.parentElement
-    if (!parent || ["SCRIPT", "STYLE", "NOSCRIPT"].includes(parent.tagName)) continue
-    const value = textNode.nodeValue ?? ""
-    const trimmed = value.trim()
-    if (!trimmed) continue
-    const translated = translateString(trimmed, language)
-    if (translated !== trimmed) textNode.nodeValue = value.replace(trimmed, translated)
-  }
-  document.querySelectorAll<HTMLElement>("input, textarea, [aria-label], [title]").forEach((element) => {
-    for (const attribute of ["placeholder", "aria-label", "title"] as const) {
-      const value = element.getAttribute(attribute)
-      if (!value) continue
-      const translated = translateString(value, language)
-      if (translated !== value) element.setAttribute(attribute, translated)
-    }
-  })
-  document.documentElement.lang = language
+  return dictionary[value] ?? value
 }
 
 interface LanguageContextValue {
@@ -106,38 +87,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, language)
-    translateDocument(language)
-    let mounted = true
-    const syncAppVersion = async () => {
-      const { data } = await supabase.from("app_settings").select("value").eq("key", "app_version").maybeSingle()
-      if (!mounted || !data?.value) return
-      const version = data.value
-      const versionWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-      const versionNodes: Text[] = []
-      let node: Node | null
-      while ((node = versionWalker.nextNode())) versionNodes.push(node as Text)
-      for (const textNode of versionNodes) {
-        const value = textNode.nodeValue ?? ""
-        const trimmed = value.trim()
-        if (/^SafeTag v[^·]+· © 2026 SafeTag$/.test(trimmed)) textNode.nodeValue = value.replace(trimmed, `SafeTag v${version} · © 2026 SafeTag`)
-      }
-    }
-    void syncAppVersion()
-    let translationFrame: number | null = null
-    const observer = new MutationObserver((mutations) => {
-      if (!mutations.some((mutation) => mutation.type === "childList" && mutation.addedNodes.length > 0)) return
-      if (translationFrame !== null) cancelAnimationFrame(translationFrame)
-      translationFrame = requestAnimationFrame(() => {
-        translationFrame = null
-        if (mounted) translateDocument(language)
-      })
-    })
-    observer.observe(document.body, { childList: true, subtree: true })
-    return () => {
-      mounted = false
-      observer.disconnect()
-      if (translationFrame !== null) cancelAnimationFrame(translationFrame)
-    }
   }, [language])
 
   const value = useMemo<LanguageContextValue>(() => ({
