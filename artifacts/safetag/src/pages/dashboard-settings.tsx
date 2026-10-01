@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { Link, useLocation } from "wouter"
-import { User, Mail, Bell, Shield, Globe, Moon, LogOut, Camera, ChevronRight, Smartphone, Lock, HelpCircle, Trash2, CheckCircle2 } from "lucide-react"
+import { User, Mail, Bell, Shield, Globe, Moon, LogOut, Camera, ChevronRight, Lock, HelpCircle, Trash2, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
