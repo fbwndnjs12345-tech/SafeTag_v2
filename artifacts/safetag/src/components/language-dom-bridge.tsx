@@ -511,6 +511,17 @@ export default function LanguageDomBridge() {
         const original = originals.get(node)
         if (original !== undefined && node.nodeValue !== original) node.nodeValue = original
       })
+      document.querySelectorAll<HTMLElement>("[data-language-translated-placeholder], [data-language-translated-aria-label], [data-language-translated-title]").forEach((element) => {
+        const placeholder = element.dataset.languageOriginalPlaceholder
+        const ariaLabel = element.dataset.languageOriginalAriaLabel
+        const title = element.dataset.languageOriginalTitle
+        if (placeholder !== undefined) element.setAttribute("placeholder", placeholder)
+        if (ariaLabel !== undefined) element.setAttribute("aria-label", ariaLabel)
+        if (title !== undefined) element.setAttribute("title", title)
+        delete element.dataset.languageTranslatedPlaceholder
+        delete element.dataset.languageTranslatedAriaLabel
+        delete element.dataset.languageTranslatedTitle
+      })
       restoring = false
     }
 
