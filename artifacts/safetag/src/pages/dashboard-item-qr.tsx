@@ -160,7 +160,7 @@ export default function ItemQrPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Badge variant={badgeVariant}>{statusInfo.label}</Badge>
+            <Badge variant={badgeVariant}>{t(statusInfo.label)}</Badge>
             <span className="text-xs text-muted-foreground">{t("등록일")} {dateLabel(item.createdAt, language)}</span>
           </div>
 
@@ -172,7 +172,7 @@ export default function ItemQrPage() {
                 className="flex items-center gap-1 text-xs text-primary hover:underline"
               >
                 {revealToken ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                {revealToken ? "숨기기" : "표시"}
+                {revealToken ? t("숨기기") : t("표시")}
               </button>
             </div>
             <p data-no-translate="true" className="text-xs font-mono text-left break-all">
