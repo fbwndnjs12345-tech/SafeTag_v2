@@ -404,6 +404,7 @@ function translateText(value: string, t: (key: string) => string) {
   const trailing = value.match(/\s*$/)?.[0] ?? ""
   const core = value.trim()
   if (!core) return value
+  if (core === "한국어" || core === "English") return value
 
   const direct = EXTRA_TRANSLATIONS[core] ?? COMPLETE_UI_TRANSLATIONS[core] ?? t(core)
   if (direct !== core) return `${leading}${direct}${trailing}`
