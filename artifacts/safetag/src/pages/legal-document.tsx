@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react"
 import { Link } from "wouter"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { supabase } from "@/lib/supabase"
+import { useLanguage } from "@/lib/language"
+import { termsDocumentEn, privacyDocumentEn } from "./legal-documents-en"
 
 type LegalSection = { id: string; title: string; content: string[] }
 export type LegalDocument = { title: string; description: string; version: string; effectiveDate: string; updatedDate: string; sections: LegalSection[] }
@@ -57,22 +59,37 @@ function formatDate(value: string) {
   return new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric" }).format(date)
 }
 
-function withScanLocationSection(legalDocument: LegalDocument): LegalDocument {
-  const isPrivacy = legalDocument.title.includes("개인정보")
-  const locationSection: LegalSection = isPrivacy
-    ? section("qr-scan-location", "QR 스캔 위치정보 처리", [
-        "QR 코드 스캔 과정에서 이용자가 브라우저의 위치정보 제공을 허용한 경우에 한하여 스캔 당시의 위치정보를 처리할 수 있습니다.",
-        "처리 항목: 위도, 경도, 필요한 경우 위치 정확도 및 스캔 시간입니다.",
-        "처리 목적: 분실물 반환을 지원하고 물품 소유자가 QR 코드가 스캔된 위치를 확인할 수 있도록 하기 위함입니다.",
-        "이용자가 위치정보 제공을 거부하더라도 QR 스캔, 물품 정보 확인 및 기본적인 SafeTag 서비스 이용은 가능합니다. 위치정보를 제공하지 않은 스캔은 위치정보 없이 스캔 기록이 저장됩니다.",
-        "위치정보가 저장된 스캔 기록은 해당 물품의 스캔 기록으로 관리되며, 물품 삭제 또는 계정 탈퇴 등 기존 데이터 삭제 정책에 따라 관련 스캔 기록과 함께 삭제됩니다.",
-      ])
-    : section("qr-scan-location", "QR 스캔 위치정보", [
-        "QR 코드 스캔 과정에서 이용자가 위치정보 제공을 허용한 경우에 한하여 스캔 당시 위치정보가 저장될 수 있습니다.",
-        "저장된 위치정보는 분실물 반환을 지원하고 물품 소유자가 QR 코드가 스캔된 위치를 확인할 수 있도록 하는 데 사용됩니다.",
-        "이용자가 위치정보 제공을 거부하더라도 QR 스캔 및 기본적인 SafeTag 서비스 이용은 정상적으로 가능합니다.",
-        "위치정보의 구체적인 처리 항목과 보유 및 삭제에 관한 사항은 개인정보 처리방침에서 안내합니다.",
-      ])
+function withScanLocationSection(legalDocument: LegalDocument, language: "ko" | "en"): LegalDocument {
+  const isPrivacy = legalDocument.title.toLowerCase().includes("privacy")
+  const locationSection: LegalSection = language === "en"
+    ? isPrivacy
+      ? section("qr-scan-location", "Processing QR Scan Location Information", [
+          "If a user permits location access in the browser during a QR scan, SafeTag may process the location available at the time of the scan.",
+          "Categories: latitude, longitude, and, where necessary, location accuracy and scan time.",
+          "Purpose: to support lost-item returns and allow the item owner to review where a QR code was scanned.",
+          "A user may continue to scan QR codes and use basic SafeTag features even if location access is denied.",
+          "Stored location data is managed with the related scan record and deleted according to the applicable data deletion policy.",
+        ])
+      : section("qr-scan-location", "QR Scan Location Information", [
+          "If a user permits location access during a QR scan, location information available at the time of the scan may be stored.",
+          "Stored location information is used to support lost-item returns and allow the item owner to review where a QR code was scanned.",
+          "QR scanning and basic SafeTag features remain available if location access is denied.",
+          "Specific categories, retention, and deletion of location information are described in the Privacy Policy.",
+        ])
+    : isPrivacy
+      ? section("qr-scan-location", "QR 스캔 위치정보 처리", [
+          "QR 코드 스캔 과정에서 이용자가 브라우저의 위치정보 제공을 허용한 경우에 한하여 스캔 당시의 위치정보를 처리할 수 있습니다.",
+          "처리 항목: 위도, 경도, 필요한 경우 위치 정확도 및 스캔 시간입니다.",
+          "처리 목적: 분실물 반환을 지원하고 물품 소유자가 QR 코드가 스캔된 위치를 확인할 수 있도록 하기 위함입니다.",
+          "이용자가 위치정보 제공을 거부하더라도 QR 스캔, 물품 정보 확인 및 기본적인 SafeTag 서비스 이용은 가능합니다.",
+          "위치정보가 저장된 스캔 기록은 해당 물품의 스캔 기록으로 관리되며 기존 데이터 삭제 정책에 따라 삭제됩니다.",
+        ])
+      : section("qr-scan-location", "QR 스캔 위치정보", [
+          "QR 코드 스캔 과정에서 이용자가 위치정보 제공을 허용한 경우에 한하여 스캔 당시 위치정보가 저장될 수 있습니다.",
+          "저장된 위치정보는 분실물 반환을 지원하고 물품 소유자가 QR 코드가 스캔된 위치를 확인할 수 있도록 하는 데 사용됩니다.",
+          "이용자가 위치정보 제공을 거부하더라도 QR 스캔 및 기본적인 SafeTag 서비스 이용은 정상적으로 가능합니다.",
+          "위치정보의 구체적인 처리 항목과 보유 및 삭제에 관한 사항은 개인정보 처리방침에서 안내합니다.",
+        ])
   return { ...legalDocument, sections: [...legalDocument.sections, locationSection] }
 }
 
@@ -80,6 +97,7 @@ export function LegalDocumentPage({ documentType }: { documentType: "terms" | "p
   const [document, setDocument] = useState<LegalDocument | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
+  const { language } = useLanguage()
 
   useEffect(() => {
     let mounted = true
@@ -115,7 +133,7 @@ export function LegalDocumentPage({ documentType }: { documentType: "terms" | "p
     return () => { mounted = false }
   }, [documentType])
 
-  const renderedDocument = useMemo(() => document ? withScanLocationSection(document) : null, [document])
+  const renderedDocument = useMemo(() => language === "en" ? withScanLocationSection(documentType === "terms" ? termsDocumentEn : privacyDocumentEn, "en") : document ? withScanLocationSection(document, "ko") : null, [document, documentType, language])
 
   useEffect(() => {
     if (renderedDocument) window.document.title = renderedDocument.title
@@ -123,7 +141,7 @@ export function LegalDocumentPage({ documentType }: { documentType: "terms" | "p
   }, [renderedDocument])
 
   if (loading) return <div className="public-shell min-h-screen bg-background"><div className="container mx-auto max-w-5xl px-4 py-24 text-center text-sm text-muted-foreground">문서를 불러오는 중...</div></div>
-  if (error || !renderedDocument) return <div className="min-h-screen bg-background"><div className="container mx-auto max-w-5xl px-4 py-24 text-center"><p className="text-base font-semibold">문서를 불러오지 못했습니다.</p><p className="mt-2 text-sm text-muted-foreground">잠시 후 다시 시도해주세요.</p></div></div>
+  if ((error && language === "ko") || !renderedDocument) return <div className="min-h-screen bg-background"><div className="container mx-auto max-w-5xl px-4 py-24 text-center"><p className="text-base font-semibold">문서를 불러오지 못했습니다.</p><p className="mt-2 text-sm text-muted-foreground">잠시 후 다시 시도해주세요.</p></div></div>
 
   return (
     <div className="min-h-screen bg-background">
