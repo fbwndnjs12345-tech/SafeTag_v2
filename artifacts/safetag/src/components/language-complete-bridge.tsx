@@ -236,6 +236,8 @@ export default function LanguageCompleteBridge() {
     const translate = (node: Text) => {
       const original = originals.get(node) ?? node.nodeValue ?? ""
       if (!originals.has(node)) originals.set(node, original)
+      const parent = node.parentElement
+      if (parent?.closest("[data-language-option], [data-no-translate]")) return
       const value = original.trim()
       if (!value || !korean.test(value)) return
       const translated = UI_TRANSLATIONS[value]
