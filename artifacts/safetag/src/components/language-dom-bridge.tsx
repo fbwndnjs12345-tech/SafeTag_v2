@@ -490,6 +490,7 @@ function translateText(value: string, t: (key: string) => string) {
     [/^(\d+)개의\s*물품$/, m => `${m[1]} items`],
     [/^총\s*(\d+)개의\s*물품$/, m => `Total ${m[1]} items`],
     [/^총\s*(\d+)개\s*표시됨$/, m => `Total ${m[1]} items shown`],
+    [/^등록한 물품을 한곳에서 관리하세요\.\s*총\s*(\d+)개\s*표시됨$/, m => `Manage your registered items in one place. Total ${m[1]} items shown`],
     [/^총\s*(\d+)개$/, m => `Total ${m[1]}`],
     [/^(\d+)개의\s*대화$/, m => `${m[1]} conversations`],
     [/^(\d+)개의\s*물건$/, m => `${m[1]} items`],
