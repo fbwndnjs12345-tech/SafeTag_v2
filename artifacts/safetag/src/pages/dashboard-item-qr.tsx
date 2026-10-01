@@ -14,8 +14,8 @@ import { useItem, useSetQrActive } from "@/hooks/use-items"
 import { generateQrDataUrl, downloadQrPng, downloadQrPdf, qrTokenToUrl, type QrDesign } from "@/lib/qr"
 import { useLanguage } from "@/lib/language"
 
-const categoryLabel = (cat: string) =>
-  ITEM_CATEGORIES.find((c) => c.value === cat)?.label ?? cat
+const categoryLabel = (cat: string, t: (value: string) => string) =>
+  t(ITEM_CATEGORIES.find((c) => c.value === cat)?.label ?? cat)
 
 const dateLabel = (iso: string, language: "ko" | "en") =>
   new Date(iso).toLocaleDateString(language === "en" ? "en-US" : "ko-KR", { year: "numeric", month: "long", day: "numeric" })
@@ -30,7 +30,7 @@ export default function ItemQrPage() {
   const { id: routeId } = useParams<{ id: string }>(); const search = useSearch(); const id = routeId ?? new URLSearchParams(search).get("item") ?? undefined
   const { data: item, isLoading, isError } = useItem(id)
   const setActive = useSetQrActive()
-  const { language } = useLanguage()
+  const { language, t } = useLanguage()
 
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null)
   const [revealToken, setRevealToken] = useState(false)
@@ -68,13 +68,13 @@ export default function ItemQrPage() {
   if (isError || !item) {
     return (
       <div className="max-w-xl mx-auto animate-fade-in">
-        <StatusAlert variant="error" title="물건을 찾을 수 없습니다">
-          삭제되었거나 접근 권한이 없는 물건입니다.
+        <StatusAlert variant="error" title={t("물건을 찾을 수 없습니다")}>
+          {t("삭제되었거나 접근 권한이 없는 물건입니다.")}
         </StatusAlert>
         <Link href="/dashboard/items" className="inline-block mt-4">
           <Button variant="outline" className="gap-2">
             <ArrowLeft className="h-4 w-4" />
-            내 물건으로 돌아가기
+            {t("내 물건으로 돌아가기")}
           </Button>
         </Link>
       </div>
@@ -113,14 +113,14 @@ export default function ItemQrPage() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-2xl font-extrabold">QR코드</h1>
-          <p className="text-sm text-muted-foreground">물건에 부착할 QR코드를 관리하세요</p>
+          <h1 className="text-2xl font-extrabold">{t("QR코드")}</h1>
+          <p className="text-sm text-muted-foreground">{t("물건에 부착할 QR코드를 관리하세요")}</p>
         </div>
       </div>
 
       {!item.qrActive && (
-        <StatusAlert variant="warning" title="QR코드가 비활성화되어 있습니다">
-          지금은 이 QR코드를 스캔해도 정보가 표시되지 않습니다. 다시 사용하려면 활성화하세요.
+        <StatusAlert variant="warning" title={t("QR코드가 비활성화되어 있습니다")}>
+          {t("지금은 이 QR코드를 스캔해도 정보가 표시되지 않습니다. 다시 사용하려면 활성화하세요.")}
         </StatusAlert>
       )}
 
@@ -140,7 +140,7 @@ export default function ItemQrPage() {
             )}
             {!item.qrActive && qrDataUrl && (
               <div className="absolute inset-0 flex items-center justify-center">
-                <Badge variant="destructive" className="shadow-soft">비활성화됨</Badge>
+                <Badge variant="destructive" className="shadow-soft">{t("비활성화됨")}</Badge>
               </div>
             )}
           </div>
@@ -155,18 +155,18 @@ export default function ItemQrPage() {
             )}
             <div className="text-left">
               <p className="font-bold text-lg leading-tight">{item.name}</p>
-              <p className="text-xs text-muted-foreground">{categoryLabel(item.category)}</p>
+              <p className="text-xs text-muted-foreground">{categoryLabel(item.category, t)}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <Badge variant={badgeVariant}>{statusInfo.label}</Badge>
-            <span className="text-xs text-muted-foreground">등록일 {dateLabel(item.createdAt, language)}</span>
+            <span className="text-xs text-muted-foreground">{t("등록일")} {dateLabel(item.createdAt, language)}</span>
           </div>
 
           <div className="w-full rounded-2xl bg-muted/50 p-3 space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">QR 토큰</span>
+              <span className="text-xs font-medium text-muted-foreground">{t("QR 토큰")}</span>
               <button
                 onClick={() => setRevealToken((v) => !v)}
                 className="flex items-center gap-1 text-xs text-primary hover:underline"
@@ -181,11 +181,11 @@ export default function ItemQrPage() {
           </div>
 
           <div className="w-full space-y-2 text-left">
-            <p className="text-sm font-semibold">QR 디자인</p>
+            <p className="text-sm font-semibold">{t("QR 디자인")}</p>
             <div className="rounded-2xl border border-border bg-muted/30 p-3">
-              <p className="text-sm font-semibold">{designInfo.label}</p>
-              <p className="mt-1 text-[11px] leading-tight text-muted-foreground">{designInfo.description}</p>
-              <p className="mt-2 text-xs text-muted-foreground">물건 등록 시 선택된 디자인은 이후 변경할 수 없습니다.</p>
+              <p className="text-sm font-semibold">{t(designInfo.label)}</p>
+              <p className="mt-1 text-[11px] leading-tight text-muted-foreground">{t(designInfo.description)}</p>
+              <p className="mt-2 text-xs text-muted-foreground">{t("물건 등록 시 선택된 디자인은 이후 변경할 수 없습니다.")}</p>
             </div>
           </div>
         </CardContent>
@@ -195,9 +195,9 @@ export default function ItemQrPage() {
         <CardHeader className="pb-4">
           <CardTitle className="text-base flex items-center gap-2">
             <Download className="h-4 w-4" />
-            QR코드 다운로드
+            {t("QR코드 다운로드")}
           </CardTitle>
-          <CardDescription>물건에 부착할 QR코드를 다운로드하세요.</CardDescription>
+          <CardDescription>{t("물건에 부착할 QR코드를 다운로드하세요.")}</CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-3 gap-3">
           <Button variant="outline" className="flex-col h-auto py-4 gap-2" onClick={() => handleDownload("png")} disabled={!!downloading}>
@@ -206,7 +206,7 @@ export default function ItemQrPage() {
           </Button>
           <Button variant="outline" className="flex-col h-auto py-4 gap-2" onClick={() => handleDownload("png-hd")} disabled={!!downloading}>
             {downloading === "png-hd" ? <Loader2 className="h-5 w-5 animate-spin" /> : <FileImage className="h-5 w-5" />}
-            <span className="text-xs">고해상도 PNG</span>
+            <span className="text-xs">{t("고해상도 PNG")}</span>
           </Button>
           <Button variant="outline" className="flex-col h-auto py-4 gap-2" onClick={() => handleDownload("pdf")} disabled={!!downloading}>
             {downloading === "pdf" ? <Loader2 className="h-5 w-5 animate-spin" /> : <FileText className="h-5 w-5" />}
@@ -217,8 +217,8 @@ export default function ItemQrPage() {
 
       <Card>
         <CardHeader className="pb-4">
-          <CardTitle className="text-base">QR코드 관리</CardTitle>
-          <CardDescription>실물 SafeTag QR 스티커의 활성 상태를 관리할 수 있습니다.</CardDescription>
+          <CardTitle className="text-base">{t("QR코드 관리")}</CardTitle>
+          <CardDescription>{t("실물 SafeTag QR 스티커의 활성 상태를 관리할 수 있습니다.")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <Button
@@ -228,7 +228,7 @@ export default function ItemQrPage() {
             disabled={setActive.isPending}
           >
             {setActive.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : item.qrActive ? <ShieldOff className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
-            {item.qrActive ? "QR코드 비활성화" : "QR코드 활성화"}
+            {item.qrActive ? t("QR코드 비활성화") : t("QR코드 활성화")}
           </Button>
         </CardContent>
       </Card>
