@@ -137,6 +137,42 @@ const translations: Record<string, string> = {
 
 }
 
+  "액세서리": "Accessories",
+  "자전거": "Bicycles",
+  "반려동물": "Pets",
+  "스포츠 용품": "Sports equipment",
+  "스포츠용품": "Sports equipment",
+  "QR코드가 비활성화되었습니다.": "The QR code has been deactivated.",
+  "QR코드가 활성화되었습니다.": "The QR code has been activated.",
+  "QR코드 상태 변경에 실패했습니다.": "Failed to change the QR code status.",
+  "등록한 물품을 한곳에서 관리하세요. 총 4개 표시됨": "Manage your registered items in one place. Total 4 items shown",
+  "등록한 물품을 한곳에서 관리하세요. 총 4개 표시됨": "Manage your registered items in one place. Total 4 items shown",
+  "전화번호나 이메일을\n직접 공개하지 않아도 됩니다.": "You do not need to reveal\nyour phone number or email address.",
+  "QR을 스캔하면\n주인에게 바로 알려드립니다.": "Scanning the QR code\nimmediately notifies the owner.",
+  "습득자는 별도의 앱 설치 없이\n바로 이용할 수 있습니다.": "Finders can use the service\nwithout installing an app.",
+  "등록한 물건과 QR을\n한 곳에서 쉽게 관리할 수 있습니다.": "Easily manage your registered items and QR codes\nin one place.",
+  "SafeTag QR 스티커를\n온라인으로 주문합니다.": "Order a SafeTag QR sticker\nonline.",
+  "결제 후 배송된\nQR 스티커를 확인합니다.": "Check the QR sticker\nafter payment and delivery.",
+  "스티커의 QR을 스캔해\n내 물건을 등록합니다.": "Scan the sticker's QR code\nto register your item.",
+  "습득자가 QR을 스캔하면\n안전하게 연락할 수 있습니다.": "When a finder scans the QR code,\nyou can connect safely.",
+  "QR 스티커 구매": "Buy QR sticker",
+  "소중한 물건을 안전하게 지켜드립니다.": "Keeping your belongings safe.",
+  "무료로 시작하세요": "Start for free",
+  "잃어버린 물건,": "Lost something?",
+  "다시 찾을 수 있게.": "Make it easier to find.",
+  "개인정보는 보호하고, 앱 설치 없이 바로 연락할 수 있습니다.": "Your privacy stays protected, and no app installation is required.",
+  "서비스 둘러보기": "Explore the service",
+  "왜 SafeTag일까요?": "Why SafeTag?",
+  "분실물을 더 쉽고 안전하게\n주인에게 돌려줄 수 있도록\n필요한 기능만 담았습니다.": "Everything you need to return lost items safely and easily.\nNo unnecessary complexity.",
+  "사용 방법은 간단합니다.": "How it works",
+  "지금 바로 시작해보세요.": "Get started today.",
+  "첫 번째 물건을 등록하는 데\n1분이면 충분합니다.": "It only takes a minute to register your first item.",
+  "법적 고지": "Legal",
+  "신고": "Report",
+  "도움말 및 지원": "Help & support",
+  "신고하기": "Report a problem",
+  "자주 묻는 질문": "Frequently asked questions",
+
 const reverseTranslations = Object.fromEntries(Object.entries(translations).map(([ko, en]) => [en, ko]))
 
 function translateString(value: string, language: AppLanguage) {
