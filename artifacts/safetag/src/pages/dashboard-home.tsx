@@ -23,7 +23,7 @@ import { PageHeader } from "@/components/ui/page-header"
 import { useAuth } from "@/hooks/use-auth"
 import { useItems } from "@/hooks/use-items"
 import { ITEM_STATUSES, ITEM_CATEGORIES } from "@/constants"
-import { fetchDashboardActivity } from "@/lib/items"
+import { fetchDashboardActivity, fetchDashboardScanCount } from "@/lib/items"
 import { getUserDisplayName } from "@/lib/user-display"
 
 const categoryLabel = (cat: string) =>
@@ -67,8 +67,13 @@ export default function DashboardPage() {
     enabled: !!user,
   })
 
+  const { data: scanCount = 0 } = useQuery({
+    queryKey: ["dashboard-scan-count", user?.id],
+    queryFn: fetchDashboardScanCount,
+    enabled: !!user,
+  })
+
   const lostItems = items.filter((i) => i.status === "lost")
-  const scanCount = activity.filter((entry) => entry.type === "scan").length
   const stats = [
     { title: "등록된 물건", value: items.length, icon: Package, color: "bg-primary/10 text-primary", trend: "전체" },
     { title: "분실 중", value: items.filter((i) => i.status === "lost").length, icon: AlertTriangle, color: "bg-destructive/10 text-destructive", trend: "확인 필요" },
