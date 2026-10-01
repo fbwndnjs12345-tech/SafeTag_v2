@@ -12,12 +12,13 @@ import { StatusAlert } from "@/components/ui/feedback"
 import { ITEM_CATEGORIES, ITEM_STATUSES } from "@/constants"
 import { useItem, useSetQrActive } from "@/hooks/use-items"
 import { generateQrDataUrl, downloadQrPng, downloadQrPdf, qrTokenToUrl, type QrDesign } from "@/lib/qr"
+import { useLanguage } from "@/lib/language"
 
 const categoryLabel = (cat: string) =>
   ITEM_CATEGORIES.find((c) => c.value === cat)?.label ?? cat
 
-const dateLabel = (iso: string) =>
-  new Date(iso).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" })
+const dateLabel = (iso: string, language: "ko" | "en") =>
+  new Date(iso).toLocaleDateString(language === "en" ? "en-US" : "ko-KR", { year: "numeric", month: "long", day: "numeric" })
 
 const QR_DESIGNS: Array<{ value: QrDesign; label: string; description: string }> = [
   { value: "basic", label: "기본형", description: "일반 사각형 모듈" },
@@ -29,6 +30,7 @@ export default function ItemQrPage() {
   const { id: routeId } = useParams<{ id: string }>(); const search = useSearch(); const id = routeId ?? new URLSearchParams(search).get("item") ?? undefined
   const { data: item, isLoading, isError } = useItem(id)
   const setActive = useSetQrActive()
+  const { language } = useLanguage()
 
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null)
   const [revealToken, setRevealToken] = useState(false)
@@ -159,7 +161,7 @@ export default function ItemQrPage() {
 
           <div className="flex items-center gap-2">
             <Badge variant={badgeVariant}>{statusInfo.label}</Badge>
-            <span className="text-xs text-muted-foreground">등록일 {dateLabel(item.createdAt)}</span>
+            <span className="text-xs text-muted-foreground">등록일 {dateLabel(item.createdAt, language)}</span>
           </div>
 
           <div className="w-full rounded-2xl bg-muted/50 p-3 space-y-1.5">
@@ -173,7 +175,7 @@ export default function ItemQrPage() {
                 {revealToken ? "숨기기" : "표시"}
               </button>
             </div>
-            <p className="text-xs font-mono text-left break-all">
+            <p data-no-translate="true" className="text-xs font-mono text-left break-all">
               {revealToken ? qrTokenToUrl(item.qrToken) : "••••••••-••••-••••-••••-••••••••••••"}
             </p>
           </div>
