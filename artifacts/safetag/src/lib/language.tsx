@@ -42,9 +42,17 @@ const translations: Record<string, string> = {
 const reverseTranslations = Object.fromEntries(Object.entries(translations).map(([ko, en]) => [en, ko]))
 
 function translateString(value: string, language: AppLanguage) {
-  if (language === "ko") return reverseTranslations[value] ?? value
-  if (reverseTranslations[value]) return value
-  return translations[value] ?? value
+  if (!value) return value
+  const dictionary = language === "en" ? translations : reverseTranslations
+  if (dictionary[value]) return dictionary[value]
+
+  const keys = Object.keys(dictionary).sort((a, b) => b.length - a.length)
+  let result = value
+  for (const key of keys) {
+    if (!result.includes(key)) continue
+    result = result.split(key).join(dictionary[key])
+  }
+  return result
 }
 
 function translateDocument(language: AppLanguage) {
@@ -85,10 +93,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const { data: authUser } = useCurrentUser()
 
   useEffect(() => {
-    if (!authUser) {
-      setLanguageState("ko")
-      return
-    }
+    if (!authUser) return
     let cancelled = false
     supabase.from("users").select("language").eq("id", authUser.id).maybeSingle().then(({ data }) => {
       if (cancelled) return
