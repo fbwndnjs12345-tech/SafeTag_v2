@@ -409,7 +409,12 @@ function translateText(value: string, t: (key: string) => string) {
   const direct = EXTRA_TRANSLATIONS[core] ?? COMPLETE_UI_TRANSLATIONS[core] ?? t(core)
   if (direct !== core) return `${leading}${direct}${trailing}`
 
-  // Keep dynamic result counts readable without translating user-entered names.
+  const greeting = core.match(/^안녕하세요, (.+)님 👋$/)
+  if (greeting) return `${leading}Hello, ${greeting[1]} 👋${trailing}`
+
+  const relativeDays = core.match(/^(\d+)일 전$/)
+  if (relativeDays) return `${leading}${relativeDays[1]} days ago${trailing}`
+
   const countPatterns: Array<[RegExp, (match: RegExpMatchArray) => string]> = [
     [/^(\d+)개의\s*물품$/, m => `${m[1]} items`],
     [/^총\s*(\d+)개의\s*물품$/, m => `Total ${m[1]} items`],
