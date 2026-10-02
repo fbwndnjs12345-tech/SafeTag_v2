@@ -16,7 +16,7 @@ export function PageHeader({ title, description, actions, eyebrow, className = "
         <h1 id="page-header-title" className="page-header-title">{title}</h1>
         {description && <p className="page-header-description">{description}</p>}
       </div>
-      {actions && <div className="page-header-actions">{actions}</div>}
+      {actions && <div className="page-header-actions" style={{ marginLeft: "auto", width: "max-content" }}>{actions}</div>}
     </header>
   )
 }
