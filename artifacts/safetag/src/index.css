@@ -152,9 +152,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
 }
 
 @media (min-width: 641px) {
-  .dashboard-shell .item-page-header { display: flex !important; width: 100%; align-items: center; justify-content: space-between; }
-  .dashboard-shell .item-page-header .page-header-copy { flex: 1 1 auto; }
-  .dashboard-shell .item-page-header .page-header-actions { position: static !important; flex: 0 0 auto; width: max-content !important; margin-left: auto !important; transform: none; }
+  .dashboard-shell .item-page-header .page-header-actions { position: fixed !important; top: 7.5rem; right: 5rem; z-index: 20; width: max-content !important; margin: 0 !important; transform: none; }
   .dashboard-shell .item-page-header .item-page-actions-inner { width: max-content !important; }
 }
 
