@@ -182,6 +182,10 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
   .dashboard-shell h1 { font-size: 1.375rem; }
 }
 
+@media (min-width: 641px) {
+  .dashboard-shell .page-header-actions { margin-left: auto; }
+}
+
 @media (max-width: 639px) {
   [role="dialog"] { max-width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); }
   [data-radix-dialog-content] { max-width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); overflow-y: auto; }

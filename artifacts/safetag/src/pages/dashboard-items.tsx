@@ -40,7 +40,7 @@ function ItemCard({ item, onDelete }: { item: DisplayItem; onDelete: (id: string
         {!item.isShared && <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={`${item.name} 메뉴`} className="h-8 w-8 shrink-0 rounded-xl bg-background/80 backdrop-blur-sm hover:bg-background shadow-soft"><MoreVertical className="h-4 w-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="w-44"><DropdownMenuItem className="gap-2 cursor-pointer" onSelect={() => setLocation(`/dashboard/items?edit=${item.id}`)}><Pencil className="h-4 w-4" />수정</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem className="gap-2 cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10" onClick={() => onDelete(item.id)}><Trash2 className="h-4 w-4" />삭제</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
       </div>
     </div>
-    <CardContent className="p-3.5 sm:p-4 space-y-3">
+    <CardContent className="p-3.5 pt-5 sm:p-4 sm:pt-6 lg:p-4 lg:pt-7 space-y-3">
       <div className="min-w-0">
         <h3 className="font-semibold text-sm sm:text-[15px] leading-tight truncate">{item.name}</h3>
         <p className="text-xs text-muted-foreground mt-1 truncate">{item.isShared ? `소유자: ${item.ownerName ?? item.ownerEmail ?? "알 수 없음"}` : dateLabel(item.createdAt)}</p>
