@@ -99,7 +99,6 @@ export default function DashboardEditScanPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-6 animate-fade-in px-0 sm:px-2">
       <div className="flex items-center gap-3">
-        <Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=scans`}><Button variant="ghost" size="icon" className="rounded-xl"><ArrowLeft className="h-5 w-5" /></Button></Link>
         <div className="min-w-0"><p className="text-xs text-muted-foreground">{item.name}</p><h1 className="text-2xl font-extrabold truncate">스캔 기록 편집</h1></div>
       </div>
 
