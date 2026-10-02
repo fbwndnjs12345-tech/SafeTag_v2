@@ -157,6 +157,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
 }
 
 @media (min-width: 768px) {
+  .dashboard-main .item-search-panel-content { padding-block-start: 2.5rem !important; padding-block-end: 2.5rem !important; }
   .dashboard-main .item-card-content { padding-block-start: 1.75rem !important; }
 }
 
