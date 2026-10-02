@@ -541,3 +541,136 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
     transform: translateY(0);
   }
 }
+
+
+/* Final cross-page polish: consistent controls, readable content widths, and quiet surfaces. */
+@layer base {
+  :where(input, textarea, select) {
+    border-color: hsl(var(--input));
+    background-color: hsl(var(--background));
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+  }
+
+  :where(input, textarea, select):focus {
+    border-color: hsl(var(--ring) / .72);
+    box-shadow: 0 0 0 3px hsl(var(--ring) / .10);
+    outline: none;
+  }
+
+  :where(input, textarea, select):disabled {
+    cursor: not-allowed;
+    opacity: .65;
+  }
+
+  :where(button, [role="button"], a) {
+    touch-action: manipulation;
+  }
+
+  ::placeholder {
+    color: hsl(var(--muted-foreground) / .78);
+  }
+}
+
+@layer components {
+  .public-shell .container {
+    width: min(100%, var(--ui-content-width));
+  }
+
+  .public-shell p:not(.ui-eyebrow),
+  .public-shell li {
+    max-width: 75ch;
+  }
+
+  .dashboard-main > .space-y-6,
+  .dashboard-main > .space-y-5,
+  .dashboard-main > .space-y-4,
+  .admin-main > .space-y-6,
+  .admin-main > .space-y-5,
+  .admin-main > .space-y-4 {
+    min-width: 0;
+  }
+
+  .dashboard-main .overflow-hidden.rounded-2xl.border,
+  .admin-main .overflow-hidden.rounded-2xl.border {
+    border-color: hsl(var(--border) / .85);
+    box-shadow: var(--ui-card-shadow);
+  }
+
+  .dashboard-main .grid > .rounded-2xl.border,
+  .admin-main .grid > .rounded-2xl.border {
+    border-color: hsl(var(--border) / .85);
+  }
+
+  .dashboard-main table,
+  .admin-main table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dashboard-main td,
+  .admin-main td {
+    line-height: 1.45;
+  }
+
+  .dashboard-main button,
+  .admin-main button {
+    white-space: normal;
+  }
+
+  .dashboard-main .text-3xl,
+  .admin-main .text-3xl {
+    line-height: 1.1;
+    letter-spacing: -.03em;
+  }
+
+  .ui-focus-card {
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+
+  .ui-focus-card:hover {
+    border-color: hsl(var(--border));
+    box-shadow: 0 8px 28px hsl(var(--foreground) / .06);
+    transform: translateY(-1px);
+  }
+
+  .ui-muted-section {
+    border-top: 1px solid hsl(var(--border) / .7);
+    border-bottom: 1px solid hsl(var(--border) / .7);
+    background: hsl(var(--muted) / .18);
+  }
+
+  .ui-empty-state {
+    display: grid;
+    place-items: center;
+    min-height: 12rem;
+    padding: 2rem 1rem;
+    text-align: center;
+    color: hsl(var(--muted-foreground));
+  }
+}
+
+@media (max-width: 639px) {
+  .public-shell .container {
+    padding-inline: 1rem;
+  }
+
+  .dashboard-main,
+  .admin-main {
+    padding-inline: 1rem;
+  }
+
+  .dashboard-main .flex-wrap,
+  .admin-main .flex-wrap {
+    row-gap: .625rem;
+  }
+
+  .dashboard-main .grid,
+  .admin-main .grid {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-focus-card:hover {
+    transform: none;
+  }
+}
