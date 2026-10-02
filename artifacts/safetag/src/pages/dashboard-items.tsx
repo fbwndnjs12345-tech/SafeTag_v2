@@ -97,6 +97,7 @@ export default function ItemsPage() {
 
   return <div className="w-full max-w-6xl mx-auto space-y-4 sm:space-y-5 animate-fade-in px-0">
     <PageHeader
+      className="item-page-header"
       title="내 물건"
       description={`등록한 물품을 한곳에서 관리하세요. ${isLoading || sharedItemsLoading ? "불러오는 중..." : `총 ${displayItems.length}개 표시됨`}`}
       actions={<div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:flex"><Link href="/dashboard/transfers" className="min-w-0"><Button variant="outline" className="w-full sm:w-auto h-10 sm:h-9 gap-1.5 sm:gap-2 px-3 sm:px-4 text-xs sm:text-sm"><UsersRound className="h-4 w-4 shrink-0" />공유 · 양도</Button></Link><Link href="/dashboard/register" className="min-w-0"><Button className="w-full sm:w-auto h-10 sm:h-9 gap-1.5 sm:gap-2 px-3 sm:px-4 text-xs sm:text-sm"><PlusCircle className="h-4 w-4 shrink-0" />{"물건 등록"}</Button></Link></div>}
