@@ -37,14 +37,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="admin-shell min-h-screen bg-muted/30 text-foreground">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[232px] border-r border-border bg-background md:flex md:flex-col">
-        <div className="flex h-16 shrink-0 items-center gap-2 border-b border-border px-5">
+        <div className="flex h-16 shrink-0 items-center gap-2 border-b border-border/70 px-5">
           <SafeTagLogo className="h-9 w-9 rounded-2xl bg-background p-1 shadow-sm" />
           <div className="min-w-0"><p className="font-bold leading-tight">SafeTag</p><p className="text-xs text-muted-foreground">Admin</p></div>
         </div>
         <nav aria-label="관리자 메뉴" className="flex-1 space-y-1 overflow-y-auto p-3">
           {navItems.filter((item) => hasPermission(item.permission)).map(({ href, label, icon: Icon }) => {
             const active = href === "/admin" ? location === "/admin" : location.startsWith(href)
-            return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`${navClass} ${active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}><Icon className="h-4 w-4 shrink-0" />{label}</Link>
+            return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`${navClass} ${active ? "bg-primary/10 text-primary font-semibold ring-1 ring-primary/10" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}><Icon className="h-4 w-4 shrink-0" />{label}</Link>
           })}
         </nav>
         <div className="border-t border-border p-3">
@@ -60,16 +60,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Button variant="ghost" size="icon" aria-label="메뉴 닫기" onClick={() => setMobileOpen(false)}><X className="h-5 w-5" /></Button>
         </div>
         <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto p-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-          {navItems.filter((item) => hasPermission(item.permission)).map(({ href, label, icon: Icon }) => { const active = location === href || (href !== "/admin" && location.startsWith(href)); return <Link key={href} href={href} onClick={() => setMobileOpen(false)} aria-current={active ? "page" : undefined} className={`${navClass} ${active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}><Icon className="h-4 w-4 shrink-0" />{label}</Link> })}
+          {navItems.filter((item) => hasPermission(item.permission)).map(({ href, label, icon: Icon }) => { const active = location === href || (href !== "/admin" && location.startsWith(href)); return <Link key={href} href={href} onClick={() => setMobileOpen(false)} aria-current={active ? "page" : undefined} className={`${navClass} ${active ? "bg-primary/10 text-primary font-semibold ring-1 ring-primary/10" : "text-muted-foreground hover:bg-muted"}`}><Icon className="h-4 w-4 shrink-0" />{label}</Link> })}
         </nav>
       </aside>
 
       <div className="min-w-0 md:pl-[232px]">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur md:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border/70 bg-background/90 px-4 shadow-[0_1px_8px_hsl(var(--foreground)/.03)] backdrop-blur-xl md:px-6">
           <Button variant="ghost" size="icon" className="md:hidden" aria-label="메뉴 열기" onClick={() => setMobileOpen(true)}><Menu className="h-5 w-5" /></Button>
           <div className="ml-auto hidden max-w-[60%] min-w-0 truncate text-sm text-muted-foreground md:block" title={user?.email ?? undefined}>{user?.email}</div>
         </header>
-        <main className="admin-main mx-auto w-full max-w-7xl min-w-0 p-4 md:p-7 lg:p-8">{children}</main>
+        <main className="admin-main mx-auto w-full max-w-7xl min-w-0 p-4 sm:p-5 md:p-7 lg:p-8">{children}</main>
       </div>
     </div>
   )
