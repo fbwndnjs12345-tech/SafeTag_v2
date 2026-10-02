@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { Link, useLocation } from "wouter"
-import { ArrowLeft, ImagePlus, Package, Palette, FileText, Tag, Type, Upload, X } from "lucide-react"
+import { ImagePlus, Package, Palette, FileText, Tag, Type, Upload, X } from "lucide-react"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
