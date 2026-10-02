@@ -101,7 +101,6 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
   return (
     <div className="max-w-2xl mx-auto animate-fade-in">
       <div className="flex items-center gap-3 mb-6">
-        <Link href="/dashboard/items"><Button variant="ghost" size="icon" className="rounded-xl"><ArrowLeft className="h-5 w-5" /></Button></Link>
         <div><h1 className="text-2xl font-extrabold">물건 수정</h1><p className="text-sm text-muted-foreground">등록된 물건 정보를 수정하세요.</p></div>
       </div>
 
