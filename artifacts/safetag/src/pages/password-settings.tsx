@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Link, Redirect, useLocation } from "wouter"
+import { Link, Redirect } from "wouter"
 import { ArrowLeft, Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -9,7 +9,6 @@ import { useAuth } from "@/hooks/use-auth"
 
 export default function PasswordSettingsPage() {
   const { user, loading, passwordStatus, updatePassword } = useAuth()
-  const [, navigate] = useLocation()
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
