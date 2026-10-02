@@ -10,7 +10,7 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, description, actions, eyebrow, className = "" }: PageHeaderProps) {
   return (
-    <header className={`page-header ui-readable ${className}`.trim()} aria-labelledby="page-header-title">
+    <header className={`page-header ui-readable ${actions ? "page-header-with-actions" : ""} ${className}`.trim()} aria-labelledby="page-header-title">
       <div className="page-header-copy">
         {eyebrow && <p className="page-header-eyebrow">{eyebrow}</p>}
         <h1 id="page-header-title" className="page-header-title">{title}</h1>

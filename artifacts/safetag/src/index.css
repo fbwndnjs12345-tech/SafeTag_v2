@@ -147,12 +147,17 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
 .dashboard-shell .page-header-actions { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }
 
 @media (min-width: 641px) {
+  .dashboard-shell .page-header-with-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .dashboard-shell .page-header-with-actions .page-header-actions { justify-self: end; }
+}
+
+@media (min-width: 641px) {
   .dashboard-shell .page-header-copy { flex: 1 1 auto; }
   .dashboard-shell .page-header-actions { flex: 0 0 auto; margin-left: auto; }
 }
 
 @media (min-width: 768px) {
-  .dashboard-main .item-card-content { padding-top: 1.5rem; }
+  .dashboard-main .item-card-content { padding-block-start: 1.5rem !important; }
 }
 
 .dashboard-shell {
