@@ -55,7 +55,6 @@ export default function PasswordSettingsPage() {
           {success && <p className="rounded-xl border border-success/20 bg-success/5 px-3.5 py-3 text-sm text-success">비밀번호가 변경되었습니다.</p>}
           <Button type="submit" className="w-full h-11 rounded-xl" disabled={!valid || submitting}>{submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <LockKeyhole className="h-4 w-4" />}{submitting ? "변경 중..." : "비밀번호 변경"}</Button>
         </form>
-        <Button variant="ghost" className="w-full" onClick={() => navigate("/dashboard/settings")}>설정으로 돌아가기</Button>
       </div>
     </div>
   )
