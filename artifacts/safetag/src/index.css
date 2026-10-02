@@ -132,6 +132,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
 
 .dashboard-shell .page-header {
   display: flex;
+  width: 100%;
   align-items: center;
   justify-content: space-between;
   gap: var(--page-header-gap);
@@ -144,6 +145,15 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
 .dashboard-shell .page-header-title { margin: 0; }
 .dashboard-shell .page-header-description { margin: .35rem 0 0; color: hsl(var(--muted-foreground)); font-size: .875rem; line-height: 1.45; }
 .dashboard-shell .page-header-actions { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }
+
+@media (min-width: 641px) {
+  .dashboard-shell .page-header-copy { flex: 1 1 auto; }
+  .dashboard-shell .page-header-actions { flex: 0 0 auto; margin-left: auto; }
+}
+
+@media (min-width: 768px) {
+  .dashboard-main .item-card-content { padding-top: 1.5rem; }
+}
 
 .dashboard-shell {
   position: relative;
