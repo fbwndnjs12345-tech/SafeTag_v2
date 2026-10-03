@@ -12,8 +12,7 @@ function ItemIcon({ item }: { item: DemoItem }) {
 
 function DemoBag({ item, attached, lost, found }: { item: DemoItem; attached: boolean; lost: boolean; found: boolean }) {
   return <div className={`st-demo-object st-demo-object-${item} ${attached ? 'is-tagged' : ''} ${lost ? 'is-lost' : ''} ${found ? 'is-found' : ''}`}>
-    {item === 'bag' && <img src="https://8328-iqqxlffphf9hmnk295qja-4b30bb67.sg2.manus.computer/assets/landing/hero.webp" alt="" />}
-    {item !== 'bag' && <ItemIcon item={item} />}
+    <ItemIcon item={item} />
     <span className="st-demo-surface-glow" aria-hidden="true" />
     {attached && <span className="st-demo-attached-qr"><img src="/assets/safetag-qr.svg" alt="" /></span>}
   </div>
