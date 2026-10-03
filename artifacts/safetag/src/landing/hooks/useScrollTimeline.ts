@@ -1,4 +1,4 @@
-import { RefObject, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { SCENES } from '../content/story-timeline'
 
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value))
