@@ -5,12 +5,12 @@
  <filter id="blur"><feGaussianBlur stdDeviation="18"/></filter>
 </defs>
 <circle cx="450" cy="450" r="390" fill="url(#g)"/>
-<g opacity=".8">
+<g opacity=".8"><animateTransform attributeName="transform" type="rotate" from="0 450 450" to="360 450 450" dur="28s" repeatCount="indefinite"/>
  <ellipse cx="450" cy="450" rx="330" ry="150" stroke="#60a5fa" stroke-opacity=".22"/>
  <ellipse cx="450" cy="450" rx="330" ry="150" stroke="#60a5fa" stroke-opacity=".14" transform="rotate(60 450 450)"/>
  <ellipse cx="450" cy="450" rx="330" ry="150" stroke="#60a5fa" stroke-opacity=".12" transform="rotate(-60 450 450)"/>
 </g>
-<g stroke="url(#l)" stroke-opacity=".35">
+<g stroke="url(#l)"><animateTransform attributeName="transform" type="rotate" from="360 450 450" to="0 450 450" dur="18s" repeatCount="indefinite"/> stroke-opacity=".35">
  <path d="M150 450h600M450 150v600" stroke-dasharray="3 16"/>
  <circle cx="450" cy="450" r="205" stroke-dasharray="2 18"/>
 </g>
