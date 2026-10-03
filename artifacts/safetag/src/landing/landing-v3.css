@@ -112,3 +112,89 @@
  .stx-product-tag-wrap,.stx-hero-phone,.stx-qr-scan-line,.stx-story-screen,.stx-story-screen .stx-app-shell,.stx-product-grid .stx-app-shell{animation:none!important}
  .stx-product-panel,.stx-real-item{transition:none!important}
 }
+
+/* ===== Landing v6: app preview readability / stable layout ===== */
+.stx-story-screen{
+  width:min(560px,42vw);
+  min-width:500px;
+  aspect-ratio:1.28;
+}
+.stx-story-screen .stx-app-shell{
+  font-size:12px;
+}
+.stx-app-sidebar{
+  width:142px;
+  flex-basis:142px;
+  padding:18px 11px;
+}
+.stx-app-brand{font-size:14px}
+.stx-app-brand img{width:28px;height:28px}
+.stx-app-sidebar nav span{height:38px;font-size:10px;gap:9px}
+.stx-app-sidebar nav span svg{width:15px;height:15px}
+.stx-app-user span{font-size:10px}
+.stx-app-user small{font-size:8px}
+.stx-app-topbar{height:64px;padding:0 20px}
+.stx-app-topbar strong{font-size:14px}
+.stx-app-topbar span{font-size:8px}
+.stx-app-top-actions{gap:12px}
+.stx-app-top-actions>svg{width:15px;height:15px}
+.stx-app-avatar{width:28px;height:28px;font-size:9px}
+.stx-app-content{padding:20px;overflow:hidden}
+
+.stx-real-page-head{margin-bottom:16px}
+.stx-real-page-head small{font-size:8px}
+.stx-real-page-head h3{font-size:23px;margin:6px 0}
+.stx-real-page-head p{font-size:9px}
+.stx-real-page-head>button{height:32px;padding:0 12px;font-size:9px}
+.stx-real-card{padding:15px}
+.stx-real-card-title{margin-bottom:14px}
+.stx-real-card-title strong{font-size:11px}
+.stx-real-card-title span{font-size:7px}
+.stx-upload{height:190px}
+.stx-upload strong{font-size:9px}
+.stx-upload span{font-size:7px}
+.stx-real-card label{font-size:8px;margin-top:10px}
+.stx-input{height:32px;font-size:9px}
+.stx-real-primary{height:34px;font-size:9px}
+.stx-real-notice{font-size:8px}
+.stx-item-toolbar>div{height:31px;font-size:8px}
+.stx-item-toolbar>button{font-size:8px}
+.stx-real-item{padding:11px;grid-template-columns:62px 1fr 15px}
+.stx-real-item-image,.stx-item-placeholder{width:62px;height:72px}
+.stx-real-item strong{font-size:10px}
+.stx-real-item span{font-size:8px}
+.stx-item-meta span{font-size:7px}
+.stx-item-meta strong{font-size:8px}
+.stx-item-line b{font-size:6px}
+
+.stx-public-browser{max-width:330px;padding:18px}
+.stx-public-brand{font-size:11px}
+.stx-public-brand img{width:22px;height:22px}
+.stx-public-browser>small{font-size:7px}
+.stx-public-browser>h3{font-size:19px}
+.stx-public-browser>p{font-size:8px}
+.stx-public-safe strong{font-size:8px}
+.stx-public-safe span{font-size:7px}
+.stx-public-browser>button{height:34px;font-size:8px}
+.stx-public-note{font-size:6px}
+
+.stx-message-layout{grid-template-columns:1fr 155px}
+.stx-conversation-head strong{font-size:9px}
+.stx-conversation-head small{font-size:7px}
+.stx-chat-bubble{font-size:8px}
+.stx-message-input{font-size:8px}
+.stx-message-side strong{font-size:12px}
+.stx-message-side span{font-size:8px}
+
+.stx-story-screen .stx-tag-compact .stx-tag-bottom strong{font-size:4px}
+.stx-story-screen .stx-tag-compact .stx-tag-bottom span{font-size:2.5px}
+
+@media (max-width:1100px){
+  .stx-story-screen{width:min(520px,48vw);min-width:440px}
+}
+@media (max-width:760px){
+  .stx-story-screen{width:100%;min-width:0;aspect-ratio:.82}
+  .stx-app-content{padding:12px}
+  .stx-real-page-head h3{font-size:18px}
+  .stx-real-page-head p{font-size:7px}
+}
