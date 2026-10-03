@@ -152,14 +152,26 @@ function Story({ locale }: { locale: Locale }) {
     if (!el) return
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     if (reduced) return
+    let ticking = false
     const update = () => {
-      const rect = el.getBoundingClientRect()
-      const progress = Math.max(0, Math.min(0.999, -rect.top / Math.max(1, rect.height - window.innerHeight)))
-      setActive(Math.min(3, Math.floor(progress * 4)))
+      if (ticking) return
+      ticking = true
+      window.requestAnimationFrame(() => {
+        const sectionTop = el.getBoundingClientRect().top + window.scrollY
+        const scrollRange = Math.max(1, el.offsetHeight - window.innerHeight)
+        const progress = Math.max(0, Math.min(0.999999, (window.scrollY - sectionTop) / scrollRange))
+        const nextStep = Math.min(3, Math.floor(progress * 4))
+        setActive((current) => current === nextStep ? current : nextStep)
+        ticking = false
+      })
     }
     update()
     window.addEventListener("scroll", update, { passive: true })
-    return () => window.removeEventListener("scroll", update)
+    window.addEventListener("resize", update)
+    return () => {
+      window.removeEventListener("scroll", update)
+      window.removeEventListener("resize", update)
+    }
   }, [])
 
   const data = ko
