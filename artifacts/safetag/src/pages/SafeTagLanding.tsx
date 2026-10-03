@@ -1,3 +1,4 @@
+import '../landing/landing.css'
 import { Header, Footer } from '../landing/components/Chrome'
 import { FinalCta, FaqSection, HowItWorks, TrustSection } from '../landing/components/StaticSections'
 import { StoryStage } from '../landing/components/StoryStage'
