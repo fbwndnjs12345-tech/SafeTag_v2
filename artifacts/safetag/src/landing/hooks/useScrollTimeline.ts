@@ -24,7 +24,7 @@ export function useScrollTimeline(stageRef: RefObject<HTMLElement | null>, reduc
     }
     const update = () => {
       const delta = target.current - current.current
-      current.current = reducedMotion || Math.abs(delta) < 0.006 ? target.current : current.current + delta * 0.24
+      current.current = reducedMotion || Math.abs(delta) < 0.0015 ? target.current : current.current + delta * 0.20
       const p = current.current
       stage.style.setProperty('--st-progress', p.toFixed(4))
       let sceneIndex = SCENES.findIndex((scene, index) => p >= scene.start && (p < scene.end || index === SCENES.length - 1))
@@ -48,7 +48,7 @@ export function useScrollTimeline(stageRef: RefObject<HTMLElement | null>, reduc
         layer.style.setProperty('--scene-local', local.toFixed(4))
         layer.toggleAttribute('aria-hidden', reducedMotion ? false : opacity < 0.05)
       })
-      if (Math.abs(target.current - current.current) > 0.004) raf.current = requestAnimationFrame(update)
+      if (Math.abs(target.current - current.current) > 0.0015) raf.current = requestAnimationFrame(update)
       else ticking.current = false
     }
     readTarget()
