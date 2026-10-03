@@ -21,6 +21,7 @@ export function StoryStage({ locale, reducedMotion }: { locale: Locale; reducedM
     <section className="st-story" ref={stageRef} aria-label={t.storyAria}>
       <div className="st-story-sticky">
         <div className="st-story-vignette" aria-hidden="true" />
+        <div className="st-story-media" aria-hidden="true"><div className="st-story-media-ring" /><img src="/assets/landing/safetag-hero.svg" alt="" /></div>
         <div className="st-grain" aria-hidden="true" />
         <div className="st-story-meta"><span>SAFETAG / 2026</span><i className="st-meta-line" /><span>{active.label}</span></div>
         <div className="st-story-progress" role="progressbar" aria-label={t.stages} aria-valuemin={0} aria-valuemax={10} aria-valuenow={activeScene + 1}>
