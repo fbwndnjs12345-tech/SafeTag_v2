@@ -3,6 +3,8 @@ import { SCENES } from '../content/story-timeline'
 
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value))
 const ease = (value: number) => value * value * (3 - 2 * value)
+const easeOut = (value: number) => 1 - Math.pow(1 - clamp(value), 3)
+const easeInOut = (value: number) => value < 0.5 ? 4 * value * value * value : 1 - Math.pow(-2 * value + 2, 3) / 2
 
 export function useScrollTimeline(stageRef: RefObject<HTMLElement | null>, reducedMotion: boolean) {
   const layerRefs = useRef<Record<string, HTMLDivElement | null>>({})
@@ -10,6 +12,8 @@ export function useScrollTimeline(stageRef: RefObject<HTMLElement | null>, reduc
   const activeRef = useRef(0)
   const target = useRef(0)
   const current = useRef(0)
+  const velocity = useRef(0)
+  const lastTime = useRef(0)
   const raf = useRef<number | null>(null)
   const ticking = useRef(false)
 
@@ -22,9 +26,25 @@ export function useScrollTimeline(stageRef: RefObject<HTMLElement | null>, reduc
       target.current = clamp(-rect.top / travel)
       if (!ticking.current) { ticking.current = true; raf.current = requestAnimationFrame(update) }
     }
-    const update = () => {
+    const update = (time: number) => {
+      const dt = Math.min(32, Math.max(8, time - (lastTime.current || time)))
+      lastTime.current = time
       const delta = target.current - current.current
-      current.current = reducedMotion || Math.abs(delta) < 0.0015 ? target.current : current.current + delta * 0.20
+      if (reducedMotion) {
+        current.current = target.current
+        velocity.current = 0
+      } else {
+        // Critically damped-ish spring: scroll moves the destination, not the pixels.
+        const stiffness = 0.095
+        const damping = 0.72
+        velocity.current += delta * stiffness * (dt / 16.67)
+        velocity.current *= Math.pow(damping, dt / 16.67)
+        current.current += velocity.current * (dt / 16.67)
+        if (Math.abs(delta) < 0.0008 && Math.abs(velocity.current) < 0.00035) {
+          current.current = target.current
+          velocity.current = 0
+        }
+      }
       const p = current.current
       stage.style.setProperty('--st-progress', p.toFixed(4))
       let sceneIndex = SCENES.findIndex((scene, index) => p >= scene.start && (p < scene.end || index === SCENES.length - 1))
@@ -34,11 +54,12 @@ export function useScrollTimeline(stageRef: RefObject<HTMLElement | null>, reduc
         const layer = layerRefs.current[scene.id]
         if (!layer) return
         const span = Math.max(0.001, scene.end - scene.start)
-        const local = clamp((p - scene.start) / span)
-        const inOpacity = clamp(local / 0.16)
-        const outOpacity = clamp((1 - local) / 0.16)
+        const rawLocal = clamp((p - scene.start) / span)
+        const local = easeInOut(rawLocal)
+        const inOpacity = easeOut(clamp(rawLocal / 0.20))
+        const outOpacity = easeOut(clamp((1 - rawLocal) / 0.20))
         const opacity = index === 0 && p <= scene.start ? 1 : Math.min(inOpacity, outOpacity)
-        const depth = ease(local)
+        const depth = easeInOut(rawLocal)
         const push = index % 2 === 0 ? 1 : -1
         layer.style.setProperty('--layer-opacity', opacity.toFixed(3))
         layer.style.setProperty('--layer-x', `${((1 - depth) * push * 2.2).toFixed(2)}%`)
@@ -48,7 +69,7 @@ export function useScrollTimeline(stageRef: RefObject<HTMLElement | null>, reduc
         layer.style.setProperty('--scene-local', local.toFixed(4))
         layer.toggleAttribute('aria-hidden', reducedMotion ? false : opacity < 0.05)
       })
-      if (Math.abs(target.current - current.current) > 0.0015) raf.current = requestAnimationFrame(update)
+      if (Math.abs(target.current - current.current) > 0.0008 || Math.abs(velocity.current) > 0.00035) raf.current = requestAnimationFrame(update)
       else ticking.current = false
     }
     readTarget()
