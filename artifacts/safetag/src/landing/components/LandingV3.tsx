@@ -1,12 +1,33 @@
 import { useEffect, useRef, useState } from "react"
-import { ArrowDown, ArrowRight, Check, Menu, X } from "lucide-react"
+import { ArrowDown, ArrowRight, Check, Menu, X, Bell, LayoutDashboard, Package, QrCode as QrIcon, MessageSquare, Settings, Search, Plus, ScanLine } from "lucide-react"
+import QRCode from "qrcode"
+import { QR_BASE_URL } from "@/constants"
 import type { Locale } from "../content/landing-copy"
 import { ROUTES } from "../content/story-timeline"
 
-function QR({ className = "" }: { className?: string }) {
+function QR({ className = "", compact = false }: { className?: string; compact?: boolean }) {
+  const [src, setSrc] = useState<string>("")
+
+  useEffect(() => {
+    let cancelled = false
+    const demoToken = "7f3c1e5a-2b4d-4a91-9c73-5d8e2f1a6b40"
+    void QRCode.toDataURL(`${QR_BASE_URL}/${demoToken}`, {
+      width: compact ? 180 : 640,
+      margin: 1,
+      errorCorrectionLevel: "H",
+      color: { dark: "#0b5bd3", light: "#ffffff" },
+    }).then((dataUrl) => {
+      if (!cancelled) setSrc(dataUrl)
+    }).catch(() => {
+      if (!cancelled) setSrc("")
+    })
+    return () => { cancelled = true }
+  }, [compact])
+
   return (
-    <div className={`stx-qr ${className}`}>
-      <img src="/assets/safetag-qr.svg" alt="" />
+    <div className={`stx-qr ${className}`} aria-label="SafeTag QR 코드">
+      {src ? <img src={src} alt="SafeTag QR 코드" /> : <div className="stx-qr-fallback"><QrIcon /></div>}
+      {!compact && <span className="stx-qr-scan-line" aria-hidden="true" />}
     </div>
   )
 }
@@ -48,68 +69,76 @@ function Header({ locale, setLocale }: { locale: Locale; setLocale: (next: Local
   )
 }
 
+function AppShell({ children, className = "", title = "SafeTag" }: { children: React.ReactNode; className?: string; title?: string }) {
+  return (
+    <div className={`stx-app-shell ${className}`}>
+      <aside className="stx-app-sidebar">
+        <div className="stx-app-brand"><img src="/safetag-logo.png" alt="" /><strong>SafeTag</strong></div>
+        <nav>
+          <span className="active"><LayoutDashboard />대시보드</span>
+          <span><Package />내 물건</span>
+          <span><QrIcon />QR 스티커</span>
+          <span><MessageSquare />메시지</span>
+          <span><Settings />설정</span>
+        </nav>
+        <div className="stx-app-user"><span>류주원</span><small>개인 계정</small></div>
+      </aside>
+      <div className="stx-app-main">
+        <div className="stx-app-topbar"><div><strong>{title}</strong><span>내 물건을 안전하게 관리하세요.</span></div><div className="stx-app-top-actions"><Search /><Bell /><span className="stx-app-avatar">S</span></div></div>
+        <div className="stx-app-content">{children}</div>
+      </div>
+    </div>
+  )
+}
+
 function ProductTag({ compact = false }: { compact?: boolean }) {
   return (
     <div className={compact ? "stx-tag stx-tag-compact" : "stx-tag"}>
       <div className="stx-tag-top"><span>SAFETAG</span><span className="stx-tag-hole" /></div>
-      <QR />
+      <QR compact={compact} />
       <div className="stx-tag-bottom"><strong>SCAN TO RETURN</strong><span>SAFE · SIMPLE · PRIVATE</span></div>
     </div>
   )
 }
 
-function AppShell({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`stx-app-shell ${className}`}>{children}</div>
-}
-
 function RegisterScreen() {
   return (
-    <AppShell className="stx-register-screen">
-      <div className="stx-screen-top"><div className="stx-mini-logo"><img src="/safetag-logo.png" alt="" /></div><span>물건 등록</span><span className="stx-screen-dot" /></div>
-      <div className="stx-screen-title"><small>SafeTag</small><strong>새 물건 등록</strong><span>QR 태그와 물건을 연결하세요.</span></div>
-      <div className="stx-form-photo"><div><ProductTag compact /></div><span>사진 추가</span></div>
-      <div className="stx-field"><label>물건 이름</label><div>노스페이스 백팩</div></div>
-      <div className="stx-field"><label>카테고리</label><div>가방 <span>⌄</span></div></div>
-      <button className="stx-screen-button">내 물건 등록하기 <ArrowRight /></button>
+    <AppShell title="물건 등록">
+      <div className="stx-real-page-head"><div><small>내 물건 / 새 등록</small><h3>물건 등록</h3><p>새 물품을 등록하고 QR 태그를 연결하세요.</p></div><button><Plus />물건 등록</button></div>
+      <div className="stx-real-grid">
+        <div className="stx-real-card stx-upload-card"><div className="stx-real-card-title"><strong>사진 업로드</strong><span>선택사항</span></div><div className="stx-upload"><ProductTag compact /><div><strong>물건 사진을 업로드하세요</strong><span>PNG, JPG, WEBP 최대 5MB</span></div></div></div>
+        <div className="stx-real-card"><div className="stx-real-card-title"><strong>기본 정보</strong><span>필수</span></div><label>물건 이름</label><div className="stx-input">노스페이스 백팩</div><label>설명</label><div className="stx-input muted">검정색 · 28L · 전면 포켓</div><label>카테고리</label><div className="stx-input">가방 <span>⌄</span></div><button className="stx-real-primary">물건 등록하기 <ArrowRight /></button></div>
+      </div>
+      <div className="stx-real-notice"><Check />구매한 SafeTag QR을 연결하면 분실 시 개인정보 없이 연락받을 수 있습니다.</div>
     </AppShell>
   )
 }
 
 function ItemScreen() {
   return (
-    <AppShell className="stx-item-screen">
-      <div className="stx-screen-top"><span className="stx-mini-back">‹</span><span>내 물건</span><span>•••</span></div>
-      <div className="stx-item-image"><ProductTag compact /></div>
-      <div className="stx-item-heading"><div><strong>노스페이스 백팩</strong><span>가방 · 등록됨</span></div><span className="stx-status">정상</span></div>
-      <div className="stx-item-stats"><div><small>QR 스캔</small><strong>3</strong></div><div><small>등록일</small><strong>09.28</strong></div><div><small>상태</small><strong>정상</strong></div></div>
-      <div className="stx-item-row"><span><b>QR 연결</b><small>이 물건의 고유 QR입니다.</small></span><QR className="stx-row-qr" /></div>
+    <AppShell title="내 물건">
+      <div className="stx-real-page-head"><div><small>내 물건</small><h3>등록된 물건</h3><p>QR로 연결된 물건을 한곳에서 관리하세요.</p></div><button><Plus />물건 등록</button></div>
+      <div className="stx-item-toolbar"><div><Search /><span>물건 이름, 설명 또는 소유자 검색...</span></div><button>전체 · 3</button><button>내 물건 · 2</button></div>
+      <div className="stx-real-items">
+        <article className="stx-real-item featured"><div className="stx-real-item-image"><ProductTag compact /></div><div><div className="stx-item-line"><strong>노스페이스 백팩</strong><b>정상</b></div><span>가방 · 등록됨</span><div className="stx-item-meta"><span>QR 스캔 <strong>3</strong></span><span>등록일 <strong>09.28</strong></span></div></div><ArrowRight /></article>
+        <article className="stx-real-item"><div className="stx-item-placeholder"><QrIcon /></div><div><strong>아이패드 프로</strong><span>전자기기 · 정상</span><div className="stx-item-meta"><span>QR 스캔 <strong>1</strong></span></div></div><ArrowRight /></article>
+      </div>
     </AppShell>
   )
 }
 
 function ScanScreen() {
   return (
-    <AppShell className="stx-scan-screen">
-      <div className="stx-screen-top"><div className="stx-mini-logo"><img src="/safetag-logo.png" alt="" /></div><span>SafeTag</span><span /></div>
-      <div className="stx-scan-hero"><div className="stx-scan-photo"><ProductTag compact /></div></div>
-      <div className="stx-scan-copy"><small>찾은 물건</small><strong>노스페이스 백팩</strong><span>이 물건의 주인에게 연락할 수 있습니다.</span></div>
-      <div className="stx-scan-info"><Check /><div><strong>개인정보는 공개되지 않습니다.</strong><span>SafeTag를 통해 안전하게 연결됩니다.</span></div></div>
-      <button className="stx-screen-button">주인에게 연락하기 <ArrowRight /></button>
-    </AppShell>
+    <AppShell title="QR 스캔">
+      <div className="stx-public-browser"><div className="stx-public-brand"><img src="/safetag-logo.png" alt="" /><strong>SafeTag</strong></div><div className="stx-public-image"><ProductTag compact /></div><small>찾은 물건</small><h3>노스페이스 백팩</h3><p>이 물건의 주인에게 연락할 수 있습니다.</p><div className="stx-public-safe"><Check /><div><strong>개인정보는 공개되지 않습니다.</strong><span>SafeTag를 통해 안전하게 연결됩니다.</span></div></div><button>주인에게 연락하기 <ArrowRight /></button><span className="stx-public-note">SafeTag는 개인정보를 공개하지 않고 안전하게 연결해드립니다.</span></div></AppShell>
   )
 }
 
 function MessageScreen() {
   return (
-    <AppShell className="stx-message-screen">
-      <div className="stx-screen-top"><span className="stx-mini-back">‹</span><span>주인에게 연락하기</span><span /></div>
-      <div className="stx-message-item"><div className="stx-avatar">S</div><div><strong>노스페이스 백팩</strong><span>SafeTag 연결</span></div></div>
-      <div className="stx-chat">
-        <div className="stx-chat-bubble">안녕하세요. 가방을 발견했습니다.</div>
-        <div className="stx-chat-bubble owner">감사합니다. 확인 후 연락드릴게요.</div>
-      </div>
-      <div className="stx-message-input">메시지를 입력하세요 <span>↑</span></div>
-      <small className="stx-message-note">로그인 없이 안전하게 전달됩니다.</small>
+    <AppShell title="메시지">
+      <div className="stx-real-page-head"><div><small>SafeTag 연결</small><h3>주인에게 연락하기</h3><p>개인 연락처를 공개하지 않고 메시지를 전달합니다.</p></div></div>
+      <div className="stx-message-layout"><div className="stx-conversation"><div className="stx-conversation-head"><span className="stx-avatar">S</span><div><strong>노스페이스 백팩</strong><small>SafeTag 연결</small></div><span className="stx-live">연결됨</span></div><div className="stx-chat"><div className="stx-chat-bubble">안녕하세요. 가방을 발견했습니다.</div><div className="stx-chat-bubble owner">감사합니다. 확인 후 연락드릴게요.</div></div><div className="stx-message-input">메시지를 입력하세요 <span>↑</span></div></div><div className="stx-message-side"><ScanLine /><strong>안전한 연결</strong><span>발견자와 주인이 SafeTag를 통해 연결됩니다.</span></div></div>
     </AppShell>
   )
 }
