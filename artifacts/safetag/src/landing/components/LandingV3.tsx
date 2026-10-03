@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { ArrowDown, ArrowRight, Bell, Check, ChevronDown, Image as ImageIcon, LayoutDashboard, Menu, MessageSquare, Package, Plus, QrCode, Search, Settings, ShieldCheck, X } from "lucide-react"
 import type { Locale } from "../content/landing-copy"
 import { ROUTES } from "../content/story-timeline"
