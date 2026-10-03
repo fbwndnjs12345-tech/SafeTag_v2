@@ -7,5 +7,5 @@ import { type Locale } from '../landing/content/landing-copy'
 import { InteractiveDemo } from '../landing/components/InteractiveDemo'
 
 export default function SafeTagLanding({ locale, setLocale, reducedMotion }: { locale: Locale; setLocale: (next: Locale) => void; reducedMotion: boolean }) {
-    return <div className="st-app" id="top"><Header locale={locale} setLocale={setLocale} /><main><HeroIntro locale={locale} /><HowItWorks locale={locale} /><StoryStage locale={locale} reducedMotion={reducedMotion} /><InteractiveDemo locale={locale} /><TrustSection locale={locale}<FaqSection locale={locale} /><FinalCta locale={locale} /></main><Footer locale={locale} /></div>
+    return <div className="st-app" id="top"><Header locale={locale} setLocale={setLocale} /><main><HeroIntro locale={locale} /><HowItWorks locale={locale} /><StoryStage locale={locale} reducedMotion={reducedMotion} /><InteractiveDemo locale={locale} /><TrustSection locale={locale} /><FaqSection locale={locale} /><FinalCta locale={locale} /></main><Footer locale={locale} /></div>
 }
