@@ -150,28 +150,35 @@ function Story({ locale }: { locale: Locale }) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (reduced) return
-    let ticking = false
-    const update = () => {
-      if (ticking) return
-      ticking = true
-      window.requestAnimationFrame(() => {
-        const sectionTop = el.getBoundingClientRect().top + window.scrollY
-        const scrollRange = Math.max(1, el.offsetHeight - window.innerHeight)
-        const progress = Math.max(0, Math.min(0.999999, (window.scrollY - sectionTop) / scrollRange))
-        const nextStep = Math.min(3, Math.floor(progress * 4))
-        setActive((current) => current === nextStep ? current : nextStep)
-        ticking = false
+
+    const triggers = Array.from(el.querySelectorAll<HTMLElement>("[data-story-step]"))
+    if (!triggers.length) return
+
+    const updateFromPosition = () => {
+      const viewportCenter = window.innerHeight * 0.5
+      let closest = 0
+      let closestDistance = Number.POSITIVE_INFINITY
+
+      triggers.forEach((trigger, index) => {
+        const rect = trigger.getBoundingClientRect()
+        const center = rect.top + rect.height * 0.5
+        const distance = Math.abs(center - viewportCenter)
+        if (distance < closestDistance) { closestDistance = distance; closest = index }
       })
+      setActive((current) => current === closest ? current : closest)
     }
-    update()
-    window.addEventListener("scroll", update, { passive: true })
-    window.addEventListener("resize", update)
-    return () => {
-      window.removeEventListener("scroll", update)
-      window.removeEventListener("resize", update)
-    }
+
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top))
+      if (visible[0]) {
+        const index = Number((visible[0].target as HTMLElement).dataset.storyStep ?? 0)
+        setActive((current) => current === index ? current : index)
+      } else updateFromPosition()
+    }, { threshold: [0.2, 0.5, 0.8] })
+
+    triggers.forEach((trigger) => observer.observe(trigger))
+    updateFromPosition()
+    return () => observer.disconnect()
   }, [])
 
   const data = ko
@@ -199,7 +206,10 @@ function Story({ locale }: { locale: Locale }) {
           <div className="stx-story-screen"><StoryScreen step={active} /></div>
           <div className="stx-story-progress"><span style={{ width: `${(active + 1) * 25}%` }} /></div>
         </div>
-        <div className="stx-story-copy">
+ 
+        <div className="stx-story-triggers" aria-hidden="true">
+          {data.map((_, i) => <div key={i} data-story-step={i} className="stx-story-trigger" />)}
+        </div>       <div className="stx-story-copy">
           <span>0{active + 1} / 04</span>
           <h3>{data[active][0]}</h3>
           <p>{data[active][1]}</p>
