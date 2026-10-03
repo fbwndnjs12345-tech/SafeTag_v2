@@ -39,12 +39,12 @@ function Hero({ locale }: { locale: Locale }) {
     return () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', reset) }
   }, [])
   return <section className="v4-hero" ref={ref}>
-    <div className="v4-hero-topline"><span>01 / SAFE TAG</span><span>{ko ? '잃어버린 물건을 위한 연결' : 'A connection for lost things'}</span></div>
+    <div className="v4-hero-topline"><span>01 / SAFE TAG</span><span>{ko ? '잃어버린 물건을 다시 연결' : 'A connection for lost things'}</span></div>
     <div className="v4-hero-copy">
-      <p className="v4-kicker">{ko ? '물건에 붙이는 가장 작은 안전장치' : 'THE SMALLEST SAFETY NET FOR YOUR THINGS'}</p>
-      <h1>{ko ? <>잃어버려도<br /><i>돌아오게.</i></> : <>Lost things<br /><i>can come back.</i></>}</h1>
-      <p className="v4-hero-desc">{ko ? 'SafeTag는 QR 하나로 발견자와 주인을 연결합니다. 발견자는 앱 없이 스캔하고, 주인은 개인정보를 공개하지 않고 연락을 받을 수 있습니다.' : 'SafeTag connects a finder and an owner with one QR. No app for the finder, and no need to expose your private contact details.'}</p>
-      <div className="v4-hero-actions"><a className="v4-primary" href={ROUTES.login}>{ko ? '무료로 시작하기' : 'Start for free'} <b>↗</b></a><a className="v4-text-button" href="#story">{ko ? '어떻게 작동하는지 보기' : 'See how it works'} <b>↓</b></a></div>
+      <p className="v4-kicker">{ko ? '잃어버린 물건을 위한 QR 연결' : 'THE SMALLEST SAFETY NET FOR YOUR THINGS'}</p>
+      <h1>{ko ? <>잃어버린 물건,<br /><i>다시 찾을 수 있게.</i></> : <>Lost things<br /><i>can come back.</i></>}</h1>
+      <p className="v4-hero-desc">{ko ? '물건에 SafeTag를 붙여두세요. 누군가 발견하면 QR을 스캔해 바로 연락할 수 있습니다. 발견자는 앱을 설치할 필요가 없고, 내 연락처도 QR에 직접 공개되지 않습니다.' : 'SafeTag connects a finder and an owner with one QR. No app for the finder, and no need to expose your private contact details.'}</p>
+      <div className="v4-hero-actions"><a className="v4-primary" href={ROUTES.login}>{ko ? '무료로 시작하기' : 'Start for free'} <b>↗</b></a><a className="v4-text-button" href="#story">{ko ? '어떻게 찾는지 보기' : 'See how it works'} <b>↓</b></a></div>
     </div>
     <div className="v4-product" aria-label={ko ? 'SafeTag QR 태그 미리보기' : 'SafeTag QR tag preview'}>
       <div className="v4-product-shadow" />
@@ -54,11 +54,11 @@ function Hero({ locale }: { locale: Locale }) {
         <div className="v4-tag-line"><strong>{ko ? 'SCAN TO RETURN' : 'SCAN TO RETURN'}</strong><span>SAFE · SIMPLE · PRIVATE</span></div>
         <div className="v4-tag-hole" />
       </div>
-      <div className="v4-sticker-note note-a"><span>01</span>{ko ? '가방에 붙이고' : 'Stick it on.'}</div>
-      <div className="v4-sticker-note note-b"><span>02</span>{ko ? '한 번 등록하면' : 'Register once.'}</div>
-      <div className="v4-sticker-note note-c"><span>03</span>{ko ? '필요할 때 연결' : 'Reconnect later.'}</div>
+      <div className="v4-sticker-note note-a"><span>01</span>{ko ? '가방에 붙이기' : 'Stick it on.'}</div>
+      <div className="v4-sticker-note note-b"><span>02</span>{ko ? '등록하기' : 'Register once.'}</div>
+      <div className="v4-sticker-note note-c"><span>03</span>{ko ? '필요할 때 연락' : 'Reconnect later.'}</div>
     </div>
-    <div className="v4-hero-footer"><span>SCROLL TO DISCOVER</span><span className="v4-arrow">↓</span><span>{ko ? '서울 · 2026' : 'SEOUL · 2026'}</span></div>
+    <div className="v4-hero-footer"><span>아래로 내려서 사용 방법 보기</span><span className="v4-arrow">↓</span><span>{ko ? '서울 · 2026' : 'SEOUL · 2026'}</span></div>
   </section>
 }
 
@@ -96,7 +96,7 @@ function Story({ locale }: { locale: Locale }) {
         <div className="v4-story-visual">{item.visual}</div>
         <div className="v4-story-copy"><small>{item.number} / 04</small><h2>{item.title}</h2><p>{item.body}</p></div>
       </article>)}
-      <div className="v4-story-caption">{ko ? '스크롤하면서 연결의 과정을 따라가 보세요.' : 'Scroll through the journey.'}</div>
+      <div className="v4-story-caption">{ko ? '아래로 내려가면서 SafeTag가 작동하는 과정을 확인하세요.' : 'Scroll through the journey.'}</div>
     </div>
   </section>
 }
@@ -119,7 +119,7 @@ function Demo({ locale }: { locale: Locale }) {
     'Finder and owner can safely get in touch.',
   ]
   return <section className="v4-demo" id="demo">
-    <div className="v4-demo-heading"><span>03 / SEE IT</span><h2>{ko ? <>설명보다<br /><i>직접 보는 게 쉽습니다.</i></> : <>See the flow.<br /><i>It takes five steps.</i></>}</h2></div>
+    <div className="v4-demo-heading"><span>03 / SEE IT</span><h2>{ko ? <>복잡하게 설명하지 않을게요.<br /><i>실제로 어떻게 쓰는지 보여드릴게요.</i></> : <>See the flow.<br /><i>It takes five steps.</i></>}</h2></div>
     <div className="v4-demo-card">
       <div className="v4-demo-tabs">{titles.map((t, i) => <button key={t} className={i === step ? 'active' : ''} onClick={() => setStep(i)}><small>0{i + 1}</small>{t}</button>)}</div>
       <div className="v4-demo-main">
@@ -145,7 +145,7 @@ function Principles({ locale }: { locale: Locale }) {
     ['02', 'Private contact by design.', 'SafeTag handles the contact flow without exposing details.'],
     ['03', 'Nothing complicated.', 'One service and one small QR tag are enough.'],
   ]
-  return <section className="v4-principles"><div className="v4-principles-heading"><span>04 / WHY</span><h2>{ko ? <>작게 만들고,<br /><i>필요한 것만 남겼습니다.</i></> : <>Keep it small.<br /><i>Keep what matters.</i></>}</h2></div><div className="v4-principles-grid">{cards.map(([n, t, b]) => <article key={n}><small>{n}</small><h3>{t}</h3><p>{b}</p></article>)}</div></section>
+  return <section className="v4-principles"><div className="v4-principles-heading"><span>04 / WHY</span><h2>{ko ? <>필요한 것만 남겼습니다.<br /><i>간단해야 실제로 쓰니까요.</i></> : <>Keep it small.<br /><i>Keep what matters.</i></>}</h2></div><div className="v4-principles-grid">{cards.map(([n, t, b]) => <article key={n}><small>{n}</small><h3>{t}</h3><p>{b}</p></article>)}</div></section>
 }
 
 function FAQ({ locale }: { locale: Locale }) {
@@ -168,7 +168,7 @@ function FAQ({ locale }: { locale: Locale }) {
 export default function LandingV4({ locale, setLocale }: { locale: Locale; setLocale: (next: Locale) => void }) {
   return <div className="v4" id="top">
     <Header locale={locale} setLocale={setLocale} />
-    <main><Hero locale={locale} /><div className="v4-manifesto"><span>ONE QR. ONE WAY BACK.</span><h2>{locale === 'ko' ? <>잃어버렸을 때 필요한 건<br /><i>새로운 앱이 아니라 연결입니다.</i></> : <>When things get lost,<br /><i>you need a connection, not another app.</i></>}</h2></div><Story locale={locale} /><Demo locale={locale} /><Principles locale={locale} /><FAQ locale={locale} /><section className="v4-cta"><div className="v4-cta-circle" /><span>06 / START</span><h2>{locale === 'ko' ? <>첫 번째 물건에<br /><i>SafeTag를 붙여보세요.</i></> : <>Tag your first item.<br /><i>Give it a way back.</i></>}</h2><p>{locale === 'ko' ? '등록은 1분이면 충분합니다.' : 'Setup takes about a minute.'}</p><div><a className="v4-primary" href={ROUTES.login}>{locale === 'ko' ? '무료로 시작하기' : 'Start for free'} ↗</a><a className="v4-secondary" href={ROUTES.order}>{locale === 'ko' ? 'QR 태그 보기' : 'View QR tags'} ↗</a></div></section></main>
+    <main><Hero locale={locale} /><div className="v4-manifesto"><span>ONE QR. FIND IT AGAIN.</span><h2>{locale === 'ko' ? <>잃어버린 뒤에도<br /><i>연결은 남아 있어야 합니다.</i></> : <>When things get lost,<br /><i>you need a connection, not another app.</i></>}</h2></div><Story locale={locale} /><Demo locale={locale} /><Principles locale={locale} /><FAQ locale={locale} /><section className="v4-cta"><div className="v4-cta-circle" /><span>06 / START</span><h2>{locale === 'ko' ? <>자주 잃어버리는 물건부터<br /><i>SafeTag를 붙여보세요.</i></> : <>Tag your first item.<br /><i>Give it a way back.</i></>}</h2><p>{locale === 'ko' ? '물건을 등록하고 QR을 붙이면 준비가 끝납니다.' : 'Setup takes about a minute.'}</p><div><a className="v4-primary" href={ROUTES.login}>{locale === 'ko' ? '무료로 시작하기' : 'Start for free'} ↗</a><a className="v4-secondary" href={ROUTES.order}>{locale === 'ko' ? 'QR 태그 보기' : 'View QR tags'} ↗</a></div></section></main>
     <footer className="v4-footer"><div><a className="v4-brand"><span>Safe</span>Tag<sup>®</sup></a><p>{locale === 'ko' ? 'QR 하나로 물건과 사람을 연결합니다.' : 'One QR. A way back.'}</p></div><div className="v4-footer-links"><a href={ROUTES.help}>Help</a><a href={ROUTES.privacy}>Privacy</a><a href={ROUTES.terms}>Terms</a></div><small>© 2026 SafeTag · SEOUL / WORLDWIDE</small></footer>
   </div>
 }
