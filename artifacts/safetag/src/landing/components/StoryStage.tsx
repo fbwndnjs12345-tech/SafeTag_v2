@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { copy, type Locale } from '../content/landing-copy'
 import { SCENES } from '../content/story-timeline'
 import { useScrollTimeline } from '../hooks/useScrollTimeline'
@@ -16,6 +16,7 @@ export function StoryStage({ locale, reducedMotion }: { locale: Locale; reducedM
   const { activeScene, layerRefs } = useScrollTimeline(stageRef, reducedMotion)
   const t = copy[locale]
   const active = SCENES[activeScene]
+  useEffect(() => { stageRef.current?.style.setProperty('--story-ready', '1') }, [])
   return (
     <section className="st-story" ref={stageRef} aria-label={t.storyAria}>
       <div className="st-story-sticky">
