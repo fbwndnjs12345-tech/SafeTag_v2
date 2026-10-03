@@ -38,7 +38,7 @@ function Header({ locale, setLocale }: { locale: Locale; setLocale: (next: Local
             <button className={ko ? "active" : ""} onClick={() => setLocale("ko")}>KR</button>
             <button className={!ko ? "active" : ""} onClick={() => setLocale("en")}>EN</button>
           </div>
-          <a className="stx-header-cta" href={ROUTES.login}>{ko ? "물건 등록하기" : "Register an item"}<ArrowRight /></a>
+          <a className="stx-header-cta" href={ROUTES.login}>{ko ? "내 물건 등록하기" : "Register an item"}<ArrowRight /></a>
           <button className="stx-menu" onClick={() => setOpen((v) => !v)} aria-label={open ? "메뉴 닫기" : "메뉴 열기"}>
             {open ? <X /> : <Menu />}
           </button>
@@ -70,7 +70,7 @@ function RegisterScreen() {
       <div className="stx-form-photo"><div><ProductTag compact /></div><span>사진 추가</span></div>
       <div className="stx-field"><label>물건 이름</label><div>노스페이스 백팩</div></div>
       <div className="stx-field"><label>카테고리</label><div>가방 <span>⌄</span></div></div>
-      <button className="stx-screen-button">물건 등록하기 <ArrowRight /></button>
+      <button className="stx-screen-button">내 물건 등록하기 <ArrowRight /></button>
     </AppShell>
   )
 }
@@ -124,11 +124,11 @@ function Hero({ locale }: { locale: Locale }) {
   return (
     <section className="stx-hero" id="top">
       <div className="stx-hero-copy">
-        <span className="stx-eyebrow">{ko ? "QR 분실물 연결 서비스" : "QR lost-and-found connection"}</span>
-        <h1>{ko ? <>잃어버린 물건을,<br /><em>다시 연결합니다.</em></> : <>Lost things,<br /><em>connected again.</em></>}</h1>
-        <p>{ko ? "QR 하나로 분실물과 발견자를 연결하는 SafeTag." : "SafeTag connects a lost item and its finder with one QR."}</p>
+        <span className="stx-eyebrow">{ko ? "QR 분실물 안심 연결 서비스" : "QR lost-and-found connection"}</span>
+        <h1>{ko ? <>잃어버린 물건,<br /><em>QR로 다시 찾으세요.</em></> : <>Lost things,<br /><em>connected again.</em></>}</h1>
+        <p>{ko ? "SafeTag QR을 물건에 붙여두면 발견자가 스캔해 주인에게 바로 연락할 수 있습니다." : "SafeTag connects a lost item and its finder with one QR."}</p>
         <div className="stx-hero-actions">
-          <a className="stx-button stx-button-dark" href={ROUTES.login}>{ko ? "물건 등록하기" : "Register an item"}<ArrowRight /></a>
+          <a className="stx-button stx-button-dark" href={ROUTES.login}>{ko ? "내 물건 등록하기" : "Register an item"}<ArrowRight /></a>
           <a className="stx-link-button" href="#story">{ko ? "어떻게 작동하나요" : "How it works"}<ArrowDown /></a>
         </div>
       </div>
@@ -137,7 +137,7 @@ function Hero({ locale }: { locale: Locale }) {
         <div className="stx-product-tag-wrap"><ProductTag /></div>
         <div className="stx-hero-phone"><ScanScreen /></div>
       </div>
-      <div className="stx-hero-bottom"><span>SAFETAG</span><span>{ko ? "물건에 붙이고 · 등록하고 · 기다리세요" : "Tag it · Register it · Let it reconnect"}</span><span>2026</span></div>
+      <div className="stx-hero-bottom"><span>SAFETAG</span><span>{ko ? "붙이고 · 등록하고 · 발견을 기다리세요" : "Tag it · Register it · Let it reconnect"}</span><span>2026</span></div>
     </section>
   )
 }
@@ -164,10 +164,10 @@ function Story({ locale }: { locale: Locale }) {
 
   const data = ko
     ? [
-        ["물건에 붙여두세요.", "SafeTag QR 태그를 물건에 부착하고 등록합니다."],
-        ["잃어버려도 연결은 남습니다.", "등록된 물건과 QR의 연결은 그대로 유지됩니다."],
-        ["발견자는 QR을 스캔합니다.", "앱을 설치하지 않아도 휴대폰 카메라로 바로 확인할 수 있습니다."],
-        ["주인에게 안전하게 연락합니다.", "연락처를 직접 공개하지 않고 SafeTag를 통해 메시지를 주고받습니다."],
+        ["QR을 물건에 붙입니다.", "물건을 SafeTag에 등록하고 QR 태그를 부착하세요."],
+        ["물건을 잃어버립니다.", "QR에는 개인정보를 직접 표시하지 않습니다."],
+        ["발견자는 QR을 스캔합니다.", "별도 앱 설치 없이 휴대폰 카메라로 바로 연결됩니다."],
+        ["주인에게 연락합니다.", "발견자와 주인이 SafeTag를 통해 안전하게 연락합니다."],
       ]
     : [
         ["Tag your item.", "Attach a SafeTag QR and register the item."],
@@ -181,7 +181,7 @@ function Story({ locale }: { locale: Locale }) {
       <div className="stx-story-sticky">
         <div className="stx-story-heading">
           <span className="stx-eyebrow">{ko ? "사용 방법" : "HOW IT WORKS"}</span>
-          <h2>{ko ? <>하나의 QR로<br /><em>돌아오는 과정.</em></> : <>One QR.<br /><em>A way back.</em></>}</h2>
+          <h2>{ko ? <>잃어버려도,<br /><em>찾을 방법은 남아있습니다.</em></> : <>One QR.<br /><em>A way back.</em></>}</h2>
         </div>
         <div className="stx-story-stage">
           <div className="stx-story-screen"><StoryScreen step={active} /></div>
@@ -209,8 +209,8 @@ function ProductShowcase({ locale }: { locale: Locale }) {
     <section className="stx-product" id="product">
       <div className="stx-product-heading">
         <span className="stx-eyebrow">{ko ? "실제 서비스 경험" : "THE PRODUCT"}</span>
-        <h2>{ko ? <>설명보다<br /><em>직접 보여드릴게요.</em></> : <>See the product.<br /><em>Not a mockup.</em></>}</h2>
-        <p>{ko ? "SafeTag에서 실제로 물건을 등록하고, QR을 관리하고, 발견자와 연결되는 흐름을 제품 중심으로 보여줍니다." : "The product flow, from registration to QR scan and safe contact."}</p>
+        <h2>{ko ? <>직접 써보면<br /><em>더 간단합니다.</em></> : <>See the product.<br /><em>Not a mockup.</em></>}</h2>
+        <p>{ko ? "물건 등록부터 발견자 연락까지 필요한 기능을 한곳에 담았습니다." : "The product flow, from registration to QR scan and safe contact."}</p>
       </div>
       <div className="stx-product-grid">
         <div className="stx-product-panel stx-panel-large"><RegisterScreen /><div className="stx-panel-label"><span>01</span>{ko ? "물건 등록" : "Register"}</div></div>
@@ -225,12 +225,12 @@ function ProductShowcase({ locale }: { locale: Locale }) {
 function Principles({ locale }: { locale: Locale }) {
   const ko = locale === "ko"
   const items = ko
-    ? [["발견자는 앱이 필요 없습니다.", "QR을 스캔하면 웹에서 바로 시작합니다."], ["연락처를 직접 공개하지 않습니다.", "SafeTag를 통해 필요한 연락만 연결합니다."], ["작게 시작할 수 있습니다.", "QR 태그 하나로 자주 잃어버리는 물건부터 보호하세요."]]
+    ? [["발견자는 앱이 필요 없습니다.", "QR을 스캔하면 웹에서 바로 시작합니다."], ["개인 연락처를 직접 공개하지 않습니다.", "SafeTag를 통해 발견자와 주인을 연결합니다."], ["미리 준비해둘 수 있습니다.", "자주 잃어버리는 물건부터 SafeTag로 보호하세요."]]
     : [["No app for the finder.", "Scan the QR and continue on the web."], ["Private contact by design.", "SafeTag handles the connection without exposing details."], ["Start small.", "Protect the things you are most likely to lose."]]
 
   return (
     <section className="stx-principles">
-      <div className="stx-principles-heading"><span className="stx-eyebrow">{ko ? "왜 SafeTag인가" : "THE SAFE WAY"}</span><h2>{ko ? <>필요한 것만 남겼습니다.<br /><em>간단해야 실제로 쓰니까요.</em></> : <>Keep it simple.<br /><em>Keep what matters.</em></>}</h2></div>
+      <div className="stx-principles-heading"><span className="stx-eyebrow">{ko ? "왜 SafeTag인가" : "THE SAFE WAY"}</span><h2>{ko ? <>연락처를 공개하지 않아도<br /><em>물건을 돌려받을 수 있습니다.</em></> : <>Keep it simple.<br /><em>Keep what matters.</em></>}</h2></div>
       <div className="stx-principles-list">{items.map(([title, body], i) => <article key={title}><span>0{i + 1}</span><div><h3>{title}</h3><p>{body}</p></div><ArrowRight /></article>)}</div>
     </section>
   )
@@ -264,17 +264,17 @@ export default function LandingV4({ locale, setLocale }: { locale: Locale; setLo
         <section className="stx-final">
           <div className="stx-final-inner">
             <span className="stx-eyebrow">{locale === "ko" ? "SAFE TAG" : "SAFE TAG"}</span>
-            <h2>{locale === "ko" ? <>잃어버리기 전에,<br /><em>SafeTag.</em></> : <>Before it gets lost,<br /><em>SafeTag.</em></>}</h2>
-            <p>{locale === "ko" ? "QR 하나로 소중한 물건을 연결하세요." : "Give your things a way back with one QR."}</p>
+            <h2>{locale === "ko" ? <>소중한 물건에<br /><em>SafeTag를 붙여보세요.</em></> : <>Before it gets lost,<br /><em>SafeTag.</em></>}</h2>
+            <p>{locale === "ko" ? "잃어버린 뒤가 아니라, 잃어버리기 전에 준비하세요." : "Give your things a way back with one QR."}</p>
             <div className="stx-final-actions">
-              <a className="stx-button stx-button-light" href={ROUTES.login}>{locale === "ko" ? "물건 등록하기" : "Register an item"}<ArrowRight /></a>
+              <a className="stx-button stx-button-light" href={ROUTES.login}>{locale === "ko" ? "내 물건 등록하기" : "Register an item"}<ArrowRight /></a>
               <a className="stx-final-secondary" href={ROUTES.order}>{locale === "ko" ? "QR 태그 구매하기" : "Buy a QR tag"}<ArrowRight /></a>
             </div>
           </div>
         </section>
       </main>
       <footer className="stx-footer">
-        <div><Logo /><p>{locale === "ko" ? "QR 하나로 물건과 사람을 연결합니다." : "One QR. A way back."}</p></div>
+        <div><Logo /><p>{locale === "ko" ? "QR 하나로 잃어버린 물건과 주인을 연결합니다." : "One QR. A way back."}</p></div>
         <div className="stx-footer-links"><a href={ROUTES.help}>Help</a><a href={ROUTES.privacy}>Privacy</a><a href={ROUTES.terms}>Terms</a></div>
         <small>© 2026 SafeTag</small>
       </footer>
