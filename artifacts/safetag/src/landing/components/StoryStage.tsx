@@ -40,14 +40,13 @@ export function StoryStage({ locale, reducedMotion }: { locale: Locale; reducedM
               <div className="st-scene-copy">
                 {scene.eyebrow && <span className="st-scene-eyebrow">{scene.eyebrow[locale]}</span>}
                 <h2>{scene.title[locale].split('\n').map((line) => <span key={line}>{line}</span>)}</h2>
-                {scene.id === 'hero' && <span className="st-scroll-cue">{t.scroll} <b>↓</b></span>}
                 {scene.id === 'tag' && <span className="st-scene-note">{t.product}</span>}
               </div>
               <SceneVisual sceneId={scene.id} locale={locale} active={index === activeScene} />
             </div>
           ))}
         </div>
-        <div className="st-bottom-caption">{activeScene < 10 ? 'SCROLL / STORY' : 'SAFETAG / THE WAY BACK'}</div>
+        <div className="st-bottom-caption">{activeScene < 9 ? 'SCROLL / STORY' : 'SAFETAG / THE WAY BACK'}</div>
       </div>
     </section>
   )
