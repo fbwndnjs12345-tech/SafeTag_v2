@@ -101,7 +101,7 @@ function ProductTag({ compact = false }: { compact?: boolean }) {
   )
 }
 
-function RegisterScreen() {
+function LegacyRegisterScreen() {
   return (
     <AppShell title="물건 등록">
       <div className="stx-real-page-head"><div><small>내 물건 / 새 등록</small><h3>물건 등록</h3><p>새 물품을 등록하고 QR 태그를 연결하세요.</p></div><button><Plus />물건 등록</button></div>
@@ -114,7 +114,7 @@ function RegisterScreen() {
   )
 }
 
-function ItemScreen() {
+function LegacyItemScreen() {
   return (
     <AppShell title="내 물건">
       <div className="stx-real-page-head"><div><small>내 물건</small><h3>등록된 물건</h3><p>QR로 연결된 물건을 한곳에서 관리하세요.</p></div><button><Plus />물건 등록</button></div>
@@ -127,14 +127,14 @@ function ItemScreen() {
   )
 }
 
-function ScanScreen() {
+function LegacyScanScreen() {
   return (
     <AppShell title="QR 스캔">
       <div className="stx-public-browser"><div className="stx-public-brand"><img src="/safetag-logo.png" alt="" /><strong>SafeTag</strong></div><div className="stx-public-image"><ProductTag compact /></div><small>찾은 물건</small><h3>노스페이스 백팩</h3><p>이 물건의 주인에게 연락할 수 있습니다.</p><div className="stx-public-safe"><Check /><div><strong>개인정보는 공개되지 않습니다.</strong><span>SafeTag를 통해 안전하게 연결됩니다.</span></div></div><button>주인에게 연락하기 <ArrowRight /></button><span className="stx-public-note">SafeTag는 개인정보를 공개하지 않고 안전하게 연결해드립니다.</span></div></AppShell>
   )
 }
 
-function MessageScreen() {
+function LegacyMessageScreen() {
   return (
     <AppShell title="메시지">
       <div className="stx-real-page-head"><div><small>SafeTag 연결</small><h3>주인에게 연락하기</h3><p>개인 연락처를 공개하지 않고 메시지를 전달합니다.</p></div></div>
@@ -142,6 +142,15 @@ function MessageScreen() {
     </AppShell>
   )
 }
+
+function CapturedScreen({ src, alt }: { src: string; alt: string }) {
+  return <figure className="stx-captured-screen"><img src={src} alt={alt} loading="lazy" /></figure>
+}
+
+function RegisterScreen() { return <CapturedScreen src="/assets/landing/dashboard-items-register.png" alt="실제 SafeTag 물건 등록 화면" /> }
+function ItemScreen() { return <CapturedScreen src="/assets/landing/dashboard-items.png" alt="실제 SafeTag 내 물건 화면" /> }
+function ScanScreen() { return <CapturedScreen src="/assets/landing/dashboard-screen.png" alt="실제 SafeTag 서비스 화면" /> }
+function MessageScreen() { return <CapturedScreen src="/assets/landing/dashboard-items-balanced.png" alt="실제 SafeTag 내 물건 화면" /> }
 
 function StoryScreen({ step }: { step: number }) {
   const screens = [<RegisterScreen />, <ItemScreen />, <ScanScreen />, <MessageScreen />]
