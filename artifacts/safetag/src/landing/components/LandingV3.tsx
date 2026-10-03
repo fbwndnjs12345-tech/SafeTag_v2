@@ -151,34 +151,34 @@ function Story({ locale }: { locale: Locale }) {
     const el = ref.current
     if (!el) return
 
-    const triggers = Array.from(el.querySelectorAll<HTMLElement>("[data-story-step]"))
-    if (!triggers.length) return
+    let frame = 0
 
-    const updateFromPosition = () => {
-      const viewportCenter = window.innerHeight * 0.5
-      let closest = 0
-      let closestDistance = Number.POSITIVE_INFINITY
+    const updateActive = () => {
+      frame = 0
+      const rect = el.getBoundingClientRect()
+      const sectionTop = rect.top + window.scrollY
+      const scrollRange = Math.max(1, el.offsetHeight - window.innerHeight)
+      const rawProgress = (window.scrollY - sectionTop) / scrollRange
+      const progress = Math.max(0, Math.min(0.999999, rawProgress))
+      const nextStep = Math.min(3, Math.floor(progress * 4))
 
-      triggers.forEach((trigger, index) => {
-        const rect = trigger.getBoundingClientRect()
-        const center = rect.top + rect.height * 0.5
-        const distance = Math.abs(center - viewportCenter)
-        if (distance < closestDistance) { closestDistance = distance; closest = index }
-      })
-      setActive((current) => current === closest ? current : closest)
+      setActive((current) => current === nextStep ? current : nextStep)
     }
 
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top))
-      if (visible[0]) {
-        const index = Number((visible[0].target as HTMLElement).dataset.storyStep ?? 0)
-        setActive((current) => current === index ? current : index)
-      } else updateFromPosition()
-    }, { threshold: [0.2, 0.5, 0.8] })
+    const requestUpdate = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(updateActive)
+    }
 
-    triggers.forEach((trigger) => observer.observe(trigger))
-    updateFromPosition()
-    return () => observer.disconnect()
+    updateActive()
+    window.addEventListener("scroll", requestUpdate, { passive: true })
+    window.addEventListener("resize", requestUpdate)
+
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", requestUpdate)
+      window.removeEventListener("resize", requestUpdate)
+    }
   }, [])
 
   const data = ko
