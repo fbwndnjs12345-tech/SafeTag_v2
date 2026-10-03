@@ -12,10 +12,10 @@ function ItemIcon({ item }: { item: DemoItem }) {
 
 function DemoBag({ item, attached, lost, found }: { item: DemoItem; attached: boolean; lost: boolean; found: boolean }) {
   return <div className={`st-demo-object st-demo-object-${item} ${attached ? 'is-tagged' : ''} ${lost ? 'is-lost' : ''} ${found ? 'is-found' : ''}`}>
-    {item === 'bag' && <img src="/assets/landing/hero.webp" alt="SafeTag 데모용 가방" />}
+    {item === 'bag' && <img src="https://8328-iqqxlffphf9hmnk295qja-4b30bb67.sg2.manus.computer/assets/landing/hero.webp" alt="SafeTag ë°ëª¨ìš© ê°€ë°©" />}
     {item !== 'bag' && <ItemIcon item={item} />}
     <span className="st-demo-surface-glow" aria-hidden="true" />
-    {attached && <span className="st-demo-attached-qr"><img src="/assets/safetag-qr.svg" alt="부착된 SafeTag QR" /></span>}
+    {attached && <span className="st-demo-attached-qr"><img src="/assets/safetag-qr.svg" alt="ë¶€ì°©ëœ SafeTag QR" /></span>}
   </div>
 }
 
@@ -23,13 +23,13 @@ function DemoPhone({ detected }: { detected: boolean }) {
   return <div className="st-demo-phone" aria-label="SafeTag mock QR scan screen">
     <div className="st-demo-phone-notch" />
     <div className="st-demo-phone-screen">
-      <div className="st-demo-phone-top"><span>9:41</span><span>● ᵔ</span></div>
+      <div className="st-demo-phone-top"><span>9:41</span><span>â— áµ”</span></div>
       <div className="st-demo-camera-view">
         <span className="st-demo-corner tl" /><span className="st-demo-corner tr" /><span className="st-demo-corner bl" /><span className="st-demo-corner br" />
         <img src="/assets/safetag-qr.svg" alt="SafeTag QR" />
         <span className={`st-demo-scan-line ${detected ? 'is-done' : ''}`} />
       </div>
-      <div className="st-demo-phone-result"><i />{detected ? 'SafeTag · QR confirmed' : 'Position the QR'}</div>
+      <div className="st-demo-phone-result"><i />{detected ? 'SafeTag Â· QR confirmed' : 'Position the QR'}</div>
     </div>
   </div>
 }
@@ -46,17 +46,17 @@ export function InteractiveDemo({ locale }: { locale: Locale }) {
   const found = step >= 3 && step < 8
   const canContinue = step < 8
   const actionLabel = step === 0
-    ? (locale === 'ko' ? 'QR 부착하기' : 'Attach QR')
+    ? (locale === 'ko' ? 'QR ë¶€ì°©í•˜ê¸°' : 'Attach QR')
     : step === 1
-      ? (locale === 'ko' ? '분실 상황 보기' : 'Simulate loss')
+      ? (locale === 'ko' ? 'ë¶„ì‹¤ ìƒí™© ë³´ê¸°' : 'Simulate loss')
       : step === 2
-        ? (locale === 'ko' ? '발견자 화면 보기' : 'See the finder')
+        ? (locale === 'ko' ? 'ë°œê²¬ìž í™”ë©´ ë³´ê¸°' : 'See the finder')
         : step === 3
           ? t.scan
           : step === 4
             ? t.scanning
             : step === 5
-              ? (locale === 'ko' ? '발견자 화면 보기' : 'See finder view')
+              ? (locale === 'ko' ? 'ë°œê²¬ìž í™”ë©´ ë³´ê¸°' : 'See finder view')
               : step === 6
                 ? t.contact
                 : t.send
@@ -103,10 +103,10 @@ export function InteractiveDemo({ locale }: { locale: Locale }) {
           {step >= 1 && step <= 3 && <DemoBag item={item} attached={tagged} lost={lost} found={found} />}
           {step === 4 && <DemoPhone detected={false} />}
           {step === 5 && <DemoPhone detected />}
-          {step === 6 && <div className="st-demo-finder-card"><span className="st-demo-card-kicker">SAFETAG</span><strong>{t.finder}</strong><span className="st-demo-card-item">{itemName} · {locale === 'ko' ? '등록된 물건' : 'registered item'}</span></div>}
-          {step === 7 && <div className="st-demo-message-card"><span className="st-demo-card-kicker">{t.messageTitle}</span><textarea value={message} onChange={(event) => setMessage(event.target.value)} aria-label={t.messageTitle} /><span className="st-demo-card-lock">{locale === 'ko' ? '실제 전송 없이 데모 안에서만 처리됩니다.' : 'This stays inside the demo. Nothing is sent.'}</span></div>}
-          {complete && <div className="st-demo-complete-graph"><span>{itemName}</span><i>SafeTag</i><span>{locale === 'ko' ? '발견자' : 'Finder'}</span><b>↕</b><em>{locale === 'ko' ? '주인과 연결' : 'Owner connected'}</em></div>}
+          {step === 6 && <div className="st-demo-finder-card"><span className="st-demo-card-kicker">SAFETAG</span><strong>{t.finder}</strong><span className="st-demo-card-item">{itemName} Â· {locale === 'ko' ? 'ë“±ë¡ëœ ë¬¼ê±´' : 'registered item'}</span></div>}
+          {step === 7 && <div className="st-demo-message-card"><span className="st-demo-card-kicker">{t.messageTitle}</span><textarea value={message} onChange={(event) => setMessage(event.target.value)} aria-label={t.messageTitle} /><span className="st-demo-card-lock">{locale === 'ko' ? 'ì‹¤ì œ ì „ì†¡ ì—†ì´ ë°ëª¨ ì•ˆì—ì„œë§Œ ì²˜ë¦¬ë©ë‹ˆë‹¤.' : 'This stays inside the demo. Nothing is sent.'}</span></div>}
+          {complete && <div className="st-demo-complete-graph"><span>{itemName}</span><i>SafeTag</i><span>{locale === 'ko' ? 'ë°œê²¬ìž' : 'Finder'}</span><b>â†•</b><em>{locale === 'ko' ? 'ì£¼ì¸ê³¼ ì—°ê²°' : 'Owner connected'}</em></div>}
         </div>
 
         <div className="st-demo-actions">
-          {complete ? <><button class="st-button st-button-ghost" onClick={() => { setStep(0); setMessage(t.message) i}}>{t.reset}</button><a className="st-button st-button-primary" href="/login">{t.ctaStart}<span>↗</span></a></> : <button class="st-button st-button-primary" disabled={step === 4} onClick={goNext}>{actionLabel}<span>→���������ѽ���(��������𽑥��(��������F�c��F�b6�74��S�'7B�FV���6�&�G�#��F�c��7�6�74��S�'7B�6V7F�����&V�#��r�Bt�$�3��7��ƃ3�B�6�&�f�6F�������3���F�c��F�b6�73�'7B�FV���6�&�G��Ɨ7B#�B�6�&�G������V�&W"�F�F�R�&�G�Ғ���F�b�W�׶�V�&W'���7���V�&W'���7���7G&��s�F�F�W���7G&��s���&�G�������F�c����F�c���F�c���F�c���6V7F����Р
+          {complete ? <><button class="st-button st-button-ghost" onClick={() => { setStep(0); setMessage(t.message) i}}>{t.reset}</button><a className="st-button st-button-primary" href="/login">{t.ctaStart}<span>â†—</span></a></> : <button class="st-button st-button-primary" disabled={step === 4} onClick={goNext}>{actionLabel}<span>â†’ð½ÍÁ…¸øð½‰ÕÑÑ½¸ùô(€€€€€€€€ð½‘¥Øø(€€€€€ƒÂöF—cà¢ÆF—b6Æ74æÖSÒ'7BÖFVÖòÖ6Æ&—G’#à¢ÆF—cãÇ7â6Æ74æÖSÒ'7B×6V7F–öâÖÆ&VÂ#ä„õr•Btõ$µ3Â÷7ããÆƒ3ç·Bæ6Æ&–f–6F–öçÓÂöƒ3ãÂöF—cà¢ÆF—b6Æ73Ò'7BÖFVÖòÖ6Æ&—G’ÖÆ—7B#ç·Bæ6Æ&—G’æÖ…¶çVÖ&W"ÂF—FÆRÂ&öG•Ò’ÓâÆF—b¶W“×¶çVÖ&W'ÓãÇ7ãç¶çVÖ&W'ÓÂ÷7ããÇ7G&öæsç·F—FÆWÓÂ÷7G&öæsãÇç¶&öG—ÓÂ÷ãÂöF—câ—ÓÂöF—cà¢ÂöF—cà¢ÂöF—cà¢Â÷6V7F–öãà§Ð 
