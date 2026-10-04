@@ -472,3 +472,84 @@
 @media (prefers-reduced-motion:reduce){
   .stx-story-screen-frame{animation:none}
 }
+
+
+/* Story screens: every step uses the exact same application canvas */
+.stx-story-screen-frame>.stx-demo-shell{
+  width:100% !important;
+  height:100% !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  display:flex;
+  box-sizing:border-box;
+}
+.stx-story-screen-frame .stx-demo-sidebar{
+  flex:0 0 184px;
+  height:100%;
+  box-sizing:border-box;
+}
+.stx-story-screen-frame .stx-demo-main{
+  width:calc(100% - 184px);
+  height:100%;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.stx-story-screen-frame .stx-demo-topbar{
+  flex:0 0 58px;
+  height:58px;
+  box-sizing:border-box;
+}
+.stx-story-screen-frame .stx-demo-content{
+  flex:1 1 auto;
+  width:100%;
+  height:auto;
+  min-height:0;
+  box-sizing:border-box;
+  padding:24px;
+  overflow:hidden;
+}
+/* Remove component-specific sizing that made individual steps look smaller. */
+.stx-story-screen-frame .stx-demo-scan{
+  width:100%;
+  max-width:none;
+  height:100%;
+  min-height:0;
+  margin:0;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.stx-story-screen-frame .stx-demo-register-grid{
+  width:100%;
+  height:calc(100% - 86px);
+  min-height:0;
+  grid-template-columns:1fr 1fr;
+}
+.stx-story-screen-frame .stx-demo-register-grid>.stx-demo-card{
+  height:100%;
+  min-height:0;
+  box-sizing:border-box;
+}
+.stx-story-screen-frame .stx-demo-upload{
+  min-height:0;
+  height:calc(100% - 42px);
+}
+.stx-story-screen-frame .stx-demo-items-panel{
+  width:100%;
+  box-sizing:border-box;
+}
+.stx-story-screen-frame .stx-demo-item-grid{
+  width:100%;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.stx-story-screen-frame .stx-demo-message-grid{
+  width:100%;
+  grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr);
+}
+.stx-story-screen-frame .stx-demo-conversation,
+.stx-story-screen-frame .stx-demo-message-note{
+  min-width:0;
+}
