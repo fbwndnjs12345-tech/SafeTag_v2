@@ -59,3 +59,5 @@ export default function SupportPage(){
  </main></div>
 
 }
+
+// Keep the support page deployment-triggerable after syntax fixes.
