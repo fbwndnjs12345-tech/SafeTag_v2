@@ -211,14 +211,14 @@ export function TopNav({ title }: TopNavProps) {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-[9999] flex h-16 min-h-16 w-full items-center justify-between border-b border-border/70 bg-background/95 px-3 shadow-[0_1px_8px_rgba(15,23,42,0.04)] backdrop-blur-md md:hidden">
+      <header className="dashboard-mobile-topbar fixed inset-x-0 top-0 z-[9999] flex h-16 min-h-16 w-full items-center justify-between border-b border-border/70 bg-background/95 px-3 shadow-[0_1px_8px_rgba(15,23,42,0.04)] backdrop-blur-md md:hidden">
         <button
           type="button"
           onClick={() => navigate("/dashboard")}
           className="flex shrink-0 items-center gap-2 rounded-xl px-1 py-1"
           aria-label="SafeTag 대시보드"
         >
-          <img src="/safetag-logo.png" alt="" className="h-8 w-8 rounded-lg bg-background p-1 shadow-sm" />
+          <SafeTagLogo imageClassName="dashboard-mobile-logo h-8 w-8 rounded-lg bg-background p-1 shadow-sm" />
           <span className="text-base font-bold tracking-tight text-foreground">SafeTag</span>
         </button>
 
