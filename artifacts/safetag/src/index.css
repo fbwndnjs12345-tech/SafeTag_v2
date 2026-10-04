@@ -706,3 +706,20 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
     transform: none;
   }
 }
+
+
+/* Dashboard home is intentionally composed to fit the first viewport on desktop.
+   Other dashboard pages retain their own scrolling when content genuinely exceeds the viewport. */
+@media (min-width: 768px) {
+  .dashboard-main:has(.dashboard-home-page) {
+    overflow: hidden;
+  }
+
+  .dashboard-main:has(.dashboard-home-page) .dashboard-home-page {
+    padding-block: .75rem;
+  }
+
+  .dashboard-main:has(.dashboard-home-page) .page-header {
+    margin-bottom: .75rem;
+  }
+}
