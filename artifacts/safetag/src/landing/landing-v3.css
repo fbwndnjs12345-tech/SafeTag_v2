@@ -720,3 +720,9 @@
 @media (max-width:760px){
   .stx-story-screen-frame:has(.stx-demo-message-grid) .stx-demo-page-head{margin-bottom:34px;}
 }
+
+/* Step 4: use the same content flow as steps 1 and 2. */
+.stx-story-screen-frame .stx-demo-conversation{width:100%;box-sizing:border-box;margin-top:0;}
+@media (max-width:760px){
+  .stx-story-screen-frame .stx-demo-conversation{margin-top:0;}
+}
