@@ -71,15 +71,10 @@ export default function SupportPage(){
     e.preventDefault()
     if(subject.trim().length<2||message.trim().length<10){setError("제목은 2자 이상, 문의 내용은 10자 이상 입력해주세요.");return}
     setBusy(true);setError("")
-    if(category==="report"){
-      const {error:reportError}=await supabase.functions.invoke("submit-report",{body:{type:"SafeTag 고객센터 신고",email:user.email??"",message:`${subject.trim()}\\n${message.trim()}`,pageUrl:window.location.href}})
-      if(reportError){setBusy(false);setError("신고 접수에 실패했습니다. 잠시 후 다시 시도해주세요.");return}
-    }else{
-      const result=await supabase.from("support_tickets").insert({user_id:user.id,email:user.email??"",category,subject:subject.trim(),message:message.trim()}).select().single()
-      if(result.error){setBusy(false);setError("문의 접수에 실패했습니다. 잠시 후 다시 시도해주세요.");return}
-      setSelected(result.data);setReplies([])
-    }
-    setBusy(false);setSubject("");setMessage("");await loadTickets();setTab(category==="report"?"home":"history")
+    const result=await supabase.from("support_tickets").insert({user_id:user.id,email:user.email??"",category,subject:subject.trim(),message:message.trim()}).select().single()
+    if(result.error){setBusy(false);setError("문의 접수에 실패했습니다. 잠시 후 다시 시도해주세요.");return}
+    setSelected(result.data);setReplies([])
+    setBusy(false);setSubject("");setMessage("");await loadTickets();setTab("history")
   }
 
   return <div className="min-h-screen bg-background">
@@ -124,13 +119,13 @@ export default function SupportPage(){
         </section>}
 
         {tab==="contact"&&<section className="mt-8 rounded-3xl border bg-card p-5 md:p-7">
-          <p className="text-sm font-semibold text-primary">1:1 문의</p><h2 className="mt-1 text-2xl font-bold">무엇이 불편하셨나요?</h2><p className="mt-1 text-sm text-muted-foreground">도움말, 일반 문의, 신고를 이곳에서 한 번에 처리합니다.</p>
+          <p className="text-sm font-semibold text-primary">1:1 문의</p><h2 className="mt-1 text-2xl font-bold">무엇이 불편하셨나요?</h2><p className="mt-1 text-sm text-muted-foreground">도움말, 일반 문의, 신고를 하나의 문의 흐름에서 안전하게 처리합니다.</p>
           <form onSubmit={submit} className="mt-6 max-w-2xl space-y-5">
             <div><label className="text-sm font-semibold">문의 유형</label><Select value={category} onValueChange={setCategory}><SelectTrigger className="mt-2 h-12 rounded-xl"><SelectValue/></SelectTrigger><SelectContent>{categories.map(([v,l])=><SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent></Select></div>
             <div><label className="text-sm font-semibold">제목</label><Input value={subject} onChange={e=>setSubject(e.target.value)} maxLength={120} placeholder="예: QR 스티커를 등록할 수 없어요" className="mt-2 h-12 rounded-xl"/></div>
             <div><label className="text-sm font-semibold">문의 내용</label><Textarea value={message} onChange={e=>setMessage(e.target.value.slice(0,5000))} placeholder="문제가 발생한 상황을 자세히 적어주세요." className="mt-2 min-h-48 rounded-xl"/><div className="mt-1 text-right text-xs text-muted-foreground">{message.length}/5000</div></div>
             {error&&<p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
-            <Button disabled={busy} className="h-12 w-full md:w-auto md:px-8">{busy?"접수 중...":"문의 접수하기"} <ArrowRight className="ml-2 h-4 w-4"/></Button>
+            <Button disabled={busy} className="h-12 w-full md:w-auto md:px-8">{busy?"접수 중...":"접수하기"} <ArrowRight className="ml-2 h-4 w-4"/></Button>
           </form>
         </section>}
 
