@@ -653,3 +653,40 @@
   .stx-hero-scroll{bottom:-3px;font-size:8px}
   .stx-hero-bottom{padding:0 0 8px}
 }
+
+/* Mobile fix: step 4 message screen must reflow inside the narrow story frame. */
+@media (max-width:760px){
+  .stx-story-screen-frame:has(.stx-demo-message-grid){
+    height:520px;
+    min-height:520px;
+    aspect-ratio:auto;
+  }
+  .stx-story-screen-frame:has(.stx-demo-message-grid) .stx-demo-content{
+    overflow:hidden;
+    padding:16px 12px;
+  }
+  .stx-story-screen-frame:has(.stx-demo-message-grid) .stx-demo-message-grid{
+    grid-template-columns:minmax(0,1fr);
+    width:100%;
+    min-width:0;
+    gap:10px;
+  }
+  .stx-story-screen-frame:has(.stx-demo-message-grid) .stx-demo-conversation,
+  .stx-story-screen-frame:has(.stx-demo-message-grid) .stx-demo-message-note{
+    width:100%;
+    min-width:0;
+    box-sizing:border-box;
+  }
+  .stx-story-screen-frame:has(.stx-demo-message-grid) .stx-demo-chat{
+    min-height:105px;
+    padding:12px 0;
+  }
+  .stx-story-screen-frame:has(.stx-demo-message-grid) .stx-demo-message-note{
+    padding:14px;
+    flex-direction:row;
+    align-items:center;
+  }
+  .stx-story-screen-frame:has(.stx-demo-message-grid) .stx-demo-message-note p{
+    margin:0;
+  }
+}
