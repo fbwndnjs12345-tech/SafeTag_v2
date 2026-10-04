@@ -461,7 +461,6 @@ const COMPLETE_UI_TRANSLATIONS: Record<string, string> = {
   "습득자는 별도의 앱 설치 없이 바로 이용할 수 있습니다.": "Finders can use the service without installing an app.",
   "등록한 물건과 QR을 한 곳에서 쉽게 관리할 수 있습니다.": "Easily manage your registered items and QR codes in one place.",
   "배송받기": "Receive your sticker",
-  "물건 등록": "Register item",
   "다시 찾기": "Get it back",
   "QR 스티커는 어떻게 구매하나요?": "How do I buy a QR sticker?",
   "네이버 스마트스토어에서 QR 스티커 상품을 선택하고 결제하면 됩니다. 배송받은 스티커를 물건에 부착한 뒤 SafeTag에서 등록할 수 있습니다.": "Select the SafeTag QR sticker product on Naver Smart Store and complete the purchase. After receiving the sticker, attach it to your item and register it in SafeTag.",
