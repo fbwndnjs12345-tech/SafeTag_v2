@@ -30,7 +30,7 @@ export function Sidebar() {
 
   return (
     <aside className={cn(
-      "hidden md:flex flex-col h-screen sticky top-0 bg-card border-r border-border/80 transition-[width] duration-200 ease-out z-30",
+      "hidden md:flex min-h-0 h-[100dvh] max-h-[100dvh] flex-col sticky top-0 overflow-hidden bg-card border-r border-border/80 transition-[width] duration-200 ease-out z-30",
       collapsed ? "w-[68px]" : "w-[232px]"
     )}>
       <div className={cn("flex h-14 items-center gap-3 px-4 border-b border-border/70 bg-background/40", collapsed && "justify-center px-2")}>
@@ -38,7 +38,7 @@ export function Sidebar() {
         {!collapsed && <span className="text-lg font-bold tracking-tight text-foreground">SafeTag</span>}
       </div>
 
-      <nav className="flex-1 p-2.5 space-y-1 overflow-y-auto" aria-label="주요 메뉴">
+      <nav className="min-h-0 flex-1 p-2.5 space-y-1 overflow-y-auto" aria-label="주요 메뉴">
         <p className={cn("px-3 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground", collapsed && "sr-only")}>메뉴</p>
         {navItems.map((item) => {
           const active = isActive(item.href, item.exact)
@@ -57,7 +57,7 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="space-y-1.5 border-t border-border/70 bg-background/30 p-2.5">
+      <div className="shrink-0 space-y-1.5 border-t border-border/70 bg-background/30 p-2.5">
         <Link href="/dashboard/settings" className={cn("flex min-w-0 items-center gap-2.5 rounded-[10px] p-2 hover:bg-accent transition-colors", collapsed && "justify-center")}>
           <Avatar className="h-8 w-8 shrink-0"><AvatarImage src={avatarUrl} /><AvatarFallback>{displayName.slice(0, 2)}</AvatarFallback></Avatar>
           {!collapsed && <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{displayName}</p><p className="truncate text-[11px] text-muted-foreground">{user?.email}</p></div>}
