@@ -58,7 +58,16 @@ export async function updateCurrentProfile(name: string, avatarFile: File | null
   const { error: profileEnsureError } = await supabase.rpc("ensure_current_user_profile")
   if (profileEnsureError) throw new Error(profileEnsureError.message)
 
-  const previousAvatarUrl = (authData.user.user_metadata?.avatar_url as string | undefined) ?? null
+  const { data: currentProfile, error: currentProfileError } = await supabase
+    .from("users")
+    .select("avatar_url")
+    .eq("id", userId)
+    .maybeSingle()
+  if (currentProfileError) throw new Error(currentProfileError.message)
+
+  // Auth metadata can lag behind the canonical profile row. Always use the
+  // database value when deciding which previous storage object can be removed.
+  const previousAvatarUrl = currentProfile?.avatar_url ?? null
   let avatarUrl = previousAvatarUrl
   let uploadedAvatarPath: string | null = null
 
