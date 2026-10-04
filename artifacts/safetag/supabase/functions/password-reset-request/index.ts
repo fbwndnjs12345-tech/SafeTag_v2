@@ -22,10 +22,8 @@ const allowedOrigins = new Set([
   "http://127.0.0.1:5173",
 ])
 
-const attempts = new Map<string, { count: number; resetAt: number }>()
-const MAX_KEYS = 10_000
-const WINDOW_MS = 60 * 60 * 1000
-const MAX_ATTEMPTS = 5
+const RATE_LIMIT_WINDOW_SECONDS = 60 * 60
+const RATE_LIMIT_MAX_ATTEMPTS = 5
 
 function json(body: unknown, status = 200, origin?: string) {
   const headers = new Headers({
@@ -56,18 +54,6 @@ function getClientKey(req: Request) {
   return forwarded || req.headers.get("cf-connecting-ip") || "unknown"
 }
 
-function rateLimit(key: string) {
-  const now = Date.now()
-  const current = attempts.get(key)
-  if (!current || current.resetAt <= now) {
-    if (attempts.size >= MAX_KEYS) attempts.clear()
-    attempts.set(key, { count: 1, resetAt: now + WINDOW_MS })
-    return true
-  }
-  if (current.count >= MAX_ATTEMPTS) return false
-  current.count += 1
-  return true
-}
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin") ?? undefined
@@ -83,9 +69,9 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405, origin)
   if (!origin || !allowedOrigins.has(origin)) return json({ error: "forbidden" }, 403)
 
-  if (!rateLimit(getClientKey(req))) {
-    return json({ error: "rate_limited" }, 429, origin)
-  }
+  const rateLimitClient = createClient(supabaseUrl, secretKey, { auth: { persistSession: false, autoRefreshToken: false } })
+  const { data: allowed, error: rateLimitError } = await rateLimitClient.rpc("consume_edge_rate_limit", { p_rate_key: `password-reset:${getClientKey(req)}`, p_limit: RATE_LIMIT_MAX_ATTEMPTS, p_window_seconds: RATE_LIMIT_WINDOW_SECONDS })
+  if (rateLimitError || allowed !== true) return json({ error: "rate_limited" }, 429, origin)
 
   const contentLength = Number(req.headers.get("content-length") ?? "0")
   if (contentLength > 8_192) return json({ error: "payload_too_large" }, 413, origin)
