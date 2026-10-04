@@ -554,44 +554,26 @@
   min-width:0;
 }
 
-/* Third story step: make the QR scan moment visually explicit. */
-.stx-story-screen-frame .stx-demo-scan-view{
-  position:relative;
-  width:min(300px,100%);
-  aspect-ratio:1;
-  margin:18px auto 20px;
-  border:1px solid #d8e5f7;
-  border-radius:22px;
-  background:#f7faff;
-  display:grid;
-  place-items:center;
-  overflow:hidden;
-}
-.stx-story-screen-frame .stx-demo-scan-qr{
-  width:128px;
-  height:128px;
-  display:grid;
-  place-items:center;
-  color:#0b5bd3;
-  background:#fff;
-  border-radius:14px;
-  box-shadow:0 10px 30px rgba(8,71,168,.10);
-}
-.stx-story-screen-frame .stx-demo-scan-qr svg{width:104px;height:104px}
-.stx-story-screen-frame .stx-demo-scan-line{
-  position:absolute;
-  left:28px;
-  right:28px;
-  top:50%;
-  height:2px;
-  background:#0b5bd3;
-  box-shadow:0 0 14px rgba(11,91,211,.45);
-  animation:stx-scan-line 2.2s ease-in-out infinite;
-}
-.stx-story-screen-frame .stx-demo-scan-corner{position:absolute;width:28px;height:28px;border-color:#0b5bd3;border-style:solid}
-.stx-story-screen-frame .stx-demo-scan-corner.tl{top:22px;left:22px;border-width:3px 0 0 3px;border-radius:8px 0 0 0}
-.stx-story-screen-frame .stx-demo-scan-corner.tr{top:22px;right:22px;border-width:3px 3px 0 0;border-radius:0 8px 0 0}
-.stx-story-screen-frame .stx-demo-scan-corner.bl{bottom:22px;left:22px;border-width:0 0 3px 3px;border-radius:0 0 0 8px}
-.stx-story-screen-frame .stx-demo-scan-corner.br{bottom:22px;right:22px;border-width:0 3px 3px 0;border-radius:0 0 8px 0}
-@keyframes stx-scan-line{0%,100%{transform:translateY(-58px);opacity:.7}50%{transform:translateY(58px);opacity:1}}
-@media (prefers-reduced-motion:reduce){.stx-story-screen-frame .stx-demo-scan-line{animation:none}}
+/* Third story step: show a finder naturally scanning the QR on the found item. */
+.stx-story-screen-frame .stx-demo-find-scene{position:relative;height:300px;margin:12px auto 20px;max-width:520px;background:linear-gradient(145deg,#f5f9ff,#edf4fd);border:1px solid #dbe6f4;border-radius:22px;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:24px}
+.stx-story-screen-frame .stx-demo-found-item{width:190px;text-align:center;z-index:1}
+.stx-story-screen-frame .stx-demo-found-label{display:block;margin-bottom:10px;font-size:8px;color:#8190a5;letter-spacing:.08em}
+.stx-story-screen-frame .stx-demo-bag{position:relative;width:150px;height:130px;margin:0 auto 12px;border-radius:28px 28px 20px 20px;background:#dce8f7;display:grid;place-items:center;color:#1764e8;box-shadow:0 18px 35px rgba(23,100,232,.12)}
+.stx-story-screen-frame .stx-demo-bag:before{content:"";position:absolute;top:-13px;width:48px;height:27px;border:6px solid #c6d7ec;border-bottom:0;border-radius:24px 24px 0 0}
+.stx-story-screen-frame .stx-demo-bag>svg{width:58px;height:58px;opacity:.9}
+.stx-story-screen-frame .stx-demo-tag{position:absolute;right:13px;bottom:12px;width:42px;height:42px;border-radius:9px;background:#fff;display:grid;place-items:center;color:#1764e8;box-shadow:0 8px 18px rgba(22,65,120,.14);transform:rotate(-5deg)}
+.stx-story-screen-frame .stx-demo-tag svg{width:29px;height:29px}
+.stx-story-screen-frame .stx-demo-found-item>strong{font-size:9px;color:#40536e}
+.stx-story-screen-frame .stx-demo-phone{position:relative;width:138px;height:250px;border:6px solid #172b48;border-radius:24px;background:#fff;box-shadow:0 24px 40px rgba(16,45,80,.2);padding:10px;box-sizing:border-box;transform:rotate(5deg);animation:stx-phone-scan 3.2s ease-in-out infinite}
+.stx-story-screen-frame .stx-demo-phone-notch{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:44px;height:6px;border-radius:99px;background:#172b48;z-index:3}
+.stx-story-screen-frame .stx-demo-camera{position:relative;width:100%;height:100%;border-radius:15px;background:#eaf2fc;display:grid;place-items:center;overflow:hidden}
+.stx-story-screen-frame .stx-demo-camera:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(11,91,211,.04),rgba(11,91,211,.12));pointer-events:none}
+.stx-story-screen-frame .stx-demo-camera-qr{width:78px;height:78px;border-radius:10px;background:#fff;display:grid;place-items:center;color:#0b5bd3;box-shadow:0 8px 20px rgba(8,71,168,.12)}
+.stx-story-screen-frame .stx-demo-camera-qr svg{width:64px;height:64px}
+.stx-story-screen-frame .stx-demo-camera-corner{position:absolute;width:18px;height:18px;border-color:#0b5bd3;border-style:solid;z-index:2}
+.stx-story-screen-frame .stx-demo-camera-corner.tl{top:54px;left:14px;border-width:2px 0 0 2px}.stx-story-screen-frame .stx-demo-camera-corner.tr{top:54px;right:14px;border-width:2px 2px 0 0}.stx-story-screen-frame .stx-demo-camera-corner.bl{bottom:48px;left:14px;border-width:0 0 2px 2px}.stx-story-screen-frame .stx-demo-camera-corner.br{bottom:48px;right:14px;border-width:0 2px 2px 0}
+.stx-story-screen-frame .stx-demo-camera-line{position:absolute;left:14px;right:14px;top:50%;height:2px;background:#1764e8;box-shadow:0 0 12px rgba(23,100,232,.55);z-index:3;animation:stx-camera-scan 1.9s ease-in-out infinite}
+.stx-story-screen-frame .stx-demo-camera small{position:absolute;bottom:20px;font-size:7px;color:#5f718b;z-index:3}
+@keyframes stx-phone-scan{0%,100%{transform:translate(5px,5px) rotate(5deg)}50%{transform:translate(-4px,-4px) rotate(2deg)}}
+@keyframes stx-camera-scan{0%,100%{transform:translateY(-36px);opacity:.65}50%{transform:translateY(36px);opacity:1}}
+@media (prefers-reduced-motion:reduce){.stx-story-screen-frame .stx-demo-phone,.stx-story-screen-frame .stx-demo-camera-line{animation:none}}
