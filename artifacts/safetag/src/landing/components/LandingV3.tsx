@@ -103,7 +103,7 @@ function Story({ locale }: { locale: Locale }) {
       <div className="stx-story-sticky">
         <div className="stx-story-heading">
           <span className="stx-eyebrow">{ko ? "사용 방법" : "HOW IT WORKS"}</span>
-          <h2>{ko ? <>잃어버려도,<br /><em>찾을 방법은 남아있습니다.</em></> : <>One QR.<br /><em>A way back.</em></>}</h2>
+          <h2>{ko ? <>QR 하나로,<br /><em>잃어버린 물건과 주인을 연결합니다.</em></> : <>One QR.<br /><em>A way back.</em></>}</h2>
         </div>
 
         <div className="stx-story-main">
