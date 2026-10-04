@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { Sidebar } from "@/components/layout/sidebar"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import { TopNav } from "@/components/layout/top-nav"
+import { MobileSupportButton } from "@/components/layout/mobile-support-button"
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const [location] = useLocation()
@@ -17,6 +18,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </main>
       </div>
       <MobileNav />
+      <MobileSupportButton />
     </div>
   )
 }
