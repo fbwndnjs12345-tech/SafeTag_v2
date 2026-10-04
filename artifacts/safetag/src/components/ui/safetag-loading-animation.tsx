@@ -264,6 +264,7 @@ export function SafeTagLoadingAnimation({
 
       const animationMs = 4300
       const began = performance.now()
+      const minimumVisibleMs = 900
 
       const frame = (now: number) => {
         if (stopped) return
