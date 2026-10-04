@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Activity, MessageSquare, Package, Users, QrCode, ShoppingCart, Flag } from "lucide-react"
+import { Activity, MessageSquare, Package, Users, QrCode, ShoppingCart, Flag, LifeBuoy } from "lucide-react"
 import AdminLayout from "@/components/admin/admin-layout"
 import { getAdminCount, useAdminItems, useAdminMessages, useAdminScans, useAdminUsers } from "@/hooks/use-admin-data"
 import { useAdminOperationsSummary } from "@/hooks/use-admin-operations"
@@ -22,16 +22,16 @@ export default function AdminDashboardPage() {
     <div className="space-y-6">
       <div><h1 className="text-2xl font-bold tracking-tight">Dashboard</h1><p className="mt-1 text-sm text-muted-foreground">SafeTag 서비스의 주요 데이터를 확인합니다.</p></div>
       {queryError && <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">데이터를 불러오지 못했습니다. 다시 시도해주세요.</div>}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map(({ key, label, icon: Icon }) => <div key={key} className="rounded-2xl border border-border bg-card p-5 shadow-sm"><div className="flex items-center justify-between"><span className="text-sm text-muted-foreground">{label}</span><Icon className="h-5 w-5 text-muted-foreground" /></div><p className="mt-3 text-3xl font-bold">{loading ? "—" : counts[key] ?? 0}</p></div>)}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <OpsCard label="QR 재고" value={ops.data.qr_available} sub={`예약 ${ops.data.qr_reserved ?? 0} · 배송 ${ops.data.qr_delivered ?? 0} · 등록 ${ops.data.qr_registered ?? 0}`} icon={QrCode} />
         <OpsCard label="진행 중 주문" value={ops.data.orders_open} sub="주문 / 배송 관리" icon={ShoppingCart} />
         <OpsCard label="미처리 신고" value={ops.data.reports_open} sub="신고 관리" icon={Flag} />
         <OpsCard label="24시간 스캔" value={ops.data.scans_24h} sub={`24시간 메시지 ${ops.data.messages_24h ?? 0}건`} icon={Activity} />
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+\n      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">\n        <OpsCard label="고객센터 미처리" value={ops.data.support_open} sub="답변이 필요한 문의" icon={LifeBuoy} />\n        <OpsCard label="오늘 가입" value={ops.data.users_24h} sub="최근 24시간 신규 사용자" icon={Users} />\n        <OpsCard label="오늘 QR 등록" value={ops.data.qr_registered_24h} sub="최근 24시간 등록" icon={QrCode} />\n      </div>\n      <div className="grid gap-4 lg:grid-cols-2">
         <ActivityList title="최근 가입 사용자" loading={users.loading} empty={!users.data.length} items={users.data.map(x => ({ title: x.full_name || x.email, sub: x.email, date: x.created_at }))} />
         <ActivityList title="최근 물품 등록" loading={items.loading} empty={!items.data.length} items={items.data.map(x => ({ title: x.name, sub: `상태: ${x.status}`, date: x.created_at }))} />
         <ActivityList title="최근 스캔" loading={scans.loading} empty={!scans.data.length} items={scans.data.map(x => ({ title: x.location || "위치 정보 없음", sub: `물품 ID: ${x.item_id}`, date: x.created_at }))} />
