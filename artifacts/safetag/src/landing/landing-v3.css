@@ -726,3 +726,9 @@
 @media (max-width:760px){
   .stx-story-screen-frame .stx-demo-conversation{margin-top:0;}
 }
+
+/* Landing header: keep the brand bar visible above every landing section. */
+.stx-landing > .stx-header{position:fixed!important;top:0!important;left:0!important;right:0!important;display:block!important;visibility:visible!important;opacity:1!important;z-index:9999!important;height:72px!important;}
+.stx-landing > .stx-header .stx-header-inner{height:72px!important;}
+/* Dashboard header: explicit layer above sidebar/content. */
+.dashboard-topbar{position:sticky!important;top:0!important;display:flex!important;visibility:visible!important;opacity:1!important;z-index:100!important;min-height:64px;}
