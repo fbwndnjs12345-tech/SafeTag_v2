@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Activity, MessageSquare, Package, Users, QrCode, ShoppingCart, Flag, LifeBuoy } from "lucide-react"
+import { Activity, MessageSquare, Package, Users, QrCode, ShoppingCart, Flag } from "lucide-react"
 import AdminLayout from "@/components/admin/admin-layout"
 import { getAdminCount, useAdminItems, useAdminMessages, useAdminScans, useAdminUsers } from "@/hooks/use-admin-data"
 import { useAdminOperationsSummary } from "@/hooks/use-admin-operations"
@@ -31,7 +31,7 @@ export default function AdminDashboardPage() {
         <OpsCard label="미처리 신고" value={ops.data.reports_open} sub="신고 관리" icon={Flag} />
         <OpsCard label="24시간 스캔" value={ops.data.scans_24h} sub={`24시간 메시지 ${ops.data.messages_24h ?? 0}건`} icon={Activity} />
       </div>
-\n      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">\n        <OpsCard label="고객센터 미처리" value={ops.data.support_open} sub="답변이 필요한 문의" icon={LifeBuoy} />\n        <OpsCard label="오늘 가입" value={ops.data.users_24h} sub="최근 24시간 신규 사용자" icon={Users} />\n        <OpsCard label="오늘 QR 등록" value={ops.data.qr_registered_24h} sub="최근 24시간 등록" icon={QrCode} />\n      </div>\n      <div className="grid gap-4 lg:grid-cols-2">
+\n      <div className="grid gap-4 lg:grid-cols-2">
         <ActivityList title="최근 가입 사용자" loading={users.loading} empty={!users.data.length} items={users.data.map(x => ({ title: x.full_name || x.email, sub: x.email, date: x.created_at }))} />
         <ActivityList title="최근 물품 등록" loading={items.loading} empty={!items.data.length} items={items.data.map(x => ({ title: x.name, sub: `상태: ${x.status}`, date: x.created_at }))} />
         <ActivityList title="최근 스캔" loading={scans.loading} empty={!scans.data.length} items={scans.data.map(x => ({ title: x.location || "위치 정보 없음", sub: `물품 ID: ${x.item_id}`, date: x.created_at }))} />
