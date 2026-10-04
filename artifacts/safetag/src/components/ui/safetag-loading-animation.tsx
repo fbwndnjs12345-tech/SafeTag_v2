@@ -12,8 +12,8 @@ interface SafeTagLoadingAnimationProps extends React.HTMLAttributes<HTMLDivEleme
 
 const sizeClasses: Record<SafeTagLoadingSize, string> = {
   sm: "h-9 w-9",
-  md: "h-28 w-28",
-  lg: "h-36 w-36",
+  md: "h-24 w-24",
+  lg: "h-32 w-32",
 }
 
 export function SafeTagLoadingAnimation({
@@ -25,8 +25,8 @@ export function SafeTagLoadingAnimation({
 }: SafeTagLoadingAnimationProps) {
   const wrapperClasses = {
     inline: "inline-flex",
-    page: "flex min-h-[180px] w-full items-center justify-center",
-    overlay: "flex min-h-screen w-full items-center justify-center bg-background/95 backdrop-blur-[2px]",
+    page: "flex min-h-[160px] w-full items-center justify-center",
+    overlay: "flex min-h-screen w-full items-center justify-center bg-background/95",
   }[variant]
 
   return (
@@ -37,113 +37,80 @@ export function SafeTagLoadingAnimation({
       {...props}
     >
       <div className={cn("relative shrink-0", sizeClasses[size])}>
-        <svg
-          viewBox="0 0 120 120"
-          className="h-full w-full overflow-visible"
-          fill="none"
-          aria-hidden="true"
-        >
-          <g className="st-qr">
+        <svg viewBox="0 0 100 100" className="h-full w-full" fill="none" aria-hidden="true">
+          <g className="st-mark">
             <rect
-              x="24"
-              y="24"
-              width="72"
-              height="72"
-              rx="18"
+              x="23"
+              y="23"
+              width="54"
+              height="54"
+              rx="16"
               fill="hsl(var(--background))"
               stroke="currentColor"
-              strokeWidth="2.5"
+              strokeWidth="2.2"
             />
-            <rect x="34" y="34" width="18" height="18" rx="3" fill="currentColor" />
-            <rect x="68" y="34" width="18" height="18" rx="3" fill="currentColor" />
-            <rect x="34" y="68" width="18" height="18" rx="3" fill="currentColor" />
-            <path
-              d="M62 68h9v9h-9zM75 68h11v5H75zM62 81h5v5h-5zM72 80h14v6H72z"
-              fill="currentColor"
-            />
-            <path
-              d="M40 40h6v6h-6zM74 40h6v6h-6zM40 74h6v6h-6z"
-              fill="hsl(var(--background))"
-            />
+            <g className="st-qr">
+              <rect x="32" y="32" width="13" height="13" rx="2.5" fill="currentColor" />
+              <rect x="55" y="32" width="13" height="13" rx="2.5" fill="currentColor" />
+              <rect x="32" y="55" width="13" height="13" rx="2.5" fill="currentColor" />
+              <path d="M51 55h7v7h-7zM62 55h6v4h-6zM51 65h4v3h-4zM58 64h10v4H58z" fill="currentColor" />
+              <path d="M36 36h5v5h-5zM59 36h5v5h-5zM36 59h5v5h-5z" fill="hsl(var(--background))" />
+            </g>
+            <path className="st-beam" d="M28 50h44" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </g>
 
-          <g className="st-scan">
-            <path
-              d="M30 60h60"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-            <path
-              d="M30 60h60"
-              stroke="currentColor"
-              strokeWidth="7"
-              strokeLinecap="round"
-              opacity=".12"
-            />
-          </g>
+          <circle className="st-ring ring-a" cx="50" cy="50" r="31" stroke="currentColor" strokeWidth="1.2" opacity=".1" />
+          <circle className="st-ring ring-b" cx="50" cy="50" r="36" stroke="currentColor" strokeWidth="1" strokeDasharray="2 7" opacity=".12" />
 
-          <g className="st-link">
-            <path
-              d="M60 96v12"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-            <circle cx="60" cy="109" r="3" fill="currentColor" />
-          </g>
-
-          <g className="st-check">
-            <circle
-              cx="91"
-              cy="91"
-              r="15"
-              fill="hsl(var(--background))"
-              stroke="currentColor"
-              strokeWidth="2.5"
-            />
-            <path
-              d="M84 91l5 5 9-10"
-              stroke="currentColor"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+          <g className="st-wordmark">
+            <text x="50" y="90" textAnchor="middle" className="st-text">SafeTag</text>
           </g>
         </svg>
       </div>
 
       <style>{`
-        .st-qr{transform-origin:60px 60px;animation:stQr 2.8s cubic-bezier(.22,1,.36,1) infinite}
-        .st-scan{transform-origin:60px 60px;animation:stScan 2.8s ease-in-out infinite}
-        .st-link{transform-origin:60px 96px;animation:stLink 2.8s ease-in-out infinite}
-        .st-check{transform-origin:91px 91px;animation:stCheck 2.8s cubic-bezier(.22,1,.36,1) infinite}
+        .st-mark{transform-origin:50px 50px;animation:stMark 2.6s cubic-bezier(.2,.8,.2,1) infinite}
+        .st-qr{animation:stQr 2.6s ease-in-out infinite}
+        .st-beam{animation:stBeam 2.6s ease-in-out infinite}
+        .st-ring{transform-origin:50px 50px}
+        .ring-a{animation:stRingA 2.6s ease-out infinite}
+        .ring-b{animation:stRingB 2.6s linear infinite}
+        .st-wordmark{animation:stWord 2.6s ease-in-out infinite}
+        .st-text{font:600 7px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.35px;fill:currentColor}
+        @keyframes stMark{
+          0%,10%{transform:scale(.94);opacity:.35}
+          24%,68%{transform:scale(1);opacity:1}
+          82%,100%{transform:scale(.98);opacity:.8}
+        }
         @keyframes stQr{
-          0%,12%{transform:scale(.92);opacity:.35}
-          28%,72%{transform:scale(1);opacity:1}
-          86%,100%{transform:scale(.97);opacity:.72}
+          0%,22%{opacity:.45}
+          38%,68%{opacity:1}
+          76%,100%{opacity:.72}
         }
-        @keyframes stScan{
-          0%,28%{transform:translateY(-25px);opacity:0}
-          38%{transform:translateY(-8px);opacity:.25}
-          50%{transform:translateY(0);opacity:1}
-          62%{transform:translateY(8px);opacity:.25}
-          70%,100%{transform:translateY(25px);opacity:0}
+        @keyframes stBeam{
+          0%,24%{transform:translateY(-17px);opacity:0}
+          36%{transform:translateY(-7px);opacity:.15}
+          50%{transform:translateY(0);opacity:.95}
+          64%{transform:translateY(7px);opacity:.15}
+          74%,100%{transform:translateY(17px);opacity:0}
         }
-        @keyframes stLink{
-          0%,52%{transform:scaleY(.2);opacity:0}
-          65%{transform:scaleY(1);opacity:.65}
-          76%,100%{transform:scaleY(1);opacity:.25}
+        @keyframes stRingA{
+          0%,46%{transform:scale(.75);opacity:0}
+          58%{transform:scale(1.04);opacity:.16}
+          72%,100%{transform:scale(1.15);opacity:0}
         }
-        @keyframes stCheck{
-          0%,62%{transform:scale(.35);opacity:0}
-          72%{transform:scale(1.12);opacity:1}
-          82%,100%{transform:scale(1);opacity:1}
+        @keyframes stRingB{
+          from{transform:rotate(0deg)}
+          to{transform:rotate(360deg)}
+        }
+        @keyframes stWord{
+          0%,22%{opacity:0;transform:translateY(2px)}
+          38%,72%{opacity:.72;transform:translateY(0)}
+          84%,100%{opacity:.35}
         }
         @media (prefers-reduced-motion:reduce){
-          .st-qr,.st-scan,.st-link,.st-check{animation:none}
-          .st-qr{opacity:1}
-          .st-check{opacity:1}
+          .st-mark,.st-qr,.st-beam,.st-ring,.st-wordmark{animation:none}
+          .st-mark,.st-wordmark{opacity:1}
         }
       `}</style>
     </div>
