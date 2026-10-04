@@ -11,15 +11,10 @@ interface SafeTagLoadingAnimationProps extends React.HTMLAttributes<HTMLDivEleme
 }
 
 const sizeClasses: Record<SafeTagLoadingSize, string> = {
-  sm: "h-8 w-8",
-  md: "h-28 w-28",
-  lg: "h-40 w-40",
+  sm: "h-9 w-9",
+  md: "h-32 w-32",
+  lg: "h-44 w-44",
 }
-
-const sceneStyle = (delay: string): React.CSSProperties & { "--safetag-delay": string } => ({
-  animationDelay: delay,
-  "--safetag-delay": delay,
-})
 
 export function SafeTagLoadingAnimation({
   size = "md",
@@ -35,97 +30,85 @@ export function SafeTagLoadingAnimation({
   }[variant]
 
   return (
-    <div
-      role="status"
-      aria-label={label}
-      className={cn(wrapperClasses, "text-primary", className)}
-      {...props}
-    >
+    <div role="status" aria-label={label} className={cn(wrapperClasses, "text-primary", className)} {...props}>
       <div className={cn("relative shrink-0", sizeClasses[size])}>
-        <svg
-          viewBox="0 0 160 160"
-          className="h-full w-full overflow-visible"
-          fill="none"
-          aria-hidden="true"
-        >
-          <g className="safetag-scene safetag-scene-1" style={sceneStyle("0ms")}>
-            <rect x="40" y="48" width="62" height="54" rx="12" stroke="currentColor" strokeWidth="4" />
-            <path d="M51 48v-8h40v8" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-            <path d="M50 76h42" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity=".22" />
-            <path d="M55 86h18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity=".22" />
-            <rect x="91" y="65" width="30" height="30" rx="5" fill="hsl(var(--background))" stroke="currentColor" strokeWidth="3" />
-            <path d="M97 71h6v6h-6zM109 71h6v6h-6zM97 83h6v6h-6zM109 83h6v6h-6z" fill="currentColor" />
-            <path d="M99 103l5 5 10-11" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+        <svg viewBox="0 0 180 180" className="h-full w-full overflow-visible" fill="none" aria-hidden="true">
+          <circle cx="90" cy="90" r="68" stroke="currentColor" strokeWidth="2" opacity=".07" className="st-orbit" />
+          <circle cx="90" cy="90" r="55" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 8" opacity=".12" className="st-orbit-reverse" />
+
+          <g className="st-tag">
+            <rect x="50" y="50" width="80" height="80" rx="20" fill="hsl(var(--background))" stroke="currentColor" strokeWidth="3.5" />
+            <rect x="63" y="63" width="54" height="54" rx="10" stroke="currentColor" strokeWidth="2" opacity=".13" />
+            <g className="st-qr">
+              <path d="M68 68h15v15H68zM97 68h15v15H97zM68 97h15v15H68z" fill="currentColor" />
+              <path d="M99 98h5v5h-5zM107 98h5v5h-5zM98 107h6v5h-6zM108 107h4v5h-4z" fill="currentColor" />
+            </g>
           </g>
 
-          <g className="safetag-scene safetag-scene-2" style={sceneStyle("900ms")}>
-            <path d="M48 51h57v53H48z" stroke="currentColor" strokeWidth="4" rx="10" />
-            <path d="M58 51v-7h37v7" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-            <rect x="82" y="67" width="38" height="38" rx="7" fill="hsl(var(--background))" stroke="currentColor" strokeWidth="3" />
-            <path d="M89 74h7v7h-7zM106 74h7v7h-7zM89 91h7v7h-7zM106 91h7v7h-7z" fill="currentColor" />
-            <path d="M99 59v-10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray="3 5" opacity=".55" />
+          <g className="st-frame">
+            <path d="M43 69V55a12 12 0 0 1 12-12h14M137 69V55a12 12 0 0 0-12-12h-14M43 111v14a12 12 0 0 0 12 12h14M137 111v14a12 12 0 0 1-12 12h-14" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" opacity=".72" />
           </g>
 
-          <g className="safetag-scene safetag-scene-3" style={sceneStyle("1800ms")}>
-            <rect x="42" y="58" width="56" height="48" rx="11" stroke="currentColor" strokeWidth="4" opacity=".28" />
-            <rect x="87" y="66" width="30" height="30" rx="5" fill="hsl(var(--background))" stroke="currentColor" strokeWidth="3" />
-            <path d="M93 72h6v6h-6zM105 72h6v6h-6zM93 84h6v6h-6zM105 84h6v6h-6z" fill="currentColor" />
-            <path d="M44 112c20 0 28-12 43-12 13 0 18 9 31 9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray="5 7" opacity=".7" />
-            <path d="M111 104l8 5-8 5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-          </g>
+          <path d="M58 90h64" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" opacity=".15" className="st-scan-base" />
+          <path d="M61 90h58" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="st-scan-line" />
 
-          <g className="safetag-scene safetag-scene-4" style={sceneStyle("2700ms")}>
-            <rect x="55" y="32" width="50" height="96" rx="12" stroke="currentColor" strokeWidth="4" />
-            <path d="M73 41h14" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity=".35" />
-            <rect x="65" y="57" width="30" height="30" rx="5" fill="hsl(var(--background))" stroke="currentColor" strokeWidth="3" />
-            <path d="M71 63h6v6h-6zM83 63h6v6h-6zM71 75h6v6h-6zM83 75h6v6h-6z" fill="currentColor" />
-            <path d="M61 52h38" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray="8 6" className="safetag-scan-line" />
-            <path d="M113 72c9 5 9 16 0 21" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity=".65" />
-            <path d="M119 66c14 8 14 26 0 34" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity=".28" />
-          </g>
+          <circle cx="90" cy="90" r="43" stroke="currentColor" strokeWidth="3" strokeDasharray="9 72" strokeLinecap="round" className="st-pulse" />
 
-          <g className="safetag-scene safetag-scene-5" style={sceneStyle("3600ms")}>
-            <circle cx="80" cy="80" r="39" stroke="currentColor" strokeWidth="4" opacity=".14" />
-            <circle cx="80" cy="80" r="29" stroke="currentColor" strokeWidth="4" opacity=".3" />
-            <path d="M62 81l11 11 26-29" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" className="safetag-check-line" />
-            <path d="M48 119h64" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity=".18" />
+          <g className="st-success">
+            <circle cx="125" cy="125" r="16" fill="hsl(var(--background))" stroke="currentColor" strokeWidth="3" />
+            <path d="M118 125l5 5 10-11" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           </g>
         </svg>
       </div>
+
       <style>{`
-        .safetag-scene {
-          transform-origin: 80px 80px;
-          opacity: 0;
-          animation: safetagScene 5s ease-in-out infinite;
-          animation-delay: var(--safetag-delay);
+        .st-tag { transform-origin:90px 90px; animation:stTag 3.6s cubic-bezier(.22,1,.36,1) infinite; }
+        .st-qr { transform-origin:90px 90px; animation:stQr 3.6s ease-in-out infinite; }
+        .st-frame { transform-origin:90px 90px; animation:stFrame 3.6s ease-in-out infinite; }
+        .st-scan-line { animation:stScan 1.7s ease-in-out infinite; }
+        .st-pulse { transform-origin:90px 90px; animation:stPulse 3.6s ease-out infinite; }
+        .st-success { transform-origin:125px 125px; animation:stSuccess 3.6s cubic-bezier(.22,1,.36,1) infinite; }
+        .st-orbit { transform-origin:90px 90px; animation:stOrbit 9s linear infinite; }
+        .st-orbit-reverse { transform-origin:90px 90px; animation:stOrbitReverse 12s linear infinite; }
+
+        @keyframes stTag {
+          0%,8% { transform:scale(.88); opacity:.55; }
+          20%,70% { transform:scale(1); opacity:1; }
+          84%,100% { transform:scale(.95); opacity:.72; }
         }
-        .safetag-scan-line {
-          animation: safetagScan 1.25s ease-in-out infinite;
+        @keyframes stQr {
+          0%,16% { transform:scale(.7) rotate(-8deg); opacity:.25; }
+          30%,72% { transform:scale(1) rotate(0); opacity:1; }
+          86%,100% { transform:scale(.92); opacity:.45; }
         }
-        .safetag-check-line {
-          stroke-dasharray: 52;
-          stroke-dashoffset: 52;
-          animation: safetagCheck 5s ease-in-out infinite;
+        @keyframes stFrame {
+          0%,18% { transform:scale(.8); opacity:0; }
+          34%,62% { transform:scale(1); opacity:1; }
+          78%,100% { transform:scale(1.12); opacity:0; }
         }
-        @keyframes safetagScene {
-          0%, 4% { opacity: 0; transform: translateY(4px) scale(.96); }
-          8%, 22% { opacity: 1; transform: translateY(0) scale(1); }
-          26%, 100% { opacity: 0; transform: translateY(-3px) scale(1.02); }
+        @keyframes stScan {
+          0%,18% { transform:translateY(-27px); opacity:0; }
+          30% { opacity:.25; }
+          50% { transform:translateY(27px); opacity:1; }
+          70%,100% { transform:translateY(-27px); opacity:0; }
         }
-        @keyframes safetagScan {
-          0%, 100% { transform: translateY(-5px); opacity: .35; }
-          50% { transform: translateY(17px); opacity: 1; }
+        @keyframes stPulse {
+          0%,34% { transform:scale(.72); opacity:0; }
+          48% { transform:scale(.92); opacity:.42; }
+          66%,100% { transform:scale(1.28); opacity:0; }
         }
-        @keyframes safetagCheck {
-          0%, 62% { stroke-dashoffset: 52; opacity: .2; }
-          70%, 88% { stroke-dashoffset: 0; opacity: 1; }
-          100% { stroke-dashoffset: 0; opacity: .25; }
+        @keyframes stSuccess {
+          0%,62% { transform:scale(.15); opacity:0; }
+          70% { transform:scale(1.15); opacity:1; }
+          78%,88% { transform:scale(1); opacity:1; }
+          100% { transform:scale(.94); opacity:.55; }
         }
-        @media (prefers-reduced-motion: reduce) {
-          .safetag-scene { animation: none; opacity: 1; transform: none; }
-          .safetag-scene:not(.safetag-scene-5) { display: none; }
-          .safetag-check-line { animation: none; stroke-dashoffset: 0; }
-          .safetag-scan-line { animation: none; }
+        @keyframes stOrbit { to { transform:rotate(360deg); } }
+        @keyframes stOrbitReverse { to { transform:rotate(-360deg); } }
+
+        @media (prefers-reduced-motion:reduce) {
+          .st-tag,.st-qr,.st-frame,.st-scan-line,.st-pulse,.st-orbit,.st-orbit-reverse { animation:none; }
+          .st-success { animation:none; opacity:1; }
         }
       `}</style>
     </div>
