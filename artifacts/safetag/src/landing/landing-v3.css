@@ -739,3 +739,7 @@
 .stx-header-login{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;background:var(--navy);color:#fff!important;font-size:12px;font-weight:800;transition:transform .2s,box-shadow .2s;}
 .stx-header-login:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(7,29,51,.12);}
 .stx-header-login svg{width:15px;height:15px;}
+
+/* Landing header and hero share one seamless surface. */
+.stx-header{border-bottom:0!important;background:rgba(255,255,255,.96)!important;box-shadow:none!important;}
+.stx-hero{border-top:0!important;}
