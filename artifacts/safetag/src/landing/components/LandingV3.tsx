@@ -77,7 +77,7 @@ function HeroBrandVisual({ locale }: { locale: Locale }) {
     </div>
   )
 }
-function Hero({ locale }: { locale: Locale }) { const ko = locale === "ko"; return <section className="stx-hero" id="top"><div className="stx-hero-copy"><span className="stx-eyebrow">{ko ? "QR 분실물 안심 연결 서비스" : "QR lost-and-found connection"}</span><h1>{ko ? <>잃어버린 물건,<br /><em>QR로 다시 찾으세요.</em></> : <>Lost things,<br /><em>connected again.</em></>}</h1><p>{ko ? "SafeTag QR을 물건에 붙여두면 발견자가 스캔해 주인에게 바로 연락할 수 있습니다." : "SafeTag connects a lost item and its finder with one QR."}</p><div className="stx-hero-actions"><a className="stx-button stx-button-dark" href={ROUTES.login}>{ko ? "내 물건 등록하기" : "Register an item"}<ArrowRight /></a><a className="stx-link-button" href="#story">{ko ? "어떻게 작동하나요" : "How it works"}<ArrowDown /></a></div></div><div className="stx-hero-product"><HeroBrandVisual locale={locale} /></div><div className="stx-hero-bottom"><span>SAFETAG</span><span>{ko ? "붙이고 · 등록하고 · 발견을 기다리세요" : "Tag it · Register it · Let it reconnect"}</span><span>2026</span></div></section> }
+function Hero({ locale }: { locale: Locale }) { const ko = locale === "ko"; return <section className="stx-hero" id="top"><div className="stx-hero-copy"><span className="stx-eyebrow">{ko ? "QR 분실물 안심 연결 서비스" : "QR lost-and-found connection"}</span><h1>{ko ? <>잃어버린 물건,<br /><em>QR로 다시 찾으세요.</em></> : <>Lost things,<br /><em>connected again.</em></>}</h1><p>{ko ? "SafeTag QR을 물건에 붙여두면 발견자가 스캔해 주인에게 바로 연락할 수 있습니다." : "SafeTag connects a lost item and its finder with one QR."}</p><div className="stx-hero-actions"><a className="stx-button stx-button-dark" href={ROUTES.login}>{ko ? "내 물건 등록하기" : "Register an item"}<ArrowRight /></a><a className="stx-link-button" href="#story">{ko ? "어떻게 작동하나요" : "How it works"}<ArrowDown /></a></div></div><div className="stx-hero-product"><HeroBrandVisual locale={locale} /></div></section> }
 function Story({ locale }: { locale: Locale }) {
   const ko = locale === "ko"
   const [active, setActive] = useState(0)
@@ -87,13 +87,13 @@ function Story({ locale }: { locale: Locale }) {
         ["먼저, 물건을 등록하세요.", "물건 이름을 입력하고 QR 태그를 연결하면 준비가 끝납니다."],
         ["내 물건을 한곳에서 관리하세요.", "등록한 물건과 QR 상태를 한눈에 확인하고 관리할 수 있습니다."],
         ["QR 하나면 발견자와 연결됩니다.", "발견자는 별도 앱 없이 QR을 스캔해 바로 연결을 시작합니다."],
-        ["발견자와 안전하게 연락하세요.", "개인 연락처를 공개하지 않고 SafeTag 안에서 메시지를 주고받습니다."],
+        ["발견자와 안전하게 연락하세요.", "발견자와 주인은 SafeTag 안에서 안전하게 메시지를 주고받습니다."],
       ]
     : [
         ["Register your item first.", "Add the item and connect its QR tag."],
         ["Manage every item in one place.", "See your items and QR status at a glance."],
         ["One QR starts the connection.", "Finders can scan and continue on the web."],
-        ["Connect safely with the finder.", "Message without exposing your personal contact details."],
+        ["Connect safely with the finder.", "Message safely with the finder inside SafeTag."],
       ]
 
   useEffect(() => {
