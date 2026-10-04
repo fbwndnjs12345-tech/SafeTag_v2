@@ -1,6 +1,7 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import { AlertTriangle, CheckCircle2, Info, XCircle } from "lucide-react"
+import { SafeTagLoadingAnimation } from "@/components/ui/safetag-loading-animation"
 
 interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
   icon?: React.ReactNode
@@ -11,23 +12,11 @@ interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export function EmptyState({ icon, title, description, action, className, ...props }: EmptyStateProps) {
   return (
-    <div
-      className={cn(
-        "flex flex-col items-center justify-center gap-4 py-16 px-6 text-center",
-        className
-      )}
-      {...props}
-    >
-      {icon && (
-        <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-muted text-muted-foreground">
-          {icon}
-        </div>
-      )}
+    <div className={cn("flex flex-col items-center justify-center gap-4 py-16 px-6 text-center", className)} {...props}>
+      {icon && <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-muted text-muted-foreground">{icon}</div>}
       <div className="space-y-1.5">
         <h3 className="text-lg font-semibold">{title}</h3>
-        {description && (
-          <p className="text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">{description}</p>
-        )}
+        {description && <p className="text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">{description}</p>}
       </div>
       {action && <div className="mt-2">{action}</div>}
     </div>
@@ -39,15 +28,13 @@ interface LoadingSpinnerProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export function LoadingSpinner({ size = "md", className, ...props }: LoadingSpinnerProps) {
-  const sizeClasses = {
-    sm: "h-4 w-4 border-2",
-    md: "h-8 w-8 border-2",
-    lg: "h-12 w-12 border-3",
-  }
   return (
-    <div className={cn("flex items-center justify-center", className)} {...props}>
-      <div className={cn("animate-spin rounded-full border-primary border-t-transparent", sizeClasses[size])} />
-    </div>
+    <SafeTagLoadingAnimation
+      size={size}
+      variant="inline"
+      className={cn("min-h-10", className)}
+      {...props}
+    />
   )
 }
 
