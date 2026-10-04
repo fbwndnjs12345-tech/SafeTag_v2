@@ -18,7 +18,7 @@ function featureForPath(location: string): ServiceFeatureKey | null {
   if (pathname === "/dashboard/items" && url.searchParams.get("view") === "qr") return "qr_manage"
   if (pathname === "/dashboard/items" && url.searchParams.get("view") === "scans") return "item_update"
   if (pathname === "/dashboard/items" && url.searchParams.get("view") === "scan-edit") return "item_update"
-  if (pathname === "/contact") return "contact_report"
+  if (pathname === "/support") return "contact_report"
   if (/^\/dashboard\/items\/[^/]+\/scans\/[^/]+\/edit\/?$/.test(pathname)) return "item_update"
   if (/^\/dashboard\/items\/[^/]+\/scans\/?$/.test(pathname)) return "item_update"
   if (pathname === "/dashboard/items" && url.searchParams.has("edit")) return "item_update"
