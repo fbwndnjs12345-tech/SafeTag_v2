@@ -262,13 +262,14 @@ export function SafeTagLoadingAnimation({
         ctx.restore()
       }
 
-      const loopMs = 5000
+      const animationMs = 4300
       const began = performance.now()
 
       const frame = (now: number) => {
         if (stopped) return
 
-        const t = ((now - began) % loopMs) / loopMs
+        const elapsed = Math.min(now - began, animationMs)
+        const t = elapsed / animationMs
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
         ctx.clearRect(0, 0, sizePx, sizePx)
@@ -372,7 +373,9 @@ export function SafeTagLoadingAnimation({
         }
 
         ctx.restore()
-        raf = requestAnimationFrame(frame)
+        if (elapsed < animationMs) {
+          raf = requestAnimationFrame(frame)
+        }
       }
 
       const visibleSketchCount = (time: number) =>
