@@ -690,3 +690,10 @@
     margin:0;
   }
 }
+
+/* Step 4: removed the redundant contact note; let the conversation use the full canvas. */
+.stx-story-screen-frame .stx-demo-message-grid{grid-template-columns:minmax(0,1fr);}
+.stx-story-screen-frame .stx-demo-conversation{width:100%;box-sizing:border-box;margin-top:10px;}
+@media (max-width:760px){
+  .stx-story-screen-frame .stx-demo-conversation{margin-top:8px;}
+}
