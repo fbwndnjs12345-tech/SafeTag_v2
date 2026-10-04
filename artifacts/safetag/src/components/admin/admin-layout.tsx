@@ -11,6 +11,7 @@ const navGroups = [
     { href: "/admin", label: "대시보드", icon: LayoutDashboard, permission: "dashboard.view" as AdminPermission },
     { href: "/admin/users", label: "사용자", icon: Users, permission: "users.view" as AdminPermission },
     { href: "/admin/items", label: "물품", icon: Package, permission: "items.view" as AdminPermission },
+    { href: "/admin/scans", label: "스캔 분석", icon: ScanLine, permission: "scans.view" as AdminPermission },
     { href: "/admin/qr-stickers", label: "QR 자산", icon: QrCode, permission: "qr.view" as AdminPermission },
     { href: "/admin/orders", label: "주문 · 배송", icon: ShoppingCart, permission: "orders.view" as AdminPermission },
   ]},
