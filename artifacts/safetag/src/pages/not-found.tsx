@@ -5,16 +5,16 @@ export default function NotFound() {
     <main className="relative flex min-h-[100dvh] items-center justify-center overflow-hidden bg-white px-5 py-16 text-slate-900">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(37,99,235,0.08),transparent_38%)]" />
       <div className="relative z-10 w-full max-w-xl text-center">
-        <a href="/landing" className="mb-12 inline-flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-900">
+        <a href="/landing" className="mb-8 inline-flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-900">
           <img src="/safetag-logo.png" alt="" className="h-9 w-9 rounded-xl object-contain" />
           <span>SafeTag</span>
         </a>
 
-        <div className="mb-7 select-none text-[clamp(96px,20vw,180px)] font-black leading-none tracking-[-0.09em] text-blue-600/10">
+        <div className="mb-5 select-none text-[clamp(120px,25vw,220px)] font-black leading-[0.82] tracking-[-0.1em] text-blue-600/10">
           404
         </div>
 
-        <section className="-mt-16 rounded-[28px] border border-slate-200 bg-white/95 px-6 py-9 shadow-[0_24px_70px_rgba(15,23,42,0.08)] backdrop-blur sm:px-10">
+        <section className="rounded-[28px] border border-slate-200 bg-white/95 px-6 py-9 shadow-[0_24px_70px_rgba(15,23,42,0.08)] backdrop-blur sm:px-10">
           <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-blue-600">Page not found</p>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">찾으시는 페이지가 없습니다.</h1>
           <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-500 sm:text-base">
@@ -37,8 +37,6 @@ export default function NotFound() {
             문의: <a href="mailto:support@safetag.kr" className="font-medium text-slate-500 hover:text-blue-600">support@safetag.kr</a>
           </p>
         </section>
-
-
       </div>
     </main>
   );
