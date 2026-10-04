@@ -58,7 +58,7 @@ export async function enableWebPush(userId: string) {
   const registration = await registerSafeTagServiceWorker();
   if (!registration) throw new Error("푸시 서비스 워커를 시작하지 못했습니다.");
 
-  const existing = await registration.pushManager.getSubscription();
+  await registration.update?.().catch(() => undefined);\n  const existing = await registration.pushManager.getSubscription();
   const subscription = existing ?? await registration.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: urlBase64ToUint8Array(WEB_PUSH_VAPID_PUBLIC_KEY),
