@@ -710,3 +710,13 @@
   .stx-story-screen-frame:has(.stx-demo-message-grid){padding-top:28px;}
   .stx-story-screen-frame:has(.stx-demo-message-grid) .stx-demo-shell{height:calc(100% - 28px)!important;}
 }
+
+/* Step 4 final spacing: the conversation must sit clearly below its title/description. */
+.stx-story-screen-frame:has(.stx-demo-message-grid){padding-top:0;}
+.stx-story-screen-frame:has(.stx-demo-message-grid) .stx-demo-shell{height:100%!important;}
+.stx-story-screen-frame:has(.stx-demo-message-grid) .stx-demo-page-head{margin-bottom:52px;}
+.stx-story-screen-frame:has(.stx-demo-message-grid) .stx-demo-message-grid{margin-top:0;}
+.stx-story-screen-frame:has(.stx-demo-message-grid) .stx-demo-conversation{margin-top:0;}
+@media (max-width:760px){
+  .stx-story-screen-frame:has(.stx-demo-message-grid) .stx-demo-page-head{margin-bottom:34px;}
+}
