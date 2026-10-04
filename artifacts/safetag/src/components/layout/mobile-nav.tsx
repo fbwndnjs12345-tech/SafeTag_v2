@@ -15,7 +15,7 @@ export function MobileNav() {
   const isActive = (href: string, exact?: boolean) => exact ? pathname === href : pathname.startsWith(href)
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 backdrop-blur-md md:hidden" aria-label="모바일 주요 메뉴" style={{ paddingBottom: "env(safe-area-inset-bottom)", WebkitTransform: "translateZ(0)" }}>
+    <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 backdrop-blur-md lg:hidden" aria-label="모바일 주요 메뉴" style={{ paddingBottom: "env(safe-area-inset-bottom)", WebkitTransform: "translateZ(0)" }}>
       <div className="mx-auto flex min-w-0 max-w-lg items-center px-1.5 py-1.5">
         {navItems.map((item) => {
           const active = isActive(item.href, item.exact)
