@@ -26,8 +26,7 @@ export const SCENES: StoryScene[] = [
 export const ROUTES = {
   login: '/login',
   order: '/qr-order',
-  help: '/help',
-  contact: '/contact',
+  support: '/support',
   privacy: '/privacy',
   terms: '/terms',
 } as const
