@@ -17,12 +17,12 @@ const sizeClasses: Record<SafeTagLoadingSize, string> = {
 }
 
 /**
- * SafeTag loading mark:
- * 1. The tag outline is drawn by a single "pen" stroke.
- * 2. The dark loop is drawn continuously from the tag hole around its curve.
- * 3. The completed shapes are filled with the real SafeTag brand colors.
+ * SafeTag loading animation.
  *
- * This is intentionally a vector drawing animation rather than a reveal/scan effect.
+ * IMPORTANT: the loader must never redraw a hand-made approximation of the
+ * brand mark. The canonical SafeTag logo is /safetag-logo.png and is reused
+ * directly here, so the silhouette can never drift from the logo used
+ * throughout the product. The animation only reveals the real asset.
  */
 export function SafeTagLoadingAnimation({
   size = "md",
@@ -44,153 +44,131 @@ export function SafeTagLoadingAnimation({
       className={cn(wrapperClasses, className)}
       {...props}
     >
-      <div className={cn("relative shrink-0", sizeClasses[size])}>
-        <svg
-          className="st-draw-logo"
-          viewBox="0 0 1000 1000"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <defs>
-            <linearGradient id="st-tag-fill" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#1680ff" />
-              <stop offset="100%" stopColor="#0757ef" />
-            </linearGradient>
-            <linearGradient id="st-loop-fill" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#081936" />
-              <stop offset="100%" stopColor="#12254a" />
-            </linearGradient>
-          </defs>
-
-          {/* Faint finished mark keeps the loader from feeling empty between loops. */}
-          <g className="st-ghost">
-            <path
-              className="st-tag-fill"
-              d="M286 633 C258 606 258 565 283 533 L486 272 C505 248 535 234 568 234 H680 C709 234 728 244 747 263 L823 339 C842 358 850 378 850 407 V557 C850 585 841 607 823 628 L534 916 C511 939 475 940 451 917 Z"
-              fill="url(#st-tag-fill)"
-              fillRule="evenodd"
-            />
-            <circle cx="568" cy="406" r="72" fill="#fff" />
-            <circle cx="568" cy="406" r="34" fill="#0d63f6" />
-            <path
-              className="st-loop-fill"
-              d="M568 406 C534 369 521 327 532 286 C547 230 599 185 661 167 C726 148 799 165 846 212 C898 264 918 340 903 411 C890 472 850 519 796 548 C775 560 755 571 734 579"
-              fill="none"
-              stroke="url(#st-loop-fill)"
-              strokeWidth="72"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </g>
-
-          {/* The actual hand-drawn outlines. */}
-          <path
-            className="st-pen st-tag-pen"
-            d="M286 633 C258 606 258 565 283 533 L486 272 C505 248 535 234 568 234 H680 C709 234 728 244 747 263 L823 339 C842 358 850 378 850 407 V557 C850 585 841 607 823 628 L534 916 C511 939 475 940 451 917 Z"
-            pathLength="1"
+      <div className={cn("st-loading-mark relative shrink-0", sizeClasses[size])}>
+        <div className="st-loading-logo-shell" aria-hidden="true">
+          <img
+            src="/safetag-logo.png"
+            alt=""
+            className="st-loading-logo"
+            draggable={false}
           />
-          <path
-            className="st-pen st-hole-pen"
-            d="M568 334 A72 72 0 1 1 568 478 A72 72 0 1 1 568 334"
-            pathLength="1"
-          />
-          <path
-            className="st-pen st-loop-pen"
-            d="M568 406 C534 369 521 327 532 286 C547 230 599 185 661 167 C726 148 799 165 846 212 C898 264 918 340 903 411 C890 472 850 519 796 548 C775 560 755 571 734 579"
-            pathLength="1"
-          />
-
-          {/* Color appears only after the pen finishes its stroke. */}
-          <g className="st-color">
-            <path
-              d="M286 633 C258 606 258 565 283 533 L486 272 C505 248 535 234 568 234 H680 C709 234 728 244 747 263 L823 339 C842 358 850 378 850 407 V557 C850 585 841 607 823 628 L534 916 C511 939 475 940 451 917 Z"
-              fill="url(#st-tag-fill)"
-            />
-            <circle cx="568" cy="406" r="72" fill="#fff" />
-            <circle cx="568" cy="406" r="34" fill="#0d63f6" />
-            <path
-              d="M568 406 C534 369 521 327 532 286 C547 230 599 185 661 167 C726 148 799 165 846 212 C898 264 918 340 903 411 C890 472 850 519 796 548 C775 560 755 571 734 579"
-              fill="none"
-              stroke="url(#st-loop-fill)"
-              strokeWidth="72"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </g>
-        </svg>
+          <span className="st-loading-sheen" />
+        </div>
       </div>
 
       <style>{`
-        .st-draw-logo{
-          width:100%;
-          height:100%;
-          overflow:visible;
+        .st-loading-mark {
+          display: grid;
+          place-items: center;
         }
-        .st-ghost{
-          opacity:0;
-          transform-origin:50% 50%;
-          animation:stGhost 4.2s ease-in-out infinite;
+
+        .st-loading-logo-shell {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          display: grid;
+          place-items: center;
+          overflow: hidden;
+          border-radius: 22%;
+          isolation: isolate;
         }
-        .st-pen{
-          fill:none;
-          stroke-linecap:round;
-          stroke-linejoin:round;
-          stroke-width:8;
-          stroke:#0b1b3a;
-          stroke-dasharray:1;
-          stroke-dashoffset:1;
-          opacity:.96;
+
+        /*
+         * The PNG is the canonical brand asset. Do not replace this with an
+         * independently drawn SVG path: doing so caused the loader mark to
+         * differ from the actual SafeTag logo.
+         */
+        .st-loading-logo {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          user-select: none;
+          -webkit-user-drag: none;
+          opacity: 0;
+          transform: scale(.94);
+          clip-path: inset(100% 0 0 0 round 22%);
+          animation: stLogoReveal 1.65s cubic-bezier(.22,1,.36,1) infinite;
+          will-change: clip-path, opacity, transform;
         }
-        .st-tag-pen{
-          animation:stTagPen 4.2s cubic-bezier(.42,0,.2,1) infinite;
+
+        /*
+         * A narrow moving highlight gives the reveal a drawn/inked feeling,
+         * while never changing the underlying logo geometry or colors.
+         */
+        .st-loading-sheen {
+          position: absolute;
+          z-index: 2;
+          top: -12%;
+          left: -18%;
+          width: 12%;
+          height: 124%;
+          border-radius: 999px;
+          background: linear-gradient(
+            180deg,
+            transparent 0%,
+            rgba(255,255,255,.92) 45%,
+            transparent 100%
+          );
+          filter: blur(1px);
+          opacity: 0;
+          transform: rotate(12deg) translateX(-850%);
+          pointer-events: none;
+          mix-blend-mode: screen;
+          animation: stLogoSheen 1.65s cubic-bezier(.22,1,.36,1) infinite;
         }
-        .st-hole-pen{
-          stroke:#0b1b3a;
-          animation:stHolePen 4.2s cubic-bezier(.42,0,.2,1) infinite;
+
+        @keyframes stLogoReveal {
+          0% {
+            opacity: 0;
+            transform: scale(.94);
+            clip-path: inset(100% 0 0 0 round 22%);
+          }
+          12% {
+            opacity: 1;
+            transform: scale(.97);
+          }
+          72% {
+            opacity: 1;
+            transform: scale(1);
+            clip-path: inset(0 0 0 0 round 22%);
+          }
+          88%, 100% {
+            opacity: 1;
+            transform: scale(1);
+            clip-path: inset(0 0 0 0 round 22%);
+          }
         }
-        .st-loop-pen{
-          stroke-width:9;
-          animation:stLoopPen 4.2s cubic-bezier(.42,0,.2,1) infinite;
+
+        @keyframes stLogoSheen {
+          0%, 14% {
+            opacity: 0;
+            transform: rotate(12deg) translateX(-850%);
+          }
+          20% {
+            opacity: .85;
+          }
+          66% {
+            opacity: .85;
+            transform: rotate(12deg) translateX(850%);
+          }
+          72%, 100% {
+            opacity: 0;
+            transform: rotate(12deg) translateX(850%);
+          }
         }
-        .st-color{
-          opacity:0;
-          transform-origin:50% 50%;
-          animation:stColor 4.2s cubic-bezier(.22,1,.36,1) infinite;
-        }
-        @keyframes stTagPen{
-          0%,8%{stroke-dashoffset:1;opacity:0}
-          10%{opacity:.96}
-          38%{stroke-dashoffset:0;opacity:.96}
-          52%,100%{stroke-dashoffset:0;opacity:0}
-        }
-        @keyframes stHolePen{
-          0%,34%{stroke-dashoffset:1;opacity:0}
-          36%{opacity:.96}
-          44%{stroke-dashoffset:0;opacity:.96}
-          52%,100%{stroke-dashoffset:0;opacity:0}
-        }
-        @keyframes stLoopPen{
-          0%,42%{stroke-dashoffset:1;opacity:0}
-          44%{opacity:.96}
-          68%{stroke-dashoffset:0;opacity:.96}
-          75%,100%{stroke-dashoffset:0;opacity:0}
-        }
-        @keyframes stColor{
-          0%,65%{opacity:0;transform:scale(.985)}
-          71%{opacity:1;transform:scale(1.008)}
-          78%,100%{opacity:1;transform:scale(1)}
-        }
-        @keyframes stGhost{
-          0%,74%{opacity:0;transform:scale(.985)}
-          82%{opacity:.05;transform:scale(1)}
-          96%{opacity:.05}
-          100%{opacity:0}
-        }
-        @media (prefers-reduced-motion:reduce){
-          .st-ghost,.st-pen,.st-color{animation:none}
-          .st-ghost{opacity:0}
-          .st-pen{stroke-dashoffset:0;opacity:0}
-          .st-color{opacity:1;transform:none}
+
+        @media (prefers-reduced-motion: reduce) {
+          .st-loading-logo {
+            opacity: 1;
+            transform: none;
+            clip-path: inset(0 0 0 0 round 22%);
+            animation: none;
+          }
+
+          .st-loading-sheen {
+            display: none;
+          }
         }
       `}</style>
     </div>
