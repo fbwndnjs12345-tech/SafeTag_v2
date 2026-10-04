@@ -70,7 +70,20 @@ export function SafeTagLoadingAnimation({
         </div>
       )}
 
-      <style>{".st-scene{transform-origin:90px 90px;animation:stScene 4.8s cubic-bezier(.22,1,.36,1) infinite}\n.st-tag{transform-origin:48px 104px;animation:stTag 4.8s cubic-bezier(.22,1,.36,1) infinite}\n.st-phone{transform-origin:126px 88px;animation:stPhone 4.8s cubic-bezier(.22,1,.36,1) infinite}\n.st-beam{transform-origin:90px 90px;animation:stBeam 4.8s ease-in-out infinite}\n.st-connect{animation:stConnect 4.8s ease-in-out infinite}\n.st-check{transform-origin:126px 51px;animation:stCheck 4.8s cubic-bezier(.22,1,.36,1) infinite}\n.st-label{font:600 7px system-ui,sans-serif;letter-spacing:.4px;fill:currentColor}\n@keyframes stScene{0%,100%{opacity:.9}50%{opacity:1}}\n@keyframes stTag{0%,8%{transform:translateX(-10px) rotate(-5deg);opacity:.25}22%,62%{transform:translateX(0) rotate(0);opacity:1}76%,100%{transform:translateX(-2px) rotate(1deg);opacity:.7}}\n@keyframes stPhone{0%,22%{transform:translateX(14px) scale(.9);opacity:0}38%,68%{transform:translateX(0) scale(1);opacity:1}82%,100%{transform:translateX(5px) scale(.96);opacity:.55}}\n@keyframes stBeam{0%,28%{opacity:0;transform:scaleX(.2)}40%{opacity:.55;transform:scaleX(1)}55%{opacity:.95;transform:scaleX(1)}68%,100%{opacity:0;transform:scaleX(.2)}}\n@keyframes stConnect{0%,55%{stroke-dashoffset:42;opacity:0}65%{opacity:.8}78%,100%{stroke-dashoffset:0;opacity:.15}}\n@keyframes stCheck{0%,64%{transform:scale(.2);opacity:0}73%{transform:scale(1.12);opacity:1}82%,100%{transform:scale(1);opacity:1}}\n@media (prefers-reduced-motion:reduce){.st-scene,.st-tag,.st-phone,.st-beam,.st-connect,.st-check{animation:none}.st-check{opacity:1}}"}}</style>
+      <style>{`.st-scene{transform-origin:90px 90px;animation:stScene 4.8s cubic-bezier(.22,1,.36,1) infinite}
+.st-tag{transform-origin:48px 104px;animation:stTag 4.8s cubic-bezier(.22,1,.36,1) infinite}
+.st-phone{transform-origin:126px 88px;animation:stPhone 4.8s cubic-bezier(.22,1,.36,1) infinite}
+.st-beam{transform-origin:90px 90px;animation:stBeam 4.8s ease-in-out infinite}
+.st-connect{animation:stConnect 4.8s ease-in-out infinite}
+.st-check{transform-origin:126px 51px;animation:stCheck 4.8s cubic-bezier(.22,1,.36,1) infinite}
+.st-label{font:600 7px system-ui,sans-serif;letter-spacing:.4px;fill:currentColor}
+@keyframes stScene{0%,100%{opacity:.9}50%{opacity:1}}
+@keyframes stTag{0%,8%{transform:translateX(-10px) rotate(-5deg);opacity:.25}22%,62%{transform:translateX(0) rotate(0);opacity:1}76%,100%{transform:translateX(-2px) rotate(1deg);opacity:.7}}
+@keyframes stPhone{0%,22%{transform:translateX(14px) scale(.9);opacity:0}38%,68%{transform:translateX(0) scale(1);opacity:1}82%,100%{transform:translateX(5px) scale(.96);opacity:.55}}
+@keyframes stBeam{0%,28%{opacity:0;transform:scaleX(.2)}40%{opacity:.55;transform:scaleX(1)}55%{opacity:.95;transform:scaleX(1)}68%,100%{opacity:0;transform:scaleX(.2)}}
+@keyframes stConnect{0%,55%{stroke-dashoffset:42;opacity:0}65%{opacity:.8}78%,100%{stroke-dashoffset:0;opacity:.15}}
+@keyframes stCheck{0%,64%{transform:scale(.2);opacity:0}73%{transform:scale(1.12);opacity:1}82%,100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.st-scene,.st-tag,.st-phone,.st-beam,.st-connect,.st-check{animation:none}.st-check{opacity:1}}`}</style>
     </div>
   )
 }
