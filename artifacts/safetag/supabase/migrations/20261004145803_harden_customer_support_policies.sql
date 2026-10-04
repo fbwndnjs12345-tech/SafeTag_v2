@@ -1,0 +1,1 @@
+create index if not exists support_replies_admin_user_idx on public.support_replies(admin_user_id);
