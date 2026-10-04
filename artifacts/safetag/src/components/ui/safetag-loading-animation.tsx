@@ -17,10 +17,12 @@ const sizeClasses: Record<SafeTagLoadingSize, string> = {
 }
 
 /**
- * Hand-drawn SafeTag loader.
+ * Premium hand-drawn loader.
  *
- * The animation never invents a replacement logo. It samples the actual
- * SafeTag asset and uses that real silhouette for both the sketch and paint.
+ * The canonical SafeTag PNG is always the final source of truth. The animation
+ * builds an organic pencil under-sketch first, then paints that exact artwork
+ * in with short, pressure-like brush strokes. It deliberately avoids circular
+ * reveals, scan-lines, clockwise sweeps, and random disconnected scribbles.
  */
 export function SafeTagLoadingAnimation({
   size = "md",
@@ -34,6 +36,7 @@ export function SafeTagLoadingAnimation({
   React.useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
+
     const ctx = canvas.getContext("2d")
     if (!ctx) return
 
@@ -45,7 +48,8 @@ export function SafeTagLoadingAnimation({
     const start = () => {
       const sizePx = canvas.clientWidth || 112
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const work = Math.max(220, Math.min(360, Math.round(sizePx * 2.6)))
+      const work = Math.max(240, Math.min(420, Math.round(sizePx * 3)))
+
       canvas.width = Math.round(sizePx * dpr)
       canvas.height = Math.round(sizePx * dpr)
 
@@ -62,17 +66,28 @@ export function SafeTagLoadingAnimation({
       for (let y = 0; y < work; y += 1) {
         for (let x = 0; x < work; x += 1) {
           const i = (y * work + x) * 4
-          const alpha = pixels[i + 3]
+          const a = pixels[i + 3]
           const r = pixels[i]
           const g = pixels[i + 1]
           const b = pixels[i + 2]
           solid[y * work + x] =
-            alpha > 20 && !(r > 247 && g > 247 && b > 247) ? 1 : 0
+            a > 20 && !(r > 247 && g > 247 && b > 247) ? 1 : 0
         }
       }
 
-      // Collect the real logo edge. We intentionally do NOT sort this around
-      // the centre: a hand drawing should have separate strokes and pauses.
+      let seed = 24191
+      const random = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0
+        return seed / 4294967296
+      }
+
+      const isSolid = (x: number, y: number) =>
+        x >= 1 &&
+        y >= 1 &&
+        x < work - 1 &&
+        y < work - 1 &&
+        solid[y * work + x] === 1
+
       const edge: Array<[number, number]> = []
       for (let y = 1; y < work - 1; y += 1) {
         for (let x = 1; x < work - 1; x += 1) {
@@ -89,134 +104,268 @@ export function SafeTagLoadingAnimation({
         }
       }
 
-      // Deterministic shuffle = loose pencil strokes, not a clockwise sweep.
-      let seed = 9137
-      const random = () => {
-        seed = (seed * 1664525 + 1013904223) >>> 0
-        return seed / 4294967296
-      }
-      for (let i = edge.length - 1; i > 0; i -= 1) {
-        const j = Math.floor(random() * (i + 1))
-        ;[edge[i], edge[j]] = [edge[j], edge[i]]
+      // Build intentional contour fragments. Each fragment follows nearby
+      // edge pixels, so the hand appears to discover the actual logo shape
+      // instead of throwing unrelated lines onto the screen.
+      const contourFragments: Array<Array<[number, number]>> = []
+      const edgeUsed = new Uint8Array(edge.length)
+      const nearestEdge = (x: number, y: number, radius: number) => {
+        let best = -1
+        let bestD = radius * radius + 1
+        for (let i = 0; i < edge.length; i += 3) {
+          if (edgeUsed[i]) continue
+          const dx = edge[i][0] - x
+          const dy = edge[i][1] - y
+          const d = dx * dx + dy * dy
+          if (d < bestD) {
+            best = i
+            bestD = d
+          }
+        }
+        return best
       }
 
-      const brushStrokes: Array<{ x: number; y: number; len: number; angle: number }> = []
-      for (let i = 0; i < 90; i += 1) {
-        let x = Math.floor(random() * work)
-        let y = Math.floor(random() * work)
-        let tries = 0
-        while (!solid[y * work + x] && tries < 30) {
-          x = Math.floor(random() * work)
-          y = Math.floor(random() * work)
-          tries += 1
+      for (let s = 0; s < 18; s += 1) {
+        const startIndex = nearestEdge(
+          Math.floor(random() * work),
+          Math.floor(random() * work),
+          work * 0.45
+        )
+        if (startIndex < 0) continue
+
+        const fragment: Array<[number, number]> = []
+        let current = startIndex
+        let lastX = edge[current][0]
+        let lastY = edge[current][1]
+
+        for (let k = 0; k < 28; k += 1) {
+          if (current < 0 || edgeUsed[current]) break
+          const [x, y] = edge[current]
+          edgeUsed[current] = 1
+          fragment.push([x, y])
+
+          const nx = x + (x - lastX) * 0.8
+          const ny = y + (y - lastY) * 0.8
+          let best = -1
+          let bestScore = Infinity
+
+          for (let j = 0; j < edge.length; j += 3) {
+            if (edgeUsed[j]) continue
+            const dx = edge[j][0] - nx
+            const dy = edge[j][1] - ny
+            const distance = dx * dx + dy * dy
+            if (distance < bestScore && distance < 34 * 34) {
+              best = j
+              bestScore = distance
+            }
+          }
+
+          lastX = x
+          lastY = y
+          current = best
         }
-        if (solid[y * work + x]) {
-          brushStrokes.push({
-            x,
-            y,
-            len: work * (0.08 + random() * 0.18),
-            angle: (random() - 0.5) * 0.9,
+
+        if (fragment.length > 3) contourFragments.push(fragment)
+      }
+
+      // Paint strokes are coherent short paths generated inside the real
+      // silhouette. They overlap like a marker/brush rather than appearing
+      // as isolated random scratches.
+      type Stroke = { points: Array<[number, number]>; width: number }
+      const paintStrokes: Stroke[] = []
+
+      for (let s = 0; s < 34; s += 1) {
+        let x = 0
+        let y = 0
+        let found = false
+
+        for (let attempt = 0; attempt < 80; attempt += 1) {
+          const tx = Math.floor(work * (0.12 + random() * 0.76))
+          const ty = Math.floor(work * (0.12 + random() * 0.76))
+          if (isSolid(tx, ty)) {
+            x = tx
+            y = ty
+            found = true
+            break
+          }
+        }
+        if (!found) continue
+
+        const points: Array<[number, number]> = [[x, y]]
+        let angle = random() * Math.PI * 2
+        const steps = 16 + Math.floor(random() * 20)
+
+        for (let p = 1; p < steps; p += 1) {
+          angle += (random() - 0.5) * 0.5
+          const nx = Math.round(x + Math.cos(angle) * (work * 0.018))
+          const ny = Math.round(y + Math.sin(angle) * (work * 0.018))
+
+          if (!isSolid(nx, ny)) {
+            angle += Math.PI * (0.45 + random() * 0.25)
+            continue
+          }
+
+          x = nx
+          y = ny
+          points.push([x, y])
+        }
+
+        if (points.length > 5) {
+          paintStrokes.push({
+            points,
+            width: work * (0.028 + random() * 0.022),
           })
         }
       }
 
-      const loopMs = 4200
+      // One reusable mask canvas: never allocate a new canvas per frame.
+      const maskCanvas = document.createElement("canvas")
+      maskCanvas.width = work
+      maskCanvas.height = work
+      const mask = maskCanvas.getContext("2d")
+      if (!mask) return
+
+      const drawPath = (
+        target: CanvasRenderingContext2D,
+        points: Array<[number, number]>,
+        width: number,
+        alpha = 1
+      ) => {
+        if (points.length < 2) return
+        target.save()
+        target.strokeStyle = "#fff"
+        target.globalAlpha = alpha
+        target.lineWidth = width
+        target.lineCap = "round"
+        target.lineJoin = "round"
+        target.beginPath()
+        target.moveTo(points[0][0], points[0][1])
+
+        for (let i = 1; i < points.length - 1; i += 1) {
+          const [x, y] = points[i]
+          const [nx, ny] = points[i + 1]
+          target.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2)
+        }
+
+        const last = points[points.length - 1]
+        target.lineTo(last[0], last[1])
+        target.stroke()
+        target.restore()
+      }
+
+      const drawLogoWithMask = () => {
+        ctx.save()
+        ctx.globalCompositeOperation = "source-over"
+        ctx.drawImage(image, 0, 0, work, work)
+        ctx.globalCompositeOperation = "destination-in"
+        ctx.drawImage(maskCanvas, 0, 0)
+        ctx.restore()
+      }
+
+      const loopMs = 5000
       const began = performance.now()
 
       const frame = (now: number) => {
         if (stopped) return
+
         const t = ((now - began) % loopMs) / loopMs
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
         ctx.clearRect(0, 0, sizePx, sizePx)
-
         ctx.save()
         ctx.scale(sizePx / work, sizePx / work)
 
-        // 0–42%: individual pencil strokes. Each stroke appears separately,
-        // with tiny imperfections, instead of one artificial circular reveal.
-        if (t < 0.48) {
-          const progress = Math.min(1, t / 0.42)
-          const count = Math.floor(edge.length * progress)
+        // 0.00–0.30: a light construction sketch, with deliberate pauses.
+        if (t < 0.34) {
+          const progress = Math.min(1, t / 0.30)
+          const visible = Math.floor(contourFragments.length * progress)
 
-          ctx.strokeStyle = "#0b1b3a"
-          ctx.lineWidth = Math.max(1.3, work / 145)
+          ctx.strokeStyle = "#14233f"
+          ctx.lineWidth = Math.max(1.1, work / 185)
           ctx.lineCap = "round"
-          ctx.globalAlpha = 0.9
+          ctx.lineJoin = "round"
 
-          for (let i = 0; i < count; i += 3) {
-            const [x, y] = edge[i]
-            const n = edge[Math.min(i + 3, edge.length - 1)]
-            const jitter = ((i % 7) - 3) * 0.08
-            ctx.beginPath()
-            ctx.moveTo(x - jitter, y + jitter)
-            ctx.quadraticCurveTo(
-              (x + n[0]) / 2 + Math.sin(i) * 0.45,
-              (y + n[1]) / 2 + Math.cos(i) * 0.45,
-              n[0] + jitter,
-              n[1] - jitter
-            )
-            ctx.stroke()
-          }
-        }
+          for (let i = 0; i < visible; i += 1) {
+            const fragment = contourFragments[i]
+            const local =
+              i === visible - 1
+                ? Math.min(
+                    fragment.length,
+                    Math.max(2, Math.floor(fragment.length * ((t * 11) % 1)))
+                  )
+                : fragment.length
 
-        // 38–86%: real logo paint appears through overlapping hand-sized
-        // brush patches. No left-to-right scan and no clockwise sweep.
-        if (t >= 0.38) {
-          const paint = Math.min(1, Math.max(0, (t - 0.38) / 0.48))
-          ctx.save()
-          ctx.beginPath()
-
-          const active = Math.floor(brushStrokes.length * paint)
-          for (let i = 0; i < active; i += 1) {
-            const s = brushStrokes[i]
-            const x2 = s.x + Math.cos(s.angle) * s.len
-            const y2 = s.y + Math.sin(s.angle) * s.len
-            ctx.moveTo(s.x, s.y)
-            ctx.lineTo(x2, y2)
-            ctx.lineWidth = work * (0.035 + (i % 4) * 0.008)
-            ctx.lineCap = "round"
-          }
-          ctx.strokeStyle = "#000"
-          ctx.globalAlpha = 1
-          ctx.globalCompositeOperation = "destination-in"
-          ctx.stroke()
-          ctx.restore()
-
-          // Rebuild the actual logo underneath the organic brush mask.
-          ctx.save()
-          ctx.globalCompositeOperation = "source-over"
-          const maskCanvas = document.createElement("canvas")
-          maskCanvas.width = work
-          maskCanvas.height = work
-          const mask = maskCanvas.getContext("2d")
-          if (mask) {
-            mask.clearRect(0, 0, work, work)
-            const active = Math.floor(brushStrokes.length * paint)
-            mask.strokeStyle = "#fff"
-            mask.lineCap = "round"
-            for (let i = 0; i < active; i += 1) {
-              const s = brushStrokes[i]
-              mask.lineWidth = work * (0.055 + (i % 5) * 0.008)
-              mask.beginPath()
-              mask.moveTo(s.x, s.y)
-              mask.lineTo(
-                s.x + Math.cos(s.angle) * s.len,
-                s.y + Math.sin(s.angle) * s.len
+            drawPath(ctx, fragment.slice(0, local), work / 190, 0.42)
+            if (local > 6) {
+              drawPath(
+                ctx,
+                fragment.slice(1, Math.max(2, local - 2)),
+                work / 270,
+                0.22
               )
-              mask.stroke()
             }
-            ctx.globalCompositeOperation = "destination-in"
-            ctx.drawImage(maskCanvas, 0, 0)
-            ctx.globalCompositeOperation = "source-over"
-            ctx.drawImage(image, 0, 0, work, work)
           }
-          ctx.restore()
         }
 
-        // 80–100%: settle into the exact original logo.
-        if (t >= 0.8) {
-          const settle = Math.min(1, (t - 0.8) / 0.12)
+        // 0.26–0.86: the actual logo is painted in using connected strokes.
+        if (t >= 0.26) {
+          const paintProgress = Math.min(1, (t - 0.26) / 0.60)
+          const active = Math.floor(paintStrokes.length * paintProgress)
+
+          mask.clearRect(0, 0, work, work)
+
+          for (let i = 0; i < active; i += 1) {
+            const stroke = paintStrokes[i]
+            const partial =
+              i === active - 1
+                ? Math.max(
+                    2,
+                    Math.floor(
+                      stroke.points.length *
+                        Math.min(1, ((t - 0.26) / 0.60) * 1.7 - i * 0.015)
+                    )
+                  )
+                : stroke.points.length
+
+            drawPath(
+              mask,
+              stroke.points.slice(0, partial),
+              stroke.width,
+              0.9
+            )
+          }
+
+          // A second, finer pass makes the paint feel layered rather than
+          // looking like a single thick reveal.
+          const fineCount = Math.floor(active * 0.7)
+          for (let i = 0; i < fineCount; i += 1) {
+            const stroke = paintStrokes[i]
+            drawPath(
+              mask,
+              stroke.points,
+              Math.max(work / 115, stroke.width * 0.34),
+              0.55
+            )
+          }
+
+          drawLogoWithMask()
+
+          // Keep the pencil construction subtly visible around the leading
+          // edge until the paint catches up.
+          if (paintProgress < 0.9) {
+            ctx.globalAlpha = 0.22 * (1 - paintProgress)
+            ctx.strokeStyle = "#14233f"
+            ctx.lineWidth = Math.max(1, work / 210)
+            for (let i = 0; i < Math.min(visibleSketchCount(t), contourFragments.length); i += 1) {
+              drawPath(ctx, contourFragments[i], work / 210, 0.35)
+            }
+            ctx.globalAlpha = 1
+          }
+        }
+
+        // 0.84–1.00: clean hand-off to the exact canonical PNG.
+        if (t >= 0.84) {
+          const settle = Math.min(1, (t - 0.84) / 0.14)
           ctx.globalAlpha = settle
           ctx.drawImage(image, 0, 0, work, work)
           ctx.globalAlpha = 1
@@ -225,6 +374,11 @@ export function SafeTagLoadingAnimation({
         ctx.restore()
         raf = requestAnimationFrame(frame)
       }
+
+      const visibleSketchCount = (time: number) =>
+        Math.floor(
+          contourFragments.length * Math.min(1, Math.max(0, time / 0.30))
+        )
 
       raf = requestAnimationFrame(frame)
     }
@@ -235,8 +389,8 @@ export function SafeTagLoadingAnimation({
         const dpr = Math.min(window.devicePixelRatio || 1, 2)
         canvas.width = Math.round(sizePx * dpr)
         canvas.height = Math.round(sizePx * dpr)
-        const c = canvas.getContext("2d")
-        c?.drawImage(image, 0, 0, sizePx, sizePx)
+        const reduced = canvas.getContext("2d")
+        reduced?.drawImage(image, 0, 0, sizePx, sizePx)
       }
     } else {
       image.onload = start
@@ -261,7 +415,11 @@ export function SafeTagLoadingAnimation({
       className={cn(wrapperClasses, className)}
       {...props}
     >
-      <canvas ref={canvasRef} aria-hidden="true" className={cn("block shrink-0", sizeClasses[size])} />
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className={cn("block shrink-0", sizeClasses[size])}
+      />
     </div>
   )
 }
