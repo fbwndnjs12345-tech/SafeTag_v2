@@ -732,3 +732,10 @@
 .stx-landing > .stx-header .stx-header-inner{height:72px!important;}
 /* Dashboard header: explicit layer above sidebar/content. */
 .dashboard-topbar{position:sticky!important;top:0!important;display:flex!important;visibility:visible!important;opacity:1!important;z-index:100!important;min-height:64px;}
+
+/* Landing: intentionally minimal header — login only. */
+.stx-header-inner{justify-content:flex-end!important;}
+.stx-header-spacer{flex:1;}
+.stx-header-login{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;background:var(--navy);color:#fff!important;font-size:12px;font-weight:800;transition:transform .2s,box-shadow .2s;}
+.stx-header-login:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(7,29,51,.12);}
+.stx-header-login svg{width:15px;height:15px;}
