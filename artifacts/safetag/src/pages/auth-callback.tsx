@@ -40,7 +40,7 @@ export default function AuthCallbackPage() {
         return
       }
 
-      if (mounted) navigate("/dashboard", { replace: true })
+      if (mounted) navigate(redirectTarget, { replace: true })
     }
 
     void handleCallback()
