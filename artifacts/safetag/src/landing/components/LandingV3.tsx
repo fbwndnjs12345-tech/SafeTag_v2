@@ -86,7 +86,9 @@ function Story({ locale }: { locale: Locale }) {
             </div>
           </div>
           <div className="stx-story-stage">
-            <Screen step={active} />
+            <div className="stx-story-screen-frame" key={active}>
+              <Screen step={active} />
+            </div>
             <div className="stx-story-progress"><span style={{ width: `${(active + 1) * 25}%` }} /></div>
           </div>
         </div>
