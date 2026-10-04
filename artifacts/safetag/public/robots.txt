@@ -1,2 +1,14 @@
 User-agent: *
 Allow: /
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /api/
+Disallow: /login
+Disallow: /signup
+Disallow: /email-signup
+Disallow: /verify-email
+Disallow: /forgot-password
+Disallow: /update-password
+Disallow: /password-verify
+Disallow: /password-settings
+Sitemap: https://safetag.kr/sitemap.xml
