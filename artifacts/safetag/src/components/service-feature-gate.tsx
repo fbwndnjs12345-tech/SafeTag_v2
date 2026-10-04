@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { useLocation } from "wouter"
-import { Loader2 } from "lucide-react"
+import { SafeTagLoadingAnimation } from "@/components/ui/safetag-loading-animation"
 import { useAdminAuth } from "@/hooks/use-admin-auth"
 import { getServiceFeaturesState, type ServiceFeatureKey, type ServiceFeatureState } from "@/lib/service-features"
 import ServiceUnavailable from "@/components/service-unavailable"
@@ -52,7 +52,7 @@ export default function ServiceFeatureGate({ children, featureKey }: { children:
 
   if (adminLoading && location.startsWith("/admin")) return <>{children}</>
   if (!activeKey || isAdmin) return <>{children}</>
-  if (!checked || !feature) return <div className="min-h-screen w-full flex items-center justify-center bg-background" aria-label="SafeTag 기능 상태 확인 중"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+  if (!checked || !feature) return <SafeTagLoadingAnimation variant="overlay" size="lg" label="SafeTag 기능 상태를 확인하는 중" />
   if (feature.mode === "OFF") return <ServiceUnavailable feature={feature} />
   return <>{children}</>
 }
