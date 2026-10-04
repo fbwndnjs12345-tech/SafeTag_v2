@@ -743,3 +743,76 @@
 /* Landing header and hero share one seamless surface. */
 .stx-header{border-bottom:0!important;background:rgba(255,255,255,.96)!important;box-shadow:none!important;}
 .stx-hero{border-top:0!important;}
+
+
+/* Final header visibility hardening */
+.stx-landing > .stx-header {
+  position: fixed !important;
+  inset: 0 0 auto 0 !important;
+  width: 100% !important;
+  height: 72px !important;
+  min-height: 72px !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  z-index: 9999 !important;
+}
+.stx-landing > .stx-header .stx-header-inner {
+  width: 100% !important;
+  height: 72px !important;
+  min-height: 72px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+.stx-landing > .stx-header .stx-logo {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  flex: 0 0 auto !important;
+}
+.stx-landing > .stx-header .stx-header-login {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  flex: 0 0 auto !important;
+}
+@media (max-width: 760px) {
+  .stx-landing > .stx-header {
+    height: 64px !important;
+    min-height: 64px !important;
+  }
+  .stx-landing > .stx-header .stx-header-inner {
+    height: 64px !important;
+    min-height: 64px !important;
+    padding: 0 18px !important;
+  }
+  .stx-landing > .stx-header .stx-logo {
+    font-size: 18px !important;
+  }
+  .stx-landing > .stx-header .stx-logo img {
+    width: 27px !important;
+    height: 27px !important;
+  }
+  .stx-landing > .stx-header .stx-header-login {
+    height: 38px !important;
+    padding: 0 14px !important;
+    font-size: 11px !important;
+  }
+}
+
+/* Dashboard topbar branding must remain visible on every authenticated breakpoint. */
+.dashboard-topbar-brand {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  white-space: nowrap !important;
+}
+.dashboard-topbar-brand img {
+  width: 30px !important;
+  height: 30px !important;
+  object-fit: contain !important;
+  border-radius: 8px !important;
+}
