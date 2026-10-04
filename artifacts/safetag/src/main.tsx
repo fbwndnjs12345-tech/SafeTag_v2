@@ -1,7 +1,12 @@
-import { createRoot } from 'react-dom/client';
+import { createRoot } from "react-dom/client";
+import App from "./App";
+import "./index.css";
+import { registerSafeTagServiceWorker } from "@/lib/web-push";
 
-import App from './App';
+if (typeof window !== "undefined") {
+  void registerSafeTagServiceWorker().catch((error) => {
+    console.warn("SafeTag service worker registration skipped", error);
+  });
+}
 
-import './index.css';
-
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById("root")!).render(<App />);
