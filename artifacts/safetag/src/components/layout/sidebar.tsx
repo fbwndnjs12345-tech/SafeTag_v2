@@ -30,7 +30,7 @@ export function Sidebar() {
 
   return (
     <aside className={cn(
-      "hidden md:flex min-h-0 h-[100dvh] max-h-[100dvh] flex-col sticky top-0 overflow-hidden bg-card border-r border-border/80 transition-[width] duration-200 ease-out z-30",
+      "hidden lg:flex min-h-0 h-[100dvh] max-h-[100dvh] flex-col sticky top-0 overflow-hidden bg-card border-r border-border/80 transition-[width] duration-200 ease-out z-30",
       collapsed ? "w-[68px]" : "w-[232px]"
     )}>
       <div className={cn("flex h-14 items-center gap-3 px-4 border-b border-border/70 bg-background/40", collapsed && "justify-center px-2")}>
