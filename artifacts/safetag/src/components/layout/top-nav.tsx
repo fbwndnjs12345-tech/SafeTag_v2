@@ -283,10 +283,6 @@ export function TopNav({ title }: TopNavProps) {
 
       <header className="hidden md:flex dashboard-topbar sticky top-0 z-[100] h-16 min-h-16 w-full shrink-0 items-center justify-between border-b border-border/70 bg-background/95 px-6 shadow-[0_1px_8px_rgba(15,23,42,0.04)] backdrop-blur-md">
         <div className="flex min-w-0 items-center gap-5">
-          <button type="button" onClick={() => navigate("/dashboard")} className="dashboard-topbar-brand shrink-0 rounded-xl" aria-label="SafeTag 대시보드">
-            <img src="/safetag-logo.png" alt="" />
-            <span className="text-base font-bold tracking-tight text-foreground">SafeTag</span>
-          </button>
           {title && (
             <h1 className="min-w-0 truncate text-base font-bold text-foreground md:text-lg">
               {title}
