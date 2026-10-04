@@ -14,8 +14,7 @@ const MAX_MESSAGE_LENGTH = 2_000
 const MAX_EMAIL_LENGTH = 254
 const MAX_URL_LENGTH = 2_048
 const RATE_LIMIT_COUNT = 5
-const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1_000
-const MAX_RATE_LIMIT_KEYS = 10_000
+const RATE_LIMIT_WINDOW_SECONDS = 60 * 60
 const ALLOWED_ORIGINS = new Set([
   "https://safetag.kr",
   "https://www.safetag.kr",
@@ -23,7 +22,6 @@ const ALLOWED_ORIGINS = new Set([
   "http://127.0.0.1:5173",
 ])
 
-const rateLimitStore = new Map<string, number[]>()
 
 function json(data: unknown, status = 200, headers: HeadersInit = {}) {
   return new Response(JSON.stringify(data), {
@@ -61,23 +59,6 @@ function getClientIp(req: Request) {
   )
 }
 
-function checkRateLimit(ip: string) {
-  const now = Date.now()
-  if (rateLimitStore.size >= MAX_RATE_LIMIT_KEYS && !rateLimitStore.has(ip)) {
-    for (const [key, times] of rateLimitStore) {
-      if (times.every((time) => now - time >= RATE_LIMIT_WINDOW_MS)) rateLimitStore.delete(key)
-      if (rateLimitStore.size < MAX_RATE_LIMIT_KEYS) break
-    }
-  }
-  const recent = (rateLimitStore.get(ip) ?? []).filter((time) => now - time < RATE_LIMIT_WINDOW_MS)
-  if (recent.length >= RATE_LIMIT_COUNT) {
-    rateLimitStore.set(ip, recent)
-    return false
-  }
-  recent.push(now)
-  rateLimitStore.set(ip, recent)
-  return true
-}
 
 function createReportId() {
   const date = new Intl.DateTimeFormat("en-CA", {
@@ -188,7 +169,20 @@ Deno.serve(async (req: Request) => {
   }
 
   const ip = getClientIp(req)
-  if (!checkRateLimit(ip)) {
+  const secretKeysForRateLimit = Deno.env.get("SUPABASE_SECRET_KEYS")
+  let rateLimitClient: any = null
+  try {
+    const parsed = secretKeysForRateLimit ? JSON.parse(secretKeysForRateLimit) as Record<string, string> : {}
+    const key = parsed.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
+    const url = Deno.env.get("SUPABASE_URL")
+    if (key && url) {
+      const { createClient } = await import("npm:@supabase/supabase-js@2")
+      rateLimitClient = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
+    }
+  } catch (error) { console.error("report rate-limit client init failed", error) }
+  if (!rateLimitClient) return json({ error: "service_unavailable" }, 503, cors)
+  const { data: allowed, error: rateLimitError } = await rateLimitClient.rpc("consume_edge_rate_limit", { p_rate_key: `submit-report:${ip}`, p_limit: RATE_LIMIT_COUNT, p_window_seconds: RATE_LIMIT_WINDOW_SECONDS })
+  if (rateLimitError || allowed !== true) {
     return json({ error: "rate_limited", message: "잠시 후 다시 시도해주세요." }, 429, {
       ...cors,
       "retry-after": "3600",
