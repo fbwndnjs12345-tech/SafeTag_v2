@@ -553,3 +553,45 @@
 .stx-story-screen-frame .stx-demo-message-note{
   min-width:0;
 }
+
+/* Third story step: make the QR scan moment visually explicit. */
+.stx-story-screen-frame .stx-demo-scan-view{
+  position:relative;
+  width:min(300px,100%);
+  aspect-ratio:1;
+  margin:18px auto 20px;
+  border:1px solid #d8e5f7;
+  border-radius:22px;
+  background:#f7faff;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+}
+.stx-story-screen-frame .stx-demo-scan-qr{
+  width:128px;
+  height:128px;
+  display:grid;
+  place-items:center;
+  color:#0b5bd3;
+  background:#fff;
+  border-radius:14px;
+  box-shadow:0 10px 30px rgba(8,71,168,.10);
+}
+.stx-story-screen-frame .stx-demo-scan-qr svg{width:104px;height:104px}
+.stx-story-screen-frame .stx-demo-scan-line{
+  position:absolute;
+  left:28px;
+  right:28px;
+  top:50%;
+  height:2px;
+  background:#0b5bd3;
+  box-shadow:0 0 14px rgba(11,91,211,.45);
+  animation:stx-scan-line 2.2s ease-in-out infinite;
+}
+.stx-story-screen-frame .stx-demo-scan-corner{position:absolute;width:28px;height:28px;border-color:#0b5bd3;border-style:solid}
+.stx-story-screen-frame .stx-demo-scan-corner.tl{top:22px;left:22px;border-width:3px 0 0 3px;border-radius:8px 0 0 0}
+.stx-story-screen-frame .stx-demo-scan-corner.tr{top:22px;right:22px;border-width:3px 3px 0 0;border-radius:0 8px 0 0}
+.stx-story-screen-frame .stx-demo-scan-corner.bl{bottom:22px;left:22px;border-width:0 0 3px 3px;border-radius:0 0 0 8px}
+.stx-story-screen-frame .stx-demo-scan-corner.br{bottom:22px;right:22px;border-width:0 3px 3px 0;border-radius:0 0 8px 0}
+@keyframes stx-scan-line{0%,100%{transform:translateY(-58px);opacity:.7}50%{transform:translateY(58px);opacity:1}}
+@media (prefers-reduced-motion:reduce){.stx-story-screen-frame .stx-demo-scan-line{animation:none}}
