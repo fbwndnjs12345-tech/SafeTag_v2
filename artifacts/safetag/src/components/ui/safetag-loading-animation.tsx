@@ -11,9 +11,9 @@ interface SafeTagLoadingAnimationProps extends React.HTMLAttributes<HTMLDivEleme
 }
 
 const sizeClasses: Record<SafeTagLoadingSize, string> = {
-  sm: "h-9 w-9",
-  md: "h-24 w-24",
-  lg: "h-32 w-32",
+  sm: "h-10 w-10",
+  md: "h-32 w-32",
+  lg: "h-40 w-40",
 }
 
 export function SafeTagLoadingAnimation({
@@ -25,7 +25,7 @@ export function SafeTagLoadingAnimation({
 }: SafeTagLoadingAnimationProps) {
   const wrapperClasses = {
     inline: "inline-flex",
-    page: "flex min-h-[160px] w-full items-center justify-center",
+    page: "flex min-h-[180px] w-full items-center justify-center",
     overlay: "flex min-h-screen w-full items-center justify-center bg-background/95",
   }[variant]
 
@@ -33,84 +33,158 @@ export function SafeTagLoadingAnimation({
     <div
       role="status"
       aria-label={label}
-      className={cn(wrapperClasses, "text-primary", className)}
+      className={cn(wrapperClasses, className)}
       {...props}
     >
       <div className={cn("relative shrink-0", sizeClasses[size])}>
-        <svg viewBox="0 0 100 100" className="h-full w-full" fill="none" aria-hidden="true">
-          <g className="st-mark">
-            <rect
-              x="23"
-              y="23"
-              width="54"
-              height="54"
-              rx="16"
-              fill="hsl(var(--background))"
-              stroke="currentColor"
-              strokeWidth="2.2"
-            />
-            <g className="st-qr">
-              <rect x="32" y="32" width="13" height="13" rx="2.5" fill="currentColor" />
-              <rect x="55" y="32" width="13" height="13" rx="2.5" fill="currentColor" />
-              <rect x="32" y="55" width="13" height="13" rx="2.5" fill="currentColor" />
-              <path d="M51 55h7v7h-7zM62 55h6v4h-6zM51 65h4v3h-4zM58 64h10v4H58z" fill="currentColor" />
-              <path d="M36 36h5v5h-5zM59 36h5v5h-5zM36 59h5v5h-5z" fill="hsl(var(--background))" />
-            </g>
-            <path className="st-beam" d="M28 50h44" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </g>
+        <div className="st-card">
+          <div className="st-topline">
+            <span className="st-brand-dot" />
+            <span className="st-brand">SAFETAG</span>
+          </div>
 
-          <circle className="st-ring ring-a" cx="50" cy="50" r="31" stroke="currentColor" strokeWidth="1.2" opacity=".1" />
-          <circle className="st-ring ring-b" cx="50" cy="50" r="36" stroke="currentColor" strokeWidth="1" strokeDasharray="2 7" opacity=".12" />
+          <div className="st-content">
+            <div className="st-qr" aria-hidden="true">
+              <span className="st-corner tl" />
+              <span className="st-corner tr" />
+              <span className="st-corner bl" />
+              <span className="st-data d1" />
+              <span className="st-data d2" />
+              <span className="st-data d3" />
+              <span className="st-data d4" />
+            </div>
 
-          <g className="st-wordmark">
-            <text x="50" y="90" textAnchor="middle" className="st-text">SafeTag</text>
-          </g>
-        </svg>
+            <div className="st-info">
+              <span className="st-line one" />
+              <span className="st-line two" />
+              <span className="st-line three" />
+            </div>
+          </div>
+
+          <div className="st-bottom">
+            <span className="st-status-dot" />
+            <span className="st-status-line" />
+          </div>
+
+          <div className="st-sweep" />
+        </div>
       </div>
 
       <style>{`
-        .st-mark{transform-origin:50px 50px;animation:stMark 2.6s cubic-bezier(.2,.8,.2,1) infinite}
-        .st-qr{animation:stQr 2.6s ease-in-out infinite}
-        .st-beam{animation:stBeam 2.6s ease-in-out infinite}
-        .st-ring{transform-origin:50px 50px}
-        .ring-a{animation:stRingA 2.6s ease-out infinite}
-        .ring-b{animation:stRingB 2.6s linear infinite}
-        .st-wordmark{animation:stWord 2.6s ease-in-out infinite}
-        .st-text{font:600 7px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.35px;fill:currentColor}
-        @keyframes stMark{
-          0%,10%{transform:scale(.94);opacity:.35}
-          24%,68%{transform:scale(1);opacity:1}
-          82%,100%{transform:scale(.98);opacity:.8}
+        .st-card{
+          position:relative;
+          width:100%;
+          height:100%;
+          overflow:hidden;
+          border:1px solid hsl(var(--border));
+          border-radius:22px;
+          background:hsl(var(--background));
+          box-shadow:0 14px 40px -24px hsl(var(--foreground)/.28);
+          animation:stCard 3.2s cubic-bezier(.22,1,.36,1) infinite;
+        }
+        .st-topline{
+          display:flex;
+          align-items:center;
+          gap:6px;
+          position:absolute;
+          left:14%;
+          top:14%;
+          color:currentColor;
+        }
+        .st-brand-dot{
+          width:6px;
+          height:6px;
+          border-radius:999px;
+          background:currentColor;
+          opacity:.9;
+        }
+        .st-brand{
+          font:700 6px/1 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+          letter-spacing:.08em;
+        }
+        .st-content{
+          position:absolute;
+          left:14%;
+          right:14%;
+          top:31%;
+          display:flex;
+          align-items:center;
+          gap:10%;
+        }
+        .st-qr{
+          position:relative;
+          flex:none;
+          width:38%;
+          aspect-ratio:1;
+          border-radius:6px;
+          background:currentColor;
+          overflow:hidden;
+          animation:stQr 3.2s ease-in-out infinite;
+        }
+        .st-corner,.st-data{
+          position:absolute;
+          display:block;
+          background:hsl(var(--background));
+        }
+        .st-corner{width:26%;height:26%;border-radius:2px}
+        .tl{left:10%;top:10%}.tr{right:10%;top:10%}.bl{left:10%;bottom:10%}
+        .st-data{border-radius:1px}
+        .d1{width:14%;height:14%;right:12%;bottom:12%}
+        .d2{width:8%;height:20%;left:47%;bottom:10%}
+        .d3{width:18%;height:8%;right:10%;top:48%}
+        .d4{width:9%;height:9%;left:48%;top:11%}
+        .st-info{flex:1;display:flex;flex-direction:column;gap:5px}
+        .st-line{
+          display:block;
+          height:4px;
+          border-radius:99px;
+          background:currentColor;
+          opacity:.12;
+          transform-origin:left center;
+        }
+        .one{width:82%;animation:stLineOne 3.2s ease-in-out infinite}
+        .two{width:61%;animation:stLineTwo 3.2s ease-in-out infinite}
+        .three{width:42%;animation:stLineThree 3.2s ease-in-out infinite}
+        .st-bottom{
+          position:absolute;
+          left:14%;
+          right:14%;
+          bottom:14%;
+          display:flex;
+          align-items:center;
+          gap:5px;
+        }
+        .st-status-dot{width:5px;height:5px;border-radius:99px;background:currentColor;opacity:.7;animation:stDot 3.2s ease-in-out infinite}
+        .st-status-line{width:28%;height:3px;border-radius:99px;background:currentColor;opacity:.1}
+        .st-sweep{
+          position:absolute;
+          left:9%;
+          right:9%;
+          top:-30%;
+          height:1px;
+          background:currentColor;
+          box-shadow:0 0 12px 2px hsl(var(--primary)/.22);
+          opacity:0;
+          animation:stSweep 3.2s ease-in-out infinite;
+        }
+        @keyframes stCard{
+          0%,10%{transform:translateY(5px) scale(.97);opacity:.35}
+          24%,72%{transform:translateY(0) scale(1);opacity:1}
+          86%,100%{transform:translateY(-1px) scale(.985);opacity:.72}
         }
         @keyframes stQr{
-          0%,22%{opacity:.45}
-          38%,68%{opacity:1}
-          76%,100%{opacity:.72}
+          0%,24%{transform:scale(.88);opacity:.45}
+          40%,70%{transform:scale(1);opacity:1}
+          82%,100%{transform:scale(.96);opacity:.7}
         }
-        @keyframes stBeam{
-          0%,24%{transform:translateY(-17px);opacity:0}
-          36%{transform:translateY(-7px);opacity:.15}
-          50%{transform:translateY(0);opacity:.95}
-          64%{transform:translateY(7px);opacity:.15}
-          74%,100%{transform:translateY(17px);opacity:0}
-        }
-        @keyframes stRingA{
-          0%,46%{transform:scale(.75);opacity:0}
-          58%{transform:scale(1.04);opacity:.16}
-          72%,100%{transform:scale(1.15);opacity:0}
-        }
-        @keyframes stRingB{
-          from{transform:rotate(0deg)}
-          to{transform:rotate(360deg)}
-        }
-        @keyframes stWord{
-          0%,22%{opacity:0;transform:translateY(2px)}
-          38%,72%{opacity:.72;transform:translateY(0)}
-          84%,100%{opacity:.35}
-        }
+        @keyframes stLineOne{0%,28%{transform:scaleX(.35);opacity:.05}42%,72%{transform:scaleX(1);opacity:.12}84%,100%{opacity:.07}}
+        @keyframes stLineTwo{0%,31%{transform:scaleX(.3);opacity:.05}46%,72%{transform:scaleX(1);opacity:.12}84%,100%{opacity:.07}}
+        @keyframes stLineThree{0%,34%{transform:scaleX(.2);opacity:.04}50%,72%{transform:scaleX(1);opacity:.1}84%,100%{opacity:.06}}
+        @keyframes stDot{0%,55%{transform:scale(.5);opacity:.25}68%,100%{transform:scale(1);opacity:.7}}
+        @keyframes stSweep{0%,34%{top:-30%;opacity:0}43%{opacity:.25}58%{top:130%;opacity:0}100%{top:130%;opacity:0}}
         @media (prefers-reduced-motion:reduce){
-          .st-mark,.st-qr,.st-beam,.st-ring,.st-wordmark{animation:none}
-          .st-mark,.st-wordmark{opacity:1}
+          .st-card,.st-qr,.st-line,.st-status-dot,.st-sweep{animation:none}
+          .st-card{opacity:1}
         }
       `}</style>
     </div>
