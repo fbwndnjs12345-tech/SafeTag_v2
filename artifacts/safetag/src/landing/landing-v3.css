@@ -608,3 +608,48 @@
  .stx-story-screen-frame .stx-demo-scan-pulse,
  .stx-story-screen-frame .stx-demo-scan-success{animation:none}
 }
+
+/* ===== Landing v9: brand-led hero, not an illustration ===== */
+.stx-hero-product{position:relative;min-height:650px;display:grid;place-items:center}
+.stx-hero-brand{position:relative;width:min(660px,100%);height:min(690px,72vh);min-height:560px;display:grid;place-items:center;overflow:visible}
+.stx-hero-brand-watermark{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-55%);font-size:clamp(90px,11vw,175px);font-weight:900;letter-spacing:-.1em;line-height:.8;color:#eef5ff;white-space:nowrap;user-select:none}
+.stx-hero-brand-card{position:relative;z-index:3;width:min(300px,43%);aspect-ratio:.68;background:#fff;border:1px solid #cfe0f5;border-radius:28px;padding:22px;box-shadow:0 35px 80px rgba(8,71,168,.18),0 0 0 10px rgba(238,245,255,.9);transform:rotate(-4deg);animation:stx-brand-card-float 5s ease-in-out infinite}
+.stx-hero-brand-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#0b5bd3}
+.stx-hero-brand-card-top img{width:30px;height:30px;object-fit:contain}
+.stx-hero-brand-card-top span{font-size:7px;font-weight:900;letter-spacing:.12em}
+.stx-hero-brand-qr{position:absolute;left:14%;right:14%;top:22%;bottom:25%;display:grid;place-items:center;color:#0b5bd3}
+.stx-hero-brand-qr svg{width:100%;height:100%;stroke-width:1.5}
+.stx-hero-brand-card-bottom{position:absolute;left:22px;right:22px;bottom:21px;display:flex;flex-direction:column;gap:5px}
+.stx-hero-brand-card-bottom strong{font-size:14px;letter-spacing:-.04em;color:#102a56}
+.stx-hero-brand-card-bottom span{font-size:7px;line-height:1.45;color:#55709b}
+.stx-hero-brand-signal{position:absolute;z-index:4;right:3%;top:27%;width:48%;height:42%;pointer-events:none}
+.stx-hero-brand-signal>span{position:absolute;inset:0;border:1px solid rgba(11,91,211,.12);border-radius:50%;animation:stx-brand-signal 3.2s ease-out infinite}
+.stx-hero-brand-signal>span:nth-child(2){inset:14%;animation-delay:.7s}
+.stx-hero-brand-signal>span:nth-child(3){inset:28%;animation-delay:1.4s}
+.stx-hero-brand-signal div{position:absolute;right:-2%;top:42%;display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #cfe0f5;border-radius:999px;background:#fff;box-shadow:0 12px 28px rgba(8,71,168,.12);color:#0b5bd3;white-space:nowrap}
+.stx-hero-brand-signal svg{width:15px;height:15px}
+.stx-hero-brand-signal b{font-size:9px;letter-spacing:-.02em;color:#102a56}
+.stx-hero-scroll{position:absolute;z-index:5;bottom:5px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;color:#55709b;font-size:9px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+.stx-hero-scroll svg{width:15px;height:15px;color:#0b5bd3;animation:stx-scroll-nudge 1.8s ease-in-out infinite}
+@keyframes stx-brand-card-float{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(-2.5deg) translateY(-9px)}}
+@keyframes stx-brand-signal{0%{transform:scale(.72);opacity:0}30%{opacity:1}100%{transform:scale(1);opacity:0}}
+@keyframes stx-scroll-nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+
+/* Hero meta stays in document flow; only the spacing is tight. */
+.stx-hero-bottom{position:relative;left:auto;right:auto;bottom:auto;grid-column:1/-1;padding:0 0 10px}
+@media (max-width:760px){
+  .stx-hero-product{min-height:455px}
+  .stx-hero-brand{height:455px;min-height:455px;width:100%}
+  .stx-hero-brand-watermark{font-size:clamp(62px,20vw,105px)}
+  .stx-hero-brand-card{width:min(245px,58%);border-radius:23px;padding:18px}
+  .stx-hero-brand-card-top img{width:25px;height:25px}
+  .stx-hero-brand-card-top span{font-size:5.5px}
+  .stx-hero-brand-card-bottom{left:18px;right:18px;bottom:17px}
+  .stx-hero-brand-card-bottom strong{font-size:12px}
+  .stx-hero-brand-card-bottom span{font-size:6px}
+  .stx-hero-brand-signal{right:0;top:25%;width:50%;height:45%}
+  .stx-hero-brand-signal div{right:-8%;padding:7px 9px}
+  .stx-hero-brand-signal b{font-size:7px}
+  .stx-hero-scroll{bottom:-3px;font-size:8px}
+  .stx-hero-bottom{padding:0 0 8px}
+}
