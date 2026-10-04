@@ -33,84 +33,39 @@ export function SafeTagLoadingAnimation({
     <div role="status" aria-label={label} className={cn(wrapperClasses, "text-primary", className)} {...props}>
       <div className={cn("relative shrink-0", sizeClasses[size])}>
         <svg viewBox="0 0 180 180" className="h-full w-full overflow-visible" fill="none" aria-hidden="true">
-          <circle cx="90" cy="90" r="68" stroke="currentColor" strokeWidth="2" opacity=".07" className="st-orbit" />
-          <circle cx="90" cy="90" r="55" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 8" opacity=".12" className="st-orbit-reverse" />
+          <g className="st-scene">
+            <path d="M18 123h144" stroke="currentColor" strokeWidth="2" opacity=".08" strokeLinecap="round" />
 
-          <g className="st-tag">
-            <rect x="50" y="50" width="80" height="80" rx="20" fill="hsl(var(--background))" stroke="currentColor" strokeWidth="3.5" />
-            <rect x="63" y="63" width="54" height="54" rx="10" stroke="currentColor" strokeWidth="2" opacity=".13" />
-            <g className="st-qr">
-              <path d="M68 68h15v15H68zM97 68h15v15H97zM68 97h15v15H68z" fill="currentColor" />
-              <path d="M99 98h5v5h-5zM107 98h5v5h-5zM98 107h6v5h-6zM108 107h4v5h-4z" fill="currentColor" />
+            <g className="st-tag">
+              <rect x="25" y="76" width="47" height="47" rx="11" fill="hsl(var(--background))" stroke="currentColor" strokeWidth="3" />
+              <circle cx="65" cy="84" r="3" fill="hsl(var(--background))" stroke="currentColor" strokeWidth="2" />
+              <rect x="34" y="85" width="29" height="29" rx="5" stroke="currentColor" strokeWidth="1.5" opacity=".16" />
+              <path d="M37 88h8v8h-8zM52 88h8v8h-8zM37 103h8v8h-8z" fill="currentColor" />
+              <path d="M52 103h4v4h-4zM58 103h2v8h-2zM51 109h4v2h-4z" fill="currentColor" />
+              <text x="48.5" y="120" textAnchor="middle" className="st-label" fontSize="4.5">SAFETAG</text>
             </g>
-          </g>
 
-          <g className="st-frame">
-            <path d="M43 69V55a12 12 0 0 1 12-12h14M137 69V55a12 12 0 0 0-12-12h-14M43 111v14a12 12 0 0 0 12 12h14M137 111v14a12 12 0 0 1-12 12h-14" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" opacity=".72" />
-          </g>
+            <g className="st-phone">
+              <rect x="105" y="44" width="43" height="78" rx="10" fill="hsl(var(--background))" stroke="currentColor" strokeWidth="3" />
+              <rect x="111" y="54" width="31" height="48" rx="5" fill="currentColor" opacity=".045" />
+              <circle cx="126.5" cy="111" r="2" fill="currentColor" opacity=".5" />
+              <rect x="114" y="63" width="25" height="25" rx="3" stroke="currentColor" strokeWidth="1.5" opacity=".18" />
+              <path d="M117 66h7v7h-7zM129 66h7v7h-7zM117 78h7v7h-7z" fill="currentColor" />
+              <path d="M129 78h3v3h-3zM134 78h2v7h-2zM129 83h4v2h-4z" fill="currentColor" />
+            </g>
 
-          <path d="M58 90h64" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" opacity=".15" className="st-scan-base" />
-          <path d="M61 90h58" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="st-scan-line" />
+            <path d="M73 92C84 78 94 78 105 92" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="42" strokeDashoffset="42" className="st-connect" />
+            <path d="M75 92h29" stroke="currentColor" strokeWidth="5" strokeLinecap="round" opacity=".06" className="st-beam" />
 
-          <circle cx="90" cy="90" r="43" stroke="currentColor" strokeWidth="3" strokeDasharray="9 72" strokeLinecap="round" className="st-pulse" />
-
-          <g className="st-success">
-            <circle cx="125" cy="125" r="16" fill="hsl(var(--background))" stroke="currentColor" strokeWidth="3" />
-            <path d="M118 125l5 5 10-11" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            <g className="st-check">
+              <circle cx="148" cy="47" r="13" fill="hsl(var(--background))" stroke="currentColor" strokeWidth="3" />
+              <path d="M142 47l4 4 8-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            </g>
           </g>
         </svg>
       </div>
 
-      <style>{`
-        .st-tag { transform-origin:90px 90px; animation:stTag 3.6s cubic-bezier(.22,1,.36,1) infinite; }
-        .st-qr { transform-origin:90px 90px; animation:stQr 3.6s ease-in-out infinite; }
-        .st-frame { transform-origin:90px 90px; animation:stFrame 3.6s ease-in-out infinite; }
-        .st-scan-line { animation:stScan 1.7s ease-in-out infinite; }
-        .st-pulse { transform-origin:90px 90px; animation:stPulse 3.6s ease-out infinite; }
-        .st-success { transform-origin:125px 125px; animation:stSuccess 3.6s cubic-bezier(.22,1,.36,1) infinite; }
-        .st-orbit { transform-origin:90px 90px; animation:stOrbit 9s linear infinite; }
-        .st-orbit-reverse { transform-origin:90px 90px; animation:stOrbitReverse 12s linear infinite; }
-
-        @keyframes stTag {
-          0%,8% { transform:scale(.88); opacity:.55; }
-          20%,70% { transform:scale(1); opacity:1; }
-          84%,100% { transform:scale(.95); opacity:.72; }
-        }
-        @keyframes stQr {
-          0%,16% { transform:scale(.7) rotate(-8deg); opacity:.25; }
-          30%,72% { transform:scale(1) rotate(0); opacity:1; }
-          86%,100% { transform:scale(.92); opacity:.45; }
-        }
-        @keyframes stFrame {
-          0%,18% { transform:scale(.8); opacity:0; }
-          34%,62% { transform:scale(1); opacity:1; }
-          78%,100% { transform:scale(1.12); opacity:0; }
-        }
-        @keyframes stScan {
-          0%,18% { transform:translateY(-27px); opacity:0; }
-          30% { opacity:.25; }
-          50% { transform:translateY(27px); opacity:1; }
-          70%,100% { transform:translateY(-27px); opacity:0; }
-        }
-        @keyframes stPulse {
-          0%,34% { transform:scale(.72); opacity:0; }
-          48% { transform:scale(.92); opacity:.42; }
-          66%,100% { transform:scale(1.28); opacity:0; }
-        }
-        @keyframes stSuccess {
-          0%,62% { transform:scale(.15); opacity:0; }
-          70% { transform:scale(1.15); opacity:1; }
-          78%,88% { transform:scale(1); opacity:1; }
-          100% { transform:scale(.94); opacity:.55; }
-        }
-        @keyframes stOrbit { to { transform:rotate(360deg); } }
-        @keyframes stOrbitReverse { to { transform:rotate(-360deg); } }
-
-        @media (prefers-reduced-motion:reduce) {
-          .st-tag,.st-qr,.st-frame,.st-scan-line,.st-pulse,.st-orbit,.st-orbit-reverse { animation:none; }
-          .st-success { animation:none; opacity:1; }
-        }
-      `}</style>
+      <style>{".st-scene{transform-origin:90px 90px;animation:stScene 4.8s cubic-bezier(.22,1,.36,1) infinite}\n.st-tag{transform-origin:48px 104px;animation:stTag 4.8s cubic-bezier(.22,1,.36,1) infinite}\n.st-phone{transform-origin:126px 88px;animation:stPhone 4.8s cubic-bezier(.22,1,.36,1) infinite}\n.st-beam{transform-origin:90px 90px;animation:stBeam 4.8s ease-in-out infinite}\n.st-connect{animation:stConnect 4.8s ease-in-out infinite}\n.st-check{transform-origin:126px 51px;animation:stCheck 4.8s cubic-bezier(.22,1,.36,1) infinite}\n.st-label{font:600 7px system-ui,sans-serif;letter-spacing:.4px;fill:currentColor}\n@keyframes stScene{0%,100%{opacity:.9}50%{opacity:1}}\n@keyframes stTag{0%,8%{transform:translateX(-10px) rotate(-5deg);opacity:.25}22%,62%{transform:translateX(0) rotate(0);opacity:1}76%,100%{transform:translateX(-2px) rotate(1deg);opacity:.7}}\n@keyframes stPhone{0%,22%{transform:translateX(14px) scale(.9);opacity:0}38%,68%{transform:translateX(0) scale(1);opacity:1}82%,100%{transform:translateX(5px) scale(.96);opacity:.55}}\n@keyframes stBeam{0%,28%{opacity:0;transform:scaleX(.2)}40%{opacity:.55;transform:scaleX(1)}55%{opacity:.95;transform:scaleX(1)}68%,100%{opacity:0;transform:scaleX(.2)}}\n@keyframes stConnect{0%,55%{stroke-dashoffset:42;opacity:0}65%{opacity:.8}78%,100%{stroke-dashoffset:0;opacity:.15}}\n@keyframes stCheck{0%,64%{transform:scale(.2);opacity:0}73%{transform:scale(1.12);opacity:1}82%,100%{transform:scale(1);opacity:1}}\n@media (prefers-reduced-motion:reduce){.st-scene,.st-tag,.st-phone,.st-beam,.st-connect,.st-check{animation:none}.st-check{opacity:1}}"}}</style>
     </div>
   )
 }
