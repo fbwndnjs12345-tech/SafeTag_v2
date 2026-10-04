@@ -1,4 +1,4 @@
-import { ArrowLeft, Home, Mail } from 'lucide-react';
+import { Home, Mail } from 'lucide-react';
 
 export default function NotFound() {
   return (
@@ -38,10 +38,7 @@ export default function NotFound() {
           </p>
         </section>
 
-        <a href="/landing" className="mt-6 inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition hover:text-blue-600">
-          <ArrowLeft className="h-3.5 w-3.5" />
-          SafeTag 홈으로 돌아가기
-        </a>
+
       </div>
     </main>
   );
