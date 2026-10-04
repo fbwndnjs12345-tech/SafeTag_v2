@@ -4,7 +4,7 @@ import { supabase } from "@/lib/supabase"
 
 type Ticket={id:string;user_id:string|null;email:string;category:string;subject:string;message:string;status:string;created_at:string}
 type Reply={id:string;admin_user_id:string|null;message:string;created_at:string}
-const labels:Record<string,string>={account:"계정 · 로그인",qr:"QR · 물품",purchase:"QR 스티커 구매",lost_found:"분실물 · 습득",technical:"오류 · 기술 문제",privacy:"개인정보 · 보안",other:"기타"}
+const labels:Record<string,string>={account:"계정 · 로그인",qr:"QR · 물품",purchase:"QR 스티커 구매",lost_found:"분실물 · 습득",technical:"오류 · 기술 문제",privacy:"개인정보 · 보안",report:"신고 · 부적절한 콘텐츠",other:"기타"}
 export default function AdminSupportPage(){const [tickets,setTickets]=useState<Ticket[]>([]),[selected,setSelected]=useState<Ticket|null>(null),[replies,setReplies]=useState<Reply[]>([]),[reply,setReply]=useState(""),[status,setStatus]=useState(""),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState("")
  const load=async()=>{setLoading(true);const {data,error}=await supabase.from("support_tickets").select("*").order("created_at",{ascending:false});if(error)setError(error.message);else setTickets(data??[]);setLoading(false)}
  const open=async(t:Ticket)=>{setSelected(t);setStatus(t.status);const {data}=await supabase.from("support_replies").select("*").eq("ticket_id",t.id).order("created_at");setReplies(data??[])}
