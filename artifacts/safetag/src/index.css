@@ -726,3 +726,17 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
 .dashboard-mobile-topbar .dashboard-mobile-logo{display:block!important;visibility:visible!important;opacity:1!important;width:32px!important;height:32px!important;flex:none!important;object-fit:contain!important;}
 .dashboard-mobile-topbar button{display:flex!important;visibility:visible!important;opacity:1!important;}
 @media (min-width:1024px){.dashboard-mobile-topbar{display:none!important;}}
+
+
+/* Mobile dashboard viewport stability: keep the app shell as the only scroll surface and prevent elastic overscroll from revealing/repainting the page header. */
+@media (max-width: 1023px) {
+  html:has(.dashboard-shell),
+  body:has(.dashboard-shell),
+  #root:has(.dashboard-shell) { height: 100%; overflow: hidden; }
+  .dashboard-shell { height: 100dvh; max-height: 100dvh; overscroll-behavior-y: none; }
+  .dashboard-shell .dashboard-mobile-topbar { position: sticky !important; top: 0 !important; }
+  .dashboard-shell .dashboard-main { overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
+}
+@media (max-width: 374px) {
+  .dashboard-mobile-topbar .text-lg { font-size: 1.05rem; }
+}
