@@ -11,6 +11,7 @@ export interface Notification {
   body: string | null
   read: boolean
   createdAt: string
+  actionUrl: string | null
 }
 
 interface NotificationRow {
@@ -21,6 +22,7 @@ interface NotificationRow {
   body: string | null
   read: boolean
   created_at: string
+  action_url: string | null
 }
 
 function normalizeNotificationText(value: string): string {
@@ -54,7 +56,7 @@ export async function fetchNotifications(): Promise<Notification[]> {
 
   const { data, error } = await supabase
     .from("notifications")
-    .select("id, item_id, type, title, body, read, created_at")
+    .select("id, item_id, type, title, body, read, created_at, action_url")
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
 
@@ -68,6 +70,7 @@ export async function fetchNotifications(): Promise<Notification[]> {
     body: getNotificationDisplayBody(row),
     read: row.read,
     createdAt: row.created_at,
+    actionUrl: row.action_url ?? null,
   }))
 }
 

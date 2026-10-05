@@ -20,7 +20,7 @@ Deno.serve(async req=>{
   try{
     const webhookSecret=await getSecret("safetag_web_push_webhook_secret");
     if(!webhookSecret || req.headers.get("authorization")!==`Bearer ${webhookSecret}`) return json({error:"unauthorized"},401);
-    let payload:{record?:{user_id?:string;type?:string;title?:string;body?:string;item_id?:string;scan_id?:string;message_id?:string}};
+    let payload:{record?:{user_id?:string;type?:string;title?:string;body?:string;action_url?:string;item_id?:string;scan_id?:string;message_id?:string}};
     try{payload=await req.json()}catch{return json({error:"invalid_json"},400)}
     const record=payload.record, userId=record?.user_id;
     if(!userId)return json({delivered:0,reason:"missing_user"});

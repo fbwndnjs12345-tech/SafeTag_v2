@@ -88,7 +88,9 @@ export function TopNav({ title }: TopNavProps) {
   const handleNotificationClick = async (notification: Notification) => {
     await handleMarkAsRead(notification.id)
 
-    if (notification.type === "scan") {
+    if (notification.actionUrl) {
+      navigate(notification.actionUrl)
+    } else if (notification.type === "scan") {
       navigate("/dashboard/activity")
     } else if (notification.type === "message") {
       navigate("/dashboard/messages")

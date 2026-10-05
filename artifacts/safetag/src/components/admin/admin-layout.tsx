@@ -1,10 +1,11 @@
 import { Link, useLocation } from "wouter"
-import { LayoutDashboard, Users, Package, ScanLine, MessageSquare, Settings, LogOut, Menu, X, ShieldCheck, Wrench, QrCode, ShoppingCart, Flag, ScrollText } from "lucide-react"
+import { LayoutDashboard, Users, Package, ScanLine, MessageSquare, Settings, LogOut, Menu, X, ShieldCheck, Wrench, QrCode, ShoppingCart, Flag, ScrollText, Bell } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { useAdminAuth } from "@/hooks/use-admin-auth"
 import { useAdminPermissions, type AdminPermission } from "@/hooks/use-admin-permissions"
+import { useNotifications } from "@/hooks/use-notifications"
 
 const navGroups = [
   { label:"운영", items:[
@@ -21,6 +22,7 @@ const navGroups = [
     {href:"/admin/messages",label:"메시지",icon:MessageSquare,permission:"messages.view" as AdminPermission},
   ]},
   { label:"시스템", items:[
+    {href:"/admin/notifications",label:"알림 · 공지",icon:Bell,permission:"settings.view" as AdminPermission},
     {href:"/admin/maintenance",label:"서비스 상태",icon:Wrench,permission:"maintenance.view" as AdminPermission},
     {href:"/admin/audit-logs",label:"감사 로그",icon:ScrollText,permission:"audit.view" as AdminPermission},
     {href:"/admin/admins",label:"관리자",icon:ShieldCheck,permission:"admins.view" as AdminPermission},
@@ -33,7 +35,9 @@ export default function AdminLayout({children}:{children:React.ReactNode}){
   const [location]=useLocation()
   const {user,signOut}=useAdminAuth()
   const {hasPermission}=useAdminPermissions()
+  const {data:notifications=[]}=useNotifications()
   const [mobileOpen,setMobileOpen]=useState(false)
+  const unreadCount=notifications.filter(notification=>!notification.read).length
   const logout=async()=>{await signOut();window.location.assign(`${import.meta.env.BASE_URL}admin/login`)}
   const visibleGroups=navGroups.map(group=>({...group,items:group.items.filter(item=>hasPermission(item.permission))}))
 
@@ -63,7 +67,7 @@ export default function AdminLayout({children}:{children:React.ReactNode}){
     <div className="min-w-0 md:pl-[232px]">
       <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border/70 bg-background/90 px-4 shadow-[0_1px_8px_hsl(var(--foreground)/.03)] backdrop-blur-xl md:px-6">
         <Button variant="ghost" size="icon" className="md:hidden" aria-label="메뉴 열기" onClick={()=>setMobileOpen(true)}><Menu className="h-5 w-5"/></Button>
-        <div className="ml-auto hidden max-w-[60%] min-w-0 truncate text-sm text-muted-foreground md:block" title={user?.email??undefined}>{user?.email}</div>
+        <div className="ml-auto flex items-center gap-2"><Link href="/admin/notifications" aria-label={unreadCount ? "관리자 알림 " + unreadCount + "개" : "관리자 알림"} className="relative flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground"><Bell className="h-5 w-5"/>{unreadCount>0&&<span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-background bg-destructive px-1 text-[9px] font-bold text-white">{unreadCount>9?"9+":unreadCount}</span>}</Link><div className="hidden max-w-[60%] min-w-0 truncate text-sm text-muted-foreground md:block" title={user?.email??undefined}>{user?.email}</div></div>
       </header>
       <main className="admin-main mx-auto w-full max-w-7xl min-w-0 p-4 sm:p-5 md:p-7 lg:p-8">{children}</main>
     </div>
