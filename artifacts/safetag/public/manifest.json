@@ -3,6 +3,7 @@
   "name": "SafeTag",
   "short_name": "SafeTag",
   "description": "SafeTag QR 분실물 서비스",
+  "lang": "ko-KR",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
