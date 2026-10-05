@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter"
-import { LayoutDashboard, Package, Settings, MessageCircle, ShoppingBag, LifeBuoy, ChevronLeft, ChevronRight } from "lucide-react"
+import { LayoutDashboard, Package, Settings, MessageCircle, ShoppingBag, ChevronLeft, ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/hooks/use-auth"
 import { useItems } from "@/hooks/use-items"
@@ -15,8 +15,7 @@ const navItems = [
   { href: "/dashboard/items", label: "내 물건", icon: Package },
   { href: "/dashboard/messages", label: "메시지", icon: MessageCircle },
   { href: "/qr-order", label: "QR 스티커 구매", icon: ShoppingBag },
-  { href: "/dashboard/settings", label: "설정", icon: Settings },
-  { href: "/support", label: "고객센터", icon: LifeBuoy },
+  { href: "/dashboard/settings", label: "설정", icon: Settings }
 ]
 
 export function Sidebar() {
