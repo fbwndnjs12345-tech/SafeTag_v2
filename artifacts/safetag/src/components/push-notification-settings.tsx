@@ -3,7 +3,7 @@ import { Bell, Smartphone } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
-import { disableWebPush, enableWebPush, getWebPushPermission, isWebPushSupported, setPushScanPreference } from "@/lib/web-push";
+import { disableWebPush, enableWebPush, getWebPushPermission, isWebPushSupported, setPushScanPreference, syncWebPushSubscription } from "@/lib/web-push";
 
 export function PushNotificationSettings({ userId }: { userId: string }) {
   const { toast } = useToast();
@@ -19,6 +19,9 @@ export function PushNotificationSettings({ userId }: { userId: string }) {
       setEnabled(data.push_notifications_enabled !== false);
       setScanEnabled(data.push_scan_notifications_enabled !== false);
       setPermission(getWebPushPermission());
+      if (data.push_notifications_enabled !== false && getWebPushPermission() === "granted") {
+        void syncWebPushSubscription(userId).catch(() => undefined);
+      }
     });
     return () => { mounted = false };
   }, [userId]);
