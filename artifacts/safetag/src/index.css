@@ -52,7 +52,7 @@
   .break-anywhere { overflow-wrap: anywhere; word-break: break-word; }
   .animate-fade-in { animation: fade-in .35s ease-out forwards; }
   .animate-scale-in { animation: scale-in .25s ease-out forwards; }
-  .dashboard-route-transition { animation: dashboard-route-in .2s cubic-bezier(.22,1,.36,1) both; }
+  .dashboard-route-transition { animation: dashboard-route-in .16s cubic-bezier(.22,1,.36,1) both; will-change: opacity, transform; }
   .glass { @apply bg-white/80 backdrop-blur-md border border-white/20; }
   .dark .glass { @apply bg-card/80 backdrop-blur-md border border-border; }
   .safe-area-inset-bottom { padding-bottom: env(safe-area-inset-bottom); }
@@ -734,8 +734,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
   body:has(.dashboard-shell),
   #root:has(.dashboard-shell) { height: 100%; overflow: hidden; }
   .dashboard-shell { height: 100dvh; max-height: 100dvh; overscroll-behavior-y: none; }
-  .dashboard-shell .dashboard-mobile-topbar { position: sticky !important; top: 0 !important; }
-  .dashboard-shell .dashboard-main { overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
+  .dashboard-shell .dashboard-mobile-topbar { position: fixed !important; top: 0 !important; }
+  .dashboard-shell .dashboard-main { padding-top: calc(4rem + 1rem) !important; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
 }
 @media (max-width: 374px) {
   .dashboard-mobile-topbar .text-lg { font-size: 1.05rem; }
