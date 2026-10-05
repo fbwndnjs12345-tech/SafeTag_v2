@@ -128,7 +128,7 @@ export default function SettingsPage() {
       </CardContent></Card>
 
       <Card><CardHeader><CardTitle className="text-base">계정</CardTitle></CardHeader><CardContent className="space-y-3">
-        <Link href="/support" className="flex items-center gap-3 rounded-2xl p-2 hover:bg-muted/40"><LifeBuoy className="h-4 w-4 text-muted-foreground" /><div className="flex-1"><p className="text-sm font-semibold">고객센터</p><p className="text-xs text-muted-foreground">도움말, 문의, 신고를 한 곳에서 이용합니다</p></div><ChevronRight className="h-4 w-4" /></Link>
+        <Link href="/support" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-2xl p-2 hover:bg-muted/40"><LifeBuoy className="h-4 w-4 text-muted-foreground" /><div className="flex-1"><p className="text-sm font-semibold">고객센터</p><p className="text-xs text-muted-foreground">도움말, 문의, 신고를 한 곳에서 이용합니다</p></div><ChevronRight className="h-4 w-4" /></Link>
         <Button variant="outline" className="w-full justify-start gap-3 h-12 rounded-2xl text-destructive border-destructive/30" onClick={() => void signOut()}><LogOut className="h-4 w-4" />로그아웃</Button>
         <Button variant="ghost" className="w-full justify-start gap-3 h-12 rounded-2xl text-muted-foreground hover:text-destructive" onClick={() => setShowDeleteAccount(true)} disabled={isDeletingAccount}><Trash2 className="h-4 w-4" />계정 삭제</Button>
       </CardContent></Card>
