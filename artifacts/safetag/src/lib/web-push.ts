@@ -93,6 +93,29 @@ export async function enableWebPush(userId: string) {
   return subscription;
 }
 
+export async function syncWebPushSubscription(userId: string) {
+  if (!isWebPushSupported() || Notification.permission !== "granted") return null;
+  const registration = await registerSafeTagServiceWorker();
+  if (!registration) return null;
+  const subscription = await registration.pushManager.getSubscription();
+  if (!subscription) return null;
+  const json = subscription.toJSON();
+  const p256dh = json.keys?.p256dh;
+  const auth = json.keys?.auth;
+  if (!subscription.endpoint || !p256dh || !auth) return null;
+  const { error } = await supabase.from("push_subscriptions").upsert({
+    user_id: userId,
+    endpoint: subscription.endpoint,
+    p256dh,
+    auth,
+    user_agent: navigator.userAgent.slice(0, 500),
+    last_seen_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  }, { onConflict: "endpoint" });
+  if (error) throw new Error(error.message);
+  return subscription;
+}
+
 export async function disableWebPush(userId: string) {
   if (!isWebPushSupported()) return;
 
