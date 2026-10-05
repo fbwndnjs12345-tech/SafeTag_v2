@@ -59,7 +59,8 @@ export function PushNotificationSettings({ userId }: { userId: string }) {
     }
   };
 
-  const support = getWebPushSupport();\n  const permissionText = permission === "granted" ? "이 기기에서 허용됨" : permission === "denied" ? "브라우저에서 차단됨" : permission === "prompt" ? "허용 여부를 선택하지 않음" : support.reason;
+  const support = getWebPushSupport();
+  const permissionText = permission === "granted" ? "이 기기에서 허용됨" : permission === "denied" ? "브라우저에서 차단됨" : permission === "prompt" ? "허용 여부를 선택하지 않음" : support.reason;
 
   return (
     <div className="space-y-4">
