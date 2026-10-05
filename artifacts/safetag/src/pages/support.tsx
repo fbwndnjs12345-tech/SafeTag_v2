@@ -60,7 +60,8 @@ export default function SupportPage(){
 
   const faqItems=faqs.length?faqs.map(f=>[f.question,f.answer,f.category] as const):fallbackFaqs
   const filteredFaqs=faqItems.filter(([q,a,c])=>(faqCategory==="all"||c===faqCategory)&&(`${q} ${a}`).toLowerCase().includes(search.trim().toLowerCase()))
-  const [,setLocation]=useLocation()\n  const nav=(next:typeof tab)=>{setError("");setSelected(null);setReplies([]);setTab(next)}
+  const [,setLocation]=useLocation()
+  const nav=(next:typeof tab)=>{setError("");setSelected(null);setReplies([]);setTab(next)}
 
   const sendReply=async(e:FormEvent)=>{
     e.preventDefault()
