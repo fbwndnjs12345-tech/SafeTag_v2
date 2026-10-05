@@ -3,7 +3,7 @@ import { Bell, Smartphone } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
-import { disableWebPush, enableWebPush, getWebPushPermission, isWebPushSupported, setPushScanPreference, syncWebPushSubscription } from "@/lib/web-push";
+import { disableWebPush, enableWebPush, getWebPushPermission, getWebPushSupport, isWebPushSupported, setPushScanPreference, syncWebPushSubscription } from "@/lib/web-push";
 
 export function PushNotificationSettings({ userId }: { userId: string }) {
   const { toast } = useToast();
@@ -59,12 +59,12 @@ export function PushNotificationSettings({ userId }: { userId: string }) {
     }
   };
 
-  const permissionText = permission === "granted" ? "이 기기에서 허용됨" : permission === "denied" ? "브라우저에서 차단됨" : permission === "prompt" ? "허용 여부를 선택하지 않음" : "이 브라우저에서 지원되지 않음";
+  const support = getWebPushSupport();\n  const permissionText = permission === "granted" ? "이 기기에서 허용됨" : permission === "denied" ? "브라우저에서 차단됨" : permission === "prompt" ? "허용 여부를 선택하지 않음" : support.reason;
 
   return (
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-4 rounded-2xl border border-border p-4">
-        <div className="flex min-w-0 items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted"><Bell className="h-4 w-4 text-muted-foreground" /></div><div className="min-w-0"><p className="text-sm font-semibold">휴대폰 푸시 알림</p><p className="mt-1 text-xs leading-5 text-muted-foreground">SafeTag를 열어두지 않아도 중요한 알림을 휴대폰과 브라우저 알림으로 받을 수 있습니다.</p><p className="mt-2 text-xs font-medium text-muted-foreground">{permissionText}</p></div></div>
+        <div className="flex min-w-0 items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted"><Bell className="h-4 w-4 text-muted-foreground" /></div><div className="min-w-0"><p className="text-sm font-semibold">휴대폰 푸시 알림</p><p className="mt-1 text-xs leading-5 text-muted-foreground">SafeTag를 열어두지 않아도 중요한 알림을 휴대폰과 브라우저 알림으로 받을 수 있습니다.</p><p className="mt-2 text-xs font-medium text-muted-foreground">{permissionText}</p>{!support.supported && <p className="mt-2 text-xs leading-5 text-amber-600 dark:text-amber-400">{support.reason}</p>}</div></div>
         <Switch checked={enabled} onCheckedChange={handleEnabled} disabled={!isWebPushSupported() || busy} />
       </div>
       <div className="flex items-start justify-between gap-4 rounded-2xl border border-border p-4">
