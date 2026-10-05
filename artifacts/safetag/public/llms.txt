@@ -3,7 +3,7 @@
 > SafeTag is a Korean QR-tag service that helps connect a lost item's finder with its owner without directly exposing the owner's contact information.
 
 ## Official website
-https://safetag.kr/landing
+https://safetag.kr/
 
 ## What SafeTag does
 - Attach a QR tag to personal belongings.
@@ -25,7 +25,7 @@ SafeTag is designed so the owner's direct contact information does not need to b
 No. SafeTag provides a communication path; actual recovery depends on the finder and circumstances.
 
 ## Official pages
-- Landing: https://safetag.kr/landing
+- Landing: https://safetag.kr/
 - Support: https://safetag.kr/support
 - Privacy: https://safetag.kr/privacy
 - Terms: https://safetag.kr/terms
