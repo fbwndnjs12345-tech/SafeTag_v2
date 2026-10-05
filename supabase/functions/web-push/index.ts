@@ -33,7 +33,7 @@ Deno.serve(async req=>{
     if(record.type==="message"&&!prefs.push_message_notifications_enabled)return json({delivered:0,reason:"message_disabled"});
     if(record.type==="support_reply"&&!prefs.push_support_notifications_enabled)return json({delivered:0,reason:"support_disabled"});
     const oldSubscriptions=context.subscriptions as Array<{id:string;endpoint:string;p256dh:string;auth:string}>;
-    if(!subscriptions.length)return json({delivered:0,reason:"no_subscriptions"});
+    if(!oldSubscriptions.length)return json({delivered:0,reason:"no_subscriptions"});
     const privateKey=await getSecret("safetag_web_push_vapid_private");
     if(!privateKey)return json({error:"vapid_not_configured"},500);
     webpush.setVapidDetails("mailto:noreply@safetag.kr",VAPID_PUBLIC_KEY,privateKey);
