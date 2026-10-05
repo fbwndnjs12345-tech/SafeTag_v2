@@ -1,0 +1,40 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useLocation } from "wouter";
+import { ArrowLeft, Bot, Send, UserRound } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { supabase } from "@/lib/supabase";
+import { SafeTagLogo } from "@/components/ui/safetag-logo";
+
+const categories=[["account","계정 · 로그인"],["qr","QR · 물품"],["purchase","QR 스티커 구매"],["lost_found","분실물 · 습득"],["technical","오류 · 기술 문제"],["privacy","개인정보 · 보안"],["report","신고 · 부적절한 콘텐츠"],["other","기타"]] as const;
+type Ticket={id:string;category:string;subject:string;message:string;status:string;created_at:string};
+type Reply={id:string;admin_user_id:string|null;message:string;created_at:string};
+const label=(v:string)=>categories.find(([k])=>k===v)?.[1]??"기타";
+
+export default function SupportChatPage(){
+  const {user,loading}=useAuth(); const [,setLocation]=useLocation();
+  const [category,setCategory]=useState(""); const [ticket,setTicket]=useState<Ticket|null>(null);
+  const [replies,setReplies]=useState<Reply[]>([]); const [message,setMessage]=useState(""); const [sending,setSending]=useState(false); const [error,setError]=useState("");
+  const bottom=useRef<HTMLDivElement>(null);
+  const params=new URLSearchParams(window.location.search); const ticketId=params.get("ticket");
+  const loadTicket=async(id:string)=>{const {data}=await supabase.from("support_tickets").select("*").eq("id",id).eq("user_id",user?.id??"").maybeSingle();if(!data)return;setTicket(data);setCategory(data.category);const {data:rs}=await supabase.from("support_replies").select("id,admin_user_id,message,created_at").eq("ticket_id",id).order("created_at");setReplies(rs??[]);};
+  useEffect(()=>{if(user&&ticketId)void loadTicket(ticketId)},[user?.id,ticketId]);
+  useEffect(()=>{bottom.current?.scrollIntoView({behavior:"smooth"})},[replies.length,ticket]);
+  if(loading)return <div className="min-h-screen grid place-items-center">SafeTag를 준비하는 중...</div>;
+  if(!user)return <div className="min-h-screen grid place-items-center">로그인이 필요합니다.</div>;
+
+  const send=async(e:FormEvent)=>{e.preventDefault();const text=message.trim();if(!text||sending||!category)return;setSending(true);setError("");
+    if(!ticket){const subject=text.replace(/\s+/g," ").slice(0,60)||"1:1 문의";const {data,error}=await supabase.from("support_tickets").insert({user_id:user.id,email:user.email??"",category,subject,message:text}).select().single();if(error){setError("문의방을 만들지 못했습니다. 잠시 후 다시 시도해주세요.");setSending(false);return;}setTicket(data);setMessage("");}
+    else {const {error}=await supabase.from("support_replies").insert({ticket_id:ticket.id,admin_user_id:null,message:text});if(error){setError("메시지를 보내지 못했습니다.");setSending(false);return;}setMessage("");const {data:rs}=await supabase.from("support_replies").select("id,admin_user_id,message,created_at").eq("ticket_id",ticket.id).order("created_at");setReplies(rs??[]);}
+    setSending(false);
+  };
+
+  return <div className="flex min-h-screen flex-col bg-muted/20">
+    <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur"><div className="mx-auto flex h-16 w-full max-w-3xl items-center gap-3 px-4"><button onClick={()=>setLocation("/support")} className="rounded-full p-2 hover:bg-muted"><ArrowLeft className="h-5 w-5"/></button><SafeTagLogo className="h-9 w-9 rounded-xl p-1"/><div><p className="font-bold">SafeTag 고객센터</p><p className="text-xs text-muted-foreground">1:1 문의</p></div></div></header>
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-3 pb-28 pt-4"><div className="flex-1 space-y-4">
+      <div className="flex items-end gap-2"><div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"><Bot className="h-4 w-4"/></div><div className="max-w-[85%] rounded-2xl rounded-bl-md bg-card px-4 py-3 text-sm leading-6 shadow-sm">{ticket?"문의가 접수되었습니다. 이 채팅방에서 고객센터 답변을 확인하고 계속 메시지를 보낼 수 있습니다.":"안녕하세요. SafeTag 고객센터입니다. 문의 내용을 정확하게 안내해 드릴 수 있도록 먼저 문의 유형을 선택해 주세요."}</div></div>
+      {!ticket&&!category&&<div className="ml-10 grid gap-2 sm:grid-cols-2">{categories.map(([v,l])=><button key={v} onClick={()=>setCategory(v)} className="rounded-2xl border bg-card px-4 py-3 text-left text-sm font-semibold hover:border-primary hover:bg-primary/5">{l}</button>)}</div>}
+      {!ticket&&category&&<div className="ml-10 rounded-2xl border bg-card p-4 shadow-sm"><p className="text-sm font-semibold">문의 유형</p><div className="mt-2 flex items-center justify-between"><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{label(category)}</span><button onClick={()=>setCategory("")} className="text-xs text-muted-foreground">다시 선택</button></div><p className="mt-4 text-sm text-muted-foreground">채팅창에 문의 내용을 입력해 주세요.</p></div>}
+      {ticket&&replies.map(r=><div key={r.id} className={"flex items-end gap-2 "+(r.admin_user_id?"":"justify-end")}>{r.admin_user_id&&<div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"><Bot className="h-4 w-4"/></div>}<div className={"max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-6 shadow-sm "+(r.admin_user_id?"rounded-bl-md bg-card":"rounded-br-md bg-primary text-primary-foreground")}><p className="whitespace-pre-wrap">{r.message}</p><p className={"mt-1 text-[10px] "+(r.admin_user_id?"text-muted-foreground":"opacity-70")}>{new Date(r.created_at).toLocaleString("ko-KR")}</p></div>{!r.admin_user_id&&<UserRound className="h-5 w-5 shrink-0 text-muted-foreground"/>}</div>)}<div ref={bottom}/></div></main>
+    <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 p-3 backdrop-blur"><div className="mx-auto max-w-3xl">{error&&<p className="mb-2 text-center text-xs text-destructive">{error}</p>}<form onSubmit={send} className="flex items-end gap-2 rounded-2xl border bg-card p-2 shadow-sm"><textarea value={message} onChange={e=>setMessage(e.target.value.slice(0,5000))} disabled={!category||sending} placeholder={category?"문의 내용을 입력해 주세요":"먼저 문의 유형을 선택해 주세요"} rows={1} className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-sm outline-none disabled:opacity-50"/><button disabled={!category||!message.trim()||sending} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground disabled:opacity-40"><Send className="h-4 w-4"/></button></form><p className="mt-1 px-2 text-center text-[10px] text-muted-foreground">문의 내용은 관리자 고객센터에서 확인하고 답변합니다.</p></div></div>
+  </div>;
+}
