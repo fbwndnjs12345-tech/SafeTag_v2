@@ -209,11 +209,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const invokePasswordFunction = async (action: "set" | "verify" | "status", password?: string) => {
-    // OAuth/signup flows can leave the client holding a nearly-expired access token.
-    // Refresh first so the password Edge Function always receives the current session.
-    const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession()
-    if (refreshError || !refreshed.session) throw new Error("비밀번호 인증 서버에 연결할 수 없습니다. 잠시 후 다시 시도해주세요.")
-    setSession(refreshed.session)
+    // Do not refresh during OAuth onboarding. The auth listener can refresh at
+    // the same time, and concurrent refreshes can rotate the refresh token.
+    let currentSession = session
+    if (!currentSession) {
+      const { data, error } = await supabase.auth.getSession()
+      if (error || !data.session) throw new Error("비밀번호 인증 서버에 연결할 수 없습니다. 잠시 후 다시 시도해주세요.")
+      currentSession = data.session
+      setSession(currentSession)
+    }
     const { data, error } = await supabase.functions.invoke("safetag-password", { body: password === undefined ? { action } : { action, password } })
     if (error) {
       const functionError = error as typeof error & { context?: Response }
@@ -237,13 +241,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const setSafeTagPassword = async (password: string) => {
     if (password.length < 8) throw new Error("비밀번호는 8자 이상으로 설정해주세요.")
-    await invokePasswordFunction("set", password)
-    await refreshSession()
+    const result = await invokePasswordFunction("set", password)
+    setPasswordStatus({ isSocialAccount: true, configured: result.configured === true, verified: result.verified === true })
   }
 
   const verifySafeTagPassword = async (password: string) => {
-    await invokePasswordFunction("verify", password)
-    await refreshSession()
+    const result = await invokePasswordFunction("verify", password)
+    setPasswordStatus({ isSocialAccount: true, configured: result.configured === true, verified: result.verified === true })
   }
 
   const signInWithGoogle = async (redirectPath?: string) => {
