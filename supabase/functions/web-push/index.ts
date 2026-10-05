@@ -24,15 +24,16 @@ Deno.serve(async req=>{
     try{payload=await req.json()}catch{return json({error:"invalid_json"},400)}
     const record=payload.record, userId=record?.user_id;
     if(!userId)return json({delivered:0,reason:"missing_user"});
-    const {data:prefs,error:prefsError}=await admin.from("users").select("push_notifications_enabled,push_scan_notifications_enabled,push_message_notifications_enabled,push_support_notifications_enabled").eq("id",userId).maybeSingle();
-    if(prefsError)return json({error:prefsError.message},500);
-    if(!prefs?.push_notifications_enabled)return json({delivered:0,reason:"disabled"});
-    if(record.type==="scan" && !prefs.push_scan_notifications_enabled)return json({delivered:0,reason:"scan_disabled"});
-    if(record.type==="message" && !prefs.push_message_notifications_enabled)return json({delivered:0,reason:"message_disabled"});
-    if(record.type==="support_reply" && !prefs.push_support_notifications_enabled)return json({delivered:0,reason:"support_disabled"});
-    const {data:subscriptions,error:subscriptionError}=await admin.from("push_subscriptions").select("id,endpoint,p256dh,auth").eq("user_id",userId);
-    if(subscriptionError)return json({error:subscriptionError.message},500);
-    if(!subscriptions?.length)return json({delivered:0,reason:"no_subscriptions"});
+    const {data:context,error:contextError}=await admin.rpc("get_web_push_delivery_context",{p_user_id:userId});
+    if(contextError)return json({error:contextError.message},500);
+    if(!context)return json({delivered:0,reason:"user_not_found"});
+    const prefs=context.prefs as {push_notifications_enabled:boolean;push_scan_notifications_enabled:boolean;push_message_notifications_enabled:boolean;push_support_notifications_enabled:boolean};
+    if(!prefs.push_notifications_enabled)return json({delivered:0,reason:"disabled"});
+    if(record.type==="scan"&&!prefs.push_scan_notifications_enabled)return json({delivered:0,reason:"scan_disabled"});
+    if(record.type==="message"&&!prefs.push_message_notifications_enabled)return json({delivered:0,reason:"message_disabled"});
+    if(record.type==="support_reply"&&!prefs.push_support_notifications_enabled)return json({delivered:0,reason:"support_disabled"});
+    const oldSubscriptions=context.subscriptions as Array<{id:string;endpoint:string;p256dh:string;auth:string}>;
+    if(!subscriptions.length)return json({delivered:0,reason:"no_subscriptions"});
     const privateKey=await getSecret("safetag_web_push_vapid_private");
     if(!privateKey)return json({error:"vapid_not_configured"},500);
     webpush.setVapidDetails("mailto:noreply@safetag.kr",VAPID_PUBLIC_KEY,privateKey);
@@ -45,7 +46,7 @@ Deno.serve(async req=>{
       renotify:true,
     });
     let delivered=0,removed=0;
-    for(const sub of subscriptions){
+    for(const sub of oldSubscriptions){
       try{
         await webpush.sendNotification({endpoint:sub.endpoint,keys:{p256dh:sub.p256dh,auth:sub.auth}},body,{TTL:86400,urgency:type==="scan"?"high":"normal"});
         delivered++;
