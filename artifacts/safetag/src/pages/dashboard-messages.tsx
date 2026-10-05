@@ -113,7 +113,7 @@ function ConversationPanel({
   }
 
   return (
-    <Card className="flex flex-col overflow-hidden rounded-3xl border-border/70 shadow-sm">
+    <Card className="flex min-h-[calc(100dvh-8.5rem)] max-h-[calc(100dvh-8.5rem)] flex-col overflow-hidden rounded-3xl border-border/70 shadow-sm">
       <CardHeader className="shrink-0 border-b border-border/70 bg-background/95 px-4 py-3.5 backdrop-blur md:px-6 md:py-4">
         {onBack && (
           <button
@@ -133,9 +133,9 @@ function ConversationPanel({
         </CardTitle>
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-3 p-2.5 md:gap-4 md:p-4">
+      <CardContent className="flex min-h-0 flex-1 flex-col gap-3 p-2.5 md:gap-4 md:p-4">
         <div
-          className="rounded-2xl bg-muted/25 px-3 py-5 md:px-6 md:py-6"
+          className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-2xl bg-muted/25 px-3 py-5 md:px-6 md:py-6 overscroll-contain"
         >
           {isLoading ? (
             <div className="space-y-5">

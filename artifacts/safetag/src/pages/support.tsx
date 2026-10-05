@@ -48,12 +48,7 @@ export default function SupportPage(){
     const {data}=await supabase.from("support_faqs").select("id,category,question,answer,sort_order").eq("is_published",true).order("sort_order")
     setFaqs(data??[])
   }
-  const loadReplies=async(ticket:Ticket)=>{
-    setSelected(ticket)
-    const {data,error}=await supabase.from("support_replies").select("id,admin_user_id,message,created_at").eq("ticket_id",ticket.id).order("created_at")
-    if(error)setError("대화를 불러오지 못했습니다."); else setReplies(data??[])
-  }
-  useEffect(()=>{void loadFaqs();if(user)void loadTickets()},[user?.id])
+    useEffect(()=>{void loadFaqs();if(user)void loadTickets()},[user?.id])
 
   if(loading)return <div className="min-h-screen grid place-items-center">SafeTag를 준비하는 중...</div>
   if(!user)return <div className="min-h-screen grid place-items-center px-6 text-center"><div><p className="font-semibold">로그인이 필요합니다.</p><Link href="/login" className="mt-4 inline-block text-primary">로그인하기</Link></div></div>
@@ -61,7 +56,7 @@ export default function SupportPage(){
   const faqItems=faqs.length?faqs.map(f=>[f.question,f.answer,f.category] as const):fallbackFaqs
   const filteredFaqs=faqItems.filter(([q,a,c])=>(faqCategory==="all"||c===faqCategory)&&(`${q} ${a}`).toLowerCase().includes(search.trim().toLowerCase()))
   const [,setLocation]=useLocation()
-  const nav=(next:typeof tab)=>{setError("");setSelected(null);setReplies([]);setTab(next)}
+  const nav=(next:typeof tab)=>{setError("");setTab(next)}
 
   const sendReply=async(e:FormEvent)=>{
     e.preventDefault()
