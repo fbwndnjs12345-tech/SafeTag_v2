@@ -331,9 +331,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (response) {
         let responseBody: { error?: string; message?: string } | null = null
         try { responseBody = await response.clone().json() } catch { responseBody = null }
-        if (response.status === 404 && responseBody?.error === "email_not_registered") {
-          throw new Error("가입된 이메일이 아닙니다. SafeTag에 가입한 이메일을 입력해주세요.")
-        }
         if (response.status === 429 || responseBody?.error === "rate_limited") {
           throw new Error("요청이 너무 많습니다. 잠시 후 다시 시도해주세요.")
         }
