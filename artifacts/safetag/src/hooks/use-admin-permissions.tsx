@@ -59,10 +59,10 @@ interface AdminPermissionContextValue {
 const Context = createContext<AdminPermissionContextValue | null>(null)
 
 export function AdminPermissionProvider({ children }: { children: ReactNode }) {
-  const { user, isAdmin, loading: authLoading } = useAdminAuth()
+  const { user, isAdmin, isFinalAdmin, loading: authLoading } = useAdminAuth()
   const [permissions, setPermissions] = useState<Set<AdminPermission>>(new Set())
   const [loading, setLoading] = useState(true)
-  const isRoot = user?.id === "35d265d9-12e6-497c-bf5d-4ef389a94bfb"
+  const isRoot = isFinalAdmin
 
   const refresh = async () => {
     if (!user || !isAdmin) {
@@ -86,7 +86,7 @@ export function AdminPermissionProvider({ children }: { children: ReactNode }) {
     setLoading(false)
   }
 
-  useEffect(() => { if (!authLoading) void refresh() }, [authLoading, user?.id, isAdmin, isRoot])
+  useEffect(() => { if (!authLoading) void refresh() }, [authLoading, user?.id, isAdmin, isRoot, isFinalAdmin])
 
   const value = useMemo(() => ({
     permissions,
