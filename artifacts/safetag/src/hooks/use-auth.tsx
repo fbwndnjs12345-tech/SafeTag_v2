@@ -91,6 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [onboardingCompleted, setOnboardingCompleted] = useState<boolean | null>(null)
   const [passwordStatus, setPasswordStatus] = useState<SafeTagPasswordStatus>({ isSocialAccount: false, configured: false, verified: false })
   const disabledRedirected = useRef(false)
+  const authLoadVersion = useRef(0)
   const { toast } = useToast()
 
   const refreshPasswordStatus = async () => {
@@ -109,6 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let mounted = true
     const loadOnboardingStatus = async (currentSession: Session | null) => {
+      const loadVersion = ++authLoadVersion.current
       if (!currentSession) {
         if (mounted) {
           setOnboardingCompleted(null)
@@ -118,6 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return
       }
       const { error: ensureError } = await supabase.rpc("ensure_current_user_profile")
+      if (!mounted || loadVersion !== authLoadVersion.current) return
       if (ensureError) {
         console.error("Failed to ensure SafeTag profile", ensureError)
         if (mounted) {
@@ -128,7 +131,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return
       }
       const { data, error } = await supabase.from("users").select("onboarding_completed,is_active").eq("id", currentSession.user.id).maybeSingle()
-      if (!mounted) return
+      if (!mounted || loadVersion !== authLoadVersion.current) return
       if (error) {
         console.error("Failed to load SafeTag signup status", error)
         setOnboardingCompleted(null)
@@ -153,6 +156,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Fetch the user record fresh so a reload cannot send a completed signup
       // back through /signup a second time.
       const { data: freshUserData } = await supabase.auth.getUser()
+      if (!mounted || loadVersion !== authLoadVersion.current) return
       setPasswordStatus(getVerifiedStatusFromSession(freshUserData.user ?? currentSession.user, currentSession))
       setLoading(false)
     }
