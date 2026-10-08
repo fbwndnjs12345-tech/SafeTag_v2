@@ -5,9 +5,6 @@ import { useAdminAuth } from "@/hooks/use-admin-auth"
 import { ADMIN_ADMINS_PAGE_SIZE, useAdminAdminsPage, useAdminUserCandidates } from "@/hooks/use-admin-admins"
 import { ADMIN_PERMISSION_KEYS, ADMIN_PERMISSION_LABELS, getAdminPermissions, setAdminPermissions, getAdminPermissionDependency, type AdminPermission, useAdminPermissions } from "@/hooks/use-admin-permissions"
 
-const ROOT_ADMIN_ID = "35d265d9-12e6-497c-bf5d-4ef389a94bfb"
-const ROOT_ADMIN_EMAIL = "fbwndnjs12345@gmail.com"
-
 type RemoveTarget = { user_id: string; name: string; email: string }
 
 function formatDate(value: string) { return new Date(value).toLocaleString("ko-KR") }
