@@ -39,18 +39,6 @@ const SOCIAL_PROVIDERS = new Set(["google", "kakao", "custom:naver", "naver"])
 const getBasePath = () => import.meta.env.BASE_URL.replace(/\/$/, "")
 const getAuthRedirect = (path: string) => `${window.location.origin}${getBasePath()}${path}`
 
-function getPasswordStatus(user: SupabaseUser | null): SafeTagPasswordStatus {
-  if (!user) return { isSocialAccount: false, configured: false, verified: false }
-  const providers = new Set((user.identities ?? []).map((identity) => identity.provider))
-  const isSocialAccount = [...providers].some((provider) => SOCIAL_PROVIDERS.has(provider))
-  const hasEmailIdentity = providers.has("email")
-  const configured = Boolean(user.app_metadata?.safetag_password_configured === true || (hasEmailIdentity && !isSocialAccount))
-  const verifiedUntil = Number(user.app_metadata?.safetag_password_verified_until ?? 0)
-  const verifiedSessionId = user.app_metadata?.safetag_password_verified_session_id
-  const verified = isSocialAccount && configured && verifiedSessionId === user.app_metadata?.__current_session_id ? verifiedUntil > Math.floor(Date.now() / 1000) : false
-  return { isSocialAccount, configured, verified }
-}
-
 function getVerifiedStatusFromSession(user: SupabaseUser | null, session: Session | null): SafeTagPasswordStatus {
   if (!user) return { isSocialAccount: false, configured: false, verified: false }
   const providers = new Set((user.identities ?? []).map((identity) => identity.provider))
