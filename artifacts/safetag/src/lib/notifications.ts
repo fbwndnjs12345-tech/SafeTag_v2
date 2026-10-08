@@ -33,9 +33,11 @@ function normalizeNotificationText(value: string): string {
 }
 
 async function getCurrentUserId(): Promise<string | null> {
-  const { data, error } = await supabase.auth.getUser()
+  // Read the cached session instead of making a network request for every
+  // notification operation. RLS remains the authoritative access control.
+  const { data, error } = await supabase.auth.getSession()
   if (error) throw new Error(error.message)
-  return data.user?.id ?? null
+  return data.session?.user.id ?? null
 }
 
 export function getNotificationDisplayTitle(notification: Pick<Notification, "type" | "title">): string {
