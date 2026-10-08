@@ -120,7 +120,7 @@ export default function AdminMaintenancePage() {
   }
 
   const toggleAdminAccess = async (userId: string, allowed: boolean) => {
-    if (!isFinalAdmin || userId === "35d265d9-12e6-497c-bf5d-4ef389a94bfb") return
+    if (!isFinalAdmin || false) return
     setAdminAccessLoading(true)
     const { error: accessError } = await supabase.rpc("admin_set_maintenance_admin_access", { p_user_id: userId, p_allowed: allowed })
     if (accessError) setError("점검 중 관리자 접근 권한을 변경하지 못했습니다.")
@@ -157,7 +157,7 @@ export default function AdminMaintenancePage() {
             {isFinalAdmin ? <Button type="button" variant={state.allow_admin_login ? "default" : "outline"} onClick={() => void toggleAdminLogin()} disabled={loading || saving}>{state.allow_admin_login ? "켜짐" : "꺼짐"}</Button> : <span className="text-sm text-muted-foreground">조회 전용</span>}
           </div>
           {state.allow_admin_login ? <div className="mt-4 border-t pt-4"><p className="text-sm font-medium">점검 중 사용 허용 관리자</p><p className="mt-1 text-xs text-muted-foreground">루트 관리자 계정은 항상 허용됩니다. 아래에서 다른 관리자별로 접근 여부를 선택할 수 있습니다.</p>
-            {adminAccessLoading ? <p className="mt-3 text-sm text-muted-foreground">관리자 목록을 불러오는 중...</p> : <div className="mt-3 space-y-2">{maintenanceAdmins.map((admin) => <label key={admin.user_id} className="flex items-center justify-between gap-3 rounded-xl border p-3"><span className="min-w-0"><span className="block truncate text-sm font-medium">{admin.full_name || admin.email || "관리자"}</span><span className="block truncate text-xs text-muted-foreground">{admin.email || admin.user_id}</span></span><input type="checkbox" checked={admin.allowed} disabled={!isFinalAdmin || admin.user_id === "35d265d9-12e6-497c-bf5d-4ef389a94bfb" || adminAccessLoading} onChange={(event) => void toggleAdminAccess(admin.user_id, event.target.checked)} className="h-4 w-4" /></label>)}</div>}
+            {adminAccessLoading ? <p className="mt-3 text-sm text-muted-foreground">관리자 목록을 불러오는 중...</p> : <div className="mt-3 space-y-2">{maintenanceAdmins.map((admin) => <label key={admin.user_id} className="flex items-center justify-between gap-3 rounded-xl border p-3"><span className="min-w-0"><span className="block truncate text-sm font-medium">{admin.full_name || admin.email || "관리자"}</span><span className="block truncate text-xs text-muted-foreground">{admin.email || admin.user_id}</span></span><input type="checkbox" checked={admin.allowed} disabled={!isFinalAdmin || admin.is_final_admin || adminAccessLoading} onChange={(event) => void toggleAdminAccess(admin.user_id, event.target.checked)} className="h-4 w-4" /></label>)}</div>}
           </div> : null}
         </div> : null}
         {isMaintenanceController ? <div className="flex justify-end"><Button onClick={() => void save()} disabled={!canEdit} className="gap-2"><Save className="h-4 w-4" />{saving ? "저장 중..." : "저장"}</Button></div> : null}
