@@ -50,9 +50,8 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     }
 
     setSession(data.session)
-    const authorized = await checkAdmin()
+    const [authorized, finalAdmin] = await Promise.all([checkAdmin(), checkFinalAdmin()])
     setIsAdmin(authorized)
-    const finalAdmin = authorized ? await checkFinalAdmin() : false
     setIsFinalAdmin(finalAdmin)
     return authorized
   }
@@ -73,11 +72,9 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       }
 
       setSession(data.session)
-      const authorized = await checkAdmin()
+      const [authorized, finalAdmin] = await Promise.all([checkAdmin(), checkFinalAdmin()])
       if (!mounted) return
       setIsAdmin(authorized)
-      const finalAdmin = authorized ? await checkFinalAdmin() : false
-      if (!mounted) return
       setIsFinalAdmin(finalAdmin)
       setLoading(false)
     }
