@@ -102,6 +102,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
 
 @media (min-width: 1280px) {
   main { padding-left: 2rem; padding-right: 2rem; }
+  .dashboard-main > .dashboard-route-transition,
+  .admin-main {
+    margin-left: auto;
+    margin-right: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -147,8 +152,19 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
 .dashboard-shell .page-header-actions { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }
 
 @media (min-width: 641px) {
-  .dashboard-shell .page-header-with-actions { position: relative; display: block; }
-  .dashboard-shell .page-header-with-actions .page-header-actions { position: absolute; top: 50%; right: 0; transform: translateY(-50%); }
+  /* Desktop headers use a real two-column layout instead of absolute positioning.
+     This keeps titles/descriptions and actions centered to the same page container
+     without overlap on wide screens or long localized copy. */
+  .dashboard-shell .page-header-with-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .dashboard-shell .page-header-with-actions .page-header-actions {
+    position: static;
+    min-width: 0;
+    transform: none;
+  }
 }
 
 @media (min-width: 641px) {
@@ -211,7 +227,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
 }
 
 @media (min-width: 641px) {
-  .dashboard-shell .page-header-actions { margin-left: auto; }
+  .dashboard-shell .page-header-actions { margin-left: 0; }
 }
 
 @media (max-width: 639px) {
