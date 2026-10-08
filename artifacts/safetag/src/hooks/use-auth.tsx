@@ -100,8 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setPasswordStatus(empty)
       return empty
     }
-    const { data: refreshed } = await supabase.auth.refreshSession()
-    const currentSession = refreshed.session ?? session
+    const currentSession = session
     const next = getVerifiedStatusFromSession(data.user, currentSession)
     setPasswordStatus(next)
     return next
@@ -150,7 +149,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       disabledRedirected.current = false
       setOnboardingCompleted(data?.onboarding_completed ?? false)
-      setPasswordStatus(getVerifiedStatusFromSession(currentSession.user, currentSession))
+      // app_metadata is updated server-side when the SafeTag password is set.
+      // Fetch the user record fresh so a reload cannot send a completed signup
+      // back through /signup a second time.
+      const { data: freshUserData } = await supabase.auth.getUser()
+      setPasswordStatus(getVerifiedStatusFromSession(freshUserData.user ?? currentSession.user, currentSession))
       setLoading(false)
     }
     void supabase.auth.getSession().then(({ data, error }) => {
