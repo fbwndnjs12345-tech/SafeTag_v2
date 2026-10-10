@@ -775,7 +775,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
   #root:has(.dashboard-shell) { height: 100%; overflow: hidden; }
   .dashboard-shell { height: 100dvh; max-height: 100dvh; overscroll-behavior-y: none; }
   .dashboard-shell .dashboard-mobile-topbar { position: fixed !important; top: 0 !important; }
-  .dashboard-shell .dashboard-main { padding-top: calc(4rem + 1rem) !important; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
+  .dashboard-shell .dashboard-main { padding-top: calc(4rem + .25rem) !important; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
 }
 @media (max-width: 374px) {
   .dashboard-mobile-topbar .text-lg { font-size: 1.05rem; }
