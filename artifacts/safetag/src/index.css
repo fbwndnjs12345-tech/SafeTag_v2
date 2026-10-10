@@ -1083,11 +1083,72 @@ body { min-height: 100dvh; }
 }
 
 
-/* The mobile top bar is in normal flex flow, not fixed/overlaid.
-   Do not reserve its height a second time in the scrolling content. */
+/* The mobile top bar is fixed, so content must reserve its height exactly once.
+   Keep this final rule aligned with the actual layout rather than earlier legacy overrides. */
 @media (max-width: 1023px) {
   .dashboard-shell .dashboard-main {
-    padding-top: .875rem !important;
+    padding-top: calc(60px + env(safe-area-inset-top, 0px) + .75rem) !important;
+    scroll-padding-top: calc(60px + env(safe-area-inset-top, 0px) + 1rem) !important;
+  }
+}
+
+/* Cross-page visual comfort baseline: consistent readable type, calmer surfaces,
+   comfortable tap targets, and no forced motion for people who prefer less movement. */
+:root {
+  --comfort-text: 0.9375rem;
+  --comfort-body-leading: 1.65;
+  --comfort-content-max: 76rem;
+}
+body {
+  font-size: 15px;
+  line-height: var(--comfort-body-leading);
+}
+:where(.public-shell, .dashboard-shell, .admin-shell) {
+  font-size: var(--comfort-text);
+  line-height: var(--comfort-body-leading);
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(p, li, dd, dt, label, input, textarea, select) {
+  line-height: 1.55;
+}
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(small, .text-xs, .text-\\[10px\\], .text-\\[11px\\]) {
+  line-height: 1.45;
+}
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(.text-muted-foreground, .text-gray-400, .text-slate-400) {
+  color: hsl(var(--muted-foreground));
+}
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(button, [role="button"], input, select, textarea) {
+  scroll-margin-block: 1rem;
+}
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(button, [role="button"]) {
+  min-height: 2.5rem;
+}
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(input, select, textarea) {
+  font: inherit;
+}
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(.rounded-xl.border, .rounded-2xl.border, .rounded-3xl.border) {
+  border-color: hsl(var(--border) / .9);
+}
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(a:not([class*="text-"])) {
+  text-underline-offset: .18em;
+}
+@media (max-width: 639px) {
+  body { font-size: 15px; }
+  :where(.public-shell, .dashboard-shell, .admin-shell) {
+    font-size: 15px;
+  }
+  :where(.public-shell, .dashboard-shell, .admin-shell) :where(.text-xs, .text-\\[10px\\], .text-\\[11px\\]) {
+    font-size: .75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
