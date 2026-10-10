@@ -1077,3 +1077,12 @@ body { min-height: 100dvh; }
     transform: none !important;
   }
 }
+
+
+/* The mobile top bar is in normal flex flow, not fixed/overlaid.
+   Do not reserve its height a second time in the scrolling content. */
+@media (max-width: 1023px) {
+  .dashboard-shell .dashboard-main {
+    padding-top: .875rem !important;
+  }
+}
