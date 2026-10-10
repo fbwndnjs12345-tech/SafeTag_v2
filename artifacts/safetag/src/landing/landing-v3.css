@@ -909,3 +909,28 @@
     gap: 8px 24px;
   }
 }
+
+/* Respect iOS safe areas when viewport-fit=cover is enabled. */
+@media (max-width: 760px) {
+  .stx-landing > .stx-header {
+    top: 0 !important;
+    height: calc(64px + env(safe-area-inset-top, 0px)) !important;
+    min-height: calc(64px + env(safe-area-inset-top, 0px)) !important;
+    padding-top: env(safe-area-inset-top, 0px) !important;
+    box-sizing: border-box !important;
+  }
+  .stx-landing > .stx-header .stx-header-inner {
+    height: 64px !important;
+    min-height: 64px !important;
+    padding-top: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
+@media (hover: none) and (pointer: coarse) {
+  .stx-landing .stx-header-login,
+  .stx-landing .stx-button,
+  .stx-landing .stx-final-secondary {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+}
