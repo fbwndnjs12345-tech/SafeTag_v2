@@ -1083,12 +1083,12 @@ body { min-height: 100dvh; }
 }
 
 
-/* TopNav is a normal flex-flow sibling of main (not fixed/absolute).
-   Reserve only the content breathing room; adding the header height here would duplicate it. */
+/* The shared stylesheet fixes the mobile top bar at the viewport edge.
+   Reserve its full rendered height once so page content starts below it. */
 @media (max-width: 1023px) {
   .dashboard-shell .dashboard-main {
-    padding-top: .875rem !important;
-    scroll-padding-top: 1rem !important;
+    padding-top: calc(60px + env(safe-area-inset-top, 0px) + .5rem) !important;
+    scroll-padding-top: calc(60px + env(safe-area-inset-top, 0px) + .75rem) !important;
   }
 }
 
