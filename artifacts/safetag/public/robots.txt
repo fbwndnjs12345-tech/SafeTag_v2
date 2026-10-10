@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+
+# Private, authenticated, or tokenized application routes are not public landing pages.
 Disallow: /dashboard
 Disallow: /admin
 Disallow: /api/
@@ -11,4 +13,10 @@ Disallow: /forgot-password
 Disallow: /update-password
 Disallow: /password-verify
 Disallow: /password-settings
+Disallow: /auth/callback
+Disallow: /support/chat
+Disallow: /maintenance
+Disallow: /scan/
+Disallow: /qr-order
+
 Sitemap: https://safetag.kr/sitemap.xml
