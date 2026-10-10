@@ -26,7 +26,7 @@ export function MobileNav() {
               active ? "text-primary" : "text-muted-foreground hover:text-foreground"
             )}>
               <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px]", active && "bg-primary/10")}><Icon className="h-[19px] w-[19px]" aria-hidden="true" /></span>
-              <span className={cn("max-w-full whitespace-nowrap text-center text-[10px] font-medium leading-4", active && "font-semibold text-primary")}>{item.label}</span>
+              <span className={cn("max-w-full whitespace-nowrap text-center text-[11px] font-medium leading-4", active && "font-semibold text-primary")}>{item.label}</span>
             </Link>
           )
         })}
