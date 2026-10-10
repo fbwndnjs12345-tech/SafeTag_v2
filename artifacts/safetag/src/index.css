@@ -1083,12 +1083,12 @@ body { min-height: 100dvh; }
 }
 
 
-/* The mobile top bar is fixed, so content must reserve its height exactly once.
-   Keep this final rule aligned with the actual layout rather than earlier legacy overrides. */
+/* TopNav is a normal flex-flow sibling of main (not fixed/absolute).
+   Reserve only the content breathing room; adding the header height here would duplicate it. */
 @media (max-width: 1023px) {
   .dashboard-shell .dashboard-main {
-    padding-top: calc(60px + env(safe-area-inset-top, 0px) + .75rem) !important;
-    scroll-padding-top: calc(60px + env(safe-area-inset-top, 0px) + 1rem) !important;
+    padding-top: .875rem !important;
+    scroll-padding-top: 1rem !important;
   }
 }
 
