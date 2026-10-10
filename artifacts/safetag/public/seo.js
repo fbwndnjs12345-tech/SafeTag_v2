@@ -2,7 +2,7 @@
   const publicPages = {
     "/": {
       title: "분실물 QR 태그·분실 방지 스티커 | SafeTag",
-      description: "SafeTag 분실물 QR 태그로 잃어버린 물건과 주인을 안전하게 연결하세요. QR 스티커를 스캔하면 전화번호 공개나 앱 설치 없이 습득자가 메시지를 보낼 수.",
+      description: "SafeTag 분실물 QR 태그로 잃어버린 물건과 주인을 안전하게 연결하세요. QR 스티커를 스캔하면 전화번호 공개나 앱 설치 없이 습득자가 메시지를 보낼 수 있습니다.",
       index: true
     },
     "/landing": {
