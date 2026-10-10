@@ -1086,3 +1086,47 @@ body { min-height: 100dvh; }
     padding-top: .875rem !important;
   }
 }
+
+
+/* Admin pages share the same small-screen constraints as the customer dashboard. */
+@media (max-width: 767px) {
+  .admin-main {
+    min-width: 0;
+    padding-left: max(1rem, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(1rem, env(safe-area-inset-right, 0px)) !important;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .admin-main :is(input, textarea, select, [role="combobox"]) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .admin-main :is(.flex.items-center.justify-between, .flex.items-start.justify-between) {
+    flex-wrap: wrap;
+    row-gap: .625rem;
+  }
+
+  .admin-main :is(.rounded-2xl.border, .rounded-xl.border) {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 639px) {
+  .admin-main :is(.p-8, .p-7, .p-6) {
+    padding: 1rem !important;
+  }
+
+  .admin-main :is(h1, h2) {
+    overflow-wrap: anywhere;
+  }
+
+  .admin-main :is(button, [role="button"]) {
+    min-height: 2.5rem;
+  }
+
+  .public-shell {
+    min-height: 100svh;
+  }
+}
