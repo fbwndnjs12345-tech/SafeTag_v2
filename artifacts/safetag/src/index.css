@@ -1055,20 +1055,31 @@ body { min-height: 100dvh; }
 
 @media (min-width: 1024px) {
   .dashboard-shell .dashboard-main {
-    padding-top: 1.25rem !important;
-    padding-bottom: 1.25rem !important;
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.75rem !important;
+    padding-left: clamp(1.5rem, 2.2vw, 2.75rem) !important;
+    padding-right: clamp(1.5rem, 2.2vw, 2.75rem) !important;
   }
 
   .dashboard-shell .dashboard-main > .dashboard-route-transition {
     width: 100%;
-    max-width: 80rem;
+    max-width: 86rem;
     margin-inline: auto;
+  }
+
+  .dashboard-shell .dashboard-main > .dashboard-route-transition > :first-child {
+    margin-top: 0;
+  }
+
+  .dashboard-shell .dashboard-main .page-header {
+    gap: 1rem;
+    margin-bottom: 1.5rem;
   }
 }
 
 @media (min-width: 1440px) {
   .dashboard-shell .dashboard-main > .dashboard-route-transition {
-    max-width: 84rem;
+    max-width: 90rem;
   }
 }
 
