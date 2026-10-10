@@ -43,7 +43,6 @@ export function SafeTagLoadingAnimation({
     let raf = 0
     let stopped = false
     const image = new Image()
-    image.src = "/safetag-logo.png"
 
     const start = () => {
       const sizePx = canvas.clientWidth || 112
@@ -269,8 +268,9 @@ export function SafeTagLoadingAnimation({
       const frame = (now: number) => {
         if (stopped) return
 
-        const elapsed = Math.min(now - began, animationMs)
-        const t = elapsed / animationMs
+        const elapsed = Math.max(0, now - began)
+        const cycleElapsed = elapsed % animationMs
+        const t = cycleElapsed / animationMs
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
         ctx.clearRect(0, 0, sizePx, sizePx)
@@ -374,9 +374,7 @@ export function SafeTagLoadingAnimation({
         }
 
         ctx.restore()
-        if (elapsed < animationMs) {
-          raf = requestAnimationFrame(frame)
-        }
+        raf = requestAnimationFrame(frame)
       }
 
       const visibleSketchCount = (time: number) =>
@@ -398,7 +396,25 @@ export function SafeTagLoadingAnimation({
       }
     } else {
       image.onload = start
+      image.onerror = () => {
+        // If the canonical asset cannot load, show a readable fallback rather than a blank canvas.
+        const sizePx = canvas.clientWidth || 112
+        const dpr = Math.min(window.devicePixelRatio || 1, 2)
+        canvas.width = Math.round(sizePx * dpr)
+        canvas.height = Math.round(sizePx * dpr)
+        const fallback = canvas.getContext("2d")
+        if (fallback) {
+          fallback.setTransform(dpr, 0, 0, dpr, 0, 0)
+          fallback.clearRect(0, 0, sizePx, sizePx)
+          fallback.fillStyle = "#0b5bd3"
+          fallback.font = `800 ${Math.max(12, sizePx * 0.18)}px system-ui, sans-serif`
+          fallback.textAlign = "center"
+          fallback.textBaseline = "middle"
+          fallback.fillText("SafeTag", sizePx / 2, sizePx / 2)
+        }
+      }
     }
+    image.src = "/safetag-logo.png"
 
     return () => {
       stopped = true
