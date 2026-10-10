@@ -110,13 +110,13 @@ export default function DashboardPage() {
               return (
                 <Card key={stat.title} className="ui-focus-card overflow-hidden">
                   <CardContent className="flex min-h-[112px] items-center justify-center px-4 py-3">
-                    <div className="flex w-full translate-y-1 items-center justify-between gap-3">
-                      <div className="space-y-2">
+                    <div className="flex w-full flex-col items-center justify-center gap-2 text-center">
+                      <div className="flex flex-col items-center space-y-2">
                         <p className="text-xs font-medium text-muted-foreground">{stat.title}</p>
                         <p className="text-3xl font-extrabold leading-none">{stat.value}</p>
-                        <div className="flex items-center gap-1"><TrendingUp className="h-3 w-3 text-muted-foreground" /><span className="text-xs text-muted-foreground">{stat.trend}</span></div>
+                        <div className="flex items-center justify-center gap-1"><TrendingUp className="h-3 w-3 text-muted-foreground" /><span className="text-xs text-muted-foreground">{stat.trend}</span></div>
                       </div>
-                      <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${stat.color}`}><Icon className="h-5 w-5" /></div>
+                      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${stat.color}`}><Icon className="h-5 w-5" /></div>
                     </div>
                   </CardContent>
                 </Card>
