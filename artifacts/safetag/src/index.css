@@ -787,3 +787,48 @@ body { min-height: 100dvh; }
 #root { min-height: 100dvh; min-width: 0; overflow-x: clip; }
 :where(main, section, article, header, footer, nav, form, [role="dialog"]) { min-width: 0; }
 :where(.flex, .grid) > * { min-width: 0; }
+
+
+/* Mobile visual-comfort pass: keep the fixed account bar and page content visually connected. */
+@media (max-width: 1023px) {
+  .dashboard-shell .dashboard-mobile-topbar {
+    height: 60px !important;
+    min-height: 60px !important;
+    padding-top: env(safe-area-inset-top, 0px) !important;
+  }
+  .dashboard-shell .dashboard-main {
+    padding-top: calc(60px + .375rem + env(safe-area-inset-top, 0px)) !important;
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .dashboard-shell .dashboard-route-transition {
+    margin-top: 0 !important;
+  }
+  .dashboard-shell .page-header {
+    margin-top: 0 !important;
+    margin-bottom: .875rem !important;
+    gap: .625rem !important;
+  }
+  .dashboard-shell .page-header + * {
+    margin-top: 0 !important;
+  }
+  .dashboard-shell .dashboard-main > .dashboard-route-transition > :first-child {
+    margin-top: 0 !important;
+  }
+  .dashboard-shell .dashboard-main .space-y-6 > :not([hidden]) ~ :not([hidden]) {
+    --tw-space-y-reverse: 0;
+    margin-top: calc(1.125rem * calc(1 - var(--tw-space-y-reverse))) !important;
+    margin-bottom: calc(1.125rem * var(--tw-space-y-reverse)) !important;
+  }
+  .dashboard-shell .dashboard-main .rounded-2xl.border,
+  .dashboard-shell .dashboard-main .rounded-xl.border {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  .dashboard-shell .dashboard-main { padding-inline: .875rem !important; }
+  .dashboard-shell .page-header-title { font-size: 1.25rem !important; line-height: 1.25 !important; }
+  .dashboard-shell .page-header-description { font-size: .8125rem !important; line-height: 1.45 !important; }
+  .dashboard-shell .dashboard-main .p-6 { padding: 1rem !important; }
+  .dashboard-shell .dashboard-main .p-5 { padding: .875rem !important; }
+}
