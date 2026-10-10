@@ -84,7 +84,7 @@ export default function DashboardPage() {
   ]
 
   return (
-    <div className="dashboard-home-page ui-page max-w-6xl space-y-4 md:space-y-5 animate-fade-in">
+    <div className="dashboard-home-page ui-page max-w-6xl space-y-4 pt-4 sm:pt-5 lg:pt-6 md:space-y-5 animate-fade-in">
       <PageHeader
         title={t("안녕하세요") + ", " + displayName + "님 👋"}
         description={t("SafeTag에서 내 물건과 분실물 정보를 한눈에 관리하세요.")}
@@ -109,8 +109,8 @@ export default function DashboardPage() {
               const Icon = stat.icon
               return (
                 <Card key={stat.title} className="ui-focus-card overflow-hidden">
-                  <CardContent className="flex min-h-[104px] items-center justify-center px-4 py-3">
-                    <div className="flex w-full translate-y-0.5 items-center justify-between gap-3">
+                  <CardContent className="flex min-h-[112px] items-center justify-center px-4 py-3">
+                    <div className="flex w-full translate-y-1 items-center justify-between gap-3">
                       <div className="space-y-2">
                         <p className="text-xs font-medium text-muted-foreground">{stat.title}</p>
                         <p className="text-3xl font-extrabold leading-none">{stat.value}</p>
