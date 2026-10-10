@@ -874,3 +874,38 @@
     transition: none;
   }
 }
+
+/* Secondary actions remain comfortably tappable instead of relying on tiny text glyphs. */
+.stx-hero-actions .stx-link-button,
+.stx-final-actions .stx-final-secondary {
+  min-height: 44px;
+  padding: 8px 4px;
+}
+.stx-footer-links a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 4px 0;
+}
+@media (max-width: 760px) {
+  .stx-hero-actions {
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+  .stx-hero-actions .stx-button {
+    min-height: 48px;
+  }
+  .stx-hero-actions .stx-link-button {
+    min-height: 48px;
+    padding-inline: 8px;
+  }
+  .stx-final-actions .stx-final-secondary {
+    min-height: 48px;
+    padding-inline: 12px;
+  }
+  .stx-footer-links {
+    flex-wrap: wrap;
+    gap: 8px 24px;
+  }
+}
