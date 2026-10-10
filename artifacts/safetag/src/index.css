@@ -832,3 +832,248 @@ body { min-height: 100dvh; }
   .dashboard-shell .dashboard-main .p-6 { padding: 1rem !important; }
   .dashboard-shell .dashboard-main .p-5 { padding: .875rem !important; }
 }
+
+
+/* Final responsive audit: make the viewport, content rhythm and controls predictable
+   across compact phones, large phones, tablets, laptops and wide desktop displays. */
+@media (max-width: 1023px) {
+  .dashboard-shell .dashboard-mobile-topbar {
+    height: calc(60px + env(safe-area-inset-top, 0px)) !important;
+    min-height: calc(60px + env(safe-area-inset-top, 0px)) !important;
+    padding-top: env(safe-area-inset-top, 0px) !important;
+    padding-left: max(.75rem, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(.75rem, env(safe-area-inset-right, 0px)) !important;
+  }
+
+  .dashboard-shell .dashboard-main {
+    padding-top: calc(60px + env(safe-area-inset-top, 0px) + .5rem) !important;
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)) !important;
+    scroll-padding-top: calc(60px + env(safe-area-inset-top, 0px) + .75rem);
+  }
+
+  .dashboard-shell .dashboard-main > .dashboard-route-transition {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .dashboard-shell .page-header {
+    display: flex;
+    align-items: flex-start !important;
+    flex-direction: column !important;
+    justify-content: flex-start;
+    gap: .625rem !important;
+    margin: 0 0 1rem !important;
+    text-align: left !important;
+  }
+
+  .dashboard-shell .page-header-copy {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: flex-start !important;
+    flex-direction: column;
+    text-align: left !important;
+  }
+
+  .dashboard-shell .page-header-title,
+  .dashboard-shell .page-header-description,
+  .dashboard-shell .page-header-eyebrow {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    text-align: left !important;
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-shell .page-header-actions {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    justify-content: flex-start !important;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  .dashboard-shell .page-header-actions > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .dashboard-shell .dashboard-main .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-shell .dashboard-main .grid[class*="md:grid-cols-"],
+  .dashboard-shell .dashboard-main .grid[class*="lg:grid-cols-"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-shell .dashboard-main :is(input, textarea, select, [role="combobox"]) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .dashboard-shell .dashboard-main :is(button, [role="button"]) {
+    min-height: 2.5rem;
+  }
+
+  .dashboard-shell .dashboard-main :is(.rounded-2xl.border, .rounded-xl.border) {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 639px) {
+  .dashboard-shell .dashboard-main {
+    padding-left: max(.875rem, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(.875rem, env(safe-area-inset-right, 0px)) !important;
+  }
+
+  .dashboard-shell .dashboard-main .grid,
+  .dashboard-shell .dashboard-main .grid[class*="md:grid-cols-"],
+  .dashboard-shell .dashboard-main .grid[class*="lg:grid-cols-"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .dashboard-shell .dashboard-main .page-header-title {
+    font-size: clamp(1.25rem, 5vw, 1.5rem) !important;
+    line-height: 1.25 !important;
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-shell .dashboard-main .page-header-description {
+    font-size: .875rem !important;
+    line-height: 1.5 !important;
+  }
+
+  .dashboard-shell .dashboard-main :is(.p-8, .p-7, .p-6) {
+    padding: 1rem !important;
+  }
+
+  .dashboard-shell .dashboard-main .p-5 {
+    padding: .875rem !important;
+  }
+
+  .dashboard-shell .dashboard-main :is(.flex-row, .items-center.justify-between) {
+    min-width: 0;
+  }
+
+  .dashboard-shell .dashboard-main .flex.items-center.justify-between {
+    flex-wrap: wrap;
+    row-gap: .625rem;
+  }
+
+  .dashboard-shell .dashboard-main :is(button, [role="button"]) {
+    min-height: 2.75rem;
+  }
+
+  .dashboard-shell .dashboard-main table,
+  .admin-shell .admin-main table,
+  .admin-main table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .dashboard-shell .dashboard-main th,
+  .dashboard-shell .dashboard-main td,
+  .admin-main th,
+  .admin-main td {
+    max-width: 16rem;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  .dashboard-shell .dashboard-main .overflow-x-auto,
+  .admin-main .overflow-x-auto {
+    max-width: 100%;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .dashboard-shell .dashboard-mobile-topbar .text-lg {
+    font-size: 1.0625rem;
+    line-height: 1.25;
+  }
+}
+
+@media (max-width: 374px) {
+  .dashboard-shell .dashboard-main {
+    padding-left: .75rem !important;
+    padding-right: .75rem !important;
+  }
+
+  .dashboard-shell .dashboard-main :is(.p-8, .p-7, .p-6, .p-5) {
+    padding: .75rem !important;
+  }
+
+  .dashboard-shell .dashboard-mobile-topbar {
+    gap: .25rem;
+  }
+
+  .dashboard-shell .dashboard-mobile-topbar .dashboard-mobile-logo {
+    width: 1.75rem !important;
+    height: 1.75rem !important;
+  }
+
+  .dashboard-shell .dashboard-main .page-header-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .dashboard-shell .dashboard-main {
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+  }
+
+  .dashboard-shell .dashboard-main .page-header {
+    flex-direction: row !important;
+    align-items: center !important;
+    text-align: left !important;
+  }
+
+  .dashboard-shell .dashboard-main .page-header-copy {
+    align-items: flex-start !important;
+  }
+
+  .dashboard-shell .dashboard-main .page-header-actions {
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: flex-end !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dashboard-shell .dashboard-main {
+    padding-top: 1.25rem !important;
+    padding-bottom: 1.25rem !important;
+  }
+
+  .dashboard-shell .dashboard-main > .dashboard-route-transition {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+  }
+}
+
+@media (min-width: 1440px) {
+  .dashboard-shell .dashboard-main > .dashboard-route-transition {
+    max-width: 84rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-shell .dashboard-route-transition,
+  .ui-focus-card,
+  .ui-interactive {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
