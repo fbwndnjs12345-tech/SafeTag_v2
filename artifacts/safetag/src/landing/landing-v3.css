@@ -1134,3 +1134,22 @@
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Keep the scroll-driven four-step story active on mobile; only its inner
+   content reflows. Do not remove the trigger track used to advance steps. */
+@media (max-width: 760px) {
+  .stx-story {
+    height: 420vh;
+    min-height: 0;
+  }
+  .stx-story-triggers {
+    display: flex;
+  }
+  .stx-story-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 680px;
+  }
+}
