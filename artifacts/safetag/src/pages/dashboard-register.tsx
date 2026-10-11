@@ -57,6 +57,7 @@ export default function RegisterPage() {
   const [createdItemName, setCreatedItemName] = useState<string>("")
   const [progress, setProgress] = useState(0)
   const [stage, setStage] = useState<string | null>(null)
+  const [submitError, setSubmitError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const createItem = useCreateItem()
   const hasValidQrToken = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(qrToken)
@@ -111,6 +112,7 @@ export default function RegisterPage() {
 
   const onSubmit = async (data: FormData) => {
     setProgress(0)
+    setSubmitError(null)
     setStage(photoFile ? "compressing" : "saving")
     const item = await createItem.mutateAsync({
       name: data.name,
@@ -123,7 +125,10 @@ export default function RegisterPage() {
         setStage(nextStage)
         setProgress(percent)
       },
-    }).catch(() => null)
+    }).catch((error: unknown) => {
+      setSubmitError(error instanceof Error ? error.message : "물건 등록에 실패했습니다. 잠시 후 다시 시도해주세요.")
+      return null
+    })
 
     if (item) {
       setCreatedItemId(item.id)
@@ -411,6 +416,12 @@ export default function RegisterPage() {
         )}
 
         {/* Submit */}
+        {submitError && (
+          <div role="alert" aria-live="assertive" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+            <p className="font-semibold">물건을 등록하지 못했습니다.</p>
+            <p className="mt-1 break-words">{submitError}</p>
+          </div>
+        )}
         <div className="flex flex-col sm:flex-row gap-3 pb-4">
           <Link href="/dashboard/items" className="sm:w-auto">
             <Button variant="outline" className="w-full sm:w-auto" disabled={isSubmitting} type="button">
