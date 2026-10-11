@@ -338,10 +338,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       throw new Error("비밀번호 재설정 메일을 보내지 못했습니다. 잠시 후 다시 시도해주세요.")
     }
-    if (!data?.ok || typeof data.maskedEmail !== "string") {
-      throw new Error("비밀번호 재설정 메일을 보내지 못했습니다. 잠시 후 다시 시도해주세요.")
+    if (!data?.ok) {
+      throw new Error("비밀번호 재설정 요청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요.")
     }
-    return data.maskedEmail
+    // Mask the address locally; the server deliberately does not disclose
+    // whether the account exists.
+    const normalizedEmail = email.trim().toLowerCase()
+    const [localPart, domain] = normalizedEmail.split("@")
+    if (!localPart || !domain) return "입력하신 이메일"
+    const maskedLocal = localPart.length <= 2
+      ? `${localPart[0] ?? ""}***`
+      : `${localPart.slice(0, 2)}***${localPart.slice(-1)}`
+    return `${maskedLocal}@${domain}`
   }
 
   const updatePassword = async (password: string) => {
