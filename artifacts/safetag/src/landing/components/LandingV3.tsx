@@ -140,7 +140,19 @@ function Story({ locale }: { locale: Locale }) {
             <p>{data[active][1]}</p>
             <div className="stx-story-dots">
               {data.map((_, i) => (
-                <button key={i} className={active === i ? "active" : ""} onClick={() => setActive(i)} aria-label={`스토리 ${i + 1}`} />
+                <button
+                  key={i}
+                  className={active === i ? "active" : ""}
+                  onClick={() => {
+                    const section = ref.current
+                    if (!section) return
+                    const sectionTop = section.getBoundingClientRect().top + window.scrollY
+                    const scrollRange = Math.max(1, section.offsetHeight - window.innerHeight)
+                    window.scrollTo({ top: sectionTop + scrollRange * ((i + 0.5) / 4), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+                  }}
+                  aria-label={`스토리 ${i + 1}`}
+                  aria-current={active === i ? "step" : undefined}
+                />
               ))}
             </div>
           </div>
