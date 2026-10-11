@@ -17,7 +17,7 @@ export default function SignupPage() {
   const [, navigate] = useLocation();
   const [termsAgreed, setTermsAgreed] = useState(false);
   const [privacyAgreed, setPrivacyAgreed] = useState(false);
-  const [pushEnabled, setPushEnabled] = useState(isWebPushSupported());
+  const [pushEnabled, setPushEnabled] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
