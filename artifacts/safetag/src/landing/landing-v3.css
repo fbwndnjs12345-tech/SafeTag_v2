@@ -945,9 +945,8 @@
 .stx-landing :where(img, svg, video, canvas) {
   max-width: 100%;
 }
-.stx-landing :where(h1, h2, h3, p, a, button, span) {
-  overflow-wrap: anywhere;
-}
+.stx-landing :where(p, a) { overflow-wrap: anywhere; }
+.stx-landing :where(h1, h2, h3) { text-wrap: balance; }
 .stx-story-main,
 .stx-story-stage,
 .stx-story-screen-frame,
