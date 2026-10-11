@@ -1348,12 +1348,14 @@ body {
     max-width: 100%;
   }
 
-  .dashboard-shell .dashboard-main :where(.grid[class*="grid-cols-"]) {
-    grid-template-columns: minmax(0, 1fr);
+  /* Collapse only dense 3/4-column layouts on phones; preserve intentional
+     two-column summary cards and mobile-first grids. */
+  .dashboard-shell .dashboard-main :where(.grid[class*="grid-cols-3"], .grid[class*="grid-cols-4"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .dashboard-shell .dashboard-main :where(.grid[class*="sm:grid-cols-"], .grid[class*="md:grid-cols-"], .grid[class*="lg:grid-cols-"], .grid[class*="xl:grid-cols-"]) {
-    grid-template-columns: minmax(0, 1fr);
+  .dashboard-shell .dashboard-main :where(.grid[class*="sm:grid-cols-3"], .grid[class*="sm:grid-cols-4"], .grid[class*="md:grid-cols-3"], .grid[class*="md:grid-cols-4"], .grid[class*="lg:grid-cols-3"], .grid[class*="lg:grid-cols-4"], .grid[class*="xl:grid-cols-3"], .grid[class*="xl:grid-cols-4"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .dashboard-shell .dashboard-main :where(.flex.items-center.justify-between, .flex.items-start.justify-between) {
