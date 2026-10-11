@@ -45,11 +45,9 @@ function parseContent(content: string): LegalSection[] {
 
   return sections.map((section) => ({
     ...section,
-    content: section.content.slice(0, section.content.length).reduce<string[]>((result, line, index, source) => {
-      if (index === source.length - 1 && line === "") return result
-      result.push(line)
-      return result
-    }, []),
+    // Drop only the trailing separator introduced by the stored Markdown.
+    // Keep intentional blank lines inside a section for readable legal text.
+    content: section.content.at(-1) === "" ? section.content.slice(0, -1) : section.content,
   }))
 }
 
