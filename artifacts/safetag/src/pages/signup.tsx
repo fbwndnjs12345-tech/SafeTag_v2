@@ -9,8 +9,8 @@ import { SafeTagLogo } from "@/components/ui/safetag-logo";
 import { getUserDisplayName } from "@/lib/user-display";
 import { enableWebPush, isWebPushSupported } from "@/lib/web-push";
 
-const TERMS_VERSION = "v1.0";
-const PRIVACY_VERSION = "v1.0";
+const TERMS_VERSION = "v1.3";
+const PRIVACY_VERSION = "v1.04";
 
 export default function SignupPage() {
   const { user, loading, onboardingCompleted, passwordStatus, setSafeTagPassword, completeSignup } = useAuth();
