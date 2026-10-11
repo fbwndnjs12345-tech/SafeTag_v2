@@ -99,53 +99,35 @@ Deno.serve(async (req) => {
     return json({ error: "service_unavailable" }, 503, origin)
   }
 
-  const adminClient = createClient(supabaseUrl, secretKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  })
   const publicClient = createClient(supabaseUrl, publishableKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   })
 
-  const { data: matches, error: lookupError } = await adminClient.rpc(
-    "lookup_auth_user_email",
-    { p_email: email },
-  )
-
-  if (lookupError) {
-    console.error("password reset lookup failed", lookupError)
-    return json({ error: "service_unavailable" }, 503, origin)
-  }
-
-  const registeredEmail =
-    Array.isArray(matches) && matches[0]?.email
-      ? String(matches[0].email).trim().toLowerCase()
-      : ""
-
-  if (!registeredEmail) {
-    return json(
-      {
-        error: "email_not_registered",
-        message: "가입된 이메일이 아닙니다. SafeTag에 가입한 이메일을 입력해주세요.",
-      },
-      404,
-      origin,
-    )
-  }
-
+  // Never look up accounts or return different responses for registered and
+  // unregistered addresses. Supabase Auth should have email-enumeration
+  // protection enabled as an additional defense.
   const { error: resetError } = await publicClient.auth.resetPasswordForEmail(
-    registeredEmail,
+    email,
     { redirectTo: "https://safetag.kr/update-password" },
   )
 
   if (resetError) {
     console.error("password reset request failed", resetError)
-    return json({ error: "reset_failed" }, 400, origin)
+    // Avoid returning provider details that could expose account state.
+    return json(
+      {
+        ok: true,
+        message: "해당 이메일로 계정이 존재한다면 비밀번호 재설정 안내를 보내드립니다.",
+      },
+      200,
+      origin,
+    )
   }
 
   return json(
     {
       ok: true,
-      maskedEmail: maskEmail(registeredEmail),
+      message: "해당 이메일로 계정이 존재한다면 비밀번호 재설정 안내를 보내드립니다.",
     },
     200,
     origin,
