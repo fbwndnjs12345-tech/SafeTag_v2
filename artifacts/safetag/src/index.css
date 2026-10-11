@@ -1206,3 +1206,210 @@ body {
     min-height: 100svh;
   }
 }
+
+
+/* Responsive QA hardening: one final source of truth for narrow viewports,
+   safe areas, scroll containers, dialogs, and dense admin tables. */
+:where(#root, .public-shell, .dashboard-shell, .admin-shell, main, .dashboard-main, .admin-main) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(img, video, canvas, iframe) {
+  max-width: 100%;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(input, textarea, select, [role="combobox"]) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(pre, code, .break-all, .break-words) {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(.overflow-x-auto, .table-scroll) {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) table {
+  max-width: 100%;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) :where([role="dialog"], [data-radix-dialog-content]) {
+  max-width: min(calc(100vw - 2rem), var(--radix-dialog-content-available-width, 42rem));
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(button, a, [role="button"], input, select, textarea) {
+  scroll-margin-block: .75rem;
+}
+
+@media (max-width: 1023px) {
+  /* The customer top bar is fixed, so reserve its actual 64px height exactly
+     once and include iOS safe-area space instead of letting content slide under it. */
+  .dashboard-shell .dashboard-mobile-topbar {
+    top: 0 !important;
+    height: calc(4rem + env(safe-area-inset-top, 0px)) !important;
+    min-height: calc(4rem + env(safe-area-inset-top, 0px)) !important;
+    padding-top: env(safe-area-inset-top, 0px);
+    box-sizing: border-box;
+  }
+
+  .dashboard-shell .dashboard-main {
+    padding-top: calc(4rem + env(safe-area-inset-top, 0px) + .75rem) !important;
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
+    scroll-padding-top: calc(4rem + env(safe-area-inset-top, 0px) + 1rem) !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .dashboard-shell .dashboard-main > .dashboard-route-transition {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .dashboard-shell .dashboard-main :where(.grid, .flex) {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  html {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+    scroll-padding-top: 1rem;
+  }
+
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .public-shell,
+  .admin-shell {
+    min-height: 100svh;
+    min-height: 100dvh;
+  }
+
+  .admin-shell main,
+  .admin-main {
+    width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-main :where(.flex.items-center.justify-between, .flex.items-start.justify-between) {
+    min-width: 0;
+  }
+
+  .admin-main :where(table) {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  .admin-main :where(th, td) {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .admin-main :where(.overflow-x-auto, .table-scroll) {
+    overflow-x: auto;
+  }
+
+  .dashboard-shell .page-header {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .dashboard-shell .page-header-copy {
+    align-items: flex-start;
+  }
+
+  .dashboard-shell .page-header-description {
+    text-align: left;
+  }
+
+  .dashboard-shell .page-header-actions {
+    justify-content: flex-start;
+  }
+
+  .dashboard-shell .page-header-actions > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .dashboard-shell .dashboard-main :where(.grid[class*="grid-cols-"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-shell .dashboard-main :where(.grid[class*="sm:grid-cols-"], .grid[class*="md:grid-cols-"], .grid[class*="lg:grid-cols-"], .grid[class*="xl:grid-cols-"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-shell .dashboard-main :where(.flex.items-center.justify-between, .flex.items-start.justify-between) {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .dashboard-shell .dashboard-main :where(.rounded-2xl, .rounded-3xl, .rounded-xl) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .dashboard-shell .dashboard-main :where(.overflow-x-auto, .table-scroll) {
+    width: 100%;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .dashboard-shell .dashboard-main {
+    padding-left: .75rem !important;
+    padding-right: .75rem !important;
+  }
+
+  .dashboard-shell .dashboard-main :where(.p-5, .p-6, .p-7, .p-8) {
+    padding: .875rem !important;
+  }
+
+  .dashboard-shell .dashboard-mobile-topbar {
+    padding-left: .625rem !important;
+    padding-right: .625rem !important;
+  }
+
+  .dashboard-shell .dashboard-mobile-topbar :where(button, a) {
+    min-width: 2.5rem;
+  }
+
+  .admin-main {
+    padding-left: .75rem !important;
+    padding-right: .75rem !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .dashboard-shell .dashboard-main :where(.grid[class*="grid-cols-"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-route-transition,
+  .animate-fade-in,
+  .animate-scale-in,
+  .hero-text > * {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
