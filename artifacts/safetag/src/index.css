@@ -1399,11 +1399,8 @@ body {
   }
 }
 
-@media (min-width: 768px) and (max-width: 1023px) {
-  .dashboard-shell .dashboard-main :where(.grid[class*="grid-cols-"]) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
+/* Tablet layouts retain each page's declared grid. Avoid forcing every grid,
+   including one-column forms and four-column tables, into two columns. */
 
 @media (prefers-reduced-motion: reduce) {
   .dashboard-route-transition,
