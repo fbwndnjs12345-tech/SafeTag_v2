@@ -315,13 +315,13 @@ export default function DashboardMessagesPage() {
                   key={conversation.conversationId}
                   type="button"
                   onClick={() => setSelectedConversationId(conversation.conversationId)}
-                  className="group w-full rounded-2xl border border-transparent px-4 py-3.5 text-left transition-all duration-200 hover:border-border/70 hover:bg-muted/55 md:flex md:min-h-[4.75rem] md:items-center md:py-4"
+                  className="message-session-row group w-full rounded-2xl border border-transparent px-4 py-3.5 text-left transition-all duration-200 hover:border-border/70 hover:bg-muted/55 md:flex md:min-h-[4.75rem] md:items-center md:py-0"
                 >
-                  <div className="flex w-full items-center gap-3">
+                  <div className="message-session-row__inner flex w-full items-center gap-3 md:min-h-[4.75rem]">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
                       <UserRound className="h-4 w-4" />
                     </span>
-                    <span className="min-w-0 flex-1">
+                    <span className="message-session-row__content min-w-0 flex-1">
                       <span className="flex items-center justify-between gap-2">
                         <span className="text-sm font-semibold">대화</span>
                         <span className="shrink-0 text-[11px] text-muted-foreground">
@@ -411,13 +411,13 @@ export default function DashboardMessagesPage() {
                     key={item.itemId}
                     type="button"
                     onClick={() => setSelectedItemId(item.itemId)}
-                    className="group w-full rounded-2xl border border-transparent px-4 py-3.5 text-left transition-all duration-200 hover:border-border/70 hover:bg-muted/55 md:flex md:min-h-[4.75rem] md:items-center md:py-4"
+                    className="message-session-row group w-full rounded-2xl border border-transparent px-4 py-3.5 text-left transition-all duration-200 hover:border-border/70 hover:bg-muted/55 md:flex md:min-h-[4.75rem] md:items-center md:py-0"
                   >
-                    <div className="flex w-full items-center gap-3">
+                    <div className="message-session-row__inner flex w-full items-center gap-3 md:min-h-[4.75rem]">
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
                         <Package className="h-5 w-5" />
                       </span>
-                      <span className="min-w-0 flex-1">
+                      <span className="message-session-row__content min-w-0 flex-1">
                         <span className="flex items-center justify-between gap-2">
                           <span className="truncate text-sm font-semibold">{item.itemName}</span>
                           {unreadCount > 0 && (
