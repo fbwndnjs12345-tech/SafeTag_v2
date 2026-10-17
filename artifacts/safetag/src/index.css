@@ -1413,42 +1413,42 @@ body {
   }
 }
 
-/* SafeTag message-session desktop/tablet alignment correction */
+/* Message-session rows: explicit vertical centering on tablet/desktop only. */
 @media (min-width: 768px) {
-  /* Only the two message-session list rows are affected; phone layout is untouched. */
-  .dashboard-shell .dashboard-main button.group.w-full.rounded-2xl.border {
+  .dashboard-shell .dashboard-main .message-session-row {
     display: flex !important;
     align-items: center !important;
-    justify-content: stretch;
     min-height: 4.75rem;
     height: auto;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
     box-sizing: border-box;
     line-height: 1.4;
   }
 
-  .dashboard-shell .dashboard-main button.group.w-full.rounded-2xl.border > div.flex.w-full.items-center {
+  .dashboard-shell .dashboard-main .message-session-row > .message-session-row__inner {
     display: flex !important;
     align-items: center !important;
     align-self: stretch;
-    min-height: 0;
+    min-height: 4.75rem;
     width: 100%;
   }
 
-  .dashboard-shell .dashboard-main button.group.w-full.rounded-2xl.border > div.flex.w-full.items-center > span.min-w-0.flex-1 {
-    display: flex;
+  .dashboard-shell .dashboard-main .message-session-row__content {
+    display: flex !important;
     flex-direction: column;
-    justify-content: center;
+    justify-content: center !important;
     align-self: stretch;
     min-width: 0;
   }
 
-  .dashboard-shell .dashboard-main button.group.w-full.rounded-2xl.border > div.flex.w-full.items-center > span.flex.items-center.justify-between {
+  .dashboard-shell .dashboard-main .message-session-row__content > .flex.items-center.justify-between {
     align-items: center !important;
+    margin-block: auto 0;
   }
 
-  .dashboard-shell .dashboard-main button.group.w-full.rounded-2xl.border svg {
+  .dashboard-shell .dashboard-main .message-session-row svg {
     flex-shrink: 0;
     vertical-align: middle;
   }
 }
-
