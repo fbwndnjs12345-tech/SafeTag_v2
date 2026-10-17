@@ -315,9 +315,9 @@ export default function DashboardMessagesPage() {
                   key={conversation.conversationId}
                   type="button"
                   onClick={() => setSelectedConversationId(conversation.conversationId)}
-                  className="group w-full rounded-2xl border border-transparent px-4 py-3.5 text-left transition-all duration-200 hover:border-border/70 hover:bg-muted/55"
+                  className="group w-full rounded-2xl border border-transparent px-4 py-3.5 text-left transition-all duration-200 hover:border-border/70 hover:bg-muted/55 md:flex md:min-h-[4.75rem] md:items-center md:py-4"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex w-full items-center gap-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
                       <UserRound className="h-4 w-4" />
                     </span>
@@ -411,9 +411,9 @@ export default function DashboardMessagesPage() {
                     key={item.itemId}
                     type="button"
                     onClick={() => setSelectedItemId(item.itemId)}
-                    className="group w-full rounded-2xl border border-transparent px-4 py-3.5 text-left transition-all duration-200 hover:border-border/70 hover:bg-muted/55"
+                    className="group w-full rounded-2xl border border-transparent px-4 py-3.5 text-left transition-all duration-200 hover:border-border/70 hover:bg-muted/55 md:flex md:min-h-[4.75rem] md:items-center md:py-4"
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex w-full items-center gap-3">
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
                         <Package className="h-5 w-5" />
                       </span>
