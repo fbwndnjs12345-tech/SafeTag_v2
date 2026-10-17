@@ -87,14 +87,20 @@ export default function DashboardPage() {
             : stats.map((stat) => {
                 const Icon = stat.icon
                 return (
-                  <Card key={stat.title} className="ui-focus-card overflow-hidden rounded-2xl border-border/70 transition-shadow hover:shadow-sm">
-                    <CardContent className="flex min-h-[142px] flex-col items-start p-4 sm:min-h-[154px] sm:p-5">
-                      <div className={`mb-4 flex h-9 w-9 items-center justify-center rounded-xl ${stat.color}`}>
-                        <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
+                  <Card key={stat.title} className="ui-focus-card h-full overflow-hidden rounded-2xl border-border/70 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+                    <CardContent className="flex min-h-[132px] flex-col justify-between gap-4 p-4 sm:min-h-[144px] sm:p-5">
+                      <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${stat.color}`}>
+                          <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
+                        </div>
+                        <p className="min-w-0 text-xs font-semibold leading-snug text-muted-foreground sm:text-sm">{stat.title}</p>
                       </div>
-                      <p className="text-xs font-medium text-muted-foreground sm:text-sm">{stat.title}</p>
-                      <p className="mt-1.5 text-3xl font-bold leading-none tracking-tight tabular-nums sm:text-[2rem]">{stat.value}</p>
-                      <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground sm:text-xs">{stat.description}</p>
+                      <div className="flex min-w-0 items-end justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-3xl font-bold leading-none tracking-tight tabular-nums text-foreground sm:text-[2rem]">{stat.value}</p>
+                          <p className="mt-2 text-[11px] leading-snug text-muted-foreground sm:text-xs">{stat.description}</p>
+                        </div>
+                      </div>
                     </CardContent>
                   </Card>
                 )
