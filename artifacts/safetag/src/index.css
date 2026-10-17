@@ -1412,3 +1412,43 @@ body {
     transform: none !important;
   }
 }
+
+/* SafeTag message-session desktop/tablet alignment correction */
+@media (min-width: 768px) {
+  /* Only the two message-session list rows are affected; phone layout is untouched. */
+  .dashboard-shell .dashboard-main button.group.w-full.rounded-2xl.border {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: stretch;
+    min-height: 4.75rem;
+    height: auto;
+    box-sizing: border-box;
+    line-height: 1.4;
+  }
+
+  .dashboard-shell .dashboard-main button.group.w-full.rounded-2xl.border > div.flex.w-full.items-center {
+    display: flex !important;
+    align-items: center !important;
+    align-self: stretch;
+    min-height: 0;
+    width: 100%;
+  }
+
+  .dashboard-shell .dashboard-main button.group.w-full.rounded-2xl.border > div.flex.w-full.items-center > span.min-w-0.flex-1 {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-self: stretch;
+    min-width: 0;
+  }
+
+  .dashboard-shell .dashboard-main button.group.w-full.rounded-2xl.border > div.flex.w-full.items-center > span.flex.items-center.justify-between {
+    align-items: center !important;
+  }
+
+  .dashboard-shell .dashboard-main button.group.w-full.rounded-2xl.border svg {
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+}
+
