@@ -1639,3 +1639,56 @@ body {
     overscroll-behavior-y: contain;
   }
 }
+
+
+/* Interaction & loading principles: immediate feedback, restrained motion, stable skeleton geometry. */
+@layer base {
+  :root { --st-motion-fast: 120ms; --st-motion-standard: 180ms; --st-ease-standard: cubic-bezier(.2, 0, 0, 1); }
+  :where(button, [role="button"], a, input, select, textarea) { -webkit-tap-highlight-color: transparent; }
+  :where(button, [role="button"], a) { touch-action: manipulation; }
+  :where(button, [role="button"]) { transition-duration: var(--st-motion-standard); transition-timing-function: var(--st-ease-standard); }
+  :where(button, [role="button"]):active:not(:disabled) { filter: brightness(.97); }
+  :where(button, [role="button"]):disabled { cursor: not-allowed; }
+  :where(input, textarea, select) { transition: border-color var(--st-motion-fast) var(--st-ease-standard), box-shadow var(--st-motion-fast) var(--st-ease-standard); }
+}
+
+@layer components {
+  .st-skeleton {
+    position: relative;
+    overflow: hidden;
+    background: hsl(var(--muted));
+    isolation: isolate;
+  }
+  .st-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, hsl(var(--foreground) / .055), transparent);
+    animation: st-skeleton-shimmer 1.45s var(--st-ease-standard) infinite;
+  }
+  .dark .st-skeleton::after { background: linear-gradient(90deg, transparent, hsl(var(--foreground) / .09), transparent); }
+  .st-loading-screen { animation: st-loader-appear 140ms ease-out both; }
+  .ui-focus-card { transition: border-color var(--st-motion-standard) var(--st-ease-standard), box-shadow var(--st-motion-standard) var(--st-ease-standard), background-color var(--st-motion-standard) var(--st-ease-standard); }
+  .ui-focus-card:hover { border-color: hsl(var(--primary) / .22); }
+}
+
+@keyframes st-skeleton-shimmer { 100% { transform: translateX(100%); } }
+@keyframes st-loader-appear { from { opacity: .85; } to { opacity: 1; } }
+
+/* Hick: avoid competing motion/decorations; Fitts: keep core controls comfortably tappable. */
+@media (pointer: coarse) {
+  :where(button, [role="button"], input, select) { min-height: max(2.75rem, 44px); }
+  :where(a, button, [role="button"]) { -webkit-tap-highlight-color: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-skeleton::after { animation: none; transform: none; opacity: .35; }
+  .st-loading-screen, .ui-focus-card { animation: none; transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .mobile-nav, .dashboard-mobile-topbar { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
+@media (prefers-contrast: more) {
+  .st-skeleton { border: 1px solid hsl(var(--foreground) / .18); }
+}
