@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import { AlertTriangle, CheckCircle2, Info, XCircle } from "lucide-react"
-import { SafeTagLoadingAnimation } from "@/components/ui/safetag-loading-animation"
+import { Skeleton } from "@/components/ui/skeleton"
 
 interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
   icon?: React.ReactNode
@@ -29,12 +29,11 @@ interface LoadingSpinnerProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export function LoadingSpinner({ size = "md", className, ...props }: LoadingSpinnerProps) {
   return (
-    <SafeTagLoadingAnimation
-      size={size}
-      variant="inline"
-      className={cn("min-h-10", className)}
-      {...props}
-    />
+    <div role="status" aria-label="불러오는 중" className={cn("flex w-full flex-col gap-3", size === "sm" ? "max-w-48" : size === "lg" ? "max-w-2xl" : "max-w-md", className)} {...props}>
+      <Skeleton className={cn("h-4", size === "sm" ? "w-24" : "w-36")} />
+      <Skeleton className={cn("h-3 w-full", size === "lg" ? "max-w-xl" : "max-w-xs")} />
+      {size !== "sm" && <div className="grid grid-cols-2 gap-3 pt-2"><Skeleton className={cn("h-20 rounded-xl", size === "lg" && "h-28")} /><Skeleton className={cn("h-20 rounded-xl", size === "lg" && "h-28")} /></div>}
+    </div>
   )
 }
 
