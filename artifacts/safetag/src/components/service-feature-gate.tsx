@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { useLocation } from "wouter"
-import { SafeTagLoadingAnimation } from "@/components/ui/safetag-loading-animation"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useAdminAuth } from "@/hooks/use-admin-auth"
 import { getServiceFeaturesState, type ServiceFeatureKey, type ServiceFeatureState } from "@/lib/service-features"
 import ServiceUnavailable from "@/components/service-unavailable"
@@ -28,6 +28,8 @@ function featureForPath(location: string): ServiceFeatureKey | null {
   return null
 }
 
+function FeatureGateSkeleton() { return <main role="status" aria-label="기능 상태 확인 중" className="st-loading-screen min-h-[100dvh] bg-background px-4 py-8"><div className="mx-auto max-w-5xl space-y-6"><div className="flex items-center gap-3 border-b border-border/70 pb-5"><Skeleton className="h-10 w-10 rounded-xl" /><Skeleton className="h-4 w-28" /></div><Skeleton className="h-8 w-52 max-w-[75%]" /><Skeleton className="h-4 w-72 max-w-full" /><div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{Array.from({length:4},(_,i)=><Skeleton key={i} className="h-28 rounded-xl" />)}</div><Skeleton className="h-56 w-full rounded-xl" /></div></main> }
+
 export default function ServiceFeatureGate({ children, featureKey }: { children: ReactNode; featureKey?: ServiceFeatureKey }) {
   const [location] = useLocation()
   const { isAdmin, loading: adminLoading } = useAdminAuthOptional()
@@ -52,7 +54,7 @@ export default function ServiceFeatureGate({ children, featureKey }: { children:
 
   if (adminLoading && location.startsWith("/admin")) return <>{children}</>
   if (!activeKey || isAdmin) return <>{children}</>
-  if (!checked || !feature) return <SafeTagLoadingAnimation variant="overlay" size="lg" label="SafeTag 기능 상태를 확인하는 중" />
+  if (!checked || !feature) return <FeatureGateSkeleton />
   if (feature.mode === "OFF") return <ServiceUnavailable feature={feature} />
   return <>{children}</>
 }
