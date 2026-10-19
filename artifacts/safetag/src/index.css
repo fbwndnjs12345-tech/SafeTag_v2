@@ -1468,151 +1468,174 @@ body {
 }
 
 
-/* --------------------------------------------------------------------------
-   SafeTag cross-page design refinement
-   Shared by public, authentication, dashboard and admin routes.
-   Keep page-specific geometry intact; normalize only interaction and surfaces.
-   -------------------------------------------------------------------------- */
+/* SafeTag visual system — quiet surfaces, clear hierarchy, tactile feedback. */
 :root {
-  --st-motion-fast: 120ms;
-  --st-motion-base: 180ms;
-  --st-ease-out: cubic-bezier(.2, .8, .2, 1);
-  --st-focus-ring: 0 0 0 3px hsl(var(--ring) / .2);
-  --st-surface-border: hsl(var(--border) / .78);
-  --st-surface-shadow: 0 1px 2px hsl(var(--foreground) / .035),
-                       0 6px 18px hsl(var(--foreground) / .035);
+  --st-ease: cubic-bezier(.2, .75, .25, 1);
+  --st-duration-fast: 140ms;
+  --st-duration: 220ms;
+  --st-shadow-card: 0 1px 2px hsl(222 35% 12% / .025), 0 8px 24px hsl(222 35% 12% / .045);
+  --st-shadow-raised: 0 8px 28px hsl(222 35% 12% / .09);
+  --st-outline: 0 0 0 3px hsl(var(--ring) / .16);
 }
 
-:where(.public-shell, .dashboard-shell, .admin-shell) {
-  -webkit-tap-highlight-color: transparent;
-}
+@layer base {
+  :root {
+    /* A restrained ink-and-cobalt palette: one strong action color, quiet neutrals. */
+    --background: 220 33% 98%;
+    --foreground: 224 36% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 36% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 36% 12%;
+    --primary: 224 67% 43%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 22% 95%;
+    --secondary-foreground: 224 30% 18%;
+    --muted: 220 22% 95%;
+    --muted-foreground: 220 12% 43%;
+    --accent: 220 25% 93%;
+    --accent-foreground: 224 30% 18%;
+    --border: 220 18% 89%;
+    --input: 220 18% 85%;
+    --ring: 224 67% 43%;
+    --radius: .9rem;
+  }
 
-:where(.public-shell, .dashboard-shell, .admin-shell)
+  .dark {
+    --background: 225 28% 8%;
+    --foreground: 216 25% 95%;
+    --card: 225 25% 11%;
+    --card-foreground: 216 25% 95%;
+    --popover: 225 25% 12%;
+    --popover-foreground: 216 25% 95%;
+    --primary: 218 85% 70%;
+    --primary-foreground: 225 35% 10%;
+    --secondary: 225 20% 15%;
+    --secondary-foreground: 216 25% 95%;
+    --muted: 225 20% 15%;
+    --muted-foreground: 218 13% 68%;
+    --accent: 225 19% 18%;
+    --accent-foreground: 216 25% 95%;
+    --border: 222 18% 21%;
+    --input: 222 18% 25%;
+    --ring: 218 85% 70%;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    scrollbar-gutter: stable;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
   :where(button, [role="button"], a, input, textarea, select, [role="combobox"]) {
-  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
-  transition-duration: var(--st-motion-base);
-  transition-timing-function: var(--st-ease-out);
-}
+    transition-timing-function: var(--st-ease);
+  }
 
-:where(.public-shell, .dashboard-shell, .admin-shell)
   :where(button, [role="button"], a):focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 3px;
-  box-shadow: var(--st-focus-ring);
-}
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+    box-shadow: var(--st-outline);
+  }
 
-:where(.public-shell, .dashboard-shell, .admin-shell)
   :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
-         textarea, select, [role="combobox"]) {
-  border-color: hsl(var(--input));
-  background-color: hsl(var(--background));
-  transition: border-color var(--st-motion-fast) var(--st-ease-out),
-              box-shadow var(--st-motion-fast) var(--st-ease-out),
-              background-color var(--st-motion-fast) var(--st-ease-out);
-}
+    textarea, select, [role="combobox"]) {
+    border-color: hsl(var(--input));
+    transition: border-color var(--st-duration-fast) var(--st-ease),
+      box-shadow var(--st-duration-fast) var(--st-ease),
+      background-color var(--st-duration-fast) var(--st-ease);
+  }
 
-:where(.public-shell, .dashboard-shell, .admin-shell)
   :where(input, textarea, select, [role="combobox"]):focus-visible {
-  outline: none;
-  border-color: hsl(var(--ring));
-  box-shadow: var(--st-focus-ring);
+    outline: none;
+    border-color: hsl(var(--ring));
+    box-shadow: var(--st-outline);
+  }
+
+  ::selection { background: hsl(var(--primary) / .17); }
+  .dark ::selection { background: hsl(var(--primary) / .3); color: hsl(var(--foreground)); }
 }
 
-:where(.public-shell, .dashboard-shell, .admin-shell)
-  :where(button, [role="button"]):active:not(:disabled):not([aria-disabled="true"]) {
-  transform: scale(.985);
-}
+@layer components {
+  /* Shared language across public, account, dashboard, scan and admin surfaces. */
+  :where(.public-shell, .dashboard-shell, .admin-shell)
+    :where([data-slot="card"], .ui-surface, .ui-focus-card) {
+    border-color: hsl(var(--border) / .88);
+    box-shadow: var(--st-shadow-card);
+    transition: border-color var(--st-duration) var(--st-ease),
+      box-shadow var(--st-duration) var(--st-ease),
+      background-color var(--st-duration) var(--st-ease),
+      transform var(--st-duration) var(--st-ease);
+  }
 
-:where(.public-shell, .dashboard-shell, .admin-shell)
-  :where(button:disabled, [role="button"][aria-disabled="true"]) {
-  cursor: not-allowed;
-}
+  :where(.public-shell, .dashboard-shell, .admin-shell)
+    :where(button, [role="button"]):active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(.985);
+  }
 
-:where(.public-shell, .dashboard-shell, .admin-shell)
-  :where(.ui-surface, [data-slot="card"], .card) {
-  border-color: var(--st-surface-border);
-}
+  .dashboard-shell aside {
+    background: hsl(var(--card));
+    border-color: hsl(var(--border) / .75);
+  }
 
-:where(.public-shell, .dashboard-shell, .admin-shell)
-  :where(.ui-surface, [data-slot="card"]) {
-  box-shadow: var(--st-surface-shadow);
-}
+  .dashboard-shell .dashboard-main {
+    scroll-behavior: smooth;
+    overscroll-behavior-y: contain;
+  }
 
-:where(.public-shell, .dashboard-shell, .admin-shell) :where(img, video) {
-  height: auto;
-}
+  .dashboard-shell .dashboard-main :where(.rounded-2xl, .rounded-3xl) {
+    border-color: hsl(var(--border) / .82);
+  }
 
-:where(.public-shell, .dashboard-shell, .admin-shell)
-  :where(p, li, label, button, a, small) {
-  text-wrap: pretty;
-}
+  .dashboard-shell :where(nav a[aria-current="page"], nav a.bg-primary) {
+    box-shadow: none;
+  }
 
-:where(.public-shell, .dashboard-shell, .admin-shell)
-  :where(.text-muted-foreground, [data-muted="true"]) {
-  text-wrap: pretty;
-}
+  .dashboard-shell .dashboard-mobile-topbar,
+  .dashboard-shell nav[aria-label="모바일 주요 메뉴"] {
+    -webkit-backdrop-filter: saturate(160%) blur(18px);
+    backdrop-filter: saturate(160%) blur(18px);
+  }
 
-/* Prevent flex/grid children from forcing horizontal overflow on narrow screens. */
-:where(.public-shell, .dashboard-shell, .admin-shell)
-  :where(main, section, article, form, header, footer, nav) {
-  min-width: 0;
-}
+  .public-shell :where(form input, form textarea, form select) {
+    min-height: 2.75rem;
+  }
 
-:where(.public-shell, .dashboard-shell, .admin-shell)
-  :where(.grid > *, .flex > *) {
-  min-width: 0;
-}
-
-:where(.public-shell, .dashboard-shell, .admin-shell) table {
-  border-collapse: separate;
-  border-spacing: 0;
-}
-
-:where(.public-shell, .dashboard-shell, .admin-shell)
-  :where(th, td) {
-  vertical-align: middle;
+  .admin-main :where(th) {
+    color: hsl(var(--muted-foreground));
+    font-weight: 600;
+    letter-spacing: .01em;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
   :where(.public-shell, .dashboard-shell, .admin-shell)
-    :where(button:not(:disabled), [role="button"]:not([aria-disabled="true"]), a) {
-    cursor: pointer;
-  }
-
-  :where(.public-shell, .dashboard-shell, .admin-shell)
-    :where(button:not(:disabled), [role="button"]:not([aria-disabled="true"])):hover {
-    filter: brightness(.985);
+    :where(.ui-focus-card, [data-slot="card"].interactive):hover {
+    border-color: hsl(var(--primary) / .22);
+    box-shadow: var(--st-shadow-raised);
   }
 }
 
-/* Respect system accessibility preferences; do not animate essential feedback. */
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   :where(.public-shell, .dashboard-shell, .admin-shell) *,
   :where(.public-shell, .dashboard-shell, .admin-shell) *::before,
   :where(.public-shell, .dashboard-shell, .admin-shell) *::after {
-    scroll-behavior: auto !important;
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
-
-  :where(.public-shell, .dashboard-shell, .admin-shell)
-    :where(button, [role="button"]):active:not(:disabled) {
-    transform: none;
-  }
 }
 
-/* Preserve the established mobile layout while keeping larger layouts calm and aligned. */
-@media (min-width: 768px) {
-  .public-shell main,
-  .dashboard-shell .dashboard-main,
-  .admin-shell .admin-main {
-    min-width: 0;
-  }
-
-  .public-shell :where(.page-header, .page-header-with-actions),
-  .dashboard-shell :where(.page-header, .page-header-with-actions),
-  .admin-shell :where(.page-header, .page-header-with-actions) {
-    min-width: 0;
+@media (max-width: 767px) {
+  /* Retain current mobile geometry; only refine color, touch feedback and surfaces. */
+  .dashboard-shell .dashboard-main {
+    overscroll-behavior-y: contain;
   }
 }
