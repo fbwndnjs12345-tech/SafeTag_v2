@@ -1466,3 +1466,153 @@ body {
     flex-shrink: 0;
   }
 }
+
+
+/* --------------------------------------------------------------------------
+   SafeTag cross-page design refinement
+   Shared by public, authentication, dashboard and admin routes.
+   Keep page-specific geometry intact; normalize only interaction and surfaces.
+   -------------------------------------------------------------------------- */
+:root {
+  --st-motion-fast: 120ms;
+  --st-motion-base: 180ms;
+  --st-ease-out: cubic-bezier(.2, .8, .2, 1);
+  --st-focus-ring: 0 0 0 3px hsl(var(--ring) / .2);
+  --st-surface-border: hsl(var(--border) / .78);
+  --st-surface-shadow: 0 1px 2px hsl(var(--foreground) / .035),
+                       0 6px 18px hsl(var(--foreground) / .035);
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell)
+  :where(button, [role="button"], a, input, textarea, select, [role="combobox"]) {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: var(--st-motion-base);
+  transition-timing-function: var(--st-ease-out);
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell)
+  :where(button, [role="button"], a):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+  box-shadow: var(--st-focus-ring);
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell)
+  :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+         textarea, select, [role="combobox"]) {
+  border-color: hsl(var(--input));
+  background-color: hsl(var(--background));
+  transition: border-color var(--st-motion-fast) var(--st-ease-out),
+              box-shadow var(--st-motion-fast) var(--st-ease-out),
+              background-color var(--st-motion-fast) var(--st-ease-out);
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell)
+  :where(input, textarea, select, [role="combobox"]):focus-visible {
+  outline: none;
+  border-color: hsl(var(--ring));
+  box-shadow: var(--st-focus-ring);
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell)
+  :where(button, [role="button"]):active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(.985);
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell)
+  :where(button:disabled, [role="button"][aria-disabled="true"]) {
+  cursor: not-allowed;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell)
+  :where(.ui-surface, [data-slot="card"], .card) {
+  border-color: var(--st-surface-border);
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell)
+  :where(.ui-surface, [data-slot="card"]) {
+  box-shadow: var(--st-surface-shadow);
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(img, video) {
+  height: auto;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell)
+  :where(p, li, label, button, a, small) {
+  text-wrap: pretty;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell)
+  :where(.text-muted-foreground, [data-muted="true"]) {
+  text-wrap: pretty;
+}
+
+/* Prevent flex/grid children from forcing horizontal overflow on narrow screens. */
+:where(.public-shell, .dashboard-shell, .admin-shell)
+  :where(main, section, article, form, header, footer, nav) {
+  min-width: 0;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell)
+  :where(.grid > *, .flex > *) {
+  min-width: 0;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell)
+  :where(th, td) {
+  vertical-align: middle;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(.public-shell, .dashboard-shell, .admin-shell)
+    :where(button:not(:disabled), [role="button"]:not([aria-disabled="true"]), a) {
+    cursor: pointer;
+  }
+
+  :where(.public-shell, .dashboard-shell, .admin-shell)
+    :where(button:not(:disabled), [role="button"]:not([aria-disabled="true"])):hover {
+    filter: brightness(.985);
+  }
+}
+
+/* Respect system accessibility preferences; do not animate essential feedback. */
+@media (prefers-reduced-motion: reduce) {
+  :where(.public-shell, .dashboard-shell, .admin-shell) *,
+  :where(.public-shell, .dashboard-shell, .admin-shell) *::before,
+  :where(.public-shell, .dashboard-shell, .admin-shell) *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+
+  :where(.public-shell, .dashboard-shell, .admin-shell)
+    :where(button, [role="button"]):active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Preserve the established mobile layout while keeping larger layouts calm and aligned. */
+@media (min-width: 768px) {
+  .public-shell main,
+  .dashboard-shell .dashboard-main,
+  .admin-shell .admin-main {
+    min-width: 0;
+  }
+
+  .public-shell :where(.page-header, .page-header-with-actions),
+  .dashboard-shell :where(.page-header, .page-header-with-actions),
+  .admin-shell :where(.page-header, .page-header-with-actions) {
+    min-width: 0;
+  }
+}
