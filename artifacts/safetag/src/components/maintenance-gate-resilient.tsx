@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { useLocation } from "wouter"
-import { SafeTagLoadingAnimation } from "@/components/ui/safetag-loading-animation"
+import { Skeleton } from "@/components/ui/skeleton"
 import { supabase } from "@/lib/supabase"
 import MaintenancePage from "@/pages/maintenance"
 
@@ -46,7 +46,7 @@ export default function MaintenanceGate({ children }: { children: ReactNode }) {
     void load()
     return () => { mounted = false; if (timeoutId) clearTimeout(timeoutId) }
   }, [location])
-  if (!checked || !state) return <SafeTagLoadingAnimation variant="overlay" size="lg" label="SafeTag를 불러오는 중" />
+  if (!checked || !state) return <main role="status" aria-label="SafeTag를 불러오는 중" className="st-loading-screen min-h-[100dvh] bg-background px-4 py-8 sm:px-8"><span className="sr-only">SafeTag를 불러오는 중입니다.</span><div className="mx-auto max-w-5xl space-y-7"><div className="flex items-center gap-3 border-b border-border/70 pb-5"><Skeleton className="h-10 w-10 rounded-xl" /><Skeleton className="h-4 w-28" /></div><Skeleton className="h-8 w-52 max-w-[75%]" /><Skeleton className="h-4 w-72 max-w-full" /><div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{Array.from({length:4},(_,i)=><Skeleton key={i} className="h-28 rounded-xl" />)}</div><Skeleton className="h-56 w-full rounded-xl" /></div></main>
   if (!state.enabled) return <>{children}</>
   const allowed = state.admin_access || isMaintenancePath(location) || isAuthCallbackPath(location) || (state.allow_qr && isPublicQrPath(location))
   if (allowed) return <>{children}</>
