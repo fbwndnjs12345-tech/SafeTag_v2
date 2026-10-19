@@ -5,10 +5,31 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { Route, Switch, Redirect, useLocation } from 'wouter';
 import { ThemeProvider } from 'next-themes';
 const NotFound = lazy(() => import('@/pages/not-found')); import LandingPage from '@/pages/landing'; import LoginPage from '@/pages/login'; const SignupPage = lazy(() => import('@/pages/signup')); const EmailSignupPage = lazy(() => import('@/pages/email-signup')); const VerifyEmailPage = lazy(() => import('@/pages/verify-email')); const ForgotPasswordPage = lazy(() => import('@/pages/forgot-password')); const UpdatePasswordPage = lazy(() => import('@/pages/update-password')); const PasswordVerifyPage = lazy(() => import('@/pages/password-verify')); const PasswordSettingsPage = lazy(() => import('@/pages/password-settings')); const SupportPage = lazy(() => import('@/pages/support')); const SupportChatPage = lazy(() => import('@/pages/support-chat')); const AdminSupportPage = lazy(() => import('@/pages/admin-support')); const DashboardHomePage = lazy(() => import('@/pages/dashboard-home')); const DashboardItemsPage = lazy(() => import('@/pages/dashboard-items')); const DashboardActivityPage = lazy(() => import('@/pages/dashboard-activity')); const DashboardRegisterPage = lazy(() => import('@/pages/dashboard-register')); const DashboardItemQrPage = lazy(() => import('@/pages/dashboard-item-qr')); const DashboardItemScansPage = lazy(() => import('@/pages/dashboard-item-scans')); const DashboardEditScanPage = lazy(() => import('@/pages/dashboard-edit-scan')); const DashboardSettingsPage = lazy(() => import('@/pages/dashboard-settings')); const DashboardTransfersPage = lazy(() => import('@/pages/dashboard-transfers')); const QrOrderPage = lazy(() => import('@/pages/qr-order')); const ScanPage = lazy(() => import('@/pages/scan')); const ScanContactPage = lazy(() => import('@/pages/scan-contact')); const DashboardMessagesPage = lazy(() => import('@/pages/dashboard-messages')); const AdminLoginPage = lazy(() => import('@/pages/admin-login')); const AdminDashboardPage = lazy(() => import('@/pages/admin-dashboard')); const AdminUsersPage = lazy(() => import('@/pages/admin-users')); const AdminItemsPage = lazy(() => import('@/pages/admin-items')); const AdminQrStickersPage = lazy(() => import('@/pages/admin-qr-stickers')); const AdminQrStickerDetailPage = lazy(() => import('@/pages/admin-qr-sticker-detail')); const AdminScansPage = lazy(() => import('@/pages/admin-scans')); const AdminMessagesPage = lazy(() => import('@/pages/admin-messages')); const AdminSettingsPage = lazy(() => import('@/pages/admin-settings')); const AdminAdminsPage = lazy(() => import('@/pages/admin-admins')); const AdminMaintenancePage = lazy(() => import('@/pages/admin-maintenance')); const AdminReportsPage = lazy(() => import('@/pages/admin-reports')); const AdminAuditLogsPage = lazy(() => import('@/pages/admin-audit-logs')); const AdminNotificationsPage = lazy(() => import('@/pages/admin-notifications')); const MaintenancePage = lazy(() => import('@/pages/maintenance')); const LegalDocumentPage = lazy(async () => ({ default: (await import('@/pages/legal-document')).LegalDocumentPage })); const AuthCallbackPage = lazy(() => import('@/pages/auth-callback')); import DashboardLayout from '@/components/layout/dashboard-layout'; import { AuthProvider, useAuth } from '@/hooks/use-auth'; import { AdminAuthProvider, useAdminAuth } from '@/hooks/use-admin-auth'; import { AdminPermissionProvider, useAdminPermissions, type AdminPermission } from '@/hooks/use-admin-permissions'; import { LanguageProvider } from '@/lib/language'; import MaintenanceGate from '@/components/maintenance-gate-resilient'; import ServiceFeatureGate from '@/components/service-feature-gate'; import LanguageDomBridge from '@/components/language-dom-bridge'; import LanguageCompleteBridge from '@/components/language-complete-bridge';
-import { SafeTagLoadingAnimation } from '@/components/ui/safetag-loading-animation';
+import { Skeleton } from '@/components/ui/skeleton';
 const LoadingPreviewPage = lazy(() => import('@/pages/loading-preview'));
 const queryClient = new QueryClient();
-function FullScreenLoader() { return <SafeTagLoadingAnimation variant="overlay" size="lg" label="SafeTag를 준비하는 중" />; }
+function FullScreenLoader() {
+  return (
+    <main role="status" aria-label="SafeTag를 불러오는 중" className="st-loading-screen min-h-[100dvh] w-full bg-background px-4 py-8 sm:px-8 lg:px-10">
+      <span className="sr-only">SafeTag를 불러오는 중입니다.</span>
+      <div className="mx-auto w-full max-w-6xl space-y-8">
+        <div className="flex items-center gap-3 border-b border-border/70 pb-5">
+          <Skeleton className="h-10 w-10 rounded-xl" />
+          <div className="min-w-0 flex-1 space-y-2"><Skeleton className="h-4 w-28" /><Skeleton className="h-3 w-44 max-w-[60%]" /></div>
+          <Skeleton className="hidden h-9 w-24 rounded-lg sm:block" />
+        </div>
+        <div className="space-y-3 pt-2"><Skeleton className="h-8 w-52 max-w-[75%]" /><Skeleton className="h-4 w-80 max-w-full" /></div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+          {Array.from({ length: 4 }, (_, index) => <div key={index} className="space-y-4 rounded-xl border border-border/70 bg-card p-4 sm:p-5"><Skeleton className="h-9 w-9 rounded-lg" /><Skeleton className="h-3 w-20" /><Skeleton className="h-7 w-14" /><Skeleton className="h-3 w-28 max-w-full" /></div>)}
+        </div>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(16rem,.8fr)]">
+          <div className="space-y-4 rounded-xl border border-border/70 bg-card p-4 sm:p-5"><Skeleton className="h-5 w-36" />{Array.from({ length: 4 }, (_, index) => <div key={index} className="flex items-center gap-3 border-b border-border/50 py-3 last:border-0"><Skeleton className="h-11 w-11 shrink-0 rounded-lg" /><div className="flex-1 space-y-2"><Skeleton className="h-3 w-2/5" /><Skeleton className="h-3 w-3/5" /></div><Skeleton className="h-7 w-16 rounded-full" /></div>)}</div>
+          <div className="space-y-4 rounded-xl border border-border/70 bg-card p-4 sm:p-5"><Skeleton className="h-5 w-32" /><Skeleton className="aspect-[4/3] w-full rounded-lg" /><Skeleton className="h-4 w-3/4" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-4/5" /></div>
+        </div>
+      </div>
+    </main>
+  );
+}
 class AppErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
   state = { hasError: false }
   static getDerivedStateFromError() { return { hasError: true } }
