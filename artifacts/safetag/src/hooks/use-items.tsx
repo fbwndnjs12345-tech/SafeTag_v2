@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
 import { useAuth } from "@/hooks/use-auth"
+import { supabase } from "@/lib/supabase"
 import { useToast } from "@/hooks/use-toast"
 import { fetchItems, fetchItem, fetchItemQuota, createItem, updateItem, deleteItem, updateItemStatus, setQrActive, fetchPublicItemByQrToken, type CreateItemInput, type UpdateItemInput } from "@/lib/items"
 import { fetchQrStickerStatus } from "@/lib/stickers"
