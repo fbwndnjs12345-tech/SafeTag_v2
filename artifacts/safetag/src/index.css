@@ -1466,3 +1466,200 @@ body {
     flex-shrink: 0;
   }
 }
+
+
+/* Release QA normalization: prevent clipped controls, inconsistent card rhythm,
+   and page-level overflow without changing each page's intended grid. */
+:where(.public-shell, .dashboard-shell, .admin-shell) {
+  --st-space-1: .375rem;
+  --st-space-2: .625rem;
+  --st-space-3: .875rem;
+  --st-space-4: 1rem;
+  --st-control-height: 2.75rem;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(.flex, .grid) > * {
+  min-width: 0;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(h1, h2, h3, h4, p, label, button, a, span) {
+  overflow-wrap: break-word;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(button, [role="button"]) {
+  max-width: 100%;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(button, a) svg {
+  flex-shrink: 0;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(input, select, textarea, [role="combobox"]) {
+  min-height: var(--st-control-height);
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(textarea) {
+  min-height: 6rem;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(.page-header, .flex.items-center.justify-between, .flex.items-start.justify-between) {
+  min-width: 0;
+  row-gap: .625rem;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(.page-header-actions, .flex.items-center.gap-2, .flex.items-center.gap-3) {
+  min-width: 0;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(.rounded-xl.border, .rounded-2xl.border, .rounded-3xl.border) {
+  min-width: 0;
+}
+
+.dashboard-shell .dashboard-main {
+  scrollbar-gutter: stable;
+  overscroll-behavior-y: contain;
+}
+
+.dashboard-shell .dashboard-main > .dashboard-route-transition {
+  padding-bottom: .25rem;
+}
+
+.dashboard-shell .dashboard-main :where(.space-y-8 > :not([hidden]) ~ :not([hidden])) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));
+}
+
+.dashboard-shell .dashboard-main :where(.gap-8) {
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.dashboard-shell .dashboard-main :where(.gap-6) {
+  gap: clamp(.875rem, 1.5vw, 1.25rem);
+}
+
+.dashboard-shell .dashboard-main :where(.p-8, .p-7) {
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+
+.dashboard-shell .dashboard-main :where(.shadow-2xl, .shadow-xl) {
+  box-shadow: 0 8px 24px hsl(222 47% 11% / .07);
+}
+
+.dashboard-shell .dashboard-main :where(.text-xs) {
+  line-height: 1.45;
+}
+
+.dashboard-shell .dashboard-main :where(.truncate) {
+  min-width: 0;
+}
+
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(table) {
+  max-width: 100%;
+}
+
+@media (max-width: 767px) {
+  .dashboard-shell .dashboard-main {
+    padding-left: max(.875rem, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(.875rem, env(safe-area-inset-right, 0px)) !important;
+  }
+
+  .dashboard-shell .dashboard-main :where(.p-6, .p-7, .p-8, .px-8, .px-10) {
+    padding: 1rem !important;
+  }
+
+  .dashboard-shell .dashboard-main :where(.gap-8, .gap-7, .gap-6) {
+    gap: 1rem;
+  }
+
+  .dashboard-shell .dashboard-main :where(.grid[class*="grid-cols-3"], .grid[class*="grid-cols-4"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-shell .dashboard-main :where(.flex.items-center.justify-between, .flex.items-start.justify-between) {
+    align-items: flex-start;
+  }
+
+  .dashboard-shell .dashboard-main :where(.page-header-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .dashboard-shell .dashboard-main :where(.page-header-actions > button, .page-header-actions > a) {
+    max-width: 100%;
+  }
+
+  .dashboard-shell .dashboard-main :where(table) {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    table-layout: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .dashboard-shell .dashboard-main :where(th, td) {
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  .public-shell :where(.max-w-md, .max-w-lg, .max-w-xl, .max-w-2xl) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .public-shell :where(.p-8, .p-7, .p-6, .px-8, .px-10) {
+    padding: 1rem !important;
+  }
+
+  .public-shell :where(.gap-8, .gap-7, .gap-6, .space-y-8 > :not([hidden]) ~ :not([hidden])) {
+    gap: 1rem;
+  }
+
+  .public-shell :where(h1) {
+    overflow-wrap: anywhere;
+  }
+
+  .admin-main :where(table) {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    table-layout: auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .dashboard-shell .dashboard-main {
+    padding-left: .75rem !important;
+    padding-right: .75rem !important;
+  }
+
+  .dashboard-shell .dashboard-main :where(.grid[class*="grid-cols-2"]) {
+    gap: .625rem;
+  }
+
+  .dashboard-shell .dashboard-main :where(.p-5, .p-6, .p-7, .p-8) {
+    padding: .75rem !important;
+  }
+
+  .dashboard-shell .dashboard-main :where(button, [role="button"]) {
+    padding-left: .625rem;
+    padding-right: .625rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .dashboard-shell .dashboard-main {
+    padding-left: clamp(1.25rem, 2.5vw, 2.5rem);
+    padding-right: clamp(1.25rem, 2.5vw, 2.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.public-shell, .dashboard-shell, .admin-shell) *,
+  :where(.public-shell, .dashboard-shell, .admin-shell) *::before,
+  :where(.public-shell, .dashboard-shell, .admin-shell) *::after {
+    scroll-behavior: auto !important;
+  }
+}
