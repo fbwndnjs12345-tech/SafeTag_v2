@@ -21,6 +21,7 @@ export default function EmailSignupPage() {
   const [error, setError] = useState<string | null>(null)
   const [existingAccount, setExistingAccount] = useState(false)
 
+  const redirectTarget = (() => { const value = new URLSearchParams(window.location.search).get("redirect"); if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null; try { const url = new URL(value, window.location.origin); return url.origin === window.location.origin ? url.pathname + url.search + url.hash : null; } catch { return null; } })()
   const normalizedEmail = normalizeEmail(email)
   const passwordMismatch = confirmPassword.length > 0 && password !== confirmPassword
   const emailValid = isValidEmail(normalizedEmail)
@@ -35,7 +36,7 @@ export default function EmailSignupPage() {
     try {
       if (await isDisposableEmail(normalizedEmail)) throw new Error("일회용 또는 임시 이메일 주소는 사용할 수 없습니다. 일반 이메일 주소를 사용해주세요.")
       const result = await signUpWithEmail(name, normalizedEmail, password)
-      navigate(`/verify-email?email=${encodeURIComponent(result.email)}`)
+      navigate("/verify-email?email=" + encodeURIComponent(result.email) + (redirectTarget ? "&redirect=" + encodeURIComponent(redirectTarget) : ""))
     } catch (err) {
       const message = err instanceof Error ? err.message : "회원가입을 시작하지 못했습니다."
       const isExisting = message.includes("이미 가입된 이메일입니다")
