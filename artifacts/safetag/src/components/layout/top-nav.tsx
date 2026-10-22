@@ -223,7 +223,7 @@ export function TopNav({ title }: TopNavProps) {
 
   return (
     <>
-      <header className="dashboard-mobile-topbar inset-x-0 top-0 z-[9999] flex h-16 min-h-16 w-full shrink-0 items-center justify-between border-b border-border/70 bg-background/95 px-3 shadow-[0_1px_8px_rgba(15,23,42,0.04)] backdrop-blur-md lg:hidden">
+      <header className="dashboard-mobile-topbar inset-x-0 top-0 z-[9999] flex h-16 min-h-16 w-full shrink-0 items-center justify-between border-b border-border/70 bg-background/95 px-3 shadow-[0_1px_8px_rgba(15,23,42,0.04)] backdrop-blur-md md:hidden">
         <button
           type="button"
           onClick={() => navigate("/dashboard")}
@@ -293,7 +293,7 @@ export function TopNav({ title }: TopNavProps) {
         </div>
       </header>
 
-      <header className="hidden lg:flex dashboard-topbar sticky top-0 z-[100] h-16 min-h-16 w-full shrink-0 items-center justify-between border-b border-border/70 bg-background/95 px-6 shadow-[0_1px_8px_rgba(15,23,42,0.04)] backdrop-blur-md">
+      <header className="hidden md:flex dashboard-topbar sticky top-0 z-[100] h-16 min-h-16 w-full shrink-0 items-center justify-between border-b border-border/70 bg-background/95 px-6 shadow-[0_1px_8px_rgba(15,23,42,0.04)] backdrop-blur-md">
         <div className="flex min-w-0 items-center gap-5">
           {title && (
             <h1 className="min-w-0 truncate text-base font-bold text-foreground md:text-lg">
