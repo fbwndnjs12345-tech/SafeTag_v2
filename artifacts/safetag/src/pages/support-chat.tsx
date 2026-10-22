@@ -16,16 +16,78 @@ export default function SupportChatPage(){
   const [replies,setReplies]=useState<Reply[]>([]); const [message,setMessage]=useState(""); const [sending,setSending]=useState(false); const [error,setError]=useState("");
   const bottom=useRef<HTMLDivElement>(null);
   const params=new URLSearchParams(window.location.search); const ticketId=params.get("ticket");
-  const loadTicket=async(id:string)=>{const {data}=await supabase.from("support_tickets").select("*").eq("id",id).eq("user_id",user?.id??"").maybeSingle();if(!data)return;setTicket(data);setCategory(data.category);const {data:rs,error:replyError}=await supabase.from("support_replies").select("id,admin_user_id,message,created_at").eq("ticket_id",id).order("created_at");if(replyError){setError("대화를 불러오지 못했습니다.");return;}setReplies(rs??[]);};
-  useEffect(()=>{if(!user||!ticketId)return;void loadTicket(ticketId);const channel=supabase.channel(`support-ticket-${ticketId}`).on("postgres_changes",{event:"INSERT",schema:"public",table:"support_replies",filter:`ticket_id=eq.${ticketId}`},payload=>{setReplies(prev=>prev.some(x=>x.id===payload.new.id)?prev:[...prev,payload.new as Reply])}).subscribe();return()=>{void supabase.removeChannel(channel)}},[user?.id,ticketId]);
+  const loadTicket = async (id: string) => {
+    setError("")
+    const { data, error: ticketError } = await supabase
+      .from("support_tickets")
+      .select("*")
+      .eq("id", id)
+      .eq("user_id", user?.id ?? "")
+      .maybeSingle()
+    if (ticketError) {
+      setError("문의 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.")
+      return
+    }
+    if (!data) {
+      setError("해당 문의를 찾을 수 없거나 접근 권한이 없습니다.")
+      return
+    }
+    setTicket(data)
+    setCategory(data.category)
+    const { data: rs, error: replyError } = await supabase
+      .from("support_replies")
+      .select("id,admin_user_id,message,created_at")
+      .eq("ticket_id", id)
+      .order("created_at")
+    if (replyError) {
+      setError("대화를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.")
+      return
+    }
+    setReplies(rs ?? [])
+  }
+  useEffect(()=>{if(!user||!ticketId)return;void loadTicket(ticketId).catch(() => setError("문의 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요."));const channel=supabase.channel(`support-ticket-${ticketId}`).on("postgres_changes",{event:"INSERT",schema:"public",table:"support_replies",filter:`ticket_id=eq.${ticketId}`},payload=>{setReplies(prev=>prev.some(x=>x.id===payload.new.id)?prev:[...prev,payload.new as Reply])}).subscribe();return()=>{void supabase.removeChannel(channel)}},[user?.id,ticketId]);
   useEffect(()=>{bottom.current?.scrollIntoView({behavior:"smooth"})},[replies.length,ticket]);
   if(loading)return <div className="min-h-screen grid place-items-center">SafeTag를 준비하는 중...</div>;
   if(!user)return <div className="min-h-screen grid place-items-center">로그인이 필요합니다.</div>;
 
-  const send=async(e:FormEvent)=>{e.preventDefault();const text=message.trim();if(!text||sending||!category)return;setSending(true);setError("");
-    if(!ticket){const subject=text.replace(/\s+/g," ").slice(0,60)||"1:1 문의";const {data,error}=await supabase.from("support_tickets").insert({user_id:user.id,email:user.email??"",category,subject,message:text}).select().single();if(error){setError("문의방을 만들지 못했습니다. 잠시 후 다시 시도해주세요.");setSending(false);return;}setTicket(data);setMessage("");}
-    else {const {data:sent,error}=await supabase.from("support_replies").insert({ticket_id:ticket.id,admin_user_id:null,message:text}).select("id,admin_user_id,message,created_at").single();if(error){setError("메시지를 보내지 못했습니다.");setSending(false);return;}if(sent)setReplies(prev=>prev.some(r=>r.id===sent.id)?prev:[...prev,sent]);setMessage("");}
-    setSending(false);
+  const send = async (e: FormEvent) => {
+    e.preventDefault()
+    const text = message.trim()
+    if (!text || sending || !category) return
+    setSending(true)
+    setError("")
+    try {
+      if (!ticket) {
+        const subject = text.replace(/\\s+/g, " ").slice(0, 60) || "1:1 문의"
+        const { data, error: insertError } = await supabase
+          .from("support_tickets")
+          .insert({ user_id: user.id, email: user.email ?? "", category, subject, message: text })
+          .select()
+          .single()
+        if (insertError || !data) {
+          setError("문의방을 만들지 못했습니다. 잠시 후 다시 시도해주세요.")
+          return
+        }
+        setTicket(data)
+        setMessage("")
+      } else {
+        const { data: sent, error: sendError } = await supabase
+          .from("support_replies")
+          .insert({ ticket_id: ticket.id, admin_user_id: null, message: text })
+          .select("id,admin_user_id,message,created_at")
+          .single()
+        if (sendError || !sent) {
+          setError("메시지를 보내지 못했습니다. 잠시 후 다시 시도해주세요.")
+          return
+        }
+        setReplies((previous) => previous.some((reply) => reply.id === sent.id) ? previous : [...previous, sent])
+        setMessage("")
+      }
+    } catch {
+      setError("연결 문제로 메시지를 처리하지 못했습니다. 연결을 확인한 뒤 다시 시도해주세요.")
+    } finally {
+      setSending(false)
+    }
   };
 
   return <div className="flex min-h-screen flex-col bg-muted/20">
