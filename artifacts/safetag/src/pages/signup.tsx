@@ -15,6 +15,15 @@ const PRIVACY_VERSION = "v1.05";
 export default function SignupPage() {
   const { user, loading, onboardingCompleted, passwordStatus, setSafeTagPassword, completeSignup } = useAuth();
   const [, navigate] = useLocation();
+  const getPostLoginTarget = () => {
+    try {
+      const value = window.sessionStorage.getItem("safetag:post-login-redirect");
+      if (value) window.sessionStorage.removeItem("safetag:post-login-redirect");
+      return value && value.startsWith("/") && !value.startsWith("//") ? value : "/dashboard";
+    } catch {
+      return "/dashboard";
+    }
+  };
   const [termsAgreed, setTermsAgreed] = useState(false);
   const [privacyAgreed, setPrivacyAgreed] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
@@ -53,7 +62,7 @@ export default function SignupPage() {
         }
       }
 
-      navigate("/dashboard");
+      navigate(getPostLoginTarget());
     } catch (err) {
       setError(err instanceof Error ? err.message : "회원가입을 완료하지 못했습니다.");
     } finally {
