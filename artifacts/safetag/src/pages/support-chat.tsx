@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { ArrowLeft, Bot, Send, UserRound } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase";
@@ -48,7 +48,19 @@ export default function SupportChatPage(){
   useEffect(()=>{if(!user||!ticketId)return;void loadTicket(ticketId).catch(() => setError("문의 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요."));const channel=supabase.channel(`support-ticket-${ticketId}`).on("postgres_changes",{event:"INSERT",schema:"public",table:"support_replies",filter:`ticket_id=eq.${ticketId}`},payload=>{setReplies(prev=>prev.some(x=>x.id===payload.new.id)?prev:[...prev,payload.new as Reply])}).subscribe();return()=>{void supabase.removeChannel(channel)}},[user?.id,ticketId]);
   useEffect(()=>{bottom.current?.scrollIntoView({behavior:"smooth"})},[replies.length,ticket]);
   if(loading)return <div className="min-h-screen grid place-items-center">SafeTag를 준비하는 중...</div>;
-  if(!user)return <div className="min-h-screen grid place-items-center">로그인이 필요합니다.</div>;
+  if (!user) return (
+    <main className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 px-6 text-center">
+      <div className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary"><Bot className="h-6 w-6" /></div>
+      <div className="space-y-2">
+        <h1 className="text-xl font-bold">로그인이 필요합니다</h1>
+        <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">문의 내역을 안전하게 확인하려면 SafeTag 계정으로 로그인해 주세요.</p>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <Link href={`/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground">로그인하기</Link>
+        <Link href="/support" className="inline-flex min-h-11 items-center justify-center rounded-xl border px-5 text-sm font-semibold">고객센터로 돌아가기</Link>
+      </div>
+    </main>
+  );
 
   const send = async (e: FormEvent) => {
     e.preventDefault()
