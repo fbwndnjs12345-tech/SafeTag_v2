@@ -29,6 +29,7 @@ export default function SignupPage() {
   if (!user) return <Redirect to="/login" />;
   if (onboardingCompleted && passwordStatus.configured) return <Redirect to={passwordStatus.isSocialAccount && !passwordStatus.verified ? "/password-verify" : "/dashboard"} />;
 
+  const redirectTarget = (() => { const value = new URLSearchParams(window.location.search).get("redirect"); if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null; try { const url = new URL(value, window.location.origin); return url.origin === window.location.origin ? url.pathname + url.search + url.hash : null; } catch { return null; } })()
   const name = getUserDisplayName(user);
   const email = user.email ?? "이메일 정보 없음";
   const avatarUrl = typeof user.user_metadata?.avatar_url === "string" ? user.user_metadata.avatar_url : null;
@@ -53,7 +54,7 @@ export default function SignupPage() {
         }
       }
 
-      navigate("/dashboard");
+      navigate(redirectTarget ?? "/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "회원가입을 완료하지 못했습니다.");
     } finally {
