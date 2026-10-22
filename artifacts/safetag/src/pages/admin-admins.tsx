@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { Search, ShieldCheck, UserPlus, Trash2, X, Crown, SlidersHorizontal } from "lucide-react"
 import AdminLayout from "@/components/admin/admin-layout"
 import { useAdminAuth } from "@/hooks/use-admin-auth"
-import { ADMIN_ADMINS_PAGE_SIZE, useAdminAdminsPage, useAdminUserCandidates } from "@/hooks/use-admin-admins"
+import { ADMIN_ADMINS_PAGE_SIZE, useAdminAdminsPage, useAdminUserCandidates, type AdminRow } from "@/hooks/use-admin-admins"
 import { ADMIN_PERMISSION_KEYS, ADMIN_PERMISSION_LABELS, getAdminPermissions, setAdminPermissions, getAdminPermissionDependency, type AdminPermission, useAdminPermissions } from "@/hooks/use-admin-permissions"
 
 type RemoveTarget = { user_id: string; name: string; email: string }
