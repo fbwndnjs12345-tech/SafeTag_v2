@@ -76,7 +76,7 @@ export async function disableWebPush(userId:string) {
   const {error}=await supabase.from("users").update({push_notifications_enabled:false}).eq("id",userId);
   if(error) throw new Error(error.message);
 }
-export async function setPushPreference(userId:string,key:"push_scan_notifications_enabled"|"push_message_notifications_enabled"|"push_support_notifications_enabled",enabled:boolean) {
+export async function setPushPreference(userId:string,key:"push_scan_notifications_enabled"|"push_message_notifications_enabled"|"push_support_notifications_enabled"|"push_share_notifications_enabled"|"push_order_notifications_enabled",enabled:boolean) {
   const {error}=await supabase.from("users").update({[key]:enabled}).eq("id",userId);
   if(error) throw new Error(error.message);
 }
