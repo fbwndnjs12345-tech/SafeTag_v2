@@ -18,6 +18,8 @@ export default function VerifyEmailPage() {
   const [error, setError] = useState<string | null>(null)
   const [cooldown, setCooldown] = useState(0)
 
+  const redirectTarget = useMemo(() => { const value = new URLSearchParams(window.location.search).get("redirect"); if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null; try { const url = new URL(value, window.location.origin); return url.origin === window.location.origin ? url.pathname + url.search + url.hash : null; } catch { return null; } }, [])
+
   const email = useMemo(() => {
     const queryEmail = new URLSearchParams(window.location.search).get("email")
     return user?.email ?? queryEmail ?? ""
@@ -41,7 +43,7 @@ export default function VerifyEmailPage() {
     setError(null)
     try {
       await verifySignupCode(email, code)
-      navigate("/signup")
+      navigate(redirectTarget ? "/signup?redirect=" + encodeURIComponent(redirectTarget) : "/signup")
     } catch (err) {
       setError(err instanceof Error ? err.message : "이메일 인증을 완료하지 못했습니다.")
     } finally {
