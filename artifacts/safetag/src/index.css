@@ -1567,3 +1567,201 @@ body {
     padding: .875rem !important;
   }
 }
+
+
+/* Final release pass: consistent density, non-clipping controls, and responsive alignment. */
+:root {
+  --ui-page-gap: clamp(.875rem, 1.5vw, 1.375rem);
+  --ui-card-shadow: 0 1px 2px hsl(var(--foreground) / .03), 0 4px 16px hsl(var(--foreground) / .035);
+}
+.dashboard-shell,
+.admin-shell,
+.public-shell,
+.dashboard-main,
+.admin-main,
+.dashboard-route-transition {
+  min-width: 0;
+}
+.dashboard-main > *,
+.admin-main > *,
+.dashboard-route-transition > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.dashboard-main :is(.flex, .grid) > *,
+.admin-main :is(.flex, .grid) > * {
+  min-width: 0;
+}
+.dashboard-main :is(h1, h2, h3, h4, p, label, small),
+.admin-main :is(h1, h2, h3, h4, p, label, small) {
+  overflow-wrap: break-word;
+  word-break: keep-all;
+}
+.dashboard-main :is(button, [role="button"], a),
+.admin-main :is(button, [role="button"], a) {
+  max-width: 100%;
+}
+.dashboard-main :is(button, [role="button"]) > svg,
+.admin-main :is(button, [role="button"]) > svg,
+.public-shell :is(button, [role="button"]) > svg {
+  display: block;
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  max-width: 1rem;
+}
+.dashboard-main :is(button, [role="button"]) > span,
+.admin-main :is(button, [role="button"]) > span {
+  min-width: 0;
+}
+.dashboard-main :is(input, textarea, select, [role="combobox"]),
+.admin-main :is(input, textarea, select, [role="combobox"]),
+.public-shell :is(input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.dashboard-main :is(.rounded-xl, .rounded-2xl, .rounded-3xl).border,
+.admin-main :is(.rounded-xl, .rounded-2xl, .rounded-3xl).border {
+  box-sizing: border-box;
+}
+.dashboard-main :is(.overflow-x-auto, .table-scroll),
+.admin-main :is(.overflow-x-auto, .table-scroll) {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.dashboard-main table,
+.admin-main table {
+  max-width: 100%;
+}
+.dashboard-main :is(.page-header, .page-header-with-actions),
+.admin-main :is(.page-header, .page-header-with-actions) {
+  min-width: 0;
+  margin-bottom: clamp(.75rem, 1.4vw, 1.25rem);
+}
+.dashboard-main .page-header-actions,
+.admin-main .page-header-actions {
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.dashboard-main .page-header-actions > *,
+.admin-main .page-header-actions > * {
+  min-width: 0;
+}
+.dashboard-main :is(.p-8, .p-7),
+.admin-main :is(.p-8, .p-7) {
+  padding: clamp(1rem, 1.8vw, 1.5rem);
+}
+.dashboard-main :is(.gap-8, .space-y-8),
+.admin-main :is(.gap-8, .space-y-8) {
+  --ui-dense-gap: clamp(1rem, 1.8vw, 1.5rem);
+}
+.dashboard-main .text-3xl,
+.admin-main .text-3xl {
+  font-size: clamp(1.5rem, 1.25rem + .8vw, 1.875rem);
+  line-height: 1.2;
+}
+.dashboard-main :is(.text-xs, .text-\[11px\]),
+.admin-main :is(.text-xs, .text-\[11px\]) {
+  line-height: 1.45;
+}
+.public-shell :is(h1, h2, h3, p, label) {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: keep-all;
+}
+.public-shell :is(button, [role="button"]) {
+  min-width: 0;
+  max-width: 100%;
+}
+.public-shell :is(button, [role="button"]) > svg {
+  flex-shrink: 0;
+}
+@media (max-width: 767px) {
+  .dashboard-shell .dashboard-main {
+    padding-inline: 1rem !important;
+    padding-top: 1rem !important;
+  }
+  .dashboard-shell .dashboard-main .dashboard-route-transition {
+    width: 100%;
+    max-width: 100%;
+  }
+  .dashboard-shell .dashboard-main :is(.p-8, .p-7) {
+    padding: 1rem !important;
+  }
+  .dashboard-shell .dashboard-main :is(.gap-8, .gap-7) {
+    gap: 1.125rem !important;
+  }
+  .dashboard-shell .dashboard-main :is(.gap-6) {
+    gap: .875rem !important;
+  }
+  .dashboard-shell .dashboard-main :is(.space-y-8 > :not([hidden]) ~ :not([hidden])) {
+    margin-top: 1.25rem !important;
+  }
+  .dashboard-shell .dashboard-main :is(.space-y-6 > :not([hidden]) ~ :not([hidden])) {
+    margin-top: 1rem !important;
+  }
+  .dashboard-shell .dashboard-main .page-header {
+    align-items: flex-start !important;
+    text-align: left !important;
+  }
+  .dashboard-shell .dashboard-main .page-header-copy {
+    align-items: flex-start !important;
+    text-align: left !important;
+  }
+  .dashboard-shell .dashboard-main .page-header-description {
+    text-align: left !important;
+  }
+  .dashboard-shell .dashboard-main .page-header-actions {
+    justify-content: flex-start !important;
+  }
+  .dashboard-shell .dashboard-main :is(button, [role="button"]) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .dashboard-shell .dashboard-main :is(.grid-cols-2, .grid-cols-3, .grid-cols-4) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard-shell .dashboard-main :is(.grid-cols-3, .grid-cols-4) > * {
+    min-width: 0;
+  }
+  .admin-shell .admin-main {
+    padding-inline: 1rem !important;
+  }
+  .public-shell :is(.p-8, .p-7, .p-6) {
+    padding: 1rem !important;
+  }
+}
+@media (max-width: 420px) {
+  .dashboard-shell .dashboard-main {
+    padding-inline: .75rem !important;
+  }
+  .dashboard-shell .dashboard-main :is(.p-6, .p-5) {
+    padding: .875rem !important;
+  }
+  .dashboard-shell .dashboard-main :is(.grid-cols-2, .grid-cols-3, .grid-cols-4) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard-shell .dashboard-main .page-header-actions > * {
+    flex: 1 1 auto;
+  }
+  .public-shell :is(.p-8, .p-7, .p-6) {
+    padding: .875rem !important;
+  }
+}
+@media (min-width: 768px) and (max-width: 1100px) {
+  .dashboard-shell .dashboard-main {
+    padding-inline: 1.25rem !important;
+  }
+  .dashboard-shell .dashboard-main .dashboard-route-transition {
+    max-width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-route-transition {
+    animation: none !important;
+    will-change: auto;
+  }
+}
