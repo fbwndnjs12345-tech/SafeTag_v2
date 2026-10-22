@@ -53,6 +53,8 @@ export function TopNav({ title }: TopNavProps) {
   const {
     data: notifications = [],
     isLoading: isNotificationsLoading,
+    isError: notificationsError,
+    refetch: refetchNotifications,
   } = useNotifications()
 
   const displayName = getUserDisplayName(user)
@@ -162,6 +164,14 @@ export function TopNav({ title }: TopNavProps) {
         {isNotificationsLoading ? (
           <div className="px-4 py-8 text-center text-sm text-muted-foreground">
             알림을 불러오는 중...
+          </div>
+        ) : notificationsError ? (
+          <div className="px-4 py-8 text-center">
+            <p className="text-sm font-medium">알림을 불러오지 못했습니다.</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">연결 상태를 확인한 뒤 다시 시도해주세요.</p>
+            <Button variant="outline" size="sm" className="mt-3" onClick={() => void refetchNotifications()}>
+              다시 불러오기
+            </Button>
           </div>
         ) : notifications.length === 0 ? (
           <div className="px-4 py-10 text-center">
