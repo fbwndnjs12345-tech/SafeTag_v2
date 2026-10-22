@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "wouter"
-import { ArrowLeft, Bell, Clock, ExternalLink, MapPin, Scan } from "lucide-react"
+import { ArrowLeft, Bell, Clock, ExternalLink, MapPin, Scan, RefreshCw } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -32,7 +32,7 @@ function mapUrl(latitude: number, longitude: number) {
 
 export default function DashboardActivityPage() {
   const { user } = useAuth()
-  const { data: activity = [], isLoading, isError } = useQuery({
+  const { data: activity = [], isLoading, isError, refetch } = useQuery({
     queryKey: ["dashboard-activity-all", user?.id],
     queryFn: () => fetchDashboardActivity(),
     enabled: !!user,
@@ -53,8 +53,11 @@ export default function DashboardActivityPage() {
       />
 
       {isError && (
-        <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
-          활동 내역을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.
+        <div role="alert" className="flex min-w-0 flex-col gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between">
+          <p>활동 내역을 불러오지 못했습니다. 연결 상태를 확인한 뒤 다시 시도해주세요.</p>
+          <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={() => void refetch()}>
+            <RefreshCw className="mr-2 h-4 w-4" /> 다시 불러오기
+          </Button>
         </div>
       )}
 
@@ -73,7 +76,7 @@ export default function DashboardActivityPage() {
             ))}
           </CardContent>
         </Card>
-      ) : activity.length === 0 ? (
+      ) : isError ? null : activity.length === 0 ? (
         <Card>
           <CardContent className="p-8">
             <EmptyState
@@ -88,7 +91,7 @@ export default function DashboardActivityPage() {
           <CardContent className="p-0">
             {activity.map((entry, index) => {
               const { icon: Icon, color } = getActivityIcon(entry.type)
-              const hasLocation = entry.type === "scan" && entry.latitude !== null && entry.longitude !== null
+              const hasLocation = entry.type === "scan" && Number.isFinite(entry.latitude) && Number.isFinite(entry.longitude)
               return (
                 <div key={entry.id} className={`flex items-start gap-4 p-4 sm:p-5 ${index < activity.length - 1 ? "border-b border-border" : ""}`}>
                   <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${color}`}>
