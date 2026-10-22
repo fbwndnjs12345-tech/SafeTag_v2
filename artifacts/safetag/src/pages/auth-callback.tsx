@@ -12,8 +12,15 @@ export default function AuthCallbackPage() {
 
     const handleCallback = async () => {
       const params = new URLSearchParams(window.location.search)
-      const storedRedirect = (() => { try { const value = window.sessionStorage.getItem("safetag:post-login-redirect"); if (value) window.sessionStorage.removeItem("safetag:post-login-redirect"); return value && value.startsWith("/") && !value.startsWith("//") ? value : null } catch { return null } })()
+      const storedRedirect = (() => { try { const value = window.sessionStorage.getItem("safetag:post-login-redirect"); return value && value.startsWith("/") && !value.startsWith("//") ? value : null } catch { return null } })()
       const redirectTarget = storedRedirect ?? "/dashboard"
+      const clearRedirectIfOnboardingComplete = async (userId: string) => {
+        if (!storedRedirect) return
+        const { data } = await supabase.from("users").select("onboarding_completed").eq("id", userId).maybeSingle()
+        if (data?.onboarding_completed === true) {
+          try { window.sessionStorage.removeItem("safetag:post-login-redirect") } catch { /* Optional browser storage. */ }
+        }
+      }
       const error = params.get("error")
       const code = params.get("code")
 
@@ -24,6 +31,7 @@ export default function AuthCallbackPage() {
 
       const { data: existingSession } = await supabase.auth.getSession()
       if (existingSession.session) {
+        await clearRedirectIfOnboardingComplete(existingSession.session.user.id)
         if (mounted) navigate(redirectTarget, { replace: true })
         return
       }
@@ -40,6 +48,8 @@ export default function AuthCallbackPage() {
         return
       }
 
+      const { data: sessionData } = await supabase.auth.getSession()
+      if (sessionData.session) await clearRedirectIfOnboardingComplete(sessionData.session.user.id)
       if (mounted) navigate(redirectTarget, { replace: true })
     }
 
