@@ -769,7 +769,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 4rem; scrollbar-gutter: stab
 
 
 /* Mobile dashboard viewport stability: keep the app shell as the only scroll surface and prevent elastic overscroll from revealing/repainting the page header. */
-@media (max-width: 1023px) {
+@media (max-width: 767px) {
   html:has(.dashboard-shell),
   body:has(.dashboard-shell),
   #root:has(.dashboard-shell) { height: 100%; overflow: hidden; }
