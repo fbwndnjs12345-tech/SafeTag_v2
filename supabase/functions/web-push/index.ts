@@ -27,11 +27,13 @@ Deno.serve(async req=>{
     const {data:context,error:contextError}=await admin.rpc("get_web_push_delivery_context",{p_user_id:userId});
     if(contextError)return json({error:contextError.message},500);
     if(!context)return json({delivered:0,reason:"user_not_found"});
-    const prefs=context.prefs as {push_notifications_enabled:boolean;push_scan_notifications_enabled:boolean;push_message_notifications_enabled:boolean;push_support_notifications_enabled:boolean};
+    const prefs=context.prefs as {push_notifications_enabled:boolean;push_scan_notifications_enabled:boolean;push_message_notifications_enabled:boolean;push_support_notifications_enabled:boolean;push_share_notifications_enabled?:boolean;push_order_notifications_enabled?:boolean};
     if(!prefs.push_notifications_enabled)return json({delivered:0,reason:"disabled"});
     if(record.type==="scan"&&!prefs.push_scan_notifications_enabled)return json({delivered:0,reason:"scan_disabled"});
     if(record.type==="message"&&!prefs.push_message_notifications_enabled)return json({delivered:0,reason:"message_disabled"});
     if(record.type==="support_reply"&&!prefs.push_support_notifications_enabled)return json({delivered:0,reason:"support_disabled"});
+    if(["share_request","share_accepted","share_rejected","item_transfer"].includes(record.type||"")&&prefs.push_share_notifications_enabled===false)return json({delivered:0,reason:"share_disabled"});
+    if(["qr_order","order_update","order_shipped","order_cancelled"].includes(record.type||"")&&prefs.push_order_notifications_enabled===false)return json({delivered:0,reason:"order_disabled"});
     const oldSubscriptions=context.subscriptions as Array<{id:string;endpoint:string;p256dh:string;auth:string}>;
     if(!oldSubscriptions.length)return json({delivered:0,reason:"no_subscriptions"});
     const privateKey=await getSecret("safetag_web_push_vapid_private");
@@ -41,7 +43,7 @@ Deno.serve(async req=>{
     const body=JSON.stringify({
       title:record.title||"SafeTag",
       body:record.body||"새로운 알림이 있습니다.",
-      url:type==="support_reply"?"/support":type==="message"?"/dashboard/messages":"/dashboard",
+      url:typeof record.action_url==="string"&&record.action_url.startsWith("/")&&!record.action_url.startsWith("//")?record.action_url:type==="support_reply"?"/support":type==="message"?"/dashboard/messages":["share_request","share_accepted","share_rejected","item_transfer"].includes(type)?"/dashboard/transfers":"/dashboard",
       tag:`safetag-${type}-${record.scan_id||record.message_id||Date.now()}`,
       renotify:true,
     });
