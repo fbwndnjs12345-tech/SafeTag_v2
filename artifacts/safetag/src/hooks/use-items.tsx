@@ -32,8 +32,50 @@ export function useFinderConversationToken(qrToken: string | undefined, enabled:
 }
 export function usePublicMessages(qrToken: string | undefined, conversationToken: string | null | undefined) { return useMessageQuery({ queryKey: ["public-messages", qrToken, conversationToken], queryFn: () => fetchPublicMessagesByConversation(qrToken as string, conversationToken as string), enabled: !!qrToken && !!conversationToken, retry: false }) }
 export function useSendFinderMessage(qrToken: string | undefined, conversationToken: string | null | undefined) { const queryClient = useQueryClient(); return useMessageMutation({ mutationFn: (message: string) => { if (!qrToken || !conversationToken) throw new Error("대화를 준비하지 못했습니다."); return sendFinderMessage(qrToken, conversationToken, message) }, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["public-messages", qrToken, conversationToken] }) } }) }
-export function useOwnerMessageConversations() { const { user } = useAuth(); return useMessageQuery({ queryKey: ["owner-message-conversations", user?.id], queryFn: fetchOwnerMessageConversations, enabled: !!user, refetchOnWindowFocus: true }) }
-export function useOwnerMessages(conversationId: string | undefined) { const { user } = useAuth(); return useMessageQuery({ queryKey: ["owner-messages", user?.id, conversationId], queryFn: () => fetchOwnerMessages(conversationId as string), enabled: !!user && !!conversationId, retry: false, refetchOnWindowFocus: true }) }
+export function useOwnerMessageConversations() {
+  const { user } = useAuth()
+  const queryClient = useQueryClient()
+  useEffect(() => {
+    if (!user?.id) return
+    const channel = supabase
+      .channel(`owner-message-list-${user.id}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
+        void queryClient.invalidateQueries({ queryKey: ["owner-message-conversations", user.id] })
+      })
+      .subscribe()
+    return () => { void supabase.removeChannel(channel) }
+  }, [user?.id, queryClient])
+  return useMessageQuery({
+    queryKey: ["owner-message-conversations", user?.id],
+    queryFn: fetchOwnerMessageConversations,
+    enabled: !!user,
+    refetchOnWindowFocus: true,
+    refetchInterval: 30000,
+  })
+}
+export function useOwnerMessages(conversationId: string | undefined) {
+  const { user } = useAuth()
+  const queryClient = useQueryClient()
+  useEffect(() => {
+    if (!user?.id || !conversationId) return
+    const channel = supabase
+      .channel(`owner-messages-${user.id}-${conversationId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages", filter: `scan_id=eq.${conversationId}` }, () => {
+        void queryClient.invalidateQueries({ queryKey: ["owner-messages", user.id, conversationId] })
+        void queryClient.invalidateQueries({ queryKey: ["owner-message-conversations", user.id] })
+      })
+      .subscribe()
+    return () => { void supabase.removeChannel(channel) }
+  }, [user?.id, conversationId, queryClient])
+  return useMessageQuery({
+    queryKey: ["owner-messages", user?.id, conversationId],
+    queryFn: () => fetchOwnerMessages(conversationId as string),
+    enabled: !!user && !!conversationId,
+    retry: false,
+    refetchOnWindowFocus: true,
+    refetchInterval: 15000,
+  })
+}
 export function useMarkOwnerMessageRead() { const queryClient = useQueryClient(); return useMessageMutation({ mutationFn: markOwnerMessageRead, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["owner-messages"] }); queryClient.invalidateQueries({ queryKey: ["owner-message-conversations"] }) } }) }
 export function useMarkOwnerConversationRead() { const queryClient = useQueryClient(); return useMessageMutation({ mutationFn: markOwnerConversationRead, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["owner-messages"] }); queryClient.invalidateQueries({ queryKey: ["owner-message-conversations"] }) } }) }
 export function useMarkAllOwnerMessagesRead() { const queryClient = useQueryClient(); return useMessageMutation({ mutationFn: markAllOwnerMessagesRead, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["owner-messages"] }); queryClient.invalidateQueries({ queryKey: ["owner-message-conversations"] }) } }) }
