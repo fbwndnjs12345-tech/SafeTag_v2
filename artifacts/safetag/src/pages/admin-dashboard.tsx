@@ -27,7 +27,7 @@ export default function AdminDashboardPage() {
   }, [])
 
   const loading = users.loading || items.loading || scans.loading || messages.loading
-  const queryError = error || users.error || items.error || scans.error || messages.error
+  const queryError = error || users.error || items.error || scans.error || messages.error || ops.error
 
   return (
     <AdminLayout>
@@ -56,15 +56,15 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <OpsCard label="QR 재고" value={ops.data.qr_available} sub={`등록 ${ops.data.qr_registered ?? 0}`} icon={QrCode} />
-          <OpsCard label="미처리 신고" value={ops.data.reports_open} sub="신고 관리" icon={Flag} />
-          <OpsCard label="24시간 스캔" value={ops.data.scans_24h} sub={`24시간 메시지 ${ops.data.messages_24h ?? 0}건`} icon={Activity} />
+          <OpsCard label="QR 재고" value={ops.data.qr_available} sub={`등록 ${ops.data.qr_registered ?? 0}`} loading={ops.loading} icon={QrCode} />
+          <OpsCard label="미처리 신고" value={ops.data.reports_open} sub="신고 관리" loading={ops.loading} icon={Flag} />
+          <OpsCard label="24시간 스캔" value={ops.data.scans_24h} sub={`24시간 메시지 ${ops.data.messages_24h ?? 0}건`} loading={ops.loading} icon={Activity} />
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <OpsCard label="미처리 고객센터" value={ops.data.support_open} sub="접수·처리 중 문의" icon={LifeBuoy} />
-          <OpsCard label="활성 사용자" value={ops.data.active_users} sub={`전체 사용자 ${ops.data.users ?? 0}명`} icon={Users} />
-          <OpsCard label="활성 물품" value={ops.data.active_items} sub={`전체 물품 ${ops.data.items ?? 0}개`} icon={Package} />
+          <OpsCard label="미처리 고객센터" value={ops.data.support_open} sub="접수·처리 중 문의" loading={ops.loading} icon={LifeBuoy} />
+          <OpsCard label="활성 사용자" value={ops.data.active_users} sub={`전체 사용자 ${ops.data.users ?? 0}명`} loading={ops.loading} icon={Users} />
+          <OpsCard label="활성 물품" value={ops.data.active_items} sub={`전체 물품 ${ops.data.items ?? 0}개`} loading={ops.loading} icon={Package} />
         </div>
 
         <div className="grid gap-4 lg:grid-cols-2">
@@ -78,15 +78,15 @@ export default function AdminDashboardPage() {
   )
 }
 
-function OpsCard({ label, value, sub, icon: Icon }: { label: string; value: number | undefined; sub: string; icon: typeof Activity }) {
+function OpsCard({ label, value, sub, loading, icon: Icon }: { label: string; value: number | undefined; sub: string; loading: boolean; icon: typeof Activity }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
       <div className="flex items-center justify-between">
         <span className="text-sm text-muted-foreground">{label}</span>
         <Icon className="h-5 w-5 text-muted-foreground" />
       </div>
-      <p className="mt-3 text-3xl font-bold">{typeof value === "number" ? value : 0}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{sub}</p>
+      <p aria-live="polite" className="mt-3 text-3xl font-bold tabular-nums">{loading ? "—" : typeof value === "number" ? value : "—"}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{loading ? "불러오는 중…" : sub}</p>
     </div>
   )
 }
