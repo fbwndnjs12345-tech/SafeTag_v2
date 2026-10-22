@@ -134,6 +134,13 @@ export default function DashboardPage() {
           <div className="dashboard-recent-grid grid grid-cols-1 gap-3 sm:gap-4">
             {Array.from({ length: 3 }).map((_, i) => <Card key={i} className="overflow-hidden rounded-2xl"><Skeleton className="h-28 w-full rounded-none sm:h-32" /><CardContent className="space-y-3 p-4"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-1/3" /></CardContent></Card>)}
           </div>
+        ) : itemsError ? (
+          <Card className="rounded-2xl border-dashed border-destructive/30">
+            <CardContent className="p-6 text-center">
+              <p className="text-sm font-semibold">물건 목록을 표시할 수 없습니다.</p>
+              <p className="mt-1 text-xs text-muted-foreground">위의 ‘다시 불러오기’를 눌러 다시 시도해주세요.</p>
+            </CardContent>
+          </Card>
         ) : items.length === 0 ? (
           <Card className="rounded-2xl border-dashed">
             <CardContent className="flex flex-col items-center gap-3 p-8 text-center sm:p-10">
