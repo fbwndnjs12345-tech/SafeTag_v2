@@ -13,6 +13,7 @@ import { ITEM_CATEGORIES, ITEM_STATUSES } from "@/constants"
 import { useItem, useSetQrActive } from "@/hooks/use-items"
 import { generateQrDataUrl, downloadQrPng, downloadQrPdf, qrTokenToUrl, type QrDesign } from "@/lib/qr"
 import { useLanguage } from "@/lib/language"
+import { useToast } from "@/hooks/use-toast"
 
 const categoryLabel = (cat: string, t: (value: string) => string) =>
   t(ITEM_CATEGORIES.find((c) => c.value === cat)?.label ?? cat)
@@ -31,6 +32,7 @@ export default function ItemQrPage() {
   const { data: item, isLoading, isError } = useItem(id)
   const setActive = useSetQrActive()
   const { language, t } = useLanguage()
+  const { toast } = useToast()
 
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null)
   const [revealToken, setRevealToken] = useState(false)
@@ -92,7 +94,7 @@ export default function ItemQrPage() {
       else if (kind === "png-hd") await downloadQrPng(item.qrToken, item.name, true, item.qrDesign)
       else await downloadQrPdf(item.qrToken, item.name, item.qrDesign)
     } catch (error) {
-      console.error("QR download failed", error)
+      toast({ title: t("QR코드 다운로드에 실패했습니다"), description: error instanceof Error ? error.message : t("잠시 후 다시 시도해주세요"), variant: "destructive" })
     } finally {
       setDownloading(null)
     }
@@ -168,6 +170,8 @@ export default function ItemQrPage() {
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-muted-foreground">{t("QR 토큰")}</span>
               <button
+                type="button"
+                aria-expanded={revealToken}
                 onClick={() => setRevealToken((v) => !v)}
                 className="flex items-center gap-1 text-xs text-primary hover:underline"
               >
