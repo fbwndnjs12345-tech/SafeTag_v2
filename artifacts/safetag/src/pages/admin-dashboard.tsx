@@ -72,7 +72,7 @@ export default function AdminDashboardPage() {
                 <span className="text-sm text-muted-foreground">{label}</span>
                 <Icon className="h-5 w-5 text-muted-foreground" />
               </div>
-              <p className="mt-3 text-3xl font-bold">{countsLoading ? "—" : error ? "—" : counts[key] ?? "—"}</p>
+              <p className="mt-3 text-3xl font-bold">{loading ? "—" : error ? "—" : counts[key] ?? "—"}</p>
             </div>
           ))}
         </div>
