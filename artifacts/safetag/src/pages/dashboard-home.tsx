@@ -36,10 +36,10 @@ export default function DashboardPage() {
 
   const lostItems = items.filter((i) => i.status === "lost")
   const stats = [
-    { title: t("등록된 물건"), value: items.length, hasError: itemsError, icon: Package, color: "bg-primary/10 text-primary", description: t("내가 등록한 물건") },
-    { title: t("분실 중"), value: lostItems.length, hasError: itemsError, icon: AlertTriangle, color: "bg-destructive/10 text-destructive", description: t("확인이 필요한 물건") },
-    { title: t("찾은 물건"), value: items.filter((i) => i.status === "recovered").length, hasError: itemsError, icon: CheckCircle2, color: "bg-success/10 text-success", description: t("회수 완료") },
-    { title: t("QR 스캔"), value: scanCount, hasError: scanCountError, icon: Scan, color: "bg-warning/10 text-warning", description: t("누적 스캔 횟수") },
+    { title: t("등록된 물건"), value: items.length, isLoading: isItemsLoading, hasError: itemsError, icon: Package, color: "bg-primary/10 text-primary", description: t("내가 등록한 물건") },
+    { title: t("분실 중"), value: lostItems.length, isLoading: isItemsLoading, hasError: itemsError, icon: AlertTriangle, color: "bg-destructive/10 text-destructive", description: t("확인이 필요한 물건") },
+    { title: t("찾은 물건"), value: items.filter((i) => i.status === "recovered").length, isLoading: isItemsLoading, hasError: itemsError, icon: CheckCircle2, color: "bg-success/10 text-success", description: t("회수 완료") },
+    { title: t("QR 스캔"), value: scanCount, isLoading: false, hasError: scanCountError, icon: Scan, color: "bg-warning/10 text-warning", description: t("누적 스캔 횟수") },
   ]
 
   return (
@@ -109,7 +109,7 @@ export default function DashboardPage() {
                       </div>
                       <div className="flex min-w-0 items-end justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="dashboard-stat-value text-3xl font-bold leading-none tracking-tight tabular-nums text-foreground sm:text-[2rem]">{stat.hasError ? "—" : stat.value}</p>
+                          <p className="dashboard-stat-value text-3xl font-bold leading-none tracking-tight tabular-nums text-foreground sm:text-[2rem]">{stat.isLoading || stat.hasError ? "—" : stat.value}</p>
                           <p className="dashboard-stat-description text-[11px] leading-snug text-muted-foreground sm:text-xs">{stat.description}</p>
                         </div>
                       </div>
