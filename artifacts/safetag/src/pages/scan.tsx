@@ -78,6 +78,7 @@ export default function ScanPage() {
     void startFinderConversation(qrToken)
       .then((token) => {
         if (cancelled) return
+        setScanSessionError(null)
         cacheScanToken(token)
       })
       .catch(() => {
