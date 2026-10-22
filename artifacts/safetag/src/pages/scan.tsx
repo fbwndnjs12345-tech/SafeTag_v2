@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ITEM_CATEGORIES, ITEM_STATUSES } from "@/constants"
 import { usePublicItem, useQrStickerStatus } from "@/hooks/use-items"
 import { useAuth } from "@/hooks/use-auth"
-import { markFinderScanLocationUnavailable, startFinderConversation, storeFinderConversationToken, updateFinderScanLocation } from "@/lib/messages"
+import { getStoredFinderConversationToken, markFinderScanLocationUnavailable, startFinderConversation, storeFinderConversationToken, updateFinderScanLocation } from "@/lib/messages"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 
 const categoryLabel = (cat: string) => ITEM_CATEGORIES.find((c) => c.value === cat)?.label ?? cat
@@ -51,8 +51,10 @@ export default function ScanPage() {
     const existingSessionToken = (() => {
       try { return window.sessionStorage.getItem(scanSessionKey(qrToken)) } catch { return null }
     })()
-    if (existingSessionToken) {
-      setScanToken(existingSessionToken)
+    const existingStoredToken = existingSessionToken || getStoredFinderConversationToken(qrToken)
+    if (existingStoredToken) {
+      setScanToken(existingStoredToken)
+      try { window.sessionStorage.setItem(scanSessionKey(qrToken), existingStoredToken) } catch { /* Optional browser storage. */ }
       return
     }
     void startFinderConversation(qrToken)
