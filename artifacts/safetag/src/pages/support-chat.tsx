@@ -58,7 +58,7 @@ export default function SupportChatPage(){
     setError("")
     try {
       if (!ticket) {
-        const subject = text.replace(/\\s+/g, " ").slice(0, 60) || "1:1 문의"
+        const subject = text.replace(/\s+/g, " ").slice(0, 60) || "1:1 문의"
         const { data, error: insertError } = await supabase
           .from("support_tickets")
           .insert({ user_id: user.id, email: user.email ?? "", category, subject, message: text })
