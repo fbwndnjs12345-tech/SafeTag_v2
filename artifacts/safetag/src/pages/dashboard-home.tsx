@@ -27,8 +27,8 @@ export default function DashboardPage() {
   const { user } = useAuth()
   const { t } = useLanguage()
   const displayName = getUserDisplayName(user)
-  const { data: items = [], isLoading: isItemsLoading } = useItems()
-  const { data: scanCount = 0 } = useQuery({
+  const { data: items = [], isLoading: isItemsLoading, isError: itemsError, refetch: refetchItems } = useItems()
+  const { data: scanCount = 0, isError: scanCountError, refetch: refetchScanCount } = useQuery({
     queryKey: ["dashboard-scan-count", user?.id],
     queryFn: fetchDashboardScanCount,
     enabled: !!user,
@@ -36,10 +36,10 @@ export default function DashboardPage() {
 
   const lostItems = items.filter((i) => i.status === "lost")
   const stats = [
-    { title: t("등록된 물건"), value: items.length, icon: Package, color: "bg-primary/10 text-primary", description: t("내가 등록한 물건") },
-    { title: t("분실 중"), value: lostItems.length, icon: AlertTriangle, color: "bg-destructive/10 text-destructive", description: t("확인이 필요한 물건") },
-    { title: t("찾은 물건"), value: items.filter((i) => i.status === "recovered").length, icon: CheckCircle2, color: "bg-success/10 text-success", description: t("회수 완료") },
-    { title: t("QR 스캔"), value: scanCount, icon: Scan, color: "bg-warning/10 text-warning", description: t("누적 스캔 횟수") },
+    { title: t("등록된 물건"), value: items.length, hasError: itemsError, icon: Package, color: "bg-primary/10 text-primary", description: t("내가 등록한 물건") },
+    { title: t("분실 중"), value: lostItems.length, hasError: itemsError, icon: AlertTriangle, color: "bg-destructive/10 text-destructive", description: t("확인이 필요한 물건") },
+    { title: t("찾은 물건"), value: items.filter((i) => i.status === "recovered").length, hasError: itemsError, icon: CheckCircle2, color: "bg-success/10 text-success", description: t("회수 완료") },
+    { title: t("QR 스캔"), value: scanCount, hasError: scanCountError, icon: Scan, color: "bg-warning/10 text-warning", description: t("누적 스캔 횟수") },
   ]
 
   return (
@@ -48,6 +48,18 @@ export default function DashboardPage() {
         title={t("안녕하세요") + ", " + displayName + "님 👋"}
         description={t("SafeTag에서 내 물건과 분실물 정보를 한눈에 관리하세요.")}
       />
+
+      {(itemsError || scanCountError) && (
+        <div role="alert" className="flex min-w-0 flex-col gap-3 rounded-2xl border border-destructive/20 bg-destructive/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-foreground">일부 대시보드 데이터를 불러오지 못했습니다.</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">표시되지 않는 값은 0이 아니라 ‘—’로 표시됩니다. 연결을 확인하고 다시 시도해주세요.</p>
+          </div>
+          <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={() => { if (itemsError) void refetchItems(); if (scanCountError) void refetchScanCount() }}>
+            다시 불러오기
+          </Button>
+        </div>
+      )}
 
       <Link href="/qr-order" className="dashboard-qr-cta ui-focus-card group block rounded-2xl border border-primary/15 bg-primary/[0.035] p-4 transition-colors hover:bg-primary/[0.07] sm:p-5">
         <div className="flex items-center justify-between gap-4">
@@ -97,7 +109,7 @@ export default function DashboardPage() {
                       </div>
                       <div className="flex min-w-0 items-end justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="dashboard-stat-value text-3xl font-bold leading-none tracking-tight tabular-nums text-foreground sm:text-[2rem]">{stat.value}</p>
+                          <p className="dashboard-stat-value text-3xl font-bold leading-none tracking-tight tabular-nums text-foreground sm:text-[2rem]">{stat.hasError ? "—" : stat.value}</p>
                           <p className="dashboard-stat-description text-[11px] leading-snug text-muted-foreground sm:text-xs">{stat.description}</p>
                         </div>
                       </div>
