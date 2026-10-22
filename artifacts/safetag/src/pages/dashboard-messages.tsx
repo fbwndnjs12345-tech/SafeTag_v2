@@ -396,6 +396,9 @@ export default function DashboardMessagesPage() {
             <div className="relative mt-3">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
+                type="search"
+                aria-label="물건 또는 메시지 검색"
+                placeholder="물건 또는 메시지 검색"
                 value={conversationSearch}
                 onChange={(event) => setConversationSearch(event.target.value)}
                 placeholder="물품명 또는 메시지 검색"
