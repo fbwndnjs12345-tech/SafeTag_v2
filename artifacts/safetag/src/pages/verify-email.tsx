@@ -27,7 +27,7 @@ export default function VerifyEmailPage() {
 
   useEffect(() => {
     if (loading) return
-    if (user && onboardingCompleted === true) navigate("/dashboard")
+    if (user && onboardingCompleted === true) navigate(redirectTarget ?? "/dashboard")
   }, [loading, user, onboardingCompleted, navigate])
 
   useEffect(() => {
