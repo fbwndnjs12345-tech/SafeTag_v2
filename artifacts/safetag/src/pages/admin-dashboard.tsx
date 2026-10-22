@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react"
-import { Activity, MessageSquare, Package, Users, QrCode, Flag, LifeBuoy } from "lucide-react"
+import { useCallback, useEffect, useState } from "react"
+import { Activity, MessageSquare, Package, Users, QrCode, Flag, LifeBuoy, RefreshCw } from "lucide-react"
 import AdminLayout from "@/components/admin/admin-layout"
+import { Button } from "@/components/ui/button"
 import { getAdminCount, useAdminItems, useAdminMessages, useAdminScans, useAdminUsers } from "@/hooks/use-admin-data"
 import { useAdminOperationsSummary } from "@/hooks/use-admin-operations"
 
@@ -14,20 +15,38 @@ const cards = [
 export default function AdminDashboardPage() {
   const [counts, setCounts] = useState<Record<string, number>>({})
   const [error, setError] = useState<Error | null>(null)
+  const [countsLoading, setCountsLoading] = useState(true)
   const users = useAdminUsers(5)
   const items = useAdminItems(5)
   const scans = useAdminScans(5)
   const messages = useAdminMessages(5)
   const ops = useAdminOperationsSummary()
 
-  useEffect(() => {
-    Promise.all(cards.map(async ({ key }) => [key, await getAdminCount(key)]))
-      .then(values => setCounts(Object.fromEntries(values)))
-      .catch(setError)
+  const loadCounts = useCallback(async () => {
+    setCountsLoading(true)
+    setError(null)
+    try {
+      const values = await Promise.all(cards.map(async ({ key }) => [key, await getAdminCount(key)] as const))
+      setCounts(Object.fromEntries(values))
+    } catch (caught) {
+      setError(caught instanceof Error ? caught : new Error("운영 통계를 불러오지 못했습니다."))
+    } finally {
+      setCountsLoading(false)
+    }
   }, [])
 
-  const loading = users.loading || items.loading || scans.loading || messages.loading
+  useEffect(() => { void loadCounts() }, [loadCounts])
+
+  const loading = countsLoading || users.loading || items.loading || scans.loading || messages.loading || ops.loading
   const queryError = error || users.error || items.error || scans.error || messages.error || ops.error
+  const retry = () => {
+    void loadCounts()
+    void users.reload()
+    void items.reload()
+    void scans.reload()
+    void messages.reload()
+    void ops.reload()
+  }
 
   return (
     <AdminLayout>
@@ -38,8 +57,11 @@ export default function AdminDashboardPage() {
         </div>
 
         {queryError && (
-          <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-            일부 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.
+          <div role="alert" className="flex min-w-0 flex-col gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between">
+            <p>일부 데이터를 불러오지 못했습니다. 실패한 통계는 0으로 표시하지 않습니다.</p>
+            <Button type="button" size="sm" variant="outline" className="shrink-0" onClick={retry}>
+              <RefreshCw className="mr-2 h-4 w-4" /> 다시 불러오기
+            </Button>
           </div>
         )}
 
@@ -50,7 +72,7 @@ export default function AdminDashboardPage() {
                 <span className="text-sm text-muted-foreground">{label}</span>
                 <Icon className="h-5 w-5 text-muted-foreground" />
               </div>
-              <p className="mt-3 text-3xl font-bold">{loading ? "—" : counts[key] ?? 0}</p>
+              <p className="mt-3 text-3xl font-bold">{countsLoading ? "—" : error ? "—" : counts[key] ?? "—"}</p>
             </div>
           ))}
         </div>
