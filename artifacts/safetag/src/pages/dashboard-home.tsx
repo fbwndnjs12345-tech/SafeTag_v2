@@ -43,13 +43,13 @@ export default function DashboardPage() {
   ]
 
   return (
-    <div className="dashboard-home-page ui-page mx-auto w-full max-w-6xl space-y-6 pt-4 sm:space-y-7 sm:pt-5 lg:space-y-8 lg:pt-6 animate-fade-in">
+    <div className="dashboard-home-page ui-page w-full space-y-6 pt-0 sm:space-y-7 lg:space-y-8 animate-fade-in">
       <PageHeader
         title={t("안녕하세요") + ", " + displayName + "님 👋"}
         description={t("SafeTag에서 내 물건과 분실물 정보를 한눈에 관리하세요.")}
       />
 
-      <Link href="/qr-order" className="ui-focus-card group block rounded-2xl border border-primary/15 bg-primary/[0.035] p-4 transition-colors hover:bg-primary/[0.07] sm:p-5">
+      <Link href="/qr-order" className="dashboard-qr-cta ui-focus-card group block rounded-2xl border border-primary/15 bg-primary/[0.035] p-4 transition-colors hover:bg-primary/[0.07] sm:p-5">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0 space-y-1">
             <p className="text-sm font-semibold tracking-tight text-foreground sm:text-base">SafeTag QR 스티커가 필요하신가요?</p>
@@ -79,7 +79,7 @@ export default function DashboardPage() {
           <h2 className="text-base font-bold tracking-tight sm:text-lg">내 물건 현황</h2>
           <span className="text-xs text-muted-foreground">실시간 요약</span>
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="dashboard-stat-grid">
           {isItemsLoading
             ? Array.from({ length: 4 }).map((_, i) => (
                 <Card key={i} className="overflow-hidden rounded-2xl"><CardContent className="min-h-[142px] space-y-4 p-4 sm:min-h-[154px] sm:p-5"><Skeleton className="h-9 w-9 rounded-xl" /><Skeleton className="h-3 w-20" /><Skeleton className="h-8 w-12" /></CardContent></Card>
@@ -87,18 +87,18 @@ export default function DashboardPage() {
             : stats.map((stat) => {
                 const Icon = stat.icon
                 return (
-                  <Card key={stat.title} className="ui-focus-card h-full overflow-hidden rounded-2xl border-border/70 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+                  <Card key={stat.title} className="dashboard-stat-card ui-focus-card h-full overflow-hidden rounded-2xl border-border/70 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
                     <CardContent className="flex min-h-[132px] flex-col justify-between gap-4 p-4 sm:min-h-[144px] sm:p-5">
                       <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                         <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${stat.color}`}>
                           <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
                         </div>
-                        <p className="min-w-0 text-xs font-semibold leading-snug text-muted-foreground sm:text-sm">{stat.title}</p>
+                        <p className="dashboard-stat-label min-w-0 text-xs font-semibold leading-snug text-muted-foreground sm:text-sm">{stat.title}</p>
                       </div>
                       <div className="flex min-w-0 items-end justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-3xl font-bold leading-none tracking-tight tabular-nums text-foreground sm:text-[2rem]">{stat.value}</p>
-                          <p className="mt-2 text-[11px] leading-snug text-muted-foreground sm:text-xs">{stat.description}</p>
+                          <p className="dashboard-stat-value text-3xl font-bold leading-none tracking-tight tabular-nums text-foreground sm:text-[2rem]">{stat.value}</p>
+                          <p className="dashboard-stat-description text-[11px] leading-snug text-muted-foreground sm:text-xs">{stat.description}</p>
                         </div>
                       </div>
                     </CardContent>
@@ -119,7 +119,7 @@ export default function DashboardPage() {
           </Link>
         </div>
         {isItemsLoading ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
+          <div className="dashboard-recent-grid grid grid-cols-1 gap-3 sm:gap-4">
             {Array.from({ length: 3 }).map((_, i) => <Card key={i} className="overflow-hidden rounded-2xl"><Skeleton className="h-28 w-full rounded-none sm:h-32" /><CardContent className="space-y-3 p-4"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-1/3" /></CardContent></Card>)}
           </div>
         ) : items.length === 0 ? (
@@ -131,7 +131,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
+          <div className="dashboard-recent-grid grid grid-cols-1 gap-3 sm:gap-4">
             {items.slice(0, 3).map((item) => {
               const statusInfo = ITEM_STATUSES[item.status]
               const badgeVariant = item.status === "active" ? "success" : item.status === "lost" ? "destructive" : "default"
