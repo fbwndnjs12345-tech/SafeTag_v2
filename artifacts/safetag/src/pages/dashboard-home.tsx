@@ -28,7 +28,7 @@ export default function DashboardPage() {
   const { t } = useLanguage()
   const displayName = getUserDisplayName(user)
   const { data: items = [], isLoading: isItemsLoading, isError: itemsError, refetch: refetchItems } = useItems()
-  const { data: scanCount = 0, isError: scanCountError, refetch: refetchScanCount } = useQuery({
+  const { data: scanCount = 0, isLoading: isScanCountLoading, isError: scanCountError, refetch: refetchScanCount } = useQuery({
     queryKey: ["dashboard-scan-count", user?.id],
     queryFn: fetchDashboardScanCount,
     enabled: !!user,
@@ -39,7 +39,7 @@ export default function DashboardPage() {
     { title: t("등록된 물건"), value: items.length, isLoading: isItemsLoading, hasError: itemsError, icon: Package, color: "bg-primary/10 text-primary", description: t("내가 등록한 물건") },
     { title: t("분실 중"), value: lostItems.length, isLoading: isItemsLoading, hasError: itemsError, icon: AlertTriangle, color: "bg-destructive/10 text-destructive", description: t("확인이 필요한 물건") },
     { title: t("찾은 물건"), value: items.filter((i) => i.status === "recovered").length, isLoading: isItemsLoading, hasError: itemsError, icon: CheckCircle2, color: "bg-success/10 text-success", description: t("회수 완료") },
-    { title: t("QR 스캔"), value: scanCount, isLoading: false, hasError: scanCountError, icon: Scan, color: "bg-warning/10 text-warning", description: t("누적 스캔 횟수") },
+    { title: t("QR 스캔"), value: scanCount, isLoading: isScanCountLoading, hasError: scanCountError, icon: Scan, color: "bg-warning/10 text-warning", description: t("누적 스캔 횟수") },
   ]
 
   return (
