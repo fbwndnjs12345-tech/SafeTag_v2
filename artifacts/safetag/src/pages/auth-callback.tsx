@@ -12,8 +12,26 @@ export default function AuthCallbackPage() {
 
     const handleCallback = async () => {
       const params = new URLSearchParams(window.location.search)
-      const storedRedirect = (() => { try { const value = window.sessionStorage.getItem("safetag:post-login-redirect"); if (value) window.sessionStorage.removeItem("safetag:post-login-redirect"); return value && value.startsWith("/") && !value.startsWith("//") ? value : null } catch { return null } })()
-      const redirectTarget = storedRedirect ?? "/dashboard"
+      const isSafeInternalPath = (value: string | null): value is string => {
+        if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return false
+        try {
+          const parsed = new URL(value, window.location.origin)
+          return parsed.origin === window.location.origin
+        } catch {
+          return false
+        }
+      }
+      const storedRedirect = (() => {
+        try {
+          const value = window.sessionStorage.getItem("safetag:post-login-redirect")
+          if (value) window.sessionStorage.removeItem("safetag:post-login-redirect")
+          return isSafeInternalPath(value) ? value : null
+        } catch {
+          return null
+        }
+      })()
+      const queryRedirect = params.get("redirect")
+      const redirectTarget = storedRedirect ?? (isSafeInternalPath(queryRedirect) ? queryRedirect : "/dashboard")
       const error = params.get("error")
       const code = params.get("code")
 
