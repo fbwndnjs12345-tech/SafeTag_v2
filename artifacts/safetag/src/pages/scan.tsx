@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useLocation, useParams, Link } from "wouter"
 import { Package, ImageOff, MessageCircle, MapPin, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -43,6 +43,7 @@ export default function ScanPage() {
   const [scanToken, setScanToken] = useState<string | null>(null)
   const [locationStatus, setLocationStatus] = useState<"pending" | "requesting" | "saved" | "unavailable">("pending")
   const [locationError, setLocationError] = useState<string | null>(null)
+  const locationAttemptedForToken = useRef<string | null>(null)
 
   useEffect(() => {
     if (!qrToken || !item || isLoading || isError) return
@@ -68,13 +69,14 @@ export default function ScanPage() {
   }, [qrToken, item, isLoading, isError])
 
   const markLocationUnavailable = () => {
-    if (qrToken && scanToken) void markFinderScanLocationUnavailable(qrToken, scanToken)
+    if (qrToken && scanToken) void markFinderScanLocationUnavailable(qrToken, scanToken).catch(() => undefined)
   }
 
   const requestLocation = () => {
-    if (!qrToken || !scanToken || !navigator.geolocation) {
+    if (!qrToken || !scanToken) return
+    if (!window.isSecureContext || !navigator.geolocation) {
       setLocationStatus("unavailable")
-      setLocationError("이 브라우저에서는 위치정보를 사용할 수 없습니다.")
+      setLocationError("이 환경에서 위치 기능을 사용할 수 없습니다. 카카오톡 메뉴에서 외부 브라우저로 열어 다시 시도해주세요.")
       markLocationUnavailable()
       return
     }
@@ -87,21 +89,39 @@ export default function ScanPage() {
           longitude: position.coords.longitude,
           accuracy: Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : null,
         })
-          .then(() => setLocationStatus("saved"))
+          .then(() => {
+            setLocationStatus("saved")
+            setLocationError(null)
+          })
           .catch(() => {
             setLocationStatus("unavailable")
-            setLocationError("스캔 위치를 저장하지 못했습니다. QR 스캔은 계속 이용할 수 있습니다.")
+            setLocationError("위치는 확인했지만 서버 저장에 실패했습니다. 연결 상태를 확인하고 다시 시도해주세요.")
             markLocationUnavailable()
           })
       },
       (error) => {
         setLocationStatus("unavailable")
-        setLocationError(error.code === error.PERMISSION_DENIED ? "위치정보 제공을 허용하지 않았습니다. QR 스캔은 계속 이용할 수 있습니다." : "현재 위치를 확인하지 못했습니다. QR 스캔은 계속 이용할 수 있습니다.")
+        if (error.code === error.PERMISSION_DENIED) {
+          setLocationError("위치 권한이 차단되어 있습니다. 카카오톡 또는 브라우저의 사이트 권한에서 위치를 허용한 뒤 다시 시도해주세요.")
+        } else if (error.code === error.TIMEOUT) {
+          setLocationError("위치 확인 시간이 초과되었습니다. 잠시 후 다시 시도하거나 외부 브라우저로 열어주세요.")
+        } else {
+          setLocationError("현재 위치를 확인하지 못했습니다. 기기의 위치 서비스가 켜져 있는지 확인해주세요.")
+        }
         markLocationUnavailable()
       },
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 },
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 0 },
     )
   }
+
+  // Automatically request location after the QR scan session exists. If permission
+  // is denied in an in-app browser, the existing button remains available for retry.
+  useEffect(() => {
+    if (!qrToken || !scanToken || !item || locationStatus !== "pending") return
+    if (locationAttemptedForToken.current === scanToken) return
+    locationAttemptedForToken.current = scanToken
+    requestLocation()
+  }, [qrToken, scanToken, item, locationStatus])
 
   if (isLoading) {
     return (
