@@ -217,6 +217,10 @@ export default function RegisterPage() {
               onDrop={handleDrop}
               onDragOver={(e) => { e.preventDefault(); setIsDragging(true) }}
               onDragLeave={() => setIsDragging(false)}
+              role={!photoPreview ? "button" : undefined}
+              tabIndex={!photoPreview ? 0 : undefined}
+              aria-label={!photoPreview ? "물건 사진 업로드" : undefined}
+              onKeyDown={(e) => { if (!photoPreview && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); fileInputRef.current?.click() } }}
               onClick={() => !photoPreview && fileInputRef.current?.click()}
             >
               {photoPreview ? (
