@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Link, useLocation } from "wouter"
 import { useSearch as useBrowserSearch } from "wouter/use-browser-location"
-import { MoreVertical, Pencil, Trash2, Eye, PlusCircle, Search, Package, ImageOff, MapPin, UsersRound } from "lucide-react"
+import { MoreVertical, Pencil, Trash2, Eye, PlusCircle, Search, Package, ImageOff, MapPin, UsersRound, RefreshCw } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -59,8 +59,8 @@ function ItemCardSkeleton() { return <Card className="overflow-hidden"><Skeleton
 
 export default function ItemsPage() {
   const searchQuery = useBrowserSearch()
-  const { data: items = [], isLoading, isError } = useItems()
-  const { data: sharedItems = [], isLoading: sharedItemsLoading, isError: sharedItemsError } = useMySharedItems()
+  const { data: items = [], isLoading, isError, refetch: refetchItems } = useItems()
+  const { data: sharedItems = [], isLoading: sharedItemsLoading, isError: sharedItemsError, refetch: refetchSharedItems } = useMySharedItems()
   const deleteItem = useDeleteItem()
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
@@ -89,7 +89,7 @@ export default function ItemsPage() {
     return matchSearch && matchStatus && matchCategory && matchSource
   })
   const confirmDelete = () => { if (deleteId) { deleteItem.mutate(deleteId); setDeleteId(null) } }
-  const hasNoItemsAtAll = !isLoading && !sharedItemsLoading && displayItems.length === 0
+  const hasNoItemsAtAll = !isLoading && !sharedItemsLoading && !isError && !sharedItemsError && displayItems.length === 0
   const statusOptions = ["all", "active", "lost", "recovered"]
   const sourceOptions = ["all", "owned", "shared"]
   const hasActiveFilters = search.trim().length > 0 || statusFilter !== "all" || categoryFilter !== "all" || sourceFilter !== "all"
@@ -102,8 +102,13 @@ export default function ItemsPage() {
       description={`등록한 물품을 한곳에서 관리하세요. ${isLoading || sharedItemsLoading ? "불러오는 중..." : `총 ${displayItems.length}개 표시됨`}`}
       actions={<div className="item-page-actions-inner grid w-full grid-cols-2 gap-2 sm:w-auto sm:flex"><Link href="/dashboard/transfers" className="min-w-0"><Button variant="outline" className="w-full sm:w-auto h-10 sm:h-9 gap-1.5 sm:gap-2 px-3 sm:px-4 text-xs sm:text-sm"><UsersRound className="h-4 w-4 shrink-0" />공유 · 양도</Button></Link><Link href="/dashboard/register" className="min-w-0"><Button className="w-full sm:w-auto h-10 sm:h-9 gap-1.5 sm:gap-2 px-3 sm:px-4 text-xs sm:text-sm"><PlusCircle className="h-4 w-4 shrink-0" />{"물건 등록"}</Button></Link></div>}
     />
-    {sharedItemsError && <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">공동 사용 중인 물품을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</div>}
-    {isError && <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">물건 목록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</div>}
+    {(sharedItemsError || isError) && <div role="alert" className="flex min-w-0 flex-col gap-3 rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between">
+      <p>{isError && sharedItemsError ? "내 물건과 공동 사용 물품을 불러오지 못했습니다." : isError ? "내 물건 목록을 불러오지 못했습니다." : "공동 사용 중인 물품을 불러오지 못했습니다."} 오류가 발생한 목록은 빈 목록으로 처리하지 않습니다.</p>
+      <div className="flex shrink-0 flex-wrap gap-2">
+        {isError && <Button type="button" size="sm" variant="outline" onClick={() => void refetchItems()}><RefreshCw className="mr-1.5 h-3.5 w-3.5" />내 물건 다시 시도</Button>}
+        {sharedItemsError && <Button type="button" size="sm" variant="outline" onClick={() => void refetchSharedItems()}><RefreshCw className="mr-1.5 h-3.5 w-3.5" />공유 목록 다시 시도</Button>}
+      </div>
+    </div>}
     {!hasNoItemsAtAll && <Card className="border-border/80 shadow-soft-sm overflow-hidden"><CardContent className="item-search-panel-content space-y-4 px-4 py-4 sm:px-6 sm:py-5">
       <div className="space-y-3"><p className="text-sm font-semibold leading-5 text-foreground">물품 검색</p><div className="relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" /><Input placeholder="물건 이름, 설명 또는 소유자 검색..." aria-label="물품 검색" className="h-10 pl-9 sm:pl-10 pr-3 text-sm" value={search} onChange={(e) => setSearch(e.target.value)} /></div></div>
       <div className="grid gap-4 rounded-2xl border border-border/70 bg-muted/20 p-4 sm:grid-cols-[minmax(0,1.25fr)_minmax(240px,1fr)] sm:gap-5 sm:p-4">
