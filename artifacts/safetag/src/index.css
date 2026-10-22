@@ -1112,7 +1112,7 @@ body {
 :where(.public-shell, .dashboard-shell, .admin-shell) :where(p, li, dd, dt, label, input, textarea, select) {
   line-height: 1.55;
 }
-:where(.public-shell, .dashboard-shell, .admin-shell) :where(small, .text-xs, .text-\\[10px\\], .text-\\[11px\\]) {
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(small, .text-xs, .text-\[10px\], .text-\[11px\]) {
   line-height: 1.45;
 }
 :where(.public-shell, .dashboard-shell, .admin-shell) :where(.text-muted-foreground, .text-gray-400, .text-slate-400) {
@@ -1138,7 +1138,7 @@ body {
   :where(.public-shell, .dashboard-shell, .admin-shell) {
     font-size: 15px;
   }
-  :where(.public-shell, .dashboard-shell, .admin-shell) :where(.text-xs, .text-\\[10px\\], .text-\\[11px\\]) {
+  :where(.public-shell, .dashboard-shell, .admin-shell) :where(.text-xs, .text-\[10px\], .text-\[11px\]) {
     font-size: .75rem;
   }
 }
