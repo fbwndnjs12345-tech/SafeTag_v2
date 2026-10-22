@@ -100,7 +100,7 @@ export default function LoginPage() {
               <Button type="submit" className="w-full h-11 rounded-xl" disabled={!email.trim() || !password || isSigningIn !== null}>{isSigningIn === "email" ? <Loader2 className="h-4 w-4 animate-spin" /> : null}{isSigningIn === "email" ? "로그인 중..." : "이메일로 로그인"}</Button>
             </form>
 
-            <div className="flex items-center justify-center gap-2 text-sm"><span className="text-muted-foreground">아직 계정이 없나요?</span><Link href="/email-signup" className="font-semibold text-primary hover:underline">이메일로 회원가입</Link></div>
+            <div className="flex items-center justify-center gap-2 text-sm"><span className="text-muted-foreground">아직 계정이 없나요?</span><Link href={redirectTarget ? "/email-signup?redirect=" + encodeURIComponent(redirectTarget) : "/email-signup"} className="font-semibold text-primary hover:underline">이메일로 회원가입</Link></div>
             <p className="text-xs text-muted-foreground text-center leading-relaxed">로그인 후 최초 이용 시 회원가입 완료 과정에서 SafeTag의{" "}<Link href="/terms" className="underline hover:text-foreground transition-colors">이용약관</Link>{" "}및{" "}<Link href="/privacy" className="underline hover:text-foreground transition-colors">개인정보처리방침</Link>에 별도로 동의해야 합니다.</p>
             <div className="flex items-center justify-center gap-4 pt-1"><div className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5 text-success" /><span>보안 연결</span></div><div className="h-3 w-px bg-border" /><div className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5 text-success" /><span>개인정보 보호</span></div></div>
           </div>
