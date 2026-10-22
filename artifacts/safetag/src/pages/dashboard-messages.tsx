@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { PageHeader } from "@/components/ui/page-header"
 import { useToast } from "@/hooks/use-toast"
-import { useOwnerMessageConversations, useOwnerMessages, useSendOwnerMessage } from "@/hooks/use-items"
+import { useOwnerMessageConversations, useOwnerMessages, useSendOwnerMessage, useMarkOwnerConversationRead } from "@/hooks/use-items"
 import { MAX_MESSAGE_LENGTH } from "@/lib/messages"
 import type { Message } from "@/types"
 
@@ -86,7 +86,12 @@ function ConversationPanel({
   const { data: ownerMessages, isLoading, isError } = useOwnerMessages(conversationId)
   const messages = ownerMessages ?? []
   const sendMutation = useSendOwnerMessage(conversationId)
+  const markConversationRead = useMarkOwnerConversationRead()
   const [textareaRef, setTextareaRef] = useState<HTMLTextAreaElement | null>(null)
+
+  useEffect(() => {
+    markConversationRead.mutate(conversationId)
+  }, [conversationId, markConversationRead.mutate])
 
   useEffect(() => {
     setDraft("")
