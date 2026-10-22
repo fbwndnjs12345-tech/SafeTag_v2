@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { Session, User as SupabaseUser } from "@supabase/supabase-js"
 import { supabase } from "@/lib/supabase"
 
+type AdminOAuthProvider = "google" | "kakao" | "naver"
+
 interface AdminAuthContextValue {
   user: SupabaseUser | null
   session: Session | null
@@ -10,6 +12,8 @@ interface AdminAuthContextValue {
   isFinalAdmin: boolean
   isMaintenanceController: boolean
   signInWithGoogle: () => Promise<{ error: Error | null }>
+  signInWithKakao: () => Promise<{ error: Error | null }>
+  signInWithNaver: () => Promise<{ error: Error | null }>
   signOut: () => Promise<{ error: Error | null }>
   refresh: () => Promise<boolean>
 }
@@ -111,14 +115,19 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const signInWithGoogle = async () => {
+  const signInWithProvider = async (provider: AdminOAuthProvider) => {
     const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}admin`
+    const oauthProvider = provider === "naver" ? "custom:naver" : provider
     const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
+      provider: oauthProvider as "google" | "kakao" | "custom:naver",
       options: { redirectTo },
     })
     return { error: error ? new Error(error.message) : null }
   }
+
+  const signInWithGoogle = () => signInWithProvider("google")
+  const signInWithKakao = () => signInWithProvider("kakao")
+  const signInWithNaver = () => signInWithProvider("naver")
 
   const signOut = async () => {
     const { error } = await supabase.auth.signOut()
@@ -142,6 +151,8 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         isFinalAdmin,
         isMaintenanceController: isFinalAdmin,
         signInWithGoogle,
+        signInWithKakao,
+        signInWithNaver,
         signOut,
         refresh,
       }}
