@@ -43,7 +43,7 @@ export default function DashboardPage() {
   ]
 
   return (
-    <div className="dashboard-home-page ui-page w-full space-y-6 pt-0 sm:space-y-7 lg:space-y-8 animate-fade-in">
+    <div className="dashboard-home-page w-full min-w-0 space-y-6 pt-0 sm:space-y-7 lg:space-y-8 animate-fade-in">
       <PageHeader
         title={t("안녕하세요") + ", " + displayName + "님 👋"}
         description={t("SafeTag에서 내 물건과 분실물 정보를 한눈에 관리하세요.")}
