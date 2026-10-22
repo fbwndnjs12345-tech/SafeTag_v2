@@ -43,7 +43,27 @@ export default function ScanPage() {
   const [scanToken, setScanToken] = useState<string | null>(null)
   const [locationStatus, setLocationStatus] = useState<"pending" | "requesting" | "saved" | "unavailable">("pending")
   const [locationError, setLocationError] = useState<string | null>(null)
+  const [scanSessionError, setScanSessionError] = useState<string | null>(null)
   const locationAttemptedForToken = useRef<string | null>(null)
+
+  const cacheScanToken = (token: string) => {
+    setScanToken(token)
+    storeFinderConversationToken(qrToken, token)
+    try { window.sessionStorage.setItem(scanSessionKey(qrToken), token) } catch { /* Storage is optional in private and embedded browsers. */ }
+  }
+
+  const createScanSession = async () => {
+    if (!qrToken) return null
+    setScanSessionError(null)
+    try {
+      const token = await startFinderConversation(qrToken)
+      cacheScanToken(token)
+      return token
+    } catch {
+      setScanSessionError("스캔 세션을 시작하지 못했습니다. 연결 상태를 확인한 뒤 다시 시도해주세요.")
+      return null
+    }
+  }
 
   useEffect(() => {
     if (!qrToken || !item || isLoading || isError) return
@@ -51,25 +71,24 @@ export default function ScanPage() {
     const existingSessionToken = (() => {
       try { return window.sessionStorage.getItem(scanSessionKey(qrToken)) } catch { return null }
     })()
-    if (existingSessionToken) {
+    if (existingSessionToken && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(existingSessionToken)) {
       setScanToken(existingSessionToken)
       return
     }
     void startFinderConversation(qrToken)
       .then((token) => {
         if (cancelled) return
-        setScanToken(token)
-        storeFinderConversationToken(qrToken, token)
-        try { window.sessionStorage.setItem(scanSessionKey(qrToken), token) } catch { /* Optional browser storage. */ }
+        cacheScanToken(token)
       })
       .catch(() => {
-        // A scan record is ancillary to the public item page; keep the QR page usable.
+        // Keep the public item page usable and expose an explicit retry for scan/location features.
+        if (!cancelled) setScanSessionError("스캔 세션을 시작하지 못했습니다. 연결 상태를 확인한 뒤 다시 시도해주세요.")
       })
     return () => { cancelled = true }
   }, [qrToken, item, isLoading, isError])
 
-  const markLocationUnavailable = () => {
-    if (qrToken && scanToken) void markFinderScanLocationUnavailable(qrToken, scanToken).catch(() => undefined)
+  const markLocationUnavailable = (token = scanToken) => {
+    if (qrToken && token) void markFinderScanLocationUnavailable(qrToken, token).catch(() => undefined)
   }
 
   const requestLocation = () => {
@@ -84,19 +103,30 @@ export default function ScanPage() {
     setLocationError(null)
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        void updateFinderScanLocation(qrToken, scanToken, {
+        const location = {
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
           accuracy: Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : null,
-        })
+        }
+        void updateFinderScanLocation(qrToken, scanToken, location)
           .then(() => {
             setLocationStatus("saved")
             setLocationError(null)
           })
-          .catch(() => {
-            setLocationStatus("unavailable")
-            setLocationError("위치는 확인했지만 서버 저장에 실패했습니다. 연결 상태를 확인하고 다시 시도해주세요.")
-            markLocationUnavailable()
+          .catch(async () => {
+            // A QR link may reopen with an expired session token (common in in-app browsers
+            // and restored tabs). Create one fresh server session and retry the same location once.
+            try {
+              const freshToken = await startFinderConversation(qrToken)
+              cacheScanToken(freshToken)
+              await updateFinderScanLocation(qrToken, freshToken, location)
+              setLocationStatus("saved")
+              setLocationError(null)
+            } catch {
+              setLocationStatus("unavailable")
+              setLocationError("위치는 확인했지만 서버 저장에 실패했습니다. 연결 상태를 확인한 뒤 다시 시도해주세요.")
+              markLocationUnavailable()
+            }
           })
       },
       (error) => {
@@ -241,6 +271,12 @@ export default function ScanPage() {
                 ) : locationError ? (
                   <p className="mt-2 text-xs text-muted-foreground">{locationError}</p>
                 ) : null}
+                {scanSessionError && !scanToken && (
+                  <p className="mt-2 text-xs text-destructive" role="alert">{scanSessionError}</p>
+                )}
+                {!scanToken && (
+                  <Button type="button" variant="outline" size="sm" className="mt-3 rounded-xl" onClick={() => void createScanSession()}>스캔 다시 시도</Button>
+                )}
                 {locationStatus !== "saved" && locationStatus !== "requesting" && scanToken && (
                   <Button type="button" variant="outline" size="sm" className="mt-3 rounded-xl" onClick={requestLocation}>위치정보 제공 허용</Button>
                 )}
