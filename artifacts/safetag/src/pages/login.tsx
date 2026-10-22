@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Link, Redirect, useLocation } from "wouter"
 import { ArrowLeft, Eye, EyeOff, ShieldCheck, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -14,7 +14,16 @@ export default function LoginPage() {
   const [, navigate] = useLocation()
   const redirectTarget = (() => { const value = new URLSearchParams(window.location.search).get("redirect"); return value && value.startsWith("/") && !value.startsWith("//") ? value : null })()
   const finishLogin = () => navigate(redirectTarget ?? "/dashboard")
-  const saveOAuthRedirect = () => { if (!redirectTarget) return; try { window.sessionStorage.setItem("safetag:post-login-redirect", redirectTarget) } catch { /* Optional browser storage. */ } }
+  const saveOAuthRedirect = () => {
+    if (!redirectTarget) return
+    try { window.sessionStorage.setItem("safetag:post-login-redirect", redirectTarget) } catch { /* Optional browser storage. */ }
+  }
+
+  // Keep deep links (especially QR registration URLs) across authentication and
+  // the required first-login onboarding flow, including email/password login.
+  useEffect(() => {
+    saveOAuthRedirect()
+  }, [redirectTarget])
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
