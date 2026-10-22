@@ -397,11 +397,10 @@ export default function DashboardMessagesPage() {
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="search"
-                aria-label="물건 또는 메시지 검색"
+                aria-label="물품 및 메시지 검색"
                 placeholder="물품명 또는 메시지 검색"
                 value={conversationSearch}
                 onChange={(event) => setConversationSearch(event.target.value)}
-                aria-label="물품 및 메시지 검색"
                 className="h-10 w-full rounded-xl border border-input bg-muted/30 pl-9 pr-3 text-sm outline-none focus:border-primary/50 focus:bg-background focus:ring-2 focus:ring-primary/10"
               />
             </div>
