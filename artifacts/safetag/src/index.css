@@ -790,7 +790,7 @@ body { min-height: 100dvh; }
 
 
 /* Mobile visual-comfort pass: keep the fixed account bar and page content visually connected. */
-@media (max-width: 1023px) {
+@media (max-width: 767px) {
   .dashboard-shell .dashboard-mobile-topbar {
     height: calc(60px + env(safe-area-inset-top, 0px)) !important;
     min-height: calc(60px + env(safe-area-inset-top, 0px)) !important;
@@ -836,7 +836,7 @@ body { min-height: 100dvh; }
 
 /* Final responsive audit: make the viewport, content rhythm and controls predictable
    across compact phones, large phones, tablets, laptops and wide desktop displays. */
-@media (max-width: 1023px) {
+@media (max-width: 767px) {
   .dashboard-shell .dashboard-mobile-topbar {
     height: calc(60px + env(safe-area-inset-top, 0px)) !important;
     min-height: calc(60px + env(safe-area-inset-top, 0px)) !important;
@@ -901,18 +901,7 @@ body { min-height: 100dvh; }
     max-width: 100%;
   }
 
-  .dashboard-shell .dashboard-main .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .dashboard-shell .dashboard-main .grid[class*="md:grid-cols-2"],
-  .dashboard-shell .dashboard-main .grid[class*="md:grid-cols-3"],
-  .dashboard-shell .dashboard-main .grid[class*="md:grid-cols-4"],
-  .dashboard-shell .dashboard-main .grid[class*="lg:grid-cols-2"],
-  .dashboard-shell .dashboard-main .grid[class*="lg:grid-cols-3"],
-  .dashboard-shell .dashboard-main .grid[class*="lg:grid-cols-4"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .dashboard-shell .dashboard-main .grid { min-width: 0; }
 
   .dashboard-shell .dashboard-main :is(input, textarea, select, [role="combobox"]) {
     min-width: 0;
@@ -1096,7 +1085,7 @@ body { min-height: 100dvh; }
 
 /* The shared stylesheet fixes the mobile top bar at the viewport edge.
    Reserve its full rendered height once so page content starts below it. */
-@media (max-width: 1023px) {
+@media (max-width: 767px) {
   .dashboard-shell .dashboard-main {
     padding-top: calc(60px + env(safe-area-inset-top, 0px) + .5rem) !important;
     scroll-padding-top: calc(60px + env(safe-area-inset-top, 0px) + .75rem) !important;
@@ -1468,85 +1457,44 @@ body {
 }
 
 
-/* Final layout pass: consistent dashboard alignment and readable responsive controls. */
+/* Unified dashboard layout rules. Mobile-only navigation ends at 767px;
+   tablet and desktop use the sidebar + desktop header with page-owned grids. */
 .dashboard-shell .dashboard-main {
   scrollbar-gutter: stable;
   overscroll-behavior-y: contain;
 }
-
+.dashboard-shell .dashboard-main,
 .dashboard-shell .dashboard-route-transition,
-.dashboard-shell .dashboard-route-transition > * {
+.dashboard-shell .dashboard-route-transition > *,
+.dashboard-shell .dashboard-main :where(.grid, .flex) > * {
   min-width: 0;
 }
-
-.dashboard-shell .dashboard-route-transition {
-  padding-bottom: max(.75rem, env(safe-area-inset-bottom, 0px));
-}
-
-.dashboard-shell .dashboard-main :where(.flex, .grid) > * {
-  min-width: 0;
-}
-
-.dashboard-shell .dashboard-main :where(h1, h2, h3, h4, p, label, a, button, span) {
-  overflow-wrap: break-word;
-}
-
-.dashboard-shell .dashboard-main :where(button, [role="button"]) {
-  max-width: 100%;
-  line-height: 1.4;
-}
-
-.dashboard-shell .dashboard-main :where(button, a) svg {
-  flex: 0 0 auto;
-}
-
 .dashboard-shell .dashboard-main :where(input, select, textarea, [role="combobox"]) {
   min-width: 0;
   max-width: 100%;
 }
-
-.dashboard-shell .dashboard-main :where(.rounded-xl.border, .rounded-2xl.border, .rounded-3xl.border) {
-  min-width: 0;
-}
-
-.dashboard-shell .dashboard-main :where(.gap-8) { gap: clamp(1rem, 1.8vw, 1.5rem); }
-.dashboard-shell .dashboard-main :where(.gap-6) { gap: clamp(.875rem, 1.5vw, 1.25rem); }
-.dashboard-shell .dashboard-main :where(.p-8, .p-7) { padding: clamp(1rem, 1.8vw, 1.5rem); }
-.dashboard-shell .dashboard-main :where(.text-xs) { line-height: 1.45; }
-
-/* Page headings share a stable baseline; actions wrap instead of pushing titles off-center. */
-.dashboard-shell .page-header {
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.125rem;
-}
-.dashboard-shell .page-header-copy {
-  flex: 1 1 16rem;
-  min-width: 0;
-}
-.dashboard-shell .page-header-title {
+.dashboard-shell .dashboard-main :where(button, [role="button"]) {
   max-width: 100%;
-  text-wrap: balance;
+  line-height: 1.4;
 }
-.dashboard-shell .page-header-description {
-  max-width: 68ch;
-  text-wrap: pretty;
+.dashboard-shell .dashboard-main :where(button, a) svg { flex: 0 0 auto; }
+.dashboard-shell .dashboard-main :where(h1, h2, h3, h4, p, label, a, button, span) {
+  overflow-wrap: break-word;
 }
-.dashboard-shell .page-header-actions {
-  flex: 0 1 auto;
-  min-width: 0;
-  justify-content: flex-end;
-}
-.dashboard-shell .dashboard-home-page > .page-header {
-  margin-bottom: 0;
-}
+.dashboard-shell .dashboard-main table { max-width: 100%; }
 
-/* Statistics use a shared card rhythm so labels, values and descriptions line up. */
+/* The dashboard home is aligned to the same content axis at every larger width. */
+.dashboard-shell .dashboard-home-page {
+  width: 100%;
+  min-width: 0;
+  max-width: 76rem;
+  margin-inline: auto;
+}
 .dashboard-shell .dashboard-home-page .dashboard-stat-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
-  gap: .75rem;
+  gap: .875rem;
 }
 .dashboard-shell .dashboard-home-page .dashboard-stat-card {
   height: 100%;
@@ -1555,24 +1503,21 @@ body {
 .dashboard-shell .dashboard-home-page .dashboard-stat-card > div {
   height: 100%;
   min-height: 9.5rem;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  align-content: stretch;
-  gap: .875rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
 }
 .dashboard-shell .dashboard-home-page .dashboard-stat-label {
   min-height: 2.5rem;
   display: flex;
   align-items: center;
 }
-.dashboard-shell .dashboard-home-page .dashboard-stat-value {
-  align-self: end;
-  min-width: 0;
-}
+.dashboard-shell .dashboard-home-page .dashboard-stat-value { min-width: 0; }
 .dashboard-shell .dashboard-home-page .dashboard-stat-description {
   min-height: 1.25rem;
   margin-top: .5rem;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 .dashboard-shell .dashboard-home-page .dashboard-qr-cta {
   display: flex;
@@ -1581,47 +1526,122 @@ body {
   gap: 1rem;
 }
 .dashboard-shell .dashboard-home-page .dashboard-recent-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
+  gap: 1rem;
 }
 .dashboard-shell .dashboard-home-page .dashboard-recent-grid > a {
   min-width: 0;
   height: 100%;
 }
+.dashboard-shell .dashboard-home-page > .page-header { margin-bottom: 0; }
 
-.dashboard-shell .dashboard-main table {
-  max-width: 100%;
+/* Tablet: keep the app shell compact, but do not apply phone-only stacking rules. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .dashboard-shell .dashboard-main {
+    padding: 1.25rem !important;
+    padding-bottom: 1.5rem !important;
+  }
+  .dashboard-shell .dashboard-main > .dashboard-route-transition {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+  }
+  .dashboard-shell .dashboard-home-page .dashboard-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .dashboard-shell .dashboard-home-page .dashboard-recent-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard-shell .dashboard-home-page .dashboard-stat-card > div {
+    min-height: 10rem;
+    gap: 1rem;
+  }
+  .dashboard-shell .page-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .dashboard-shell .page-header-copy { min-width: 0; }
+  .dashboard-shell .page-header-actions {
+    width: auto;
+    flex: 0 1 auto;
+    justify-content: flex-end;
+  }
 }
 
+/* Desktop: balanced four-card summary, consistent gutters and readable line lengths. */
+@media (min-width: 1024px) {
+  .dashboard-shell .dashboard-main {
+    padding: 1.5rem clamp(1.5rem, 2vw, 2rem) !important;
+  }
+  .dashboard-shell .dashboard-main > .dashboard-route-transition {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+  }
+  .dashboard-shell .dashboard-home-page .dashboard-stat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .dashboard-shell .dashboard-home-page .dashboard-recent-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dashboard-shell .dashboard-home-page .dashboard-stat-card > div {
+    min-height: 10rem;
+    gap: 1rem;
+  }
+}
+
+/* Phone layout only: fixed mobile header, bottom navigation, and single-column lists. */
 @media (max-width: 767px) {
   .dashboard-shell .dashboard-main {
     padding-left: max(.875rem, env(safe-area-inset-left, 0px)) !important;
     padding-right: max(.875rem, env(safe-area-inset-right, 0px)) !important;
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)) !important;
   }
-  .dashboard-shell .dashboard-main :where(.p-6, .p-7, .p-8, .px-8, .px-10) {
-    padding: 1rem !important;
-  }
-  .dashboard-shell .dashboard-main :where(.gap-8, .gap-7, .gap-6) {
-    gap: 1rem;
+  .dashboard-shell .dashboard-main > .dashboard-route-transition {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: auto;
   }
   .dashboard-shell .page-header,
   .dashboard-shell .page-header-with-actions {
+    display: flex;
+    flex-direction: column;
     align-items: flex-start;
-    grid-template-columns: minmax(0, 1fr);
     gap: .625rem;
+  }
+  .dashboard-shell .page-header-copy {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .dashboard-shell .page-header-title,
+  .dashboard-shell .page-header-description,
+  .dashboard-shell .page-header-eyebrow {
+    width: 100%;
+    max-width: 100%;
+    text-align: left;
+    overflow-wrap: anywhere;
   }
   .dashboard-shell .page-header-actions {
     width: 100%;
     justify-content: flex-start;
+    flex-wrap: wrap;
   }
-  .dashboard-shell .dashboard-home-page {
-    padding-top: 0 !important;
-  }
+  .dashboard-shell .dashboard-home-page { padding-top: 0 !important; }
   .dashboard-shell .dashboard-home-page .dashboard-qr-cta {
     align-items: flex-start;
     flex-direction: column;
     gap: .875rem;
   }
   .dashboard-shell .dashboard-home-page .dashboard-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .75rem;
   }
   .dashboard-shell .dashboard-home-page .dashboard-stat-card > div {
@@ -1639,6 +1659,7 @@ body {
   }
   .dashboard-shell .dashboard-home-page .dashboard-recent-grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: .875rem;
   }
   .dashboard-shell .dashboard-main table {
     display: block;
@@ -1653,54 +1674,12 @@ body {
     word-break: normal;
   }
 }
-
-@media (min-width: 640px) {
-  .dashboard-shell .dashboard-home-page .dashboard-stat-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-  }
-  .dashboard-shell .dashboard-home-page .dashboard-stat-card > div {
-    min-height: 9.75rem;
-    padding: 1.125rem;
-  }
-  .dashboard-shell .dashboard-home-page .dashboard-recent-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .dashboard-shell .dashboard-main {
-    padding-left: clamp(1.5rem, 2vw, 2rem);
-    padding-right: clamp(1.5rem, 2vw, 2rem);
-  }
-  .dashboard-shell .dashboard-home-page .dashboard-stat-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .dashboard-shell .dashboard-home-page .dashboard-recent-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 380px) {
-  .dashboard-shell .dashboard-main {
-    padding-left: .75rem !important;
-    padding-right: .75rem !important;
-  }
-  .dashboard-shell .dashboard-home-page .dashboard-stat-grid {
-    gap: .625rem;
-  }
-  .dashboard-shell .dashboard-home-page .dashboard-stat-card > div {
-    padding: .75rem !important;
-  }
-  .dashboard-shell .dashboard-home-page .dashboard-stat-value {
-    font-size: 1.75rem;
-  }
-  .dashboard-shell .dashboard-mobile-topbar {
-    padding-left: .625rem !important;
-    padding-right: .625rem !important;
-  }
+  .dashboard-shell .dashboard-main { padding-inline: .75rem !important; }
+  .dashboard-shell .dashboard-home-page .dashboard-stat-grid { gap: .625rem; }
+  .dashboard-shell .dashboard-home-page .dashboard-stat-card > div { padding: .75rem !important; }
+  .dashboard-shell .dashboard-home-page .dashboard-stat-value { font-size: 1.75rem; }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .dashboard-shell .dashboard-route-transition,
   .dashboard-shell .animate-fade-in,
@@ -1708,44 +1687,5 @@ body {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
-  }
-}
-
-
-/* Desktop/tablet dashboard home: remove nested page padding and use one shared content axis. */
-@media (min-width: 768px) {
-  .dashboard-shell .dashboard-main > .dashboard-route-transition > .dashboard-home-page {
-    width: min(100%, 76rem) !important;
-    max-width: 76rem !important;
-    margin-inline: auto !important;
-    padding-inline: 0 !important;
-    padding-block: .75rem !important;
-  }
-
-  .dashboard-shell .dashboard-home-page .dashboard-stat-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 1rem !important;
-  }
-
-  .dashboard-shell .dashboard-home-page .dashboard-recent-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 1rem !important;
-  }
-
-  .dashboard-shell .dashboard-home-page .dashboard-stat-card > div {
-    min-height: 10rem !important;
-    display: grid !important;
-    grid-template-rows: auto 1fr !important;
-    gap: 1rem !important;
-  }
-}
-
-@media (min-width: 1024px) {
-  .dashboard-shell .dashboard-home-page .dashboard-stat-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  }
-
-  .dashboard-shell .dashboard-home-page .dashboard-recent-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 }
