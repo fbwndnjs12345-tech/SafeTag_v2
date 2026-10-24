@@ -1603,3 +1603,36 @@ button, [role="button"], a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .safetag-sidebar, .safetag-bottom-nav * { transition: none !important; }
 }
+
+/* Public, account and admin surfaces share the same app-grade system */
+.public-shell > div:first-child {
+  background: linear-gradient(145deg, hsl(222 47% 11%), hsl(222 55% 18%) 55%, hsl(221 83% 35%)) !important;
+}
+.public-shell > div:first-child h1 { letter-spacing: -.045em; }
+.public-shell > div:last-child > div:first-child { min-height: 3.5rem; }
+.public-shell > div:last-child .max-w-md { border-radius: 1.5rem; }
+.public-shell .rounded-xl { border-radius: .875rem; }
+.public-shell .rounded-2xl { border-radius: 1.125rem; }
+.public-shell input:focus-visible,
+.public-shell button:focus-visible,
+.dashboard-shell input:focus-visible,
+.dashboard-shell button:focus-visible,
+.admin-main input:focus-visible,
+.admin-main button:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+.admin-main { width: 100%; max-width: 100%; min-width: 0; }
+.admin-main > * { min-width: 0; }
+.admin-main [class*="rounded-2xl"],
+.admin-main [class*="rounded-3xl"] { border-radius: 1rem; }
+.admin-main [class*="shadow-sm"] { box-shadow: 0 1px 2px hsl(222 35% 10% / .025), 0 5px 18px hsl(222 35% 10% / .025); }
+.admin-main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.admin-main textarea,
+.admin-main select { border-radius: .8rem; }
+.admin-main button { touch-action: manipulation; }
+@media (min-width: 1024px) {
+  .public-shell > div:last-child > div:last-child { padding-top: 2rem; padding-bottom: 2rem; }
+}
+@media (max-width: 640px) {
+  .public-shell { min-height: 100dvh; }
+  .public-shell > div:last-child > div:first-child { padding-top: max(.75rem, env(safe-area-inset-top)); }
+  .public-shell > div:last-child > div:last-child { padding-top: 1rem; padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+}
