@@ -14,8 +14,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <Sidebar />
       <div className="flex min-w-0 min-h-0 flex-1 flex-col overflow-hidden">
         <TopNav />
-        <main id="dashboard-main" tabIndex={-1} className="dashboard-main min-w-0 min-h-0 flex-1 overscroll-contain overflow-y-auto overflow-x-hidden px-3 pt-4 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-4 lg:px-8 lg:py-5 lg:pb-5">
-          <div key={location} className="mx-auto w-full max-w-7xl dashboard-route-transition">{children}</div>
+        <main id="dashboard-main" tabIndex={-1} className="dashboard-main min-w-0 min-h-0 flex-1 overscroll-contain overflow-y-auto overflow-x-hidden px-3 pt-4 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-5 lg:px-8 lg:py-7 lg:pb-7">
+          <div key={location} className="mx-auto w-full max-w-[1440px] dashboard-route-transition">{children}</div>
         </main>
       </div>
       <MobileNav />
