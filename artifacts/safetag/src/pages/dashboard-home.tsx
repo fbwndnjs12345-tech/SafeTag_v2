@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Link } from "wouter"
 import {
   Package, AlertTriangle, CheckCircle2, QrCode, ArrowUpRight, Scan,
-  Plus, ShoppingBag, ArrowRight, ShieldCheck, Sparkles,
+  Plus, ShoppingBag, ArrowRight, ShieldCheck,
 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
