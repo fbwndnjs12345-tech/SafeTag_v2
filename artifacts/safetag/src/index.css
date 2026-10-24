@@ -1466,3 +1466,140 @@ body {
     flex-shrink: 0;
   }
 }
+
+/* SafeTag App UI System v2 — shared app-wide visual foundation */
+:root {
+  --radius: 1rem;
+}
+body {
+  letter-spacing: -0.022em;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button, input, textarea, select { font: inherit; }
+button, [role="button"], a { -webkit-tap-highlight-color: transparent; }
+::selection { background: hsl(var(--primary) / .18); }
+
+.dashboard-shell {
+  background: hsl(var(--background));
+}
+.dashboard-shell::before { display: none; }
+.safetag-sidebar {
+  background: hsl(var(--card) / .96);
+  box-shadow: 1px 0 0 hsl(var(--border) / .25);
+}
+.dashboard-topbar {
+  background: hsl(var(--background) / .88);
+  backdrop-filter: blur(18px);
+}
+.dashboard-mobile-topbar {
+  padding-left: max(.875rem, env(safe-area-inset-left));
+  padding-right: max(.875rem, env(safe-area-inset-right));
+  background: hsl(var(--background) / .94);
+  backdrop-filter: blur(18px);
+}
+.safetag-bottom-nav {
+  padding-left: max(0px, env(safe-area-inset-left));
+  padding-right: max(0px, env(safe-area-inset-right));
+  box-shadow: 0 -8px 28px hsl(222 40% 10% / .06);
+}
+.dashboard-main {
+  scroll-padding-top: 1.5rem;
+  scrollbar-gutter: stable;
+}
+.dashboard-main > .dashboard-route-transition {
+  max-width: 76rem;
+}
+.dashboard-shell .page-header {
+  margin-bottom: 1.5rem;
+}
+.dashboard-shell .page-header-title,
+.dashboard-shell h1 {
+  letter-spacing: -.04em;
+}
+.dashboard-shell .page-header-description {
+  max-width: 52rem;
+  line-height: 1.65;
+}
+.dashboard-shell [class*="rounded-2xl"],
+.dashboard-shell [class*="rounded-[1."] {
+  scroll-margin-block: 1rem;
+}
+.dashboard-shell [class*="shadow-sm"] {
+  box-shadow: 0 1px 2px hsl(222 35% 10% / .025), 0 5px 18px hsl(222 35% 10% / .025);
+}
+.dashboard-shell button,
+.dashboard-shell a,
+.public-shell button,
+.public-shell a {
+  touch-action: manipulation;
+}
+.dashboard-shell input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.dashboard-shell textarea,
+.dashboard-shell select,
+.public-shell input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.public-shell textarea,
+.public-shell select {
+  min-height: 2.75rem;
+  border-radius: .8rem;
+}
+.dashboard-shell textarea,
+.public-shell textarea { min-height: 6rem; }
+.dashboard-shell button:not([aria-label=""]),
+.public-shell button:not([aria-label=""]) { font-weight: 650; }
+.dashboard-shell [role="dialog"],
+.public-shell [role="dialog"] {
+  border-radius: 1.25rem;
+}
+.dashboard-shell table,
+.admin-shell table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.dashboard-shell th,
+.admin-shell th {
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+.dashboard-shell td,
+.admin-shell td {
+  line-height: 1.55;
+}
+.public-shell {
+  background:
+    radial-gradient(ellipse at 0% 0%, hsl(var(--primary) / .055), transparent 34rem),
+    hsl(var(--background));
+}
+.public-shell > div { min-width: 0; }
+.public-shell input,
+.public-shell button { max-width: 100%; }
+.public-shell .ui-readable h1,
+.public-shell .ui-readable h2 { letter-spacing: -.04em; }
+@media (max-width: 1023px) {
+  .dashboard-shell .dashboard-main {
+    padding-top: 1rem;
+    padding-left: max(.875rem, env(safe-area-inset-left));
+    padding-right: max(.875rem, env(safe-area-inset-right));
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+  .dashboard-shell .dashboard-home-page { padding-top: .25rem; }
+}
+@media (min-width: 1024px) {
+  .dashboard-shell .dashboard-main {
+    padding: 1.75rem clamp(1.5rem, 3vw, 3rem);
+  }
+}
+@media (min-width: 1440px) {
+  .dashboard-shell .dashboard-main { padding-top: 2rem; }
+}
+@media (max-width: 390px) {
+  .safetag-bottom-nav > div { padding-left: .25rem; padding-right: .25rem; }
+  .safetag-bottom-nav a { gap: .15rem; }
+  .safetag-bottom-nav a > span:first-child { width: 2.25rem; }
+  .safetag-bottom-nav a > span:last-child { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .safetag-sidebar, .safetag-bottom-nav * { transition: none !important; }
+}
