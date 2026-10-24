@@ -1167,3 +1167,42 @@
     aspect-ratio: .95;
   }
 }
+
+/* SafeTag app-launch visual refresh: clean product typography, restrained surfaces, and touch-first spacing */
+.stx-landing {
+  --navy:#123b78;
+  --navy-2:#0b2854;
+  --teal:#2463eb;
+  --teal-soft:#edf4ff;
+  --ink:#101f38;
+  --muted:#61718a;
+  --line:#e2e8f0;
+  --surface:#f6f8fc;
+  font-family:"Pretendard Variable","Pretendard",Inter,system-ui,sans-serif;
+  letter-spacing:-.018em;
+}
+.stx-header {
+  height:72px;
+  background:rgba(255,255,255,.9);
+  border-bottom:1px solid rgba(226,232,240,.85);
+  box-shadow:0 4px 24px rgba(15,23,42,.025);
+  backdrop-filter:blur(18px);
+}
+.stx-logo { font-size:21px; letter-spacing:-.055em; }
+.stx-nav { gap:clamp(18px,2.2vw,34px); }
+.stx-nav a { font-size:13px; font-weight:650; }
+.stx-landing button,.stx-landing a { -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.stx-landing :focus-visible { outline:2px solid #2463eb; outline-offset:3px; }
+.stx-demo-shell { border-radius:22px; box-shadow:0 28px 90px rgba(16,31,56,.12); }
+.stx-demo-sidebar { background:#fbfcff; border-color:#e7edf6; }
+.stx-demo-sidebar nav span { border-radius:11px; }
+.stx-demo-sidebar nav span.is-active { background:#eaf1ff; color:#174ea6; }
+.stx-demo-topbar { background:rgba(255,255,255,.92); backdrop-filter:blur(12px); }
+@media(max-width:760px) {
+  .stx-header { height:64px; }
+  .stx-header-inner { padding-left:max(16px,env(safe-area-inset-left)); padding-right:max(16px,env(safe-area-inset-right)); gap:12px; }
+  .stx-logo { font-size:19px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .stx-landing *, .stx-landing *::before, .stx-landing *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+}
