@@ -81,7 +81,9 @@ export function AdminPermissionProvider({ children }: { children: ReactNode }) {
       console.error("Failed to load admin permissions", error)
       setPermissions(new Set())
     } else {
-      setPermissions(new Set((data ?? []).map((row: { permission_key: string }) => row.permission_key).filter((key): key is AdminPermission => (ADMIN_PERMISSION_KEYS as readonly string[]).includes(key))))
+      const rows = (data ?? []) as Array<{ permission_key: string }>
+      const allowed = rows.map((row) => row.permission_key).filter((key): key is AdminPermission => (ADMIN_PERMISSION_KEYS as readonly string[]).includes(key))
+      setPermissions(new Set(allowed))
     }
     setLoading(false)
   }
@@ -108,7 +110,8 @@ export function useAdminPermissions() {
 export async function getAdminPermissions(userId: string): Promise<AdminPermission[]> {
   const { data, error } = await supabase.rpc("admin_get_permissions", { p_user_id: userId })
   if (error) throw new Error(error.message)
-  return (data ?? []).map((row: { permission_key: string }) => row.permission_key).filter((key): key is AdminPermission => (ADMIN_PERMISSION_KEYS as readonly string[]).includes(key))
+  const rows = (data ?? []) as Array<{ permission_key: string }>
+  return rows.map((row) => row.permission_key).filter((key): key is AdminPermission => (ADMIN_PERMISSION_KEYS as readonly string[]).includes(key))
 }
 
 export async function setAdminPermissions(userId: string, permissions: AdminPermission[]) {
