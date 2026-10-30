@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import { useLocation, useParams, Link } from "wouter"
 import { Package, ImageOff, MessageCircle, MapPin, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -43,7 +43,6 @@ export default function ScanPage() {
   const [scanToken, setScanToken] = useState<string | null>(null)
   const [locationStatus, setLocationStatus] = useState<"pending" | "requesting" | "saved" | "unavailable">("pending")
   const [locationError, setLocationError] = useState<string | null>(null)
-  const locationAttemptedForToken = useRef<string | null>(null)
 
   useEffect(() => {
     if (!qrToken || !item || isLoading || isError) return
@@ -113,15 +112,6 @@ export default function ScanPage() {
       { enableHighAccuracy: false, timeout: 15000, maximumAge: 0 },
     )
   }
-
-  // Automatically request location after the QR scan session exists. If permission
-  // is denied in an in-app browser, the existing button remains available for retry.
-  useEffect(() => {
-    if (!qrToken || !scanToken || !item || locationStatus !== "pending") return
-    if (locationAttemptedForToken.current === scanToken) return
-    locationAttemptedForToken.current = scanToken
-    requestLocation()
-  }, [qrToken, scanToken, item, locationStatus])
 
   if (isLoading) {
     return (
@@ -233,7 +223,7 @@ export default function ScanPage() {
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">스캔 위치정보 제공</p>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">분실물 반환을 돕기 위해 QR 코드가 스캔된 위치를 저장할 수 있습니다. 위치정보 제공을 허용하면 물품 소유자가 QR 코드가 스캔된 위치를 확인할 수 있습니다.</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">위치정보는 선택 사항입니다. 아래 버튼을 직접 누르고 브라우저 권한을 허용한 경우에만 현재 위치를 확인해 물품 소유자에게 전달합니다. 위치정보를 제공하지 않아도 주인에게 연락할 수 있습니다.</p>
                 {locationStatus === "saved" ? (
                   <p className="mt-2 text-xs font-medium text-success">스캔 위치가 저장되었습니다.</p>
                 ) : locationStatus === "requesting" ? (
