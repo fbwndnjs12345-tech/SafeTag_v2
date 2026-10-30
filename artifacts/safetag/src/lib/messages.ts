@@ -55,9 +55,9 @@ function finderConversationStorageKey(qrToken: string) {
 
 export function getStoredFinderConversationToken(qrToken: string): string | null {
   try {
-    const token = window.localStorage.getItem(finderConversationStorageKey(qrToken))
+    const token = window.sessionStorage.getItem(finderConversationStorageKey(qrToken))
     if (isUuid(token)) return token
-    if (token) window.localStorage.removeItem(finderConversationStorageKey(qrToken))
+    if (token) window.sessionStorage.removeItem(finderConversationStorageKey(qrToken))
   } catch {
     // The in-memory token returned by the start RPC still keeps the current
     // page usable when browser storage is unavailable.
@@ -67,9 +67,9 @@ export function getStoredFinderConversationToken(qrToken: string): string | null
 
 export function storeFinderConversationToken(qrToken: string, token: string) {
   try {
-    window.localStorage.setItem(finderConversationStorageKey(qrToken), token)
+    window.sessionStorage.setItem(finderConversationStorageKey(qrToken), token)
   } catch {
-    // Normal browsers use localStorage; storage failures should not crash the
+    // Normal browsers use sessionStorage; storage failures should not crash the
     // contact page or reveal any database details.
   }
 }
