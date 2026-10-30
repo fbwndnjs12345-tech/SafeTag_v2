@@ -9,6 +9,22 @@ if (!supabaseUrl || !serviceKey) throw new Error("Supabase server configuration 
 const admin = createClient(supabaseUrl, serviceKey, { auth:{persistSession:false,autoRefreshToken:false} });
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json"}});
 
+// Subscription endpoints are untrusted database input. Restrict server-side
+// delivery to the HTTPS origins used by major browser push providers.
+function isAllowedPushEndpoint(value:string):boolean {
+  try {
+    const url=new URL(value);
+    if(url.protocol!=="https:" || url.port!=="" || url.username || url.password) return false;
+    const host=url.hostname.toLowerCase();
+    if(host==="localhost" || host.endsWith(".localhost") || host.endsWith(".local")) return false;
+    if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":")) return false;
+    const allowedDomains=["fcm.googleapis.com","push.services.mozilla.com","push.apple.com","notify.windows.com"];
+    return allowedDomains.some(domain=>host===domain || host.endsWith("."+domain));
+  } catch {
+    return false;
+  }
+}
+
 async function getSecret(name:string){
   const {data,error}=await admin.rpc("get_safetag_web_push_secret",{p_name:name});
   if(error) throw new Error(error.message);
@@ -49,6 +65,11 @@ Deno.serve(async req=>{
     });
     let delivered=0,removed=0;
     for(const sub of oldSubscriptions){
+      if(!isAllowedPushEndpoint(sub.endpoint)){
+        await admin.from("push_subscriptions").delete().eq("id",sub.id);
+        removed++;
+        continue;
+      }
       try{
         await webpush.sendNotification({endpoint:sub.endpoint,keys:{p256dh:sub.p256dh,auth:sub.auth}},body,{TTL:86400,urgency:type==="scan"?"high":"normal"});
         delivered++;
