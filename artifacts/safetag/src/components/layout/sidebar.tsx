@@ -15,7 +15,7 @@ const navItems = [
   { href: "/dashboard/items", label: "내 물건", icon: Package },
   { href: "/dashboard/messages", label: "메시지", icon: MessageCircle },
   { href: "/qr-order", label: "QR 스티커 구매", icon: ShoppingBag },
-  { href: "/dashboard/settings", label: "설정", icon: Settings }
+  { href: "/dashboard/settings", label: "설정", icon: Settings },
 ]
 
 export function Sidebar() {
@@ -25,45 +25,86 @@ export function Sidebar() {
   const { data: items = [], isLoading: isItemsLoading } = useItems()
   const displayName = getUserDisplayName(user)
   const avatarUrl = user?.user_metadata?.avatar_url as string | undefined
-
-  const isActive = (href: string, exact?: boolean) => exact ? pathname === href : pathname.startsWith(href)
+  const isActive = (href: string, exact?: boolean) =>
+    exact ? pathname === href : pathname.startsWith(href)
 
   return (
-    <aside className={cn(
-      "hidden lg:flex min-h-0 h-[100dvh] max-h-[100dvh] flex-col sticky top-0 overflow-hidden bg-card border-r border-border/80 transition-[width] duration-200 ease-out z-30",
-      collapsed ? "w-[68px]" : "w-[232px]"
-    )}>
-      <div className={cn("flex h-14 items-center gap-3 px-4 border-b border-border/70 bg-background/40", collapsed && "justify-center px-2")}>
-        <SafeTagLogo className="h-9 w-9 rounded-xl bg-background p-1 shadow-sm shrink-0" />
-        {!collapsed && <span className="text-lg font-bold tracking-tight text-foreground">SafeTag</span>}
+    <aside
+      className={cn(
+        "hidden lg:flex h-[100dvh] max-h-[100dvh] min-h-0 sticky top-0 flex-col overflow-hidden border-r border-border/80 bg-card transition-[width] duration-200 ease-out z-30",
+        collapsed ? "w-[76px]" : "w-[248px]"
+      )}
+    >
+      <div className={cn("flex h-[76px] shrink-0 items-center gap-3 border-b border-border/70 px-5", collapsed && "justify-center px-2")}>
+        <SafeTagLogo className="h-10 w-10 shrink-0 rounded-xl bg-background p-1 shadow-sm" />
+        {!collapsed && (
+          <div className="min-w-0">
+            <span className="block text-lg font-bold tracking-tight text-foreground">SafeTag</span>
+            <span className="block text-xs text-muted-foreground">내 물건을 안전하게</span>
+          </div>
+        )}
       </div>
 
-      <nav className="min-h-0 flex-1 p-2.5 space-y-1 overflow-y-auto" aria-label="주요 메뉴">
-        <p className={cn("px-3 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground", collapsed && "sr-only")}>메뉴</p>
+      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-5" aria-label="주요 메뉴">
+        {!collapsed && <p className="px-3 pb-2 text-[11px] font-semibold tracking-[.12em] text-muted-foreground">WORKSPACE</p>}
         {navItems.map((item) => {
           const active = isActive(item.href, item.exact)
           const Icon = item.icon
           return (
-            <Link key={item.href} href={item.href} className={cn(
-              "group flex min-h-10 items-center gap-3 rounded-[10px] px-3 py-2 text-left text-sm font-medium transition-colors",
-              active ? "bg-primary text-primary-foreground shadow-md shadow-primary/10" : "text-muted-foreground hover:bg-accent hover:text-foreground",
-              collapsed && "justify-center px-2"
-            )} title={collapsed ? item.label : undefined}>
-              <Icon className="h-[18px] w-[18px] shrink-0" />
-              {!collapsed && <span className="min-w-0 flex-1 whitespace-nowrap text-left">{item.label}</span>}
-              {!collapsed && item.label === "내 물건" && <Badge variant={active ? "secondary" : "muted"} className="shrink-0 px-1.5 py-0 text-[10px]">{isItemsLoading ? "…" : items.length}</Badge>}
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              title={collapsed ? item.label : undefined}
+              className={cn(
+                "group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset",
+                active
+                  ? "bg-primary/10 font-semibold text-primary"
+                  : "font-medium text-muted-foreground hover:bg-muted/80 hover:text-foreground",
+                collapsed && "justify-center px-2"
+              )}
+            >
+              {active && <span className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-primary" aria-hidden="true" />}
+              <Icon className="h-[19px] w-[19px] shrink-0" strokeWidth={active ? 2.25 : 1.9} aria-hidden="true" />
+              {!collapsed && <span className="min-w-0 flex-1 whitespace-nowrap">{item.label}</span>}
+              {!collapsed && item.label === "내 물건" && (
+                <Badge variant="secondary" className="shrink-0 rounded-md px-2 py-0.5 text-xs tabular-nums">
+                  {isItemsLoading ? "…" : items.length}
+                </Badge>
+              )}
             </Link>
           )
         })}
       </nav>
 
-      <div className="shrink-0 space-y-1.5 border-t border-border/70 bg-background/30 p-2.5">
-        <Link href="/dashboard/settings" className={cn("flex min-w-0 items-center gap-2.5 rounded-[10px] p-2 hover:bg-accent transition-colors", collapsed && "justify-center")}>
-          <Avatar className="h-8 w-8 shrink-0"><AvatarImage src={avatarUrl} /><AvatarFallback>{displayName.slice(0, 2)}</AvatarFallback></Avatar>
-          {!collapsed && <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{displayName}</p><p className="truncate text-[11px] text-muted-foreground">{user?.email}</p></div>}
+      <div className="shrink-0 border-t border-border/70 p-3">
+        <Link
+          href="/dashboard/settings"
+          title={collapsed ? displayName : undefined}
+          className={cn(
+            "flex min-w-0 items-center gap-3 rounded-xl p-2 transition-colors hover:bg-muted/80",
+            collapsed && "justify-center"
+          )}
+        >
+          <Avatar className="h-9 w-9 shrink-0">
+            <AvatarImage src={avatarUrl} />
+            <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">{displayName.slice(0, 2)}</AvatarFallback>
+          </Avatar>
+          {!collapsed && (
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-foreground">{displayName}</p>
+              <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
+            </div>
+          )}
         </Link>
-        <Button variant="ghost" size="sm" className={cn("w-full text-muted-foreground hover:text-foreground", collapsed ? "justify-center px-2" : "justify-start gap-2")} onClick={() => setCollapsed(!collapsed)}>
-          {collapsed ? <ChevronRight className="h-4 w-4" /> : <><ChevronLeft className="h-4 w-4" /><span>접기</span></>}
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label={collapsed ? "사이드바 펼치기" : "사이드바 접기"}
+          className={cn("mt-2 h-9 w-full rounded-lg text-muted-foreground hover:text-foreground", collapsed ? "justify-center px-2" : "justify-start gap-2")}
+          onClick={() => setCollapsed((value) => !value)}
+        >
+          {collapsed ? <ChevronRight className="h-4 w-4" /> : <><ChevronLeft className="h-4 w-4" /><span>메뉴 접기</span></>}
         </Button>
       </div>
     </aside>
