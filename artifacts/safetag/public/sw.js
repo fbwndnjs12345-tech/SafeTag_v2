@@ -25,7 +25,13 @@ self.addEventListener("notificationclick", (event) => {
   const targetUrl = event.notification.data?.url || "/dashboard";
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    const target = new URL(targetUrl, self.location.origin).href;
+    let target = new URL("/dashboard", self.location.origin).href;
+    try {
+      const parsedTarget = new URL(targetUrl, self.location.origin);
+      if (parsedTarget.origin === self.location.origin) target = parsedTarget.href;
+    } catch {
+      // Keep the safe same-origin dashboard fallback for malformed URLs.
+    }
     for (const client of windows) {
       if ("focus" in client) {
         await client.focus();
