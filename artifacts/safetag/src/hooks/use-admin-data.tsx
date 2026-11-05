@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { supabase } from "@/lib/supabase"
 
 export type AdminUser = { id: string; email: string; full_name: string | null; created_at: string; is_active: boolean; item_count?: number }
@@ -22,7 +22,7 @@ function useRequestSequence() {
   const begin = useCallback(() => ++sequence.current, [])
   const isCurrent = useCallback((id: number) => id === sequence.current, [])
   const invalidate = useCallback(() => { sequence.current += 1 }, [])
-  return { begin, isCurrent, invalidate }
+  return useMemo(() => ({ begin, isCurrent, invalidate }), [begin, isCurrent, invalidate])
 }
 
 function useMountedRequest(load: () => Promise<void>) {
