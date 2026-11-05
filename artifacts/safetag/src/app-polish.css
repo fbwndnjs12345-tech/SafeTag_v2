@@ -1,0 +1,129 @@
+/* SafeTag app readability pass: one consistent, high-contrast surface system. */
+:root {
+  --st-surface: hsl(var(--card));
+  --st-border: hsl(var(--border) / .82);
+  --st-shadow: 0 1px 2px hsl(var(--foreground) / .035), 0 8px 28px hsl(var(--foreground) / .045);
+  --st-focus: 0 0 0 3px hsl(var(--ring) / .22);
+}
+
+/* Avoid the accumulated tiny-text feel: use a readable baseline and clear hierarchy. */
+body { font-size: 16px; }
+.dashboard-shell { background: hsl(var(--background)); }
+.dashboard-main { scrollbar-gutter: stable; }
+.dashboard-shell :where(.text-\[10px\], .text-\[11px\]) { font-size: .75rem !important; line-height: 1.45 !important; }
+.dashboard-shell .text-xs { font-size: .8125rem; line-height: 1.5; }
+.dashboard-shell .text-sm { line-height: 1.5; }
+.dashboard-shell .text-muted-foreground { color: hsl(var(--muted-foreground)); }
+
+/* A consistent content column prevents pages from drifting between breakpoints. */
+.dashboard-main > .dashboard-route-transition {
+  width: min(100%, 76rem);
+  margin-inline: auto;
+}
+.dashboard-shell .ui-page { padding-top: clamp(1rem, 2vw, 1.75rem); }
+.dashboard-shell .page-header { margin-bottom: clamp(1.25rem, 2.4vw, 2rem); }
+.dashboard-shell .page-header-title {
+  font-size: clamp(1.5rem, 1.15rem + .8vw, 2rem);
+  line-height: 1.22;
+  letter-spacing: -.03em;
+  font-weight: 750;
+}
+.dashboard-shell .page-header-description {
+  max-width: 60ch;
+  font-size: .9375rem;
+  line-height: 1.6;
+}
+
+/* Cards: quieter borders, better separation, predictable spacing. */
+.dashboard-shell :where([class*="rounded-2xl"], [class*="rounded-3xl"]) {
+  border-color: var(--st-border);
+}
+.dashboard-shell .ui-focus-card {
+  box-shadow: var(--st-shadow);
+}
+.dashboard-shell .ui-focus-card:focus-visible,
+.dashboard-shell a:focus-visible,
+.dashboard-shell button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+.dashboard-shell :where(.bg-card) {
+  background-color: var(--st-surface);
+}
+.dashboard-shell .dashboard-home-page section { min-width: 0; }
+.dashboard-shell .dashboard-home-page section h2 {
+  font-size: clamp(1.0625rem, .98rem + .25vw, 1.25rem);
+  line-height: 1.35;
+  letter-spacing: -.02em;
+}
+.dashboard-shell .dashboard-home-page .text-3xl {
+  font-size: clamp(1.875rem, 1.5rem + .8vw, 2.25rem);
+  line-height: 1.05;
+}
+
+/* Desktop navigation: stable width and clear active-state contrast. */
+.dashboard-shell aside nav a {
+  min-height: 2.75rem;
+  border-radius: .75rem;
+}
+.dashboard-shell aside nav a[aria-current="page"],
+.dashboard-shell aside nav a.bg-primary {
+  box-shadow: none;
+  font-weight: 650;
+}
+.dashboard-shell header:has(.page-header) { min-width: 0; }
+
+/* Mobile app ergonomics: safe-area aware nav and touch targets. */
+@media (max-width: 767px) {
+  body { font-size: 15.5px; }
+  .dashboard-main {
+    padding-inline: 1rem;
+    padding-top: 1rem;
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+  .dashboard-shell .page-header {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .dashboard-shell .page-header-copy {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .dashboard-shell .page-header-title { font-size: 1.5rem; }
+  .dashboard-shell .page-header-description {
+    font-size: .9375rem;
+    text-align: left;
+  }
+  .dashboard-shell .page-header-actions {
+    justify-content: flex-start;
+  }
+  .dashboard-shell .dashboard-home-page {
+    gap: 1.5rem;
+  }
+  .dashboard-shell .dashboard-home-page .grid {
+    gap: .75rem;
+  }
+  .dashboard-shell .dashboard-home-page .text-xs { font-size: .8125rem; }
+  .dashboard-shell .dashboard-home-page .text-\[11px\] { font-size: .75rem !important; }
+  .dashboard-shell .dashboard-home-page :where(button, a[role="button"]) {
+    min-height: 2.75rem;
+  }
+  .dashboard-shell nav[aria-label="모바일 주요 메뉴"] {
+    border-top-color: hsl(var(--border));
+    background: hsl(var(--card) / .97);
+    box-shadow: 0 -6px 24px hsl(var(--foreground) / .06);
+  }
+  .dashboard-shell nav[aria-label="모바일 주요 메뉴"] a {
+    min-height: 3.25rem;
+  }
+}
+@media (max-width: 380px) {
+  .dashboard-main { padding-inline: .75rem; }
+  .dashboard-shell .dashboard-home-page .grid { gap: .625rem; }
+  .dashboard-shell .dashboard-home-page .text-3xl { font-size: 1.75rem; }
+}
+
+/* Keep keyboard navigation and reduced-motion preferences respected. */
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-shell * { scroll-behavior: auto !important; }
+}
