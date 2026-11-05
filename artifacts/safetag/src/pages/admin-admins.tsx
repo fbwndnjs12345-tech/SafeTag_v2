@@ -5,6 +5,7 @@ import { useAdminAuth } from "@/hooks/use-admin-auth"
 import { ADMIN_ADMINS_PAGE_SIZE, useAdminAdminsPage, useAdminUserCandidates } from "@/hooks/use-admin-admins"
 import { ADMIN_PERMISSION_KEYS, ADMIN_PERMISSION_LABELS, getAdminPermissions, setAdminPermissions, getAdminPermissionDependency, type AdminPermission, useAdminPermissions } from "@/hooks/use-admin-permissions"
 
+type AdminRow = { user_id: string; email: string; full_name: string | null; avatar_url: string | null; admin_created_at: string; is_active: boolean; is_final_admin: boolean }
 type RemoveTarget = { user_id: string; name: string; email: string }
 
 function formatDate(value: string) { return new Date(value).toLocaleString("ko-KR") }
