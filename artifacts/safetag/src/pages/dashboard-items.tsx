@@ -29,8 +29,8 @@ function ItemCard({ item, onDelete }: { item: DisplayItem; onDelete: (id: string
   const [, setLocation] = useLocation()
   const statusInfo = ITEM_STATUSES[item.status]
   const badgeVariant: "success" | "destructive" | "default" = item.status === "active" ? "success" : item.status === "lost" ? "destructive" : "default"
-  return <Card className="overflow-hidden border-border/80 shadow-soft-sm hover:shadow-soft-lg transition-all duration-200 group">
-    <div className="relative h-44 xs:h-48 sm:h-44 md:h-48 lg:h-52 bg-gradient-to-br from-muted to-accent flex items-center justify-center overflow-hidden">
+  return <Card className="ui-focus-card group overflow-hidden rounded-2xl border-border/80 transition-all duration-200 hover:-translate-y-0.5">
+    <div className="relative flex h-40 items-center justify-center overflow-hidden bg-muted/45 sm:h-44 lg:h-48">
       {item.imageUrl ? <img src={item.imageUrl} alt={item.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" loading="lazy" /> : <ImageOff className="h-11 w-11 sm:h-12 sm:w-12 text-muted-foreground/30 group-hover:text-muted-foreground/50 transition-colors" />}
       <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -40,17 +40,17 @@ function ItemCard({ item, onDelete }: { item: DisplayItem; onDelete: (id: string
         {!item.isShared && <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={`${item.name} 메뉴`} className="h-8 w-8 shrink-0 rounded-xl bg-background/80 backdrop-blur-sm hover:bg-background shadow-soft"><MoreVertical className="h-4 w-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="w-44"><DropdownMenuItem className="gap-2 cursor-pointer" onSelect={() => setLocation(`/dashboard/items?edit=${item.id}`)}><Pencil className="h-4 w-4" />수정</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem className="gap-2 cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10" onClick={() => onDelete(item.id)}><Trash2 className="h-4 w-4" />삭제</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
       </div>
     </div>
-    <CardContent className="item-card-content p-3.5 sm:p-4 space-y-3">
+    <CardContent className="item-card-content space-y-4 p-4 sm:p-5">
       <div className="min-w-0">
-        <h3 className="font-semibold text-sm sm:text-[15px] leading-tight truncate">{item.name}</h3>
-        <p className="text-xs text-muted-foreground mt-1 truncate">{item.isShared ? `소유자: ${item.ownerName ?? item.ownerEmail ?? "알 수 없음"}` : dateLabel(item.createdAt)}</p>
+        <h3 className="truncate text-[15px] font-semibold leading-5 tracking-tight sm:text-base">{item.name}</h3>
+        <p className="mt-1 truncate text-sm text-muted-foreground">{item.isShared ? `소유자: ${item.ownerName ?? item.ownerEmail ?? "알 수 없음"}` : dateLabel(item.createdAt)}</p>
         {item.isShared && item.ownerEmail && <p className="text-xs text-muted-foreground mt-0.5 break-all">{item.ownerEmail}</p>}
       </div>
       <div className="flex items-center gap-1.5 flex-wrap min-h-6">
-        <span className="text-[11px] sm:text-xs bg-muted text-muted-foreground rounded-lg px-2 py-1">{categoryLabel(item.category)}</span>
+        <span className="rounded-lg bg-muted px-2.5 py-1.5 text-xs font-medium text-muted-foreground">{categoryLabel(item.category)}</span>
         {item.color && <span className="text-[11px] sm:text-xs bg-muted text-muted-foreground rounded-lg px-2 py-1">{item.color}</span>}
       </div>
-      {item.isShared ? <Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=qr`}><Button variant="outline" size="sm" className="w-full min-h-9 gap-1.5 text-xs"><Eye className="h-3.5 w-3.5" />물품 확인</Button></Link> : <div className="grid grid-cols-2 gap-2 pt-0.5"><Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=qr`}><Button variant="outline" size="sm" className="w-full min-h-9 gap-1.5 text-xs"><Eye className="h-3.5 w-3.5" />보기</Button></Link><Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=scans`}><Button variant="outline" size="sm" className="w-full min-h-9 gap-1.5 text-xs"><MapPin className="h-3.5 w-3.5" />위치</Button></Link></div>}
+      {item.isShared ? <Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=qr`}><Button variant="outline" size="sm" className="min-h-10 w-full gap-2 rounded-xl text-sm"><Eye className="h-3.5 w-3.5" />물품 확인</Button></Link> : <div className="grid grid-cols-2 gap-2 pt-1"><Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=qr`}><Button variant="outline" size="sm" className="w-full min-h-9 gap-1.5 text-xs"><Eye className="h-3.5 w-3.5" />보기</Button></Link><Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=scans`}><Button variant="outline" size="sm" className="w-full min-h-9 gap-1.5 text-xs"><MapPin className="h-3.5 w-3.5" />위치</Button></Link></div>}
     </CardContent>
   </Card>
 }
