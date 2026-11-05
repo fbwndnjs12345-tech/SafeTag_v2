@@ -55,7 +55,7 @@ Deno.serve(async req=>{
       }catch(error){
         const statusCode=Number((error as {statusCode?:number})?.statusCode||0);
         if(statusCode===404||statusCode===410){await admin.from("push_subscriptions").delete().eq("id",sub.id);removed++;}
-        else console.error("SafeTag web push delivery failed",JSON.stringify({statusCode,error:String(error)}));
+        else console.error("SafeTag web push delivery failed", JSON.stringify({ statusCode }));
       }
     }
     return json({delivered,removed});
