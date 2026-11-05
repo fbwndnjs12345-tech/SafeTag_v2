@@ -44,7 +44,14 @@ export default function SupportPage(){
     const {data,error}=await supabase.from("support_tickets").select("*").eq("user_id",user.id).order("created_at",{ascending:false})
     if(error)setError("문의 내역을 불러오지 못했습니다."); else setTickets(data??[])
   }
-  const loadReplies=async(ticket:Ticket)=>{\n    setSelected(ticket)\n    setReplies([])\n    const {data,error}=await supabase.from("support_replies").select("id,admin_user_id,message,created_at").eq("ticket_id",ticket.id).order("created_at",{ascending:true})\n    if(error){setError("문의 답변을 불러오지 못했습니다.");return}\n    setReplies(data??[])\n  }\n  const loadFaqs=async()=>{
+  const loadReplies=async(ticket:Ticket)=>{
+    setSelected(ticket)
+    setReplies([])
+    const {data,error}=await supabase.from("support_replies").select("id,admin_user_id,message,created_at").eq("ticket_id",ticket.id).order("created_at",{ascending:true})
+    if(error){setError("문의 답변을 불러오지 못했습니다.");return}
+    setReplies(data??[])
+  }
+  const loadFaqs=async()=>{
     const {data}=await supabase.from("support_faqs").select("id,category,question,answer,sort_order").eq("is_published",true).order("sort_order")
     setFaqs(data??[])
   }
