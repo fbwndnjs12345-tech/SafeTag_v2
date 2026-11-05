@@ -50,7 +50,7 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
     // 정확히 인식하도록 value를 정규화한다.
     const categoryValue =
       ITEM_CATEGORIES.find((category) => category.value === item.category)?.value ??
-      ITEM_CATEGORIES.find((category) => category.label === item.category)?.value ??
+      ITEM_CATEGORIES.find((category) => category.label === String(item.category))?.value ??
       ""
 
     reset({
