@@ -69,16 +69,21 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405, origin)
   if (!origin || !allowedOrigins.has(origin)) return json({ error: "forbidden" }, 403)
 
+  if (!supabaseUrl || !publishableKey || !secretKey) {
+    return json({ error: "service_unavailable" }, 503, origin)
+  }
+
   const rateLimitClient = createClient(supabaseUrl, secretKey, { auth: { persistSession: false, autoRefreshToken: false } })
   const { data: allowed, error: rateLimitError } = await rateLimitClient.rpc("consume_edge_rate_limit", { p_rate_key: `password-reset:${getClientKey(req)}`, p_limit: RATE_LIMIT_MAX_ATTEMPTS, p_window_seconds: RATE_LIMIT_WINDOW_SECONDS })
   if (rateLimitError || allowed !== true) return json({ error: "rate_limited" }, 429, origin)
 
-  const contentLength = Number(req.headers.get("content-length") ?? "0")
-  if (contentLength > 8_192) return json({ error: "payload_too_large" }, 413, origin)
-
   let body: unknown
   try {
-    body = await req.json()
+    const raw = await req.text()
+    if (new TextEncoder().encode(raw).byteLength > 8_192) {
+      return json({ error: "payload_too_large" }, 413, origin)
+    }
+    body = JSON.parse(raw)
   } catch {
     return json({ error: "invalid_json" }, 400, origin)
   }
@@ -93,10 +98,6 @@ Deno.serve(async (req) => {
 
   if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return json({ error: "invalid_email" }, 400, origin)
-  }
-
-  if (!supabaseUrl || !publishableKey || !secretKey) {
-    return json({ error: "service_unavailable" }, 503, origin)
   }
 
   const publicClient = createClient(supabaseUrl, publishableKey, {
