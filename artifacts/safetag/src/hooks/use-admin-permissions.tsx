@@ -81,7 +81,7 @@ export function AdminPermissionProvider({ children }: { children: ReactNode }) {
       console.error("Failed to load admin permissions", error)
       setPermissions(new Set())
     } else {
-      setPermissions(new Set((data ?? []).map((row: { permission_key: string }) => row.permission_key).filter((key): key is AdminPermission => (ADMIN_PERMISSION_KEYS as readonly string[]).includes(key))))
+      setPermissions(new Set((data ?? []).map((row: { permission_key: string }) => row.permission_key).filter((key: string): key is AdminPermission => (ADMIN_PERMISSION_KEYS as readonly string[]).includes(key))))
     }
     setLoading(false)
   }
