@@ -65,4 +65,7 @@ jobs:
         run: pnpm typecheck
 
       - name: Build workspace
+        env:
+          PORT: "4173"
+          BASE_PATH: "/"
         run: pnpm build
