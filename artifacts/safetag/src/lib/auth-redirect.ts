@@ -18,6 +18,10 @@ export function savePendingAuthRedirect(value: string | null | undefined): void 
   try { window.sessionStorage.setItem(PENDING_AUTH_REDIRECT_KEY, safe) } catch { /* Storage is optional. */ }
 }
 
+export function getPendingAuthRedirect(fallback = "/dashboard"): string {
+  try { return getSafeAuthRedirect(window.sessionStorage.getItem(PENDING_AUTH_REDIRECT_KEY)) ?? fallback } catch { return fallback }
+}
+
 export function consumePendingAuthRedirect(fallback = "/dashboard"): string {
   try {
     const value = window.sessionStorage.getItem(PENDING_AUTH_REDIRECT_KEY)
