@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useAuth } from "@/hooks/use-auth"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
+import { getPendingAuthRedirect } from "@/lib/auth-redirect"
 
 const RESEND_COOLDOWN_SECONDS = 60
 
@@ -25,7 +26,7 @@ export default function VerifyEmailPage() {
 
   useEffect(() => {
     if (loading) return
-    if (user && onboardingCompleted === true) navigate("/dashboard")
+    if (user && onboardingCompleted === true) navigate(getPendingAuthRedirect())
   }, [loading, user, onboardingCompleted, navigate])
 
   useEffect(() => {
