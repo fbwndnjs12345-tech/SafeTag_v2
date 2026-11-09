@@ -14,6 +14,7 @@ const navGroups = [
     {href:"/admin/items",label:"물품",icon:Package,permission:"items.view" as AdminPermission},
     {href:"/admin/scans",label:"스캔 분석",icon:ScanLine,permission:"scans.view" as AdminPermission},
     {href:"/admin/qr-stickers",label:"QR 자산",icon:QrCode,permission:"qr.view" as AdminPermission},
+    {href:"/admin/orders",label:"QR 주문",icon:Package,permission:"orders.view" as AdminPermission},
   ]},
   { label:"고객 대응", items:[
     {href:"/admin/support",label:"고객센터",icon:MessageSquare,permission:"messages.manage" as AdminPermission},
