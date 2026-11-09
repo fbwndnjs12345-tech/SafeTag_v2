@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { SafeTagLogo } from "@/components/ui/safetag-logo";
 import { getUserDisplayName } from "@/lib/user-display";
 import { enableWebPush, isWebPushSupported } from "@/lib/web-push";
+import { consumePendingAuthRedirect } from "@/lib/auth-redirect";
 
 const TERMS_VERSION = "v1.3";
 const PRIVACY_VERSION = "v1.05";
@@ -53,7 +54,7 @@ export default function SignupPage() {
         }
       }
 
-      navigate("/dashboard");
+      navigate(consumePendingAuthRedirect());
     } catch (err) {
       setError(err instanceof Error ? err.message : "회원가입을 완료하지 못했습니다.");
     } finally {
