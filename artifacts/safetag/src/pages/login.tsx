@@ -8,13 +8,14 @@ import { Separator } from "@/components/ui/separator"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { useAuth } from "@/hooks/use-auth"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
+import { getSafeAuthRedirect, savePendingAuthRedirect } from "@/lib/auth-redirect"
 
 export default function LoginPage() {
   const { user, loading, onboardingCompleted, signInWithGoogle, signInWithKakao, signInWithNaver, signInWithEmail } = useAuth()
   const [, navigate] = useLocation()
-  const redirectTarget = (() => { const value = new URLSearchParams(window.location.search).get("redirect"); return value && value.startsWith("/") && !value.startsWith("//") ? value : null })()
+  const redirectTarget = getSafeAuthRedirect(new URLSearchParams(window.location.search).get("redirect"))
   const finishLogin = () => navigate(redirectTarget ?? "/dashboard")
-  const saveOAuthRedirect = () => { if (!redirectTarget) return; try { window.sessionStorage.setItem("safetag:post-login-redirect", redirectTarget) } catch { /* Optional browser storage. */ } }
+  const saveOAuthRedirect = () => savePendingAuthRedirect(redirectTarget)
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
