@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Activity, MessageSquare, Package, Users, QrCode, Flag, LifeBuoy } from "lucide-react"
+import { Activity, MessageSquare, Package, Users, QrCode, Flag, LifeBuoy, ShoppingCart } from "lucide-react"
 import AdminLayout from "@/components/admin/admin-layout"
 import { getAdminCount, useAdminItems, useAdminMessages, useAdminScans, useAdminUsers } from "@/hooks/use-admin-data"
 import { useAdminOperationsSummary } from "@/hooks/use-admin-operations"
@@ -58,6 +58,7 @@ export default function AdminDashboardPage() {
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <OpsCard label="QR 재고" value={ops.data.qr_available} sub={`등록 ${ops.data.qr_registered ?? 0}`} icon={QrCode} />
           <OpsCard label="미처리 신고" value={ops.data.reports_open} sub="신고 관리" icon={Flag} />
+          <OpsCard label="미완료 QR 주문" value={ops.data.orders_open} sub="결제·준비·배송 진행 중" icon={ShoppingCart} />
           <OpsCard label="24시간 스캔" value={ops.data.scans_24h} sub={`24시간 메시지 ${ops.data.messages_24h ?? 0}건`} icon={Activity} />
         </div>
 
