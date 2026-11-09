@@ -1,7 +1,7 @@
 const PENDING_AUTH_REDIRECT_KEY = "safetag:post-login-redirect"
 
 export function getSafeAuthRedirect(value: string | null | undefined): string | null {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\\\")) return null
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null
   try {
     const url = new URL(value, window.location.origin)
     if (url.origin !== window.location.origin) return null
