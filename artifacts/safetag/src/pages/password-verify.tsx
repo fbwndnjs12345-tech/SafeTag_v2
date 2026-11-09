@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { useAuth } from "@/hooks/use-auth"
+import { consumePendingAuthRedirect } from "@/lib/auth-redirect"
 
 export default function PasswordVerifyPage() {
   const { user, loading, passwordStatus, verifySafeTagPassword } = useAuth()
@@ -19,7 +20,7 @@ export default function PasswordVerifyPage() {
   if (!user) return <Redirect to="/login" />
   if (!passwordStatus.isSocialAccount) return <Redirect to="/dashboard" />
   if (!passwordStatus.configured) return <Redirect to="/signup" />
-  if (passwordStatus.verified) return <Redirect to="/dashboard" />
+  if (passwordStatus.verified) return <Redirect to={consumePendingAuthRedirect()} />
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -28,7 +29,7 @@ export default function PasswordVerifyPage() {
     setError(null)
     try {
       await verifySafeTagPassword(password)
-      navigate("/dashboard")
+      navigate(consumePendingAuthRedirect())
     } catch (err) {
       setError(err instanceof Error ? err.message : "비밀번호 인증에 실패했습니다.")
     } finally {
