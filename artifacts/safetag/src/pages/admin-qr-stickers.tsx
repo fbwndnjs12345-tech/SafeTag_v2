@@ -4,7 +4,7 @@ import { Link } from "wouter"
 import { Copy } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { useAdminPermissions } from "@/hooks/use-admin-permissions"
-import { qrTokenToUrl } from "@/lib/qr"
+import { qrTokenToUrl, qrTokenToRegistrationUrl } from "@/lib/qr"
 type Row={id:string;qr_token:string;status:string;product_type:"sticker"|"png";item_id:string|null;user_id:string|null;created_at:string;assigned_at:string|null;registered_at:string|null;asset_email_sent_at:string|null;item_name:string|null;user_email:string|null;user_name:string|null}
 const labels:Record<string,string>={available:"미판매",reserved:"예약",delivered:"배송됨",registered:"등록됨",retired:"폐기"}
 export default function AdminQrStickersPage(){
@@ -31,13 +31,12 @@ export default function AdminQrStickersPage(){
 function Stat({label,value}:{label:string;value:number}){return <div className="rounded-2xl border border-border bg-card p-4"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-1 text-2xl font-bold">{value.toLocaleString("ko-KR")}</p></div>}
 function State({text}:{text:string}){return <div className="flex min-h-32 items-center justify-center p-8 text-sm text-muted-foreground">{text}</div>}
 function fmt(v:string){return new Date(v).toLocaleString("ko-KR")}
-function registrationUrl(token:string){return `${window.location.origin}/login?redirect=${encodeURIComponent(`/dashboard/register?qr=${encodeURIComponent(token)}`)}`}
 async function copyText(value:string){
  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);return}
  const input=document.createElement("textarea");input.value=value;input.setAttribute("readonly","");input.style.position="fixed";input.style.opacity="0";document.body.appendChild(input);input.select();const copied=document.execCommand("copy");input.remove();if(!copied)throw new Error("클립보드를 사용할 수 없습니다.")
 }
 function QrQuickCopy({token}:{token:string}){
  const [copied,setCopied]=useState("")
- const copy=async(kind:"scan"|"register")=>{try{await copyText(kind==="scan"?qrTokenToUrl(token):registrationUrl(token));setCopied(kind==="scan"?"스캔 링크 복사 완료":"등록 링크 복사 완료")}catch(error){setCopied(error instanceof Error?error.message:"복사 실패")}}
+ const copy=async(kind:"scan"|"register")=>{try{await copyText(kind==="scan"?qrTokenToUrl(token):qrTokenToRegistrationUrl(token));setCopied(kind==="scan"?"스캔 링크 복사 완료":"등록 링크 복사 완료")}catch(error){setCopied(error instanceof Error?error.message:"복사 실패")}}
  return <div className="flex flex-wrap gap-1.5"><button type="button" onClick={()=>void copy("scan")} title="QR 스캔 링크 복사" className="inline-flex min-h-8 items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium hover:bg-muted"><Copy className="h-3 w-3"/>스캔 링크</button><button type="button" onClick={()=>void copy("register")} title="소유자 등록 링크 복사" className="inline-flex min-h-8 items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium hover:bg-muted"><Copy className="h-3 w-3"/>등록 링크</button>{copied&&<span role="status" className="self-center text-[10px] text-muted-foreground">{copied}</span>}</div>
 }
