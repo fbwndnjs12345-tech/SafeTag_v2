@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { useAuth } from "@/hooks/use-auth"
-import { consumePendingAuthRedirect } from "@/lib/auth-redirect"
+import { consumePendingAuthRedirect, getPendingAuthRedirect } from "@/lib/auth-redirect"
 
 export default function PasswordVerifyPage() {
   const { user, loading, passwordStatus, verifySafeTagPassword } = useAuth()
@@ -20,7 +20,7 @@ export default function PasswordVerifyPage() {
   if (!user) return <Redirect to="/login" />
   if (!passwordStatus.isSocialAccount) return <Redirect to="/dashboard" />
   if (!passwordStatus.configured) return <Redirect to="/signup" />
-  if (passwordStatus.verified) return <Redirect to={consumePendingAuthRedirect()} />
+  if (passwordStatus.verified) return <Redirect to={getPendingAuthRedirect()} />
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
