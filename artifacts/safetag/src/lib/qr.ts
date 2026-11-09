@@ -6,7 +6,14 @@ export type QrDesign = "basic" | "rounded" | "dots"
 
 /** The URL a finder lands on after scanning an item's QR code. */
 export function qrTokenToUrl(qrToken: string) {
-  return `${QR_BASE_URL}/${qrToken}`
+  return `${QR_BASE_URL}/${encodeURIComponent(qrToken)}`
+}
+
+/** Builds the owner-registration URL on the same canonical origin encoded in the QR. */
+export function qrTokenToRegistrationUrl(qrToken: string) {
+  const origin = new URL(qrTokenToUrl(qrToken)).origin
+  const target = `/dashboard/register?qr=${encodeURIComponent(qrToken)}`
+  return `${origin}/login?redirect=${encodeURIComponent(target)}`
 }
 
 const LOGO_URL = "/safetag-logo.png"
