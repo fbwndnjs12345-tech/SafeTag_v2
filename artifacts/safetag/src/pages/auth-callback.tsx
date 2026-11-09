@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { useLocation } from "wouter"
 import { Loader2 } from "lucide-react"
 import { supabase } from "@/lib/supabase"
+import { consumePendingAuthRedirect } from "@/lib/auth-redirect"
 
 export default function AuthCallbackPage() {
   const [, navigate] = useLocation()
@@ -12,8 +13,7 @@ export default function AuthCallbackPage() {
 
     const handleCallback = async () => {
       const params = new URLSearchParams(window.location.search)
-      const storedRedirect = (() => { try { const value = window.sessionStorage.getItem("safetag:post-login-redirect"); if (value) window.sessionStorage.removeItem("safetag:post-login-redirect"); return value && value.startsWith("/") && !value.startsWith("//") ? value : null } catch { return null } })()
-      const redirectTarget = storedRedirect ?? "/dashboard"
+      const redirectTarget = consumePendingAuthRedirect()
       const error = params.get("error")
       const code = params.get("code")
 
