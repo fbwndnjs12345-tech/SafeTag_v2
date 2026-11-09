@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Link, Redirect, useLocation } from "wouter"
 import { ArrowLeft, Eye, EyeOff, ShieldCheck, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -16,6 +16,7 @@ export default function LoginPage() {
   const redirectTarget = getSafeAuthRedirect(new URLSearchParams(window.location.search).get("redirect"))
   const finishLogin = () => navigate(redirectTarget ?? "/dashboard")
   const saveOAuthRedirect = () => savePendingAuthRedirect(redirectTarget)
+  useEffect(() => { if (redirectTarget) savePendingAuthRedirect(redirectTarget) }, [redirectTarget])
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
