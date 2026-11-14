@@ -83,7 +83,7 @@
 
 The original safetag_password_verified() helper required SafeTag password verification for every identity, while the web auth flow treats email/password identities as already authenticated and only requires the extra SafeTag password for social identities. This caused an email-only account with an existing item to be hidden by the items SELECT RLS policy.
 
-Migration 20261114112000_fix_email_item_access_and_owner_message_controls was applied and committed to the repository:
+Migration 20261114111038_fix_email_item_access_and_owner_message_controls was applied and committed to the repository:
 - Email-only identities (provider=email and no Google/Kakao/Naver provider) now pass the item-access verification helper using their authenticated Supabase email/password session.
 - Social and mixed identities still require a matching, unexpired SafeTag password verification session.
 - send_owner_message now enforces the messages service feature switch, checks authenticated owner identity, and limits each owner/conversation to 10 messages per minute under an advisory transaction lock.
@@ -103,7 +103,7 @@ Migration 20261114112000_fix_email_item_access_and_owner_message_controls was ap
 ## Final administrator and account deletion hardening
 
 - Live project has one final administrator and three admin accounts. The existing account-deletion RPC previously deleted the caller's admin row without protecting the sole final-admin role.
-- Migration 20261114121000_protect_final_admin_account_deletion was applied. delete_current_user_account() now rejects the final admin with FINAL_ADMIN_CANNOT_DELETE_ACCOUNT before any account/profile deletion.
+- Migration 20261114111754_protect_final_admin_account_deletion was applied. delete_current_user_account() now rejects the final admin with FINAL_ADMIN_CANNOT_DELETE_ACCOUNT before any account/profile deletion.
 - delete-account Edge Function v3 checks final-admin status before removing Storage objects, then cleans the user's avatars and item-images via the Storage API before calling the account-deletion RPC.
 - The existing web account deletion helper now performs a final-admin preflight before its own storage cleanup.
 - Transactional DB test with the actual final-admin identity returned FINAL_ADMIN_CANNOT_DELETE_ACCOUNT; the transaction was rolled back and the admin account remains unchanged.
