@@ -1,4 +1,6 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+type AdminClient = SupabaseClient<any, "public", "public", any, any>;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -23,7 +25,7 @@ function decodeJwtPayload(token: string): Record<string, unknown> | null {
 }
 
 async function listOwnedFiles(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   bucket: string,
   folder: string,
   depth = 0,
