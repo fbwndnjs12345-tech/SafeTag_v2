@@ -21,6 +21,14 @@
         {
           "cameraPermission": "SafeTag QR 스티커를 스캔하기 위해 카메라 접근이 필요합니다."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "SafeTag 물건 사진을 등록하기 위해 사진 보관함 접근이 필요합니다.",
+          "cameraPermission": "SafeTag 물건 사진을 촬영하기 위해 카메라 접근이 필요합니다.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {
