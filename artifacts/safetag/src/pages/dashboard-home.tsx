@@ -7,6 +7,7 @@ import {
   QrCode,
   ArrowRight,
   Scan,
+  Plus,
 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -45,8 +46,10 @@ export default function DashboardPage() {
   return (
     <div className="dashboard-home-page ui-page mx-auto w-full max-w-6xl space-y-6 pt-4 sm:space-y-7 sm:pt-5 lg:space-y-8 lg:pt-6 animate-fade-in">
       <PageHeader
-        title={t("안녕하세요") + ", " + displayName + "님 👋"}
+        eyebrow="MY SAFETAG"
+        title={t("안녕하세요") + ", " + displayName + "님"}
         description={t("SafeTag에서 내 물건과 분실물 정보를 한눈에 관리하세요.")}
+        actions={<Link href="/dashboard/register"><Button className="h-10 gap-2 rounded-xl px-4"><Plus className="h-4 w-4" />물건 등록</Button></Link>}
       />
 
       <Link href="/qr-order" className="ui-focus-card group block rounded-2xl border border-primary/15 bg-primary/[0.035] p-4 transition-colors hover:bg-primary/[0.07] sm:p-5">
