@@ -1,6 +1,15 @@
 import { supabase } from "./supabase";
 import type { OwnerConversation, OwnerItem, OwnerMessage, OwnerNotification } from "../types";
 
+export async function assertOwnerServiceFeatureEnabled(featureKey: "signup" | "login_email"): Promise<void> {
+  const { data, error } = await supabase.rpc("is_service_feature_enabled", { p_feature_key: featureKey });
+  if (error || data !== true) {
+    throw new Error(featureKey === "signup"
+      ? "현재 회원가입을 일시적으로 이용할 수 없습니다. 잠시 후 다시 시도해주세요."
+      : "현재 로그인을 일시적으로 이용할 수 없습니다. 잠시 후 다시 시도해주세요.");
+  }
+}
+
 export async function fetchOwnerItems(): Promise<OwnerItem[]> {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) throw new Error("로그인이 필요합니다.");
