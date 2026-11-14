@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressa
 import { router, useLocalSearchParams } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { fetchOwnerItems, updateOwnerItemDetails } from "../lib/data";
+import { validateItemEditInput } from "../lib/validation";
 
 export default function EditItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -48,6 +49,8 @@ export default function EditItemScreen() {
 
   const save = async () => {
     if (!id || saving) return;
+    const validationError = validateItemEditInput({ name, category, description });
+    if (validationError) { Alert.alert("입력 내용을 확인해주세요", validationError); return; }
     setSaving(true);
     try {
       await updateOwnerItemDetails(id, { name, category, description, photo });
