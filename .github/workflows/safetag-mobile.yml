@@ -45,6 +45,11 @@ jobs:
         run: pnpm --filter @workspace/safetag-mobile test:unit
       - name: Typecheck mobile app
         run: pnpm --filter @workspace/safetag-mobile typecheck
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Typecheck Supabase Edge Functions
+        run: deno check supabase/functions/safetag-password/index.ts supabase/functions/delete-account/index.ts
       - name: Export Android bundle
         run: pnpm --filter @workspace/safetag-mobile exec expo export --platform android --output-dir /tmp/safetag-android-export
       - name: Export iOS bundle
