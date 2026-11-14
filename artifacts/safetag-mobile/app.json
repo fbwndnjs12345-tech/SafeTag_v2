@@ -9,16 +9,32 @@
     "newArchEnabled": true,
     "plugins": [
       "expo-router",
-      ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#2563eb", "defaultChannel": "default" }]
+      [
+        "expo-notifications",
+        {
+          "color": "#2563EB",
+          "defaultChannel": "default"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "SafeTag QR 스티커를 스캔하기 위해 카메라 접근이 필요합니다."
+        }
+      ]
     ],
-    "experiments": { "typedRoutes": true },
+    "experiments": {
+      "typedRoutes": true
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.safetag.owner"
     },
     "android": {
       "package": "com.safetag.owner",
-      "adaptiveIcon": { "backgroundColor": "#FFFFFF" }
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF"
+      }
     }
   }
 }
