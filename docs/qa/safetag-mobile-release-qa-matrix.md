@@ -361,3 +361,32 @@ For every route listed in sections A–I, capture the same page at 360×800, 390
 - Owner message burst after 10 recent messages in the same conversation: rejected with MESSAGE_RATE_LIMITED.
 - Synthetic second account attempting to reply to another account's conversation: rejected with UNAUTHORIZED_CONVERSATION.
 - All mutation tests ran inside transactions and were rolled back; no persistent test messages or scans were created.
+
+## F. UI/UX refresh regression checks
+
+The shared web visual system and native mobile navigation/inventory/notification states were updated. These checks are specifications until executed on real viewport/device combinations.
+
+| ID | Scenario | Expected result | Status |
+|---|---|---|---|
+| UI-001 | Owner dashboard at 360px, 390px, 430px | No horizontal overflow; heading, primary register action, metrics and cards remain readable | NOT RUN |
+| UI-002 | Owner dashboard at tablet and desktop widths | Sidebar, top bar, page width and statistic cards align without overlap | NOT RUN |
+| UI-003 | Web owner navigation active/inactive routes | Correct active state; keyboard focus remains visible | NOT RUN |
+| UI-004 | Web admin/public/auth surfaces in light and dark themes | Shared tokens preserve contrast, borders, inputs and focus visibility | NOT RUN |
+| UI-005 | Native tab bar on iOS devices with home indicator | Safe-area inset prevents labels/taps from overlapping system UI | NOT RUN |
+| UI-006 | Native inventory initial load, pull-to-refresh, failed load and retry | Loading, refreshing, error, retry, empty and populated states are distinct | NOT RUN |
+| UI-007 | Native notification initial load, pull-to-refresh, failed load and retry | Error is visible and recoverable; refresh indicator reflects request state | NOT RUN |
+| UI-008 | Native inventory actions while a mutation is pending | Duplicate actions are blocked; success refreshes the list; failure preserves data and reports the error | NOT RUN |
+| UI-009 | Native messages and notification navigation | Tab selection, back navigation, unread state and conversation routing remain correct | NOT RUN |
+| UI-010 | Dynamic text, long item names, large accessibility font and reduced motion | No clipped labels, inaccessible controls or forced motion | NOT RUN |
+
+### Automated verification for the UI refresh commit
+
+- Web TypeScript typecheck: PASS.
+- Web production build: PASS.
+- Mobile unit/adversarial validation suite: PASS (6/6).
+- Mobile TypeScript typecheck: PASS.
+- Supabase Edge Function Deno typecheck: PASS.
+- Android JS bundle export: PASS.
+- iOS JS bundle export: PASS.
+
+These automated checks do not replace visual screenshot review, browser interaction tests, physical-device camera/permission/background tests, or authenticated staging E2E.
