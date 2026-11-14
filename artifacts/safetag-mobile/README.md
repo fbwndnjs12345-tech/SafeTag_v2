@@ -24,7 +24,7 @@ Expo / React Native owner client. The QR finder journey remains on the existing 
 
 ## Remaining before production
 
-- Native push delivery is not enabled. It requires a Supabase device-token registry migration with RLS, server-side push sender and receipt/retry handling, an EAS project, APNs credentials, and FCM credentials. The Supabase connector is not currently linked to an accessible project, so the schema and sender cannot be deployed or verified here.
+- Native push delivery is not enabled. The connected SafeTag database already has `push_subscriptions` for browser Web Push (`endpoint`, `p256dh`, `auth`); that schema is not an Expo/FCM/APNs device-token registry and must not be reused for native tokens. Native push still requires a separate device-token registry with RLS, a server-side sender with receipt/retry handling, an EAS project, APNs credentials, and FCM credentials. The live schema was inspected, but no native-push migration or sender has been deployed.
 - Item editing/deletion, image upload, social login, onboarding completion, password recovery, account deletion, and full account/profile settings remain on the existing web dashboard.
 - The example application identifiers must be replaced and signing credentials configured by the publisher.
 - The repository lockfile has not been regenerated because package installation was not run in this environment.
