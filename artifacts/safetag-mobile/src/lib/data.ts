@@ -70,3 +70,22 @@ export async function updateOwnerQrState(itemId: string, active: boolean): Promi
   const { error } = await supabase.from("items").update({ qr_active: active, updated_at: new Date().toISOString() }).eq("id", itemId).eq("user_id", user.id);
   if (error) throw new Error("QR 상태를 변경하지 못했습니다.");
 }
+
+export async function updateOwnerItemDetails(
+  itemId: string,
+  values: { name: string; category: string; description: string }
+): Promise<void> {
+  const name = values.name.trim();
+  const category = values.category.trim();
+  const description = values.description.trim();
+  if (!name || name.length > 80) throw new Error("물건 이름은 1~80자로 입력해주세요.");
+  if (!category || category.length > 40) throw new Error("분류는 1~40자로 입력해주세요.");
+  if (description.length > 500) throw new Error("설명은 500자 이하로 입력해주세요.");
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) throw new Error("로그인이 필요합니다.");
+  const { data, error } = await supabase.from("items")
+    .update({ name, category, description: description || null, updated_at: new Date().toISOString() })
+    .eq("id", itemId).eq("user_id", user.id).select("id").maybeSingle();
+  if (error) throw new Error("물건 정보를 수정하지 못했습니다.");
+  if (!data) throw new Error("수정할 물건을 찾을 수 없거나 권한이 없습니다.");
+}
