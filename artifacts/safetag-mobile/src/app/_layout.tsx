@@ -62,9 +62,9 @@ export default function RootLayout() {
   }, [syncSession]);
 
   if (!ready) return <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#F7F8FA" }}><ActivityIndicator size="large" color="#2563EB" /></View>;
-  const publicEntry = ["index", "signup", "verify-email", "forgot-password"].includes(String(segments[0]));
+  const publicEntry = ["index", "signup", "verify-email", "forgot-password", "legal"].includes(String(segments[0]));
   if (!authenticated && !publicEntry) return <Redirect href="/" />;
-  if (authenticated && needsOnboarding && segments[0] !== "complete-signup") return <Redirect href="/complete-signup" />;
+  if (authenticated && needsOnboarding && !["complete-signup", "legal"].includes(String(segments[0]))) return <Redirect href="/complete-signup" />;
   if (authenticated && !needsOnboarding && ["signup", "verify-email", "complete-signup"].includes(String(segments[0]))) return <Redirect href="/(tabs)" />;
   return <><StatusBar style="dark" /><Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#F7F8FA" } }} /></>;
 }
