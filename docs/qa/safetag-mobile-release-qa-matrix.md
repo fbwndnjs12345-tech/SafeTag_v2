@@ -64,7 +64,9 @@
 | AUTH-030 | Reset link expired/reused | Reset denied and recovery path shown | NOT RUN |
 | AUTH-031 | Reset password succeeds | User can sign in with new password; old session policy verified | NOT RUN |
 | AUTH-032 | Account deletion with wrong password | Reauthentication fails; no data deleted | NOT RUN |
-| AUTH-033 | Account deletion confirmed | Own account removed, session cleared, no cross-user impact | NOT RUN |\n| AUTH-034 | Signup feature switch disabled | Signup blocked before Auth request with maintenance guidance | NOT RUN |\n| AUTH-035 | Email login feature switch disabled | Login blocked before credential request | NOT RUN |
+| AUTH-033 | Account deletion confirmed | Own account removed, session cleared, no cross-user impact | NOT RUN |
+| AUTH-034 | Signup feature switch disabled | Signup blocked before Auth request with maintenance guidance | NOT RUN |
+| AUTH-035 | Email login feature switch disabled | Login blocked before credential request | NOT RUN |
 
 ## B. QR and item lifecycle
 
@@ -97,7 +99,12 @@
 | ITEM-025 | Delete another user's item ID | No effect; RLS denies | NOT RUN |
 | ITEM-026 | Delete item with message/scan history | Referential behavior matches product policy; no orphan/private leak | NOT RUN |
 | ITEM-027 | Refresh inventory during update | No stale overwrite or duplicate mutation | NOT RUN |
-| ITEM-028 | Empty/long Unicode/emoji/RTL item text | No crash, truncation overflow, or layout break | NOT RUN |\n| ITEM-029 | Photo permission denied/cancelled | Editor remains usable; no phantom photo or upload | NOT RUN |\n| ITEM-030 | Photo MIME/size/path spoofing | Only JPEG/PNG/WebP up to 5 MiB; storage owner policy rejects foreign paths | NOT RUN |\n| ITEM-031 | Wrong password during photo update | Upload is not attempted; no DB/image mutation | NOT RUN |\n| ITEM-032 | Correct password and stale JWT | Session refresh occurs before storage write; only verified current session succeeds | NOT RUN |\n| ITEM-033 | Storage upload succeeds but DB update fails | New object is removed; previous image remains | NOT RUN |
+| ITEM-028 | Empty/long Unicode/emoji/RTL item text | No crash, truncation overflow, or layout break | NOT RUN |
+| ITEM-029 | Photo permission denied/cancelled | Editor remains usable; no phantom photo or upload | NOT RUN |
+| ITEM-030 | Photo MIME/size/path spoofing | Only JPEG/PNG/WebP up to 5 MiB; storage owner policy rejects foreign paths | NOT RUN |
+| ITEM-031 | Wrong password during photo update | Upload is not attempted; no DB/image mutation | NOT RUN |
+| ITEM-032 | Correct password and stale JWT | Session refresh occurs before storage write; only verified current session succeeds | NOT RUN |
+| ITEM-033 | Storage upload succeeds but DB update fails | New object is removed; previous image remains | NOT RUN |
 
 ## C. Public finder journey and privacy boundary
 
@@ -188,7 +195,11 @@
 | SEC-017 | Forged webhook payload | Sender authenticates webhook and validates event source | NOT RUN |
 | SEC-018 | Notification text contains secrets/HTML | Payload minimized; rendered as plain text | NOT RUN |
 | SEC-019 | Public QR RPC output fuzzing | Only intended public fields returned | NOT RUN |
-| SEC-020 | Error/log inspection | No tokens, passwords, full coordinates, or sensitive message content logged | NOT RUN |\n| SEC-021 | Email identity password verification | Correct password sets verification metadata for the current session only | NOT RUN |\n| SEC-022 | Incorrect email identity password | Verification denied; no metadata change | NOT RUN |\n| SEC-023 | Password verification brute force | Per-user/IP rate limit returns 429 and blocks further attempts | NOT RUN |\n| SEC-024 | Session refresh after verification | New JWT contains current app_metadata; previous session cannot inherit verification | NOT RUN |
+| SEC-020 | Error/log inspection | No tokens, passwords, full coordinates, or sensitive message content logged | NOT RUN |
+| SEC-021 | Email identity password verification | Correct password sets verification metadata for the current session only | NOT RUN |
+| SEC-022 | Incorrect email identity password | Verification denied; no metadata change | NOT RUN |
+| SEC-023 | Password verification brute force | Per-user/IP rate limit returns 429 and blocks further attempts | NOT RUN |
+| SEC-024 | Session refresh after verification | New JWT contains current app_metadata; previous session cannot inherit verification | NOT RUN |
 
 ## G. Release and regression gates
 
