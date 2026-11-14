@@ -17,6 +17,10 @@ Expo / React Native owner client. The QR finder journey remains on the existing 
 - Camera-based QR sticker scanning and sticker-bound item registration using the existing `get_public_qr_sticker_status`, `ensure_current_user_profile`, and `register_item_with_sticker` RPCs.
 - Owner item status and QR activation controls, scoped to the signed-in user's item rows.
 - Owner item detail editing for name, category, and description, with client-side validation and an owner-scoped update.
+- Item photo selection and upload to the existing owner-scoped item-images bucket (JPEG/PNG/WebP, maximum 5 MiB).
+- Native email signup, 8-digit OTP verification, required terms/privacy consent, password recovery request, account status/onboarding gate, and reauthenticated account deletion.
+- Notification read/mark-all-read actions.
+- Shared validation helpers and Node test-runner adversarial tests for signup inputs, item limits, message limits, and canonical QR origin parsing.
 - Message inbox, conversation detail, reply, and read-state updates using existing owner RPCs.
 - Notification history backed by the existing `notifications` table.
 - Realtime refresh for message and notification lists, with periodic message refresh fallback.
