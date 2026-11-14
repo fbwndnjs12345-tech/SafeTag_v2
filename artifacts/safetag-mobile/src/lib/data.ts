@@ -77,7 +77,7 @@ export async function updateOwnerQrState(itemId: string, active: boolean): Promi
 
 export async function updateOwnerItemDetails(
   itemId: string,
-  values: { name: string; category: string; description: string }
+  values: { name: string; category: string; description: string; photo?: { uri: string; mimeType?: string | null; fileSize?: number | null } | null }
 ): Promise<void> {
   const name = values.name.trim();
   const category = values.category.trim();
@@ -87,11 +87,53 @@ export async function updateOwnerItemDetails(
   if (description.length > 500) throw new Error("설명은 500자 이하로 입력해주세요.");
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) throw new Error("로그인이 필요합니다.");
-  const { data, error } = await supabase.from("items")
-    .update({ name, category, description: description || null, updated_at: new Date().toISOString() })
+  const { data: current, error: currentError } = await supabase.from("items")
+    .select("image_url").eq("id", itemId).eq("user_id", user.id).maybeSingle();
+  if (currentError || !current) throw new Error("수정할 물건을 찾을 수 없거나 권한이 없습니다.");
+
+  let uploadedPath: string | null = null;
+  let imageUrl: string | null = null;
+  if (values.photo) {
+    const mimeType = values.photo.mimeType ?? "image/jpeg";
+    if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType)) throw new Error("JPG, PNG, WEBP 형식의 이미지만 등록할 수 있습니다.");
+    if (values.photo.fileSize && values.photo.fileSize > 5 * 1024 * 1024) throw new Error("사진은 5MB 이하만 등록할 수 있습니다.");
+    const response = await fetch(values.photo.uri);
+    if (!response.ok) throw new Error("선택한 사진을 읽지 못했습니다.");
+    const bytes = await response.arrayBuffer();
+    if (bytes.byteLength === 0 || bytes.byteLength > 5 * 1024 * 1024) throw new Error("사진은 1 byte 이상 5MB 이하만 등록할 수 있습니다.");
+    const extension = mimeType === "image/png" ? "png" : mimeType === "image/webp" ? "webp" : "jpg";
+    uploadedPath = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${extension}`;
+    const { error: uploadError } = await supabase.storage.from("item-images")
+      .upload(uploadedPath, bytes, { contentType: mimeType, upsert: false });
+    if (uploadError) throw new Error("사진 업로드에 실패했습니다. 저장소 권한과 네트워크를 확인해주세요.");
+    imageUrl = supabase.storage.from("item-images").getPublicUrl(uploadedPath).data.publicUrl;
+  }
+
+  const payload: Record<string, unknown> = {
+    name, category, description: description || null, updated_at: new Date().toISOString()
+  };
+  if (imageUrl) payload.image_url = imageUrl;
+  const { data, error } = await supabase.from("items").update(payload)
     .eq("id", itemId).eq("user_id", user.id).select("id").maybeSingle();
-  if (error) throw new Error("물건 정보를 수정하지 못했습니다.");
-  if (!data) throw new Error("수정할 물건을 찾을 수 없거나 권한이 없습니다.");
+  if (error || !data) {
+    if (uploadedPath) await supabase.storage.from("item-images").remove([uploadedPath]);
+    throw new Error("물건 정보를 저장하지 못했습니다. 권한과 네트워크를 확인해주세요.");
+  }
+
+  if (uploadedPath && current.image_url) {
+    try {
+      const url = new URL(current.image_url);
+      const prefix = "/storage/v1/object/public/item-images/";
+      if (url.pathname.startsWith(prefix)) {
+        const oldPath = decodeURIComponent(url.pathname.slice(prefix.length));
+        if (oldPath.startsWith(`${user.id}/`) && oldPath !== uploadedPath) {
+          await supabase.storage.from("item-images").remove([oldPath]);
+        }
+      }
+    } catch {
+      // Keep legacy or externally hosted images untouched.
+    }
+  }
 }
 
 export async function markOwnerNotificationRead(notificationId: string): Promise<void> {
