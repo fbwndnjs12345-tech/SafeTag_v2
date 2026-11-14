@@ -77,3 +77,24 @@
 - Public QR sticker status returns only the sticker status for the unguessable UUID token; it does not return owner information.
 - Admin SECURITY DEFINER functions without a direct permission-check string were inspected: admin_get_my_permissions is restricted to auth.uid()'s own rows; wrapper functions delegate to final-admin-only inner functions. The QR order status RPC checks is_safetag_admin() and orders.manage before mutation.
 - This is source-level inspection only. Negative execution tests for anonymous and low-privilege authenticated callers are still required.
+
+
+## Critical issue found and fixed
+
+The original safetag_password_verified() helper required SafeTag password verification for every identity, while the web auth flow treats email/password identities as already authenticated and only requires the extra SafeTag password for social identities. This caused an email-only account with an existing item to be hidden by the items SELECT RLS policy.
+
+Migration 20261114112000_fix_email_item_access_and_owner_message_controls was applied and committed to the repository:
+- Email-only identities (provider=email and no Google/Kakao/Naver provider) now pass the item-access verification helper using their authenticated Supabase email/password session.
+- Social and mixed identities still require a matching, unexpired SafeTag password verification session.
+- send_owner_message now enforces the messages service feature switch, checks authenticated owner identity, and limits each owner/conversation to 10 messages per minute under an advisory transaction lock.
+
+### Transactional adversarial verification
+
+- Email-only JWT simulation: helper true; RLS returned the owner's existing item (1 row).
+- Social unverified: helper false; RLS returned 0 rows.
+- Social verified with matching session ID and future expiry: helper true.
+- Mixed email + Google identity without SafeTag verification: helper false.
+- messages feature OFF: send_owner_message rejected with SERVICE_FEATURE_DISABLED:messages.
+- 10 existing owner messages in one minute: next send rejected with MESSAGE_RATE_LIMITED.
+- Synthetic foreign user replying to another user's conversation: rejected with UNAUTHORIZED_CONVERSATION.
+- Write tests ran inside transactions and were rolled back; no persistent test rows were left behind.
