@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, St
 import { Redirect } from "expo-router";
 import { useEffect } from "react";
 import { supabase } from "../lib/supabase";
+import { assertOwnerServiceFeatureEnabled } from "../lib/data";
 import { router } from "expo-router";
 
 export default function EntryScreen() {
@@ -20,6 +21,7 @@ export default function EntryScreen() {
   const signIn = async () => {
     if (!email.trim() || !password) return Alert.alert("로그인", "이메일과 비밀번호를 입력해주세요.");
     setBusy(true);
+    try { await assertOwnerServiceFeatureEnabled("login_email"); } catch (error) { setBusy(false); return Alert.alert("로그인 일시 중지", error instanceof Error ? error.message : "잠시 후 다시 시도해주세요."); }
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
     if (error) Alert.alert("로그인 실패", "계정 정보를 확인하거나 기존 SafeTag 웹에서 로그인 상태를 확인해주세요.");
