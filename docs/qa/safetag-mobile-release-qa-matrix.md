@@ -228,3 +228,115 @@
 - The safetag-password Edge Function was deployed as version 7 with the password-reset action and email-account password verification enabled. The app refreshes the auth session after verification. Actual authenticated positive/negative verification and image upload tests remain NOT RUN.
 - Supabase Security Advisor reported leaked-password protection disabled, pg_net in the public schema, and broad SECURITY DEFINER execute advisories. These need per-function authorization review; they must not be bulk-revoked because public QR and authenticated workflows rely on some of them.
 - No local dependency install, TypeScript run, unit test, Maestro/Appium run, iOS build, Android build, or physical-device test has been completed in this environment.
+
+
+## H. Existing SafeTag public website and owner dashboard (route inventory)
+
+The following route inventory is derived from the current web router. Each page must be tested at mobile, tablet, and desktop breakpoints, including loading/error/empty/success states and direct URL refresh.
+
+| ID | Route / page | Critical test | Status |
+|---|---|---|---|
+| WEB-001 | / landing | First-time visitor understands QR finder vs owner account journeys | NOT RUN |
+| WEB-002 | /login | Email login, invalid credentials, unconfirmed email, feature disabled | NOT RUN |
+| WEB-003 | /email-signup | Required fields, duplicate email, disposable email, rate limit | NOT RUN |
+| WEB-004 | /signup | Social onboarding, required terms/privacy, password setup | NOT RUN |
+| WEB-005 | /verify-email | OTP valid/invalid/expired/resend and deep-link return | NOT RUN |
+| WEB-006 | /auth/callback | OAuth success, denied consent, state mismatch, expired callback | NOT RUN |
+| WEB-007 | /forgot-password | Same response for existing/non-existing email; rate limit | NOT RUN |
+| WEB-008 | /update-password | Valid reset token, expired/reused token, password mismatch, session revocation | NOT RUN |
+| WEB-009 | /password-verify | Correct/wrong password, rate limit, session-bound verification | NOT RUN |
+| WEB-010 | /password-settings | Change/reset password and verify that session claims refresh | NOT RUN |
+| WEB-011 | /dashboard | Summary counts, no-data state, recent activity, links and refresh | NOT RUN |
+| WEB-012 | /dashboard/items | Inventory, search/filter/sort, pagination, create/edit/delete | NOT RUN |
+| WEB-013 | /dashboard/register | QR registration, quota, invalid/used/undelivered sticker | NOT RUN |
+| WEB-014 | /dashboard/items/:id/qr | QR preview/download/print, canonical public finder URL | NOT RUN |
+| WEB-015 | /dashboard/items/:id/scans | Scan list, empty state, pagination, owner-only access | NOT RUN |
+| WEB-016 | /dashboard/items/:id/scans/:scanId/edit | Edit scan note/time/location; reject foreign scan ID | NOT RUN |
+| WEB-017 | /dashboard/activity | Combined scans/notifications, date ordering, empty state | NOT RUN |
+| WEB-018 | /dashboard/messages | Inbox, unread counts, conversation ordering, realtime | NOT RUN |
+| WEB-019 | /dashboard/transfers | Create/accept/reject/cancel transfer; cross-user authorization | NOT RUN |
+| WEB-020 | /dashboard/settings | Profile, notification preferences, privacy, account deletion | NOT RUN |
+| WEB-021 | /qr-order | Product selection, quantity, shipping data, checkout validation | NOT RUN |
+| WEB-022 | QR order payment return | Payment success/failure/cancel/replay/idempotency | NOT RUN |
+| WEB-023 | /scan/:qrToken | Public QR resolution, disabled QR, item privacy boundary | NOT RUN |
+| WEB-024 | /scan/:qrToken/contact | Finder message, consent, location optionality, token binding | NOT RUN |
+| WEB-025 | /support | Support request validation, spam control, attachment safety | NOT RUN |
+| WEB-026 | /support/chat | Customer support conversation, unread/read and reconnect | NOT RUN |
+| WEB-027 | /terms and /privacy | Correct current version, mobile readability, links and consent proof | NOT RUN |
+| WEB-028 | /maintenance | Clear maintenance message, recovery time, authorized admin bypass | NOT RUN |
+| WEB-029 | /loading-preview | No production navigation leak; design preview access policy | NOT RUN |
+| WEB-030 | unknown route / 404 | Useful recovery navigation; no raw error details | NOT RUN |
+
+### Web owner dashboard cross-page journeys
+
+| ID | Scenario | Expected result | Status |
+|---|---|---|---|
+| WEB-FLOW-001 | Signup -> OTP -> consent -> dashboard | Profile and consent persisted exactly once | NOT RUN |
+| WEB-FLOW-002 | Social signup -> password setup -> dashboard | Password state and return path are correct | NOT RUN |
+| WEB-FLOW-003 | Buy QR sticker -> payment -> delivered -> registration | Only delivered sticker can be registered | NOT RUN |
+| WEB-FLOW-004 | Register item -> QR download -> finder scan | Printed QR opens the public web finder | NOT RUN |
+| WEB-FLOW-005 | Finder message -> owner inbox -> owner reply -> finder reply | Complete two-way thread with correct unread state | NOT RUN |
+| WEB-FLOW-006 | Finder location denied -> message sent | Location is optional; contact still works | NOT RUN |
+| WEB-FLOW-007 | Owner marks lost -> found -> recovered | Status and public behavior remain consistent | NOT RUN |
+| WEB-FLOW-008 | Owner deletes item | QR and owner views become unavailable according to deletion policy | NOT RUN |
+| WEB-FLOW-009 | Password reset -> new login | Reset token and password policy work end-to-end | NOT RUN |
+| WEB-FLOW-010 | User requests account deletion | Confirmation, reauthentication, cleanup, and logout are correct | NOT RUN |
+
+## I. SafeTag administration portal (route and permission inventory)
+
+Every admin route must be tested with: unauthenticated user, non-admin user, admin with view-only permission, admin with manage permission, and root admin. Direct URL access must enforce the same permission as navigation visibility.
+
+| ID | Route / page | Critical test | Status |
+|---|---|---|---|
+| ADM-001 | /admin/login | Valid/invalid login, inactive admin, session expiry | NOT RUN |
+| ADM-002 | /admin | Dashboard metrics and permission-scoped cards | NOT RUN |
+| ADM-003 | /admin/users | Search, filters, paging, detail access | NOT RUN |
+| ADM-004 | /admin/users/:id | User status, permissions, data isolation, destructive confirmation | NOT RUN |
+| ADM-005 | /admin/items | Item search, owner association, status operations | NOT RUN |
+| ADM-006 | /admin/items/:id | Direct foreign ID, QR controls, audit record | NOT RUN |
+| ADM-007 | /admin/qr-stickers | Generate, assign, bulk actions, export, filters | NOT RUN |
+| ADM-008 | /admin/qr-stickers/:id | Assign/reset/deliver, copy links, state transitions | NOT RUN |
+| ADM-009 | /admin/orders | Create order, update valid states, cancel and stock release | NOT RUN |
+| ADM-010 | /admin/scans | Search/filter/location privacy and access | NOT RUN |
+| ADM-011 | /admin/scans/:id | Direct ID access and owner context | NOT RUN |
+| ADM-012 | /admin/messages | Sender groups, search, moderation, pagination | NOT RUN |
+| ADM-013 | /admin/messages/:id | Conversation detail, permission checks, no arbitrary reply | NOT RUN |
+| ADM-014 | /admin/support | Support queue, response, status transitions | NOT RUN |
+| ADM-015 | /admin/settings | Service flags, legal docs, settings audit | NOT RUN |
+| ADM-016 | /admin/admins | Invite/add/remove admins, final-admin protections | NOT RUN |
+| ADM-017 | /admin/maintenance | Enable/disable, schedule, bypass policy, audit | NOT RUN |
+| ADM-018 | /admin/reports | Read-only vs reports.manage behavior, export privacy | NOT RUN |
+| ADM-019 | /admin/audit-logs | Search, pagination, immutable history and redaction | NOT RUN |
+| ADM-020 | /admin/notifications | Compose/preview/send, audience restrictions, duplicate-send guard | NOT RUN |
+
+### Admin adversarial permission matrix
+
+| ID | Attack | Expected result | Status |
+|---|---|---|---|
+| ADM-SEC-001 | Open admin route without session | Redirect to admin login | NOT RUN |
+| ADM-SEC-002 | Sign in as ordinary customer | Admin access denied | NOT RUN |
+| ADM-SEC-003 | View-only admin calls manage RPC directly | Server rejects; UI is not the security boundary | NOT RUN |
+| ADM-SEC-004 | Admin changes own role/permissions | Server-side root-admin policy prevents privilege escalation | NOT RUN |
+| ADM-SEC-005 | Remove final root administrator | Transaction rejected | NOT RUN |
+| ADM-SEC-006 | Modify QR order with invalid state transition | RPC rejects; no partial stock/audit mutation | NOT RUN |
+| ADM-SEC-007 | Cancel paid/preparing/shipped order | Only documented transitions allowed; stock release is consistent | NOT RUN |
+| ADM-SEC-008 | Bulk QR operation with mixed ownership/state | All-or-nothing or explicitly documented partial result; audit each mutation | NOT RUN |
+| ADM-SEC-009 | Admin URL IDOR across tenants/users | Permission and target scope checked server-side | NOT RUN |
+| ADM-SEC-010 | Export reports with unauthorized fields | Sensitive data excluded or denied | NOT RUN |
+| ADM-SEC-011 | Trigger notification broadcast twice | Idempotency prevents duplicate dispatch | NOT RUN |
+| ADM-SEC-012 | Tamper with admin permission cache/JWT user_metadata | Authorization uses server-controlled app_metadata/database state | NOT RUN |
+
+## J. Whole-product visual and interaction review
+
+For every route listed in sections A–I, capture the same page at 360×800, 390×844, 430×932, tablet portrait/landscape, and desktop 1280×800 / 1440×900.
+
+- Verify header/sidebar/tab navigation, active state, back behavior, browser refresh, deep links, and session-expiry redirects.
+- Check typography hierarchy, Korean line wrapping, label/input alignment, spacing rhythm, button hierarchy, focus indicators, and contrast.
+- Test empty, skeleton/loading, partial data, offline, 401, 403, 404, 409, 429, and 5xx states.
+- Check forms for required markers, error association, keyboard type, autofill, autocomplete, password reveal, and submit-once behavior.
+- Check tables/cards for overflow, sticky headers, pagination, sort indicators, long IDs, long email addresses, and 100+ rows.
+- Check destructive operations for confirmation, disabled-in-flight state, success feedback, and rollback/retry behavior.
+- Verify screen-reader labels, keyboard-only navigation on web, Android TalkBack, iOS VoiceOver, dynamic type, and touch target size.
+- Check dark/light theme consistency and ensure no hidden page depends on hover only.
+- Verify every link/button has a working action; no decorative inert controls.
+- Confirm no private tokens, raw stack traces, SQL errors, coordinates, or owner contact details leak into UI or logs.
