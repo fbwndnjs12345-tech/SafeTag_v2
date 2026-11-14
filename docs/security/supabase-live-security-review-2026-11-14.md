@@ -16,6 +16,7 @@
 - Existing push_subscriptions is a browser Web Push registry (endpoint, p256dh, auth). It is not a native Expo token table.
 - Existing Edge Functions include web-push, password-reset-request, safetag-password, and other service functions. No dedicated Expo/native push sender was found.
 - Existing account deletion RPC is delete_current_user_account(); signup completion RPC is complete_signup(p_terms_version, p_privacy_version).
+- safetag-password Edge Function is now deployed at version 7 with JWT verification enabled. It retains the reset action and now permits authenticated email identities to verify their current password for 30-minute session-bound protected writes; the mobile client refreshes the session before Storage mutation.
 
 ## Advisor findings (live)
 
