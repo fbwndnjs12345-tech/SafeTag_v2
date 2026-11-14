@@ -5,6 +5,7 @@ import {
   normalizeEmail,
   parseSafeTagQrToken,
   validateItemInput,
+  validateItemEditInput,
   validateMessageInput,
   validateSignupInput,
 } from "../src/lib/validation";
@@ -32,9 +33,11 @@ test("item input limits", () => {
   const base = { name: "지갑", category: "wallet", description: "검정색" };
   assert.equal(validateItemInput(base), null);
   assert.match(validateItemInput({ ...base, name: " " }) ?? "", /이름/);
-  assert.match(validateItemInput({ ...base, name: "x".repeat(81) }) ?? "", /이름/);
+  assert.match(validateItemInput({ ...base, name: "x".repeat(51) }) ?? "", /이름/);
   assert.match(validateItemInput({ ...base, category: "x".repeat(41) }) ?? "", /분류/);
-  assert.match(validateItemInput({ ...base, description: "x".repeat(501) }) ?? "", /설명/);
+  assert.match(validateItemInput({ ...base, description: "x".repeat(301) }) ?? "", /설명/);
+  assert.equal(validateItemEditInput({ ...base, name: "x".repeat(80), description: "x".repeat(500) }), null);
+  assert.match(validateItemEditInput({ ...base, name: "x".repeat(81) }) ?? "", /이름/);
 });
 
 test("message input limits", () => {
