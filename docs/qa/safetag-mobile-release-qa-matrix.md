@@ -214,5 +214,6 @@
 - The item-images bucket exists and accepts JPEG/PNG/WebP up to 5 MiB; the mobile app does not yet implement native image picking/upload.
 - Existing push_subscriptions stores browser Web Push fields (endpoint, p256dh, auth), not Expo device tokens. Native push is not implemented.
 - The live database has delete_current_user_account() and complete_signup(p_terms_version, p_privacy_version) RPCs; mobile routes now call these contracts.
+- The safetag-password Edge Function was deployed as version 7 with the password-reset action and email-account password verification enabled. The app refreshes the auth session after verification. Actual authenticated positive/negative verification and image upload tests remain NOT RUN.
 - Supabase Security Advisor reported leaked-password protection disabled, pg_net in the public schema, and broad SECURITY DEFINER execute advisories. These need per-function authorization review; they must not be bulk-revoked because public QR and authenticated workflows rely on some of them.
 - No local dependency install, TypeScript run, unit test, Maestro/Appium run, iOS build, Android build, or physical-device test has been completed in this environment.
