@@ -64,3 +64,16 @@
 - No database migration was applied for native push.
 - No live account creation, password reset, account deletion, or adversarial IDOR mutation was performed.
 - No iOS/Android build or physical-device test was executed.
+
+
+## Additional function-level inspection
+
+- The 12 anon-executable SECURITY DEFINER functions were enumerated and their definitions inspected.
+- Public QR item lookup returns only item ID/name/description/category/status/image URL and requires an active QR plus qr_scan/public_qr feature switches.
+- Public conversation history requires both the QR token and the per-scan conversation token, and is capped at 200 messages.
+- Finder message writes require QR + conversation tokens, active QR, feature switches, 1,000-character limit, and a 10-message/minute per-scan advisory-lock rate limit.
+- Finder conversation creation checks active QR, feature switches, and caps scans at 60/minute per item under an advisory lock. Coordinates are range-checked; absent/invalid coordinates are stored as null.
+- Finder location updates require the QR + conversation token, validate latitude/longitude ranges, and include a short update throttle.
+- Public QR sticker status returns only the sticker status for the unguessable UUID token; it does not return owner information.
+- Admin SECURITY DEFINER functions without a direct permission-check string were inspected: admin_get_my_permissions is restricted to auth.uid()'s own rows; wrapper functions delegate to final-admin-only inner functions. The QR order status RPC checks is_safetag_admin() and orders.manage before mutation.
+- This is source-level inspection only. Negative execution tests for anonymous and low-privilege authenticated callers are still required.
