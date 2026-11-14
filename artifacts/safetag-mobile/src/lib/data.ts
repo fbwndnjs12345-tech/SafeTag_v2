@@ -75,9 +75,20 @@ export async function updateOwnerQrState(itemId: string, active: boolean): Promi
   if (!updated) throw new Error("수정할 물건을 찾을 수 없거나 권한이 없습니다.");
 }
 
+export async function verifyOwnerPasswordForSensitiveWrite(password: string): Promise<void> {
+  if (password.length < 8 || password.length > 128) throw new Error("현재 비밀번호를 8~128자로 입력해주세요.");
+  const { data, error } = await supabase.functions.invoke("safetag-password", { body: { action: "verify", password } });
+  if (error) throw new Error("비밀번호 확인에 실패했습니다. 비밀번호와 서버 연결을 확인해주세요.");
+  if (data?.error === "invalid_password") throw new Error("현재 비밀번호가 올바르지 않습니다.");
+  if (data?.error === "rate_limited") throw new Error("비밀번호 확인 요청이 많습니다. 15분 후 다시 시도해주세요.");
+  if (data?.verified !== true) throw new Error("사진 업로드를 위한 본인 확인을 완료하지 못했습니다.");
+  const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
+  if (refreshError || !refreshed.session) throw new Error("보안 세션을 갱신하지 못했습니다. 다시 로그인해주세요.");
+}
+
 export async function updateOwnerItemDetails(
   itemId: string,
-  values: { name: string; category: string; description: string; photo?: { uri: string; mimeType?: string | null; fileSize?: number | null } | null }
+  values: { name: string; category: string; description: string; photo?: { uri: string; mimeType?: string | null; fileSize?: number | null } | null; password?: string }
 ): Promise<void> {
   const name = values.name.trim();
   const category = values.category.trim();
@@ -94,6 +105,8 @@ export async function updateOwnerItemDetails(
   let uploadedPath: string | null = null;
   let imageUrl: string | null = null;
   if (values.photo) {
+    if (!values.password) throw new Error("사진을 변경하려면 현재 비밀번호 확인이 필요합니다.");
+    await verifyOwnerPasswordForSensitiveWrite(values.password);
     const mimeType = values.photo.mimeType ?? "image/jpeg";
     if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType)) throw new Error("JPG, PNG, WEBP 형식의 이미지만 등록할 수 있습니다.");
     if (values.photo.fileSize && values.photo.fileSize > 5 * 1024 * 1024) throw new Error("사진은 5MB 이하만 등록할 수 있습니다.");
