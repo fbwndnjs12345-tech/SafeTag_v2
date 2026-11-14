@@ -14,6 +14,7 @@ on:
       - "feat/mobile-app-public-scan-architecture"
     paths:
       - "artifacts/safetag-mobile/**"
+      - "artifacts/safetag/src/**"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
       - ".github/workflows/safetag-mobile.yml"
