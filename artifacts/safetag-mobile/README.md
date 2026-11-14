@@ -1,29 +1,34 @@
 # SafeTag Owner Mobile App
 
-Expo / React Native client for SafeTag owners. The QR finder experience remains on the existing public web app at `/scan/:qrToken`; this app is for owners only.
+Expo / React Native owner client. The QR finder journey remains on the existing public web app at `/scan/:qrToken`; this app is not used by finders.
 
 ## Local setup
 
-1. Install the repository workspace dependencies from the repository root with pnpm.
-2. Copy `.env.example` to `.env` and set the same Supabase project URL and public/publishable (or legacy anon) key used by the web client.
-3. Replace the example iOS bundle identifier and Android application ID in `app.json` with identifiers controlled by the publisher before store builds.
+1. Install workspace dependencies from the repository root with pnpm.
+2. Copy `.env.example` to `.env` and set the existing Supabase project URL and public/publishable (or legacy anon) key.
+3. Replace the example iOS bundle identifier and Android application ID in `app.json` with publisher-owned identifiers before store builds.
 4. Run `pnpm --filter @workspace/safetag-mobile start`.
-5. Use an Expo development build for native notification testing; Expo Go is not a production push test environment.
+5. Use a development build on a physical device to validate camera access and QR scanning.
 
-## Included in this first implementation slice
+## Implemented in this branch
 
-- Existing SafeTag Supabase email/password authentication and persisted native session.
-- Owner home dashboard, owned item inventory, message inbox, conversation detail/reply, and notification history.
-- Existing owner RPC contracts reused: `get_owner_message_conversations`, `get_owner_messages`, `send_owner_message`, `mark_owner_conversation_read`.
-- Realtime inbox refresh with periodic refresh fallback.
+- Existing SafeTag email/password authentication with native session persistence.
+- Owner dashboard and item inventory.
+- Camera-based QR sticker scanning and sticker-bound item registration using the existing `get_public_qr_sticker_status`, `ensure_current_user_profile`, and `register_item_with_sticker` RPCs.
+- Owner item status and QR activation controls, scoped to the signed-in user's item rows.
+- Message inbox, conversation detail, reply, and read-state updates using existing owner RPCs.
+- Notification history backed by the existing `notifications` table.
+- Realtime refresh for message and notification lists, with periodic message refresh fallback.
+- EAS development, preview, and production build profiles.
 
-## Explicitly not production-ready yet
+## Remaining before production
 
-- Native push delivery is not enabled. It requires an EAS project, APNs/FCM credentials, a device-token registry migration with RLS, and a server-side sender/receipt processor. Do not place provider secrets or a Supabase service-role key in this app.
-- Item create/edit, QR assignment, image upload, account onboarding, social login, password recovery, and account deletion are not yet ported. Use the existing SafeTag web app for those operations until their native flows are implemented and tested.
-- App Store / Play Store identifiers and signing credentials must be supplied by the publisher.
-- A real device build, typecheck, auth integration test, and push delivery test must pass before release.
+- Native push delivery is not enabled. It requires a Supabase device-token registry migration with RLS, server-side push sender and receipt/retry handling, an EAS project, APNs credentials, and FCM credentials. The Supabase connector is not currently linked to an accessible project, so the schema and sender cannot be deployed or verified here.
+- Item editing/deletion, image upload, social login, onboarding completion, password recovery, account deletion, and full account/profile settings remain on the existing web dashboard.
+- The example application identifiers must be replaced and signing credentials configured by the publisher.
+- The repository lockfile has not been regenerated because package installation was not run in this environment.
+- Run typecheck, dependency install, iOS/Android device builds, auth integration tests, QR fallback tests, and push delivery tests before release.
 
 ## QR contract
 
-Printed QR links must continue to open the public mobile web finder page, even when this owner app is installed. Never redirect the finder QR route into the owner app.
+Printed QR links must always open the public mobile web finder page, whether or not the owner app is installed. Never redirect finder QR URLs into the owner app.
