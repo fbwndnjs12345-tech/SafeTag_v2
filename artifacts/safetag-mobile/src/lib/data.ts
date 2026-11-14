@@ -52,7 +52,7 @@ export async function fetchOwnerNotifications(): Promise<OwnerNotification[]> {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) throw new Error("로그인이 필요합니다.");
   const { data, error } = await supabase.from("notifications")
-    .select("id,item_id,type,title,body,read,created_at")
+    .select("id,item_id,type,title,body,read,created_at,action_url")
     .eq("user_id", user.id).order("created_at", { ascending: false }).limit(50);
   if (error) throw new Error("알림을 불러오지 못했습니다.");
   return (data ?? []) as OwnerNotification[];
@@ -63,12 +63,16 @@ export async function updateOwnerItemStatus(itemId: string, status: "active" | "
   if (authError || !user) throw new Error("로그인이 필요합니다.");
   const { error } = await supabase.from("items").update({ status, updated_at: new Date().toISOString() }).eq("id", itemId).eq("user_id", user.id);
   if (error) throw new Error("물건 상태를 변경하지 못했습니다.");
+  const { data: updated } = await supabase.from("items").select("id").eq("id", itemId).eq("user_id", user.id).maybeSingle();
+  if (!updated) throw new Error("수정할 물건을 찾을 수 없거나 권한이 없습니다.");
 }
 export async function updateOwnerQrState(itemId: string, active: boolean): Promise<void> {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) throw new Error("로그인이 필요합니다.");
   const { error } = await supabase.from("items").update({ qr_active: active, updated_at: new Date().toISOString() }).eq("id", itemId).eq("user_id", user.id);
   if (error) throw new Error("QR 상태를 변경하지 못했습니다.");
+  const { data: updated } = await supabase.from("items").select("id").eq("id", itemId).eq("user_id", user.id).maybeSingle();
+  if (!updated) throw new Error("수정할 물건을 찾을 수 없거나 권한이 없습니다.");
 }
 
 export async function updateOwnerItemDetails(
@@ -88,4 +92,28 @@ export async function updateOwnerItemDetails(
     .eq("id", itemId).eq("user_id", user.id).select("id").maybeSingle();
   if (error) throw new Error("물건 정보를 수정하지 못했습니다.");
   if (!data) throw new Error("수정할 물건을 찾을 수 없거나 권한이 없습니다.");
+}
+
+export async function markOwnerNotificationRead(notificationId: string): Promise<void> {
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) throw new Error("로그인이 필요합니다.");
+  const { data, error } = await supabase.from("notifications").update({ read: true })
+    .eq("id", notificationId).eq("user_id", user.id).select("id").maybeSingle();
+  if (error) throw new Error("알림 읽음 상태를 저장하지 못했습니다.");
+  if (!data) throw new Error("알림을 찾을 수 없거나 권한이 없습니다.");
+}
+export async function markAllOwnerNotificationsRead(): Promise<void> {
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) throw new Error("로그인이 필요합니다.");
+  const { error } = await supabase.from("notifications").update({ read: true })
+    .eq("user_id", user.id).eq("read", false);
+  if (error) throw new Error("알림을 모두 읽음 처리하지 못했습니다.");
+}
+export async function deleteOwnerItem(itemId: string): Promise<void> {
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) throw new Error("로그인이 필요합니다.");
+  const { data, error } = await supabase.from("items").delete()
+    .eq("id", itemId).eq("user_id", user.id).select("id").maybeSingle();
+  if (error) throw new Error("물건을 삭제하지 못했습니다.");
+  if (!data) throw new Error("삭제할 물건을 찾을 수 없거나 권한이 없습니다.");
 }
