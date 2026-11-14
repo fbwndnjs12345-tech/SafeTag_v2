@@ -33,6 +33,10 @@ export async function deleteCurrentAccount(): Promise<void> {
     throw new Error(authError?.message ?? "로그인이 필요합니다.")
   }
 
+  const { data: isFinalAdmin, error: permissionError } = await supabase.rpc("is_safetag_final_admin")
+  if (permissionError) throw new Error("계정 삭제 권한을 확인하지 못했습니다.")
+  if (isFinalAdmin) throw new Error("최종 관리자는 관리자 권한을 다른 계정에 이전한 뒤 탈퇴할 수 있습니다.")
+
   const userId = authData.user.id
   await removeUserStorageFiles(userId)
 
