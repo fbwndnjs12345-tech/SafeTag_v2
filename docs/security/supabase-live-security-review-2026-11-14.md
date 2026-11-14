@@ -108,3 +108,29 @@ Migration 20261114111038_fix_email_item_access_and_owner_message_controls was ap
 - The existing web account deletion helper now performs a final-admin preflight before its own storage cleanup.
 - Transactional DB test with the actual final-admin identity returned FINAL_ADMIN_CANNOT_DELETE_ACCOUNT; the transaction was rolled back and the admin account remains unchanged.
 - Full authenticated Edge Function storage cleanup test is still NOT RUN.
+
+
+## Follow-up verification — 2026-11-14 20:36 KST
+
+A fresh Advisor run and catalog-level inspection were performed after the earlier review:
+
+- Security Advisor still reports 12 anon-executable and 81 authenticated-executable SECURITY DEFINER functions, plus the public-schema `pg_net` extension and disabled leaked-password protection.
+- Health Advisor returned zero findings. Performance Advisor still reports 15 unused-index informational findings.
+- The 12 anon-executable function definitions were checked directly in the live catalog. They implement the public QR/finder flow and maintenance/service-feature state. The QR item lookup requires an active QR and feature switches; conversation history requires both QR and conversation tokens and is capped at 200 rows; finder messaging validates both tokens, enforces the 1,000-character limit, and rate-limits to 10 messages/minute; conversation creation rate-limits to 60 scans/minute per item. Sticker status returns only status for the QR UUID.
+- A catalog heuristic over the 81 authenticated-executable SECURITY DEFINER functions found 45 bodies containing `auth.uid()`, 27 containing an admin-permission helper, and 15 with neither pattern. This is a triage signal only: wrappers can delegate checks to guarded inner functions, so it is not evidence that those 15 are vulnerable. Source inspection of the no-direct-guard subset found several final-admin-only wrappers and QR public functions; the remaining functions still require caller-context and negative execution tests before any grant changes.
+- No EXECUTE grants were changed. Removing authenticated access from QR RPCs without validating the logged-in QR scanning path could break legitimate scans; bulk revocation remains unsafe.
+- The repository already contains a root `pnpm-lock.yaml`, but it does **not** contain an importer for `artifacts/safetag-mobile` or the mobile Expo dependencies. Therefore it is not a valid frozen lock for the new mobile workspace yet. The mobile CI currently uses `--no-frozen-lockfile` and must not be switched to frozen mode until the lock is regenerated and validated with pnpm 10.28.0.
+- Auth leaked-password protection is a project Auth setting, not a database migration. It was not changed through this database connection; enable it in Supabase Auth settings and verify signup/password-reset behavior before marking it resolved.
+
+### Current disposition
+
+| Finding | Current disposition |
+|---|---|
+| Health Advisor | Clear at last check |
+| Public QR SECURITY DEFINER functions | Intended public surface; guarded by QR/conversation tokens, feature checks, limits, and narrow return fields; negative caller tests still required |
+| Authenticated SECURITY DEFINER functions | No bulk changes; finish function-by-function permission and IDOR review |
+| Leaked-password protection | Open; requires Auth dashboard/configuration change and verification |
+| `pg_net` in public | Open; dependency review required before extension move |
+| 15 unused indexes | Informational; retain pending workload/query-plan evidence |
+| Mobile lockfile | Open; root lockfile is stale relative to the mobile workspace |
+
