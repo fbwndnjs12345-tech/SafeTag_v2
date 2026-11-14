@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "artifacts/safetag-mobile/**"
+      - "artifacts/safetag/src/**"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
       - ".github/workflows/safetag-mobile.yml"
@@ -41,6 +42,10 @@ jobs:
           cache: pnpm
       - name: Install workspace dependencies
         run: pnpm install --no-frozen-lockfile
+      - name: Typecheck SafeTag web app
+        run: pnpm --filter @workspace/safetag typecheck
+      - name: Build SafeTag web app
+        run: pnpm --filter @workspace/safetag build
       - name: Run mobile unit and adversarial validation tests
         run: pnpm --filter @workspace/safetag-mobile test:unit
       - name: Typecheck mobile app
