@@ -57,3 +57,16 @@ export async function fetchOwnerNotifications(): Promise<OwnerNotification[]> {
   if (error) throw new Error("알림을 불러오지 못했습니다.");
   return (data ?? []) as OwnerNotification[];
 }
+
+export async function updateOwnerItemStatus(itemId: string, status: "active" | "lost" | "recovered"): Promise<void> {
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) throw new Error("로그인이 필요합니다.");
+  const { error } = await supabase.from("items").update({ status, updated_at: new Date().toISOString() }).eq("id", itemId).eq("user_id", user.id);
+  if (error) throw new Error("물건 상태를 변경하지 못했습니다.");
+}
+export async function updateOwnerQrState(itemId: string, active: boolean): Promise<void> {
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) throw new Error("로그인이 필요합니다.");
+  const { error } = await supabase.from("items").update({ qr_active: active, updated_at: new Date().toISOString() }).eq("id", itemId).eq("user_id", user.id);
+  if (error) throw new Error("QR 상태를 변경하지 못했습니다.");
+}
