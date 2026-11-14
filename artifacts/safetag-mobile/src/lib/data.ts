@@ -117,3 +117,52 @@ export async function deleteOwnerItem(itemId: string): Promise<void> {
   if (error) throw new Error("물건을 삭제하지 못했습니다.");
   if (!data) throw new Error("삭제할 물건을 찾을 수 없거나 권한이 없습니다.");
 }
+
+export async function updateOwnerItemPhoto(
+  itemId: string,
+  photo: { uri: string; mimeType?: string | null; fileSize?: number | null }
+): Promise<string> {
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) throw new Error("로그인이 필요합니다.");
+  const allowed = new Set(["image/jpeg", "image/png", "image/webp"]);
+  const mimeType = photo.mimeType ?? "image/jpeg";
+  if (!allowed.has(mimeType)) throw new Error("JPG, PNG, WEBP 형식의 이미지만 등록할 수 있습니다.");
+  if (photo.fileSize && photo.fileSize > 5 * 1024 * 1024) throw new Error("사진은 5MB 이하만 등록할 수 있습니다.");
+  const { data: current, error: currentError } = await supabase.from("items")
+    .select("image_url").eq("id", itemId).eq("user_id", user.id).maybeSingle();
+  if (currentError) throw new Error("물건 정보를 확인하지 못했습니다.");
+  if (!current) throw new Error("수정할 물건을 찾을 수 없거나 권한이 없습니다.");
+  const response = await fetch(photo.uri);
+  if (!response.ok) throw new Error("선택한 사진을 읽지 못했습니다.");
+  const bytes = await response.arrayBuffer();
+  if (bytes.byteLength === 0 || bytes.byteLength > 5 * 1024 * 1024) throw new Error("사진은 1 byte 이상 5MB 이하만 등록할 수 있습니다.");
+  const extension = mimeType === "image/png" ? "png" : mimeType === "image/webp" ? "webp" : "jpg";
+  const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${extension}`;
+  const { error: uploadError } = await supabase.storage.from("item-images")
+    .upload(path, bytes, { contentType: mimeType, upsert: false });
+  if (uploadError) throw new Error("사진 업로드에 실패했습니다. 저장소 권한과 네트워크를 확인해주세요.");
+  const imageUrl = supabase.storage.from("item-images").getPublicUrl(path).data.publicUrl;
+  const { data: updated, error: updateError } = await supabase.from("items")
+    .update({ image_url: imageUrl, updated_at: new Date().toISOString() })
+    .eq("id", itemId).eq("user_id", user.id).select("id").maybeSingle();
+  if (updateError || !updated) {
+    await supabase.storage.from("item-images").remove([path]);
+    throw new Error("사진을 물건에 연결하지 못했습니다.");
+  }
+  const previousUrl = current.image_url;
+  if (previousUrl) {
+    try {
+      const url = new URL(previousUrl);
+      const prefix = "/storage/v1/object/public/item-images/";
+      if (url.pathname.startsWith(prefix)) {
+        const oldPath = decodeURIComponent(url.pathname.slice(prefix.length));
+        if (oldPath.startsWith(`${user.id}/`) && oldPath !== path) {
+          await supabase.storage.from("item-images").remove([oldPath]);
+        }
+      }
+    } catch {
+      // Ignore malformed or externally hosted legacy image URLs.
+    }
+  }
+  return imageUrl;
+}
