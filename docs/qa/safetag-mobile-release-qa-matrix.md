@@ -64,7 +64,9 @@
 | AUTH-030 | Reset link expired/reused | Reset denied and recovery path shown | NOT RUN |
 | AUTH-031 | Reset password succeeds | User can sign in with new password; old session policy verified | NOT RUN |
 | AUTH-032 | Account deletion with wrong password | Reauthentication fails; no data deleted | NOT RUN |
-| AUTH-033 | Account deletion confirmed | Own account removed, session cleared, no cross-user impact | NOT RUN |\n| AUTH-036 | Account deletion with owned avatars/item images | Edge Function removes owned files before deleting account | NOT RUN |\n| AUTH-037 | Sole final administrator attempts deletion | RPC rejects; final admin role remains intact | PASS (transactional DB test; rollback) |
+| AUTH-033 | Account deletion confirmed | Own account removed, session cleared, no cross-user impact | NOT RUN |
+| AUTH-036 | Account deletion with owned avatars/item images | Edge Function removes owned files before deleting account | NOT RUN |
+| AUTH-037 | Sole final administrator attempts deletion | RPC rejects; final admin role remains intact | PASS (transactional DB test; rollback) |
 | AUTH-034 | Signup feature switch disabled | Signup blocked before Auth request with maintenance guidance | NOT RUN |
 | AUTH-035 | Email login feature switch disabled | Login blocked before credential request | NOT RUN |
 
@@ -204,7 +206,8 @@
 | SEC-021 | Email identity password verification | Correct password sets verification metadata for the current session only | NOT RUN |
 | SEC-022 | Incorrect email identity password | Verification denied; no metadata change | NOT RUN |
 | SEC-023 | Password verification brute force | Per-user/IP rate limit returns 429 and blocks further attempts | NOT RUN |
-| SEC-024 | Session refresh after verification | New JWT contains current app_metadata; previous session cannot inherit verification | NOT RUN |\n| SEC-025 | Final admin account deletion | Server blocks deletion before removing final admin | PASS (transactional DB test; rollback) |
+| SEC-024 | Session refresh after verification | New JWT contains current app_metadata; previous session cannot inherit verification | NOT RUN |
+| SEC-025 | Final admin account deletion | Server blocks deletion before removing final admin | PASS (transactional DB test; rollback) |
 
 ## G. Release and regression gates
 
@@ -329,7 +332,8 @@ Every admin route must be tested with: unauthenticated user, non-admin user, adm
 | ADM-SEC-009 | Admin URL IDOR across tenants/users | Permission and target scope checked server-side | NOT RUN |
 | ADM-SEC-010 | Export reports with unauthorized fields | Sensitive data excluded or denied | NOT RUN |
 | ADM-SEC-011 | Trigger notification broadcast twice | Idempotency prevents duplicate dispatch | NOT RUN |
-| ADM-SEC-012 | Tamper with admin permission cache/JWT user_metadata | Authorization uses server-controlled app_metadata/database state | NOT RUN |\n| ADM-SEC-013 | Sole final administrator deletes own account | RPC rejects FINAL_ADMIN_CANNOT_DELETE_ACCOUNT; no role deletion | PASS (transactional DB test; rollback) |
+| ADM-SEC-012 | Tamper with admin permission cache/JWT user_metadata | Authorization uses server-controlled app_metadata/database state | NOT RUN |
+| ADM-SEC-013 | Sole final administrator deletes own account | RPC rejects FINAL_ADMIN_CANNOT_DELETE_ACCOUNT; no role deletion | PASS (transactional DB test; rollback) |
 
 ## J. Whole-product visual and interaction review
 
