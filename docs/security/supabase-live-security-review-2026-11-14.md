@@ -104,7 +104,7 @@ Migration 20261114112000_fix_email_item_access_and_owner_message_controls was ap
 
 - Live project has one final administrator and three admin accounts. The existing account-deletion RPC previously deleted the caller's admin row without protecting the sole final-admin role.
 - Migration 20261114121000_protect_final_admin_account_deletion was applied. delete_current_user_account() now rejects the final admin with FINAL_ADMIN_CANNOT_DELETE_ACCOUNT before any account/profile deletion.
-- delete-account Edge Function v2 checks final-admin status before removing Storage objects, then cleans the user's avatars and item-images via the Storage API before calling the account-deletion RPC.
+- delete-account Edge Function v3 checks final-admin status before removing Storage objects, then cleans the user's avatars and item-images via the Storage API before calling the account-deletion RPC.
 - The existing web account deletion helper now performs a final-admin preflight before its own storage cleanup.
 - Transactional DB test with the actual final-admin identity returned FINAL_ADMIN_CANNOT_DELETE_ACCOUNT; the transaction was rolled back and the admin account remains unchanged.
 - Full authenticated Edge Function storage cleanup test is still NOT RUN.
