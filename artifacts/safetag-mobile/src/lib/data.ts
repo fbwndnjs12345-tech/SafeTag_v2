@@ -176,8 +176,23 @@ export async function markAllOwnerNotificationsRead(): Promise<void> {
 export async function deleteOwnerItem(itemId: string): Promise<void> {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) throw new Error("로그인이 필요합니다.");
+  const { data: current, error: currentError } = await supabase.from("items")
+    .select("image_url").eq("id", itemId).eq("user_id", user.id).maybeSingle();
+  if (currentError || !current) throw new Error("삭제할 물건을 찾을 수 없거나 권한이 없습니다.");
   const { data, error } = await supabase.from("items").delete()
     .eq("id", itemId).eq("user_id", user.id).select("id").maybeSingle();
   if (error) throw new Error("물건을 삭제하지 못했습니다.");
   if (!data) throw new Error("삭제할 물건을 찾을 수 없거나 권한이 없습니다.");
+  if (current.image_url) {
+    try {
+      const url = new URL(current.image_url);
+      const prefix = `/storage/v1/object/public/item-images/${user.id}/`;
+      if (url.pathname.startsWith(prefix)) {
+        const ownedPath = `${user.id}/${decodeURIComponent(url.pathname.slice(prefix.length))}`;
+        await supabase.storage.from("item-images").remove([ownedPath]);
+      }
+    } catch {
+      // Preserve external or malformed legacy URLs; only owned bucket paths are removed.
+    }
+  }
 }
