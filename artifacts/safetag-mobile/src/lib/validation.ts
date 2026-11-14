@@ -16,9 +16,9 @@ export function validateSignupInput(input: { name: string; email: string; passwo
   return null;
 }
 export function validateItemInput(input: { name: string; category: string; description: string }): string | null {
-  if (!input.name.trim() || input.name.trim().length > 80) return "물건 이름은 1~80자로 입력해주세요.";
+  if (!input.name.trim() || input.name.trim().length > 50) return "물건 이름은 1~50자로 입력해주세요.";
   if (!input.category.trim() || input.category.trim().length > 40) return "분류는 1~40자로 입력해주세요.";
-  if (input.description.trim().length > 500) return "설명은 500자 이하로 입력해주세요.";
+  if (input.description.trim().length > 300) return "설명은 300자 이하로 입력해주세요.";
   return null;
 }
 export function validateMessageInput(value: string): string | null {
@@ -39,4 +39,11 @@ export function parseSafeTagQrToken(value: string, appUrl = "https://safetag.kr"
   } catch {
     return null;
   }
+}
+
+export function validateItemEditInput(input: { name: string; category: string; description: string }): string | null {
+  if (!input.name.trim() || input.name.trim().length > 80) return "물건 이름은 1~80자로 입력해주세요.";
+  if (!input.category.trim() || input.category.trim().length > 40) return "분류는 1~40자로 입력해주세요.";
+  if (input.description.trim().length > 500) return "설명은 500자 이하로 입력해주세요.";
+  return null;
 }
