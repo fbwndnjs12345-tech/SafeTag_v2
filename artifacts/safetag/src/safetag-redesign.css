@@ -31,14 +31,14 @@ body { color: hsl(var(--st-ink)); }
   box-shadow: 0 1px 0 hsl(var(--st-ink) / .025);
   backdrop-filter: blur(18px);
 }
-.dashboard-shell aside[aria-label="주요 메뉴"] { background: hsl(var(--st-surface)); border-color: hsl(var(--st-line)); }
-.dashboard-shell aside[aria-label="주요 메뉴"] nav a {
+.dashboard-shell aside nav[aria-label="주요 메뉴"] { background: hsl(var(--st-surface)); border-color: hsl(var(--st-line)); }
+.dashboard-shell aside nav[aria-label="주요 메뉴"] a {
   min-height: 44px; border-radius: 11px; font-size: 13px; letter-spacing: -.015em;
 }
-.dashboard-shell aside[aria-label="주요 메뉴"] nav a[aria-current="page"] {
+.dashboard-shell aside nav[aria-label="주요 메뉴"] a[aria-current="page"] {
   background: hsl(var(--st-brand-soft)); color: hsl(var(--st-brand)); box-shadow: inset 3px 0 0 hsl(var(--st-brand));
 }
-.dashboard-shell aside[aria-label="주요 메뉴"] nav a:not([aria-current="page"]):hover { background: hsl(var(--st-canvas)); }
+.dashboard-shell aside nav[aria-label="주요 메뉴"] a:not([aria-current="page"]):hover { background: hsl(var(--st-canvas)); }
 .dashboard-shell .dashboard-mobile-topbar { padding-inline: max(1rem, env(safe-area-inset-left)); }
 .dashboard-shell .dashboard-main { padding-top: clamp(1.25rem, 2.2vw, 2rem); }
 .dashboard-shell .dashboard-main > .dashboard-route-transition { max-width: 76rem; }
@@ -130,4 +130,19 @@ body { color: hsl(var(--st-ink)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .dashboard-shell *, .admin-shell *, .public-shell * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+
+.dashboard-shell nav[aria-label="모바일 주요 메뉴"] {
+  background: hsl(var(--st-surface) / .96);
+  border-color: hsl(var(--st-line));
+  box-shadow: 0 -8px 28px hsl(var(--st-ink) / .055);
+}
+.dashboard-shell nav[aria-label="모바일 주요 메뉴"] a[aria-current="page"] span:first-child {
+  background: hsl(var(--st-brand-soft));
+}
+.dashboard-shell nav[aria-label="모바일 주요 메뉴"] a { min-height: 56px; }
+@media (max-width: 360px) {
+  .dashboard-shell nav[aria-label="모바일 주요 메뉴"] a { gap: 0; }
+  .dashboard-shell nav[aria-label="모바일 주요 메뉴"] a span:first-child { width: 2rem; height: 2rem; }
+  .dashboard-shell nav[aria-label="모바일 주요 메뉴"] a span:last-child { font-size: 10px; }
 }
