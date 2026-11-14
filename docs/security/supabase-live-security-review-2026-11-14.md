@@ -1,0 +1,65 @@
+# SafeTag Live Supabase Security Review
+
+**Review date:** 2026-11-14  
+**Project:** SafeTag staging/production-connected project inspected through the authorized Supabase connection  
+**Scope:** Schema, selected RLS policies, Storage policies, Edge Function inventory, and Supabase Security/Performance/Health Advisors.  
+**Important:** This is a point-in-time review, not a penetration-test certification. No destructive database changes were made as part of this review.
+
+## Verified architecture facts
+
+- Owner items are stored in public.items with user_id ownership, status, image_url, qr_token, and qr_active.
+- Owner item SELECT/UPDATE/DELETE policies scope rows to auth.uid() = user_id, with UPDATE also enforcing the same ownership in WITH CHECK.
+- Owner notifications are selected by user_id and updated under owner-scoped RLS.
+- Messages use scan_id and sender_id; owner message access is additionally mediated by owner RPCs.
+- item-images is a public-read Storage bucket with a 5 MiB file limit and JPEG/PNG/WebP MIME allowlist.
+- Item image writes have additional checks for verified SafeTag password, user folder ownership, and item_create/item_update/item_delete feature permissions.
+- Existing push_subscriptions is a browser Web Push registry (endpoint, p256dh, auth). It is not a native Expo token table.
+- Existing Edge Functions include web-push, password-reset-request, safetag-password, and other service functions. No dedicated Expo/native push sender was found.
+- Existing account deletion RPC is delete_current_user_account(); signup completion RPC is complete_signup(p_terms_version, p_privacy_version).
+
+## Advisor findings (live)
+
+### Security
+
+1. **Leaked password protection is disabled — WARN.** Enable Supabase Auth leaked-password protection after checking the project's Auth configuration and signup policy. This is a worthwhile account-security control and should be verified in staging before production rollout.
+2. **pg_net is installed in the public schema — WARN.** Plan a controlled extension move to a non-exposed schema, after checking dependencies and scheduled/webhook jobs. Do not move it blindly.
+3. **SECURITY DEFINER RPC execution advisories — WARN.** Advisor reported 12 SECURITY DEFINER functions executable by anon and 81 executable by authenticated. This count is a broad linter signal, not proof that all listed functions are exploitable. Public QR finder functions must intentionally be callable without login; administrative functions must enforce explicit role/permission checks internally. Review every function's body, search_path, caller identity, argument validation, row scoping, grants, and intended audience. Do not bulk-revoke EXECUTE.
+4. **Owner RLS baseline observed.** The inspected items and notifications policies include user ownership predicates. Negative tests are still required to prove no alternate RPC, view, trigger, or storage path bypasses them.
+
+### Performance
+
+- Advisor reported 15 unused-index informational findings. These are not release blockers by themselves. Do not drop indexes until workload, query plans, constraints, and production usage have been checked.
+
+### Health
+
+- Health Advisor returned no findings at the time of inspection.
+
+## Confirmed mobile-specific risks and controls
+
+| Area | Finding | Required control |
+|---|---|---|
+| QR parsing | Previous scanner accepted the last UUID-looking URL segment regardless of origin | Scanner now accepts raw UUID or HTTPS URL from configured EXPO_PUBLIC_APP_URL only, and requires /scan/{uuid} |
+| Item mutation | Earlier status/QR updates did not verify that a row was actually updated | Helpers now verify owner-scoped row existence after update |
+| Item editing | Client had no complete edit/photo flow | Name/category/description editing and image picker/upload have been added; real Storage policy test still required |
+| Photo storage | Bucket is public-read by design | Never upload private metadata; owner folder path and Storage policies remain mandatory |
+| Account lifecycle | Mobile client previously had no signup/onboarding route | Email signup, 8-digit OTP, mandatory legal consent, profile/onboarding gate, password reset request, and reauthenticated deletion are now wired to existing contracts |
+| Push | Browser push schema cannot hold Expo token semantics | Keep web push intact; create a separate native token registry and sender with RLS, idempotency, receipt handling, retries, and token revocation |
+
+## Actions required before production
+
+- Enable and verify leaked-password protection in Auth settings.
+- Review and disposition every SECURITY DEFINER advisory, starting with public QR and all admin_* RPCs.
+- Review the pg_net extension move and webhook dependencies.
+- Execute cross-account IDOR tests for items, messages, notifications, Storage, and all owner RPCs.
+- Verify the native image upload path against item-images RLS and feature-control policies.
+- Implement native push only after a separate schema migration and server-side sender are reviewed.
+- Re-run Security, Performance, and Health Advisors after each database security change.
+- Capture the final advisor output and test evidence in the release record.
+
+## What was not done
+
+- No bulk grant/revoke or function-security changes were applied.
+- No production data was modified or deleted.
+- No database migration was applied for native push.
+- No live account creation, password reset, account deletion, or adversarial IDOR mutation was performed.
+- No iOS/Android build or physical-device test was executed.
