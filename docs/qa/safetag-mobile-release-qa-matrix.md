@@ -104,7 +104,7 @@
 | ITEM-030 | Photo MIME/size/path spoofing | Only JPEG/PNG/WebP up to 5 MiB; storage owner policy rejects foreign paths | NOT RUN |
 | ITEM-031 | Wrong password during photo update | Upload is not attempted; no DB/image mutation | NOT RUN |
 | ITEM-032 | Correct password and stale JWT | Session refresh occurs before storage write; only verified current session succeeds | NOT RUN |
-| ITEM-033 | Storage upload succeeds but DB update fails | New object is removed; previous image remains | NOT RUN |
+| ITEM-033 | Storage upload succeeds but DB update fails | New object is removed; previous image remains | NOT RUN |\n| ITEM-034 | Email-only owner reads own item under RLS | Existing owner item remains visible to authenticated email identity | PASS (DB role/JWT simulation; rollback) |\n| ITEM-035 | Social identity without SafeTag password reads item | RLS returns zero rows | PASS (DB role/JWT simulation; rollback) |
 
 ## C. Public finder journey and privacy boundary
 
@@ -137,7 +137,7 @@
 | MSG-006 | Double-send/retry after timeout | No duplicate message unless explicitly retried as new message | NOT RUN |
 | MSG-007 | Conversation IDOR | Account B cannot read/reply to A's conversation | NOT RUN |
 | MSG-008 | Realtime disconnect | Poll/refresh fallback restores current state | NOT RUN |
-| MSG-009 | Message arrives while app backgrounded | Inbox is current after resume | NOT RUN |
+| MSG-009 | Message arrives while app backgrounded | Inbox is current after resume | NOT RUN |\n| MSG-010 | messages feature switch OFF, owner sends | RPC rejects with SERVICE_FEATURE_DISABLED:messages | PASS (transactional DB test; rollback) |\n| MSG-011 | Owner sends 11th message within one minute | RPC rejects with MESSAGE_RATE_LIMITED | PASS (transactional DB test; rollback) |\n| MSG-012 | Account B sends into account A conversation | RPC rejects with UNAUTHORIZED_CONVERSATION | PASS (transactional DB test; rollback) |
 | NOTIF-001 | Notification created | Correct owner sees notification only | NOT RUN |
 | NOTIF-002 | Mark one read | Only selected owner's notification changes | NOT RUN |
 | NOTIF-003 | Mark all read | Only current user's unread notifications change | NOT RUN |
@@ -340,3 +340,15 @@ For every route listed in sections A–I, capture the same page at 360×800, 390
 - Check dark/light theme consistency and ensure no hidden page depends on hover only.
 - Verify every link/button has a working action; no decorative inert controls.
 - Confirm no private tokens, raw stack traces, SQL errors, coordinates, or owner contact details leak into UI or logs.
+
+
+### Executed live database adversarial checks (2026-11-14)
+
+- Email-only account with an existing item: RLS SELECT returned exactly one owned item after the migration.
+- Social identity without SafeTag password verification: RLS SELECT returned zero rows.
+- Social identity with matching session ID and unexpired verification metadata: helper returned true.
+- Mixed email + Google identity without SafeTag verification: helper returned false.
+- Owner message write while messages feature was OFF: rejected with SERVICE_FEATURE_DISABLED:messages.
+- Owner message burst after 10 recent messages in the same conversation: rejected with MESSAGE_RATE_LIMITED.
+- Synthetic second account attempting to reply to another account's conversation: rejected with UNAUTHORIZED_CONVERSATION.
+- All mutation tests ran inside transactions and were rolled back; no persistent test messages or scans were created.
