@@ -29,7 +29,8 @@ Expo / React Native owner client. The QR finder journey remains on the existing 
 ## Remaining before production
 
 - Native push delivery is not enabled. The connected SafeTag database already has `push_subscriptions` for browser Web Push (`endpoint`, `p256dh`, `auth`); that schema is not an Expo/FCM/APNs device-token registry and must not be reused for native tokens. Native push still requires a separate device-token registry with RLS, a server-side sender with receipt/retry handling, an EAS project, APNs credentials, and FCM credentials. The live schema was inspected, but no native-push migration or sender has been deployed.
-- Item editing/deletion, image upload, social login, onboarding completion, password recovery, account deletion, and full account/profile settings remain on the existing web dashboard.
+- Social login, native push delivery, and richer profile preferences remain unimplemented in the mobile client. Password reset is requested in-app, but the reset link currently completes on the existing SafeTag web route.
+- Photo upload requires the updated safetag-password Edge Function to be deployed and verified; this branch includes email-account password verification and a post-verification session refresh, but the live function has not yet been updated.
 - The example application identifiers must be replaced and signing credentials configured by the publisher.
 - The repository lockfile has not been regenerated because package installation was not run in this environment.
 - Run typecheck, dependency install, iOS/Android device builds, auth integration tests, QR fallback tests, and push delivery tests before release.
