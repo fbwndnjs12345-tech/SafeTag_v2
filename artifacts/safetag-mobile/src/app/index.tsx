@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, St
 import { Redirect } from "expo-router";
 import { useEffect } from "react";
 import { supabase } from "../lib/supabase";
+import { router } from "expo-router";
 
 export default function EntryScreen() {
   const [session, setSession] = useState<boolean | null>(null);
@@ -29,7 +30,7 @@ export default function EntryScreen() {
       <Text style={s.label}>이메일</Text><TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="name@example.com" style={s.input}/>
       <Text style={s.label}>비밀번호</Text><TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="비밀번호 입력" style={s.input}/>
       <Pressable disabled={busy} onPress={signIn} style={[s.button, busy && { opacity: .6 }]}>{busy ? <ActivityIndicator color="#FFF"/> : <Text style={s.buttonText}>로그인</Text>}</Pressable>
-      <Text style={s.foot}>계정 가입과 이메일 인증은 기존 SafeTag 웹에서 진행할 수 있습니다.</Text>
+      <View style={{flexDirection:"row",justifyContent:"center",gap:20,marginTop:18}}><Pressable onPress={()=>router.push("/signup")}><Text style={{fontSize:12,color:"#2563EB",fontWeight:"800"}}>회원가입</Text></Pressable><Pressable onPress={()=>router.push("/forgot-password")}><Text style={{fontSize:12,color:"#6B7280",fontWeight:"700"}}>비밀번호 찾기</Text></Pressable></View>
     </View>
   </KeyboardAvoidingView>;
 }
