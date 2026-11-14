@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "SafeTag",
+    "slug": "safetag-owner",
+    "scheme": "safetag",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-router",
+      ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#2563eb", "defaultChannel": "default" }]
+    ],
+    "experiments": { "typedRoutes": true },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.safetag.owner"
+    },
+    "android": {
+      "package": "com.safetag.owner",
+      "adaptiveIcon": { "backgroundColor": "#FFFFFF" }
+    }
+  }
+}
