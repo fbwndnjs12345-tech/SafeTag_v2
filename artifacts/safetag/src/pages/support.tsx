@@ -69,10 +69,19 @@ export default function SupportPage(){
   const sendReply=async(e:FormEvent)=>{
     e.preventDefault()
     if(!selected||!reply.trim()||replyBusy)return
-    setReplyBusy(true);setError("")
-    const {error}=await supabase.from("support_replies").insert({ticket_id:selected.id,admin_user_id:null,message:reply.trim()})
-    if(error){setError("메시지를 보내지 못했습니다.");setReplyBusy(false);return}
-    setReply("");await loadReplies(selected);await loadTickets();setReplyBusy(false)
+    setReplyBusy(true)
+    setError("")
+    try{
+      const {error}=await supabase.from("support_replies").insert({ticket_id:selected.id,admin_user_id:null,message:reply.trim()})
+      if(error)throw error
+      setReply("")
+      await loadReplies(selected)
+      await loadTickets()
+    }catch{
+      setError("메시지를 보내지 못했습니다. 연결 상태를 확인한 뒤 다시 시도해주세요.")
+    }finally{
+      setReplyBusy(false)
+    }
   }
 
   return <div className="min-h-screen bg-background">
@@ -82,7 +91,7 @@ export default function SupportPage(){
         <Link href="/dashboard" className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">대시보드</Link>
       </div>
     </header>
-    <main className="mx-auto max-w-6xl px-4 pb-16 pt-8">
+    <main className="mx-auto max-w-6xl px-4 pb-16 pt-8">\n      {error&&<div role="alert" aria-live="polite" className="mx-auto mb-5 max-w-4xl rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</div>}
       <div className="mx-auto max-w-4xl">
         <div className="text-center">
           <p className="text-sm font-semibold text-primary">SAFETAG SUPPORT</p>
