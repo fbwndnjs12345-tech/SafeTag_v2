@@ -1,0 +1,59 @@
+import { supabase } from "./supabase";
+import type { OwnerConversation, OwnerItem, OwnerMessage, OwnerNotification } from "../types";
+
+export async function fetchOwnerItems(): Promise<OwnerItem[]> {
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) throw new Error("로그인이 필요합니다.");
+  const { data, error } = await supabase.from("items")
+    .select("id,name,description,category,status,image_url,qr_active,created_at")
+    .eq("user_id", user.id).order("created_at", { ascending: false });
+  if (error) throw new Error("물건 목록을 불러오지 못했습니다.");
+  return (data ?? []).map((row) => ({
+    id: row.id, name: row.name, description: row.description ?? "",
+    category: row.category ?? "기타", status: row.status,
+    imageUrl: row.image_url, qrActive: Boolean(row.qr_active), createdAt: row.created_at
+  }));
+}
+
+export async function fetchOwnerConversations(): Promise<OwnerConversation[]> {
+  const { data, error } = await supabase.rpc("get_owner_message_conversations");
+  if (error) throw new Error("메시지 목록을 불러오지 못했습니다.");
+  return (data ?? []).map((row: any) => ({
+    conversationId: row.conversation_id, itemId: row.item_id, itemName: row.item_name,
+    latestMessage: row.latest_message, latestSenderType: row.latest_sender_type,
+    latestMessageAt: row.latest_message_at, unreadCount: Number(row.unread_count ?? 0)
+  }));
+}
+
+export async function fetchOwnerMessages(conversationId: string): Promise<OwnerMessage[]> {
+  const { data, error } = await supabase.rpc("get_owner_messages", { p_conversation_id: conversationId });
+  if (error) throw new Error("대화 내용을 불러오지 못했습니다.");
+  return (data ?? []).map((row: any) => ({
+    id: row.id, senderType: row.sender_type, message: row.message,
+    createdAt: row.created_at, readAt: row.read_at ?? null
+  }));
+}
+
+export async function sendOwnerMessage(conversationId: string, message: string): Promise<void> {
+  const trimmed = message.trim();
+  if (!trimmed || trimmed.length > 1000) throw new Error("메시지는 1~1,000자로 입력해주세요.");
+  const { error } = await supabase.rpc("send_owner_message", {
+    p_conversation_id: conversationId, p_message: trimmed
+  });
+  if (error) throw new Error("메시지를 보내지 못했습니다.");
+}
+
+export async function markConversationRead(conversationId: string): Promise<void> {
+  const { error } = await supabase.rpc("mark_owner_conversation_read", { p_conversation_id: conversationId });
+  if (error) throw new Error("읽음 상태를 저장하지 못했습니다.");
+}
+
+export async function fetchOwnerNotifications(): Promise<OwnerNotification[]> {
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) throw new Error("로그인이 필요합니다.");
+  const { data, error } = await supabase.from("notifications")
+    .select("id,item_id,type,title,body,read,created_at")
+    .eq("user_id", user.id).order("created_at", { ascending: false }).limit(50);
+  if (error) throw new Error("알림을 불러오지 못했습니다.");
+  return (data ?? []) as OwnerNotification[];
+}
