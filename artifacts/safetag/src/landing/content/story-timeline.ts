@@ -27,6 +27,8 @@ export const ROUTES = {
   login: '/login',
   order: '/qr-order',
   support: '/support',
+  help: '/support',
+  contact: '/support',
   privacy: '/privacy',
   terms: '/terms',
 } as const
