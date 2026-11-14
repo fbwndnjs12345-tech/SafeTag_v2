@@ -85,6 +85,11 @@ Deno.serve(async (request) => {
   });
   const userId = userData.user.id;
 
+  const { data: adminRole, error: adminRoleError } = await admin
+    .from("admins").select("is_final_admin").eq("user_id", userId).maybeSingle();
+  if (adminRoleError) return json({ error: "ACCOUNT_STATUS_CHECK_FAILED" }, 503);
+  if (adminRole?.is_final_admin) return json({ error: "FINAL_ADMIN_CANNOT_DELETE_ACCOUNT" }, 409);
+
   // Remove all objects owned by this user before deleting the Auth identity.
   // If cleanup fails, abort account deletion so public files are not orphaned.
   for (const bucket of ["item-images", "avatars"]) {
