@@ -14,6 +14,7 @@ export default function EditItemScreen() {
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [photo, setPhoto] = useState<{ uri: string; mimeType?: string | null; fileSize?: number | null } | null>(null);
+  const [verificationPassword, setVerificationPassword] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -53,7 +54,7 @@ export default function EditItemScreen() {
     if (validationError) { Alert.alert("입력 내용을 확인해주세요", validationError); return; }
     setSaving(true);
     try {
-      await updateOwnerItemDetails(id, { name, category, description, photo });
+      await updateOwnerItemDetails(id, { name, category, description, photo, password: verificationPassword });
       Alert.alert("저장 완료", "물건 정보가 수정되었습니다.", [{ text: "확인", onPress: () => router.back() }]);
     } catch (error) {
       Alert.alert("저장 실패", error instanceof Error ? error.message : "물건 정보를 저장하지 못했습니다.");
@@ -71,7 +72,7 @@ export default function EditItemScreen() {
       <Text style={s.subtitle}>변경한 정보는 물건 상세 정보와 연결된 화면에 반영됩니다.</Text>
       <View style={s.field}><Text style={s.label}>물건 이름</Text><TextInput value={name} onChangeText={setName} maxLength={80} placeholder="예: 검정색 무선 이어폰" style={s.input} /></View>
       <View style={s.field}><Text style={s.label}>분류</Text><TextInput value={category} onChangeText={setCategory} maxLength={40} placeholder="예: 전자기기" style={s.input} /></View>
-      <View style={s.field}><Text style={s.label}>물건 사진</Text>{imageUrl ? <Image source={{ uri: imageUrl }} style={s.preview} /> : <View style={s.noPhoto}><Text style={s.noPhotoText}>등록된 사진이 없습니다</Text></View>}<Pressable onPress={() => void choosePhoto()} style={s.photoButton}><Text style={s.photoButtonText}>{photo ? "다른 사진 선택" : "사진 선택"}</Text></Pressable><Text style={s.help}>JPG, PNG, WEBP · 최대 5MB</Text></View><View style={s.field}><Text style={s.label}>설명</Text><TextInput value={description} onChangeText={setDescription} maxLength={500} multiline textAlignVertical="top" placeholder="특징이나 식별 정보를 입력해주세요." style={[s.input, s.multiline]} /><Text style={s.counter}>{description.length}/500</Text></View>
+      <View style={s.field}><Text style={s.label}>물건 사진</Text>{imageUrl ? <Image source={{ uri: imageUrl }} style={s.preview} /> : <View style={s.noPhoto}><Text style={s.noPhotoText}>등록된 사진이 없습니다</Text></View>}<Pressable onPress={() => void choosePhoto()} style={s.photoButton}><Text style={s.photoButtonText}>{photo ? "다른 사진 선택" : "사진 선택"}</Text></Pressable><Text style={s.help}>JPG, PNG, WEBP · 최대 5MB</Text>{photo?<><Text style={[s.label,{marginTop:14}]}>사진 변경을 위한 본인 확인</Text><TextInput value={verificationPassword} onChangeText={setVerificationPassword} secureTextEntry autoComplete="current-password" placeholder="현재 비밀번호" style={s.input}/><Text style={s.help}>사진 업로드 시에만 비밀번호를 확인합니다.</Text></>:null}</View><View style={s.field}><Text style={s.label}>설명</Text><TextInput value={description} onChangeText={setDescription} maxLength={500} multiline textAlignVertical="top" placeholder="특징이나 식별 정보를 입력해주세요." style={[s.input, s.multiline]} /><Text style={s.counter}>{description.length}/500</Text></View>
       <Pressable disabled={saving} onPress={() => void save()} style={[s.save, saving && s.disabled]}><Text style={s.saveText}>{saving ? "저장 중..." : "변경사항 저장"}</Text></Pressable>
     </ScrollView>
   </KeyboardAvoidingView>;
