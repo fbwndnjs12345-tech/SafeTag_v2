@@ -53,3 +53,7 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Internal agent context and private development prompts
+/.agents/
+/attached_assets/
