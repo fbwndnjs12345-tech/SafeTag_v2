@@ -41,7 +41,7 @@ declare
   normalized_message text := btrim(coalesce(p_message, ''));
   result jsonb;
 begin
-  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'fbwndnjs12345@gmail.com' then raise exception 'Not authorized'; end if;
+  if (select auth.uid()) <> '35d265d9-12e6-497c-bf5d-4ef389a94bfb'::uuid then raise exception 'Not authorized'; end if;
   if normalized_message = '' or length(normalized_message) > 5000 then raise exception 'Invalid maintenance message'; end if;
   update public.app_settings set value = case when p_enabled then 'true' else 'false' end, updated_at = now(), updated_by = auth.uid() where key = 'maintenance_mode';
   update public.app_settings set value = normalized_message, updated_at = now(), updated_by = auth.uid() where key = 'maintenance_message';
