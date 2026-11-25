@@ -27,6 +27,7 @@ jobs:
         run: |
           deno check artifacts/safetag/supabase/functions/delete-account/index.ts
           deno check artifacts/safetag/supabase/functions/account-deletion-cleanup/index.ts
+          deno check artifacts/safetag/supabase/functions/submit-report/index.ts
           deno check artifacts/safetag/supabase/functions/password-reset-request/index.ts
           deno check supabase/functions/web-push/index.ts
           deno check supabase/functions/web-push-queue-worker/index.ts
