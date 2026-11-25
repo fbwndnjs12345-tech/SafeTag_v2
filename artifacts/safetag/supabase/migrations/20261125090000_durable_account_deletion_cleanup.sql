@@ -16,13 +16,19 @@ create table if not exists public.account_deletion_cleanup_jobs (
 alter table public.account_deletion_cleanup_jobs enable row level security;
 revoke all on public.account_deletion_cleanup_jobs from public, anon, authenticated;
 
-create or replace function public.begin_account_deletion_cleanup(p_user_id uuid)
+-- The old client-callable RPC is revoked. Account deletion is performed only
+-- by the authenticated Edge Function using the service role after validating
+-- the caller's JWT and recent authentication.
+revoke all on function public.delete_current_user_account() from public, anon, authenticated;
+
+create or replace function public.delete_user_account(p_user_id uuid)
 returns void
 language plpgsql
 security definer
 set search_path to ''
 as $$
 declare
+  v_deleted integer;
 begin
   if p_user_id is null or not exists (select 1 from auth.users where id = p_user_id) then
     raise exception 'USER_NOT_FOUND';
@@ -36,16 +42,23 @@ begin
   on conflict (user_id) do update
     set status = case when public.account_deletion_cleanup_jobs.status = 'completed'
                       then 'completed' else 'pending' end,
-        attempts = case when public.account_deletion_cleanup_jobs.status = 'completed' then public.account_deletion_cleanup_jobs.attempts else 0 end,
+        attempts = case when public.account_deletion_cleanup_jobs.status = 'completed'
+                        then public.account_deletion_cleanup_jobs.attempts else 0 end,
         next_attempt_at = clock_timestamp(),
         locked_at = null,
         last_error = null,
         updated_at = clock_timestamp()
     where public.account_deletion_cleanup_jobs.status <> 'completed';
+
+  delete from public.admins where user_id = p_user_id;
+  delete from public.users where id = p_user_id;
+  delete from auth.users where id = p_user_id;
+  get diagnostics v_deleted = row_count;
+  if v_deleted = 0 then raise exception 'USER_NOT_FOUND'; end if;
 end;
 $$;
-revoke all on function public.begin_account_deletion_cleanup(uuid) from public, anon, authenticated;
-grant execute on function public.begin_account_deletion_cleanup(uuid) to service_role;
+revoke all on function public.delete_user_account(uuid) from public, anon, authenticated;
+grant execute on function public.delete_user_account(uuid) to service_role;
 
 create or replace function public.claim_account_deletion_cleanup_jobs(p_limit integer default 10)
 returns table(user_id uuid, attempts integer)
