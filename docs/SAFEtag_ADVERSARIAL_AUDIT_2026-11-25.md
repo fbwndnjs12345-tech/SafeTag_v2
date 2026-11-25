@@ -80,6 +80,13 @@
 - `supabase/functions/web-push-queue-worker/index.ts` 및 `supabase/functions/web-push/index.ts`: 큐 worker, provider 오류 시 재시도 가능한 503, push endpoint allowlist, 안정적인 notification tag.
 - **중요:** 새 migration은 저장소에 추가했을 뿐 운영 DB에 적용하지 않았습니다. Edge Function도 아직 배포하지 않았습니다. SQL migration/cron/worker는 staging에 적용해 동작 검증 후 운영 배포해야 합니다.
 
+## 최신 브랜치 검증 상태 (2026-11-25)
+
+- 최신 PR head: `90abdb2a8e0c560e9ffe24f45e5f9601d9014753`.
+- GitHub Actions workflow runs: 아직 없음. 새 Deno type-check workflow를 추가했으나 실행 결과는 확인되지 않았습니다.
+- Vercel Preview: 최신 확인 시 pending. 앞선 커밋의 Vercel success는 최신 head 검증으로 간주하지 않습니다.
+- 로컬 실행 환경에 Deno/PostgreSQL/Supabase CLI가 없어 신규 Edge Function과 SQL migration을 이 세션에서 직접 실행 검증하지 못했습니다.
+
 ## 모바일 앱 출시 차단 항목
 
 - Native FCM/APNs 토큰 등록·갱신·해제·발송이 구현되지 않았습니다. Web Push는 네이티브 백그라운드 푸시가 아닙니다.
