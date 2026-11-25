@@ -22,7 +22,7 @@ function getClientKey(req: Request) {
   // Supabase's Cloudflare edge populates this header. Do not trust caller-controlled
   // X-Forwarded-For: attackers can rotate that value to bypass per-IP limits.
   const trusted = req.headers.get("cf-connecting-ip")?.trim()
-  return trusted && trusted.length <= 64 ? trusted : "unknown"
+  return trusted && trusted.length <= 64 ? trusted : null
 }
 async function readBoundedBody(req: Request): Promise<string | null> {
   const declared = req.headers.get("content-length")
@@ -43,7 +43,7 @@ async function readBoundedBody(req: Request): Promise<string | null> {
   const bytes = new Uint8Array(total)
   let offset = 0
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength }
-  return new TextDecoder("utf-8", { fatal: true }).decode(bytes)
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes) } catch { return null }
 }
 
 Deno.serve(async (req) => {
@@ -59,9 +59,11 @@ Deno.serve(async (req) => {
   if (!origin || !allowedOrigins.has(origin)) return json({ error: "forbidden" }, 403)
   if (!supabaseUrl || !publishableKey || !secretKey) return json({ error: "service_unavailable" }, 503, origin)
 
+  const clientIp = getClientKey(req)
+  if (!clientIp) return json({ error: "service_unavailable" }, 503, origin)
   const rateLimitClient = createClient(supabaseUrl, secretKey, { auth: { persistSession: false, autoRefreshToken: false } })
   const { data: allowed, error: rateLimitError } = await rateLimitClient.rpc("consume_edge_rate_limit", {
-    p_rate_key: `password-reset:${getClientKey(req)}`, p_limit: RATE_LIMIT_MAX_ATTEMPTS, p_window_seconds: RATE_LIMIT_WINDOW_SECONDS,
+    p_rate_key: `password-reset:ip:${clientIp}`, p_limit: RATE_LIMIT_MAX_ATTEMPTS, p_window_seconds: RATE_LIMIT_WINDOW_SECONDS,
   })
   if (rateLimitError || allowed !== true) return json({ error: "rate_limited" }, 429, origin)
 
@@ -71,6 +73,13 @@ Deno.serve(async (req) => {
   try { body = JSON.parse(raw) } catch { return json({ error: "invalid_json" }, 400, origin) }
   const email = body && typeof body === "object" && "email" in body && typeof body.email === "string" ? body.email.trim().toLowerCase() : ""
   if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "invalid_email" }, 400, origin)
+
+  const emailDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email))
+  const emailKey = Array.from(new Uint8Array(emailDigest), byte => byte.toString(16).padStart(2, "0")).join("")
+  const { data: emailAllowed, error: emailLimitError } = await rateLimitClient.rpc("consume_edge_rate_limit", {
+    p_rate_key: `password-reset:email:${emailKey}`, p_limit: 3, p_window_seconds: RATE_LIMIT_WINDOW_SECONDS,
+  })
+  if (emailLimitError || emailAllowed !== true) return json({ error: "rate_limited" }, 429, origin)
 
   const publicClient = createClient(supabaseUrl, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } })
   const { error } = await publicClient.auth.resetPasswordForEmail(email, { redirectTo: "https://safetag.kr/update-password" })
