@@ -82,7 +82,7 @@
 
 ## 최신 브랜치 검증 상태 (2026-11-25)
 
-- 최신 PR head: `90abdb2a8e0c560e9ffe24f45e5f9601d9014753`.
+- 최신 PR head 기준 상태를 확인했으나, 이후 커밋이 추가되면 CI 상태도 다시 확인해야 합니다.
 - GitHub Actions workflow runs: 아직 없음. 새 Deno type-check workflow를 추가했으나 실행 결과는 확인되지 않았습니다.
 - Vercel Preview: 최신 확인 시 pending. 앞선 커밋의 Vercel success는 최신 head 검증으로 간주하지 않습니다.
 - 로컬 실행 환경에 Deno/PostgreSQL/Supabase CLI가 없어 신규 Edge Function과 SQL migration을 이 세션에서 직접 실행 검증하지 못했습니다.
