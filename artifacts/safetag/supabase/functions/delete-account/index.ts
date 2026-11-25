@@ -35,14 +35,8 @@ Deno.serve(async (req) => {
   const { data: deletionAllowed, error: deletionLimitError } = await admin.rpc("consume_edge_rate_limit", { p_rate_key: `account-delete:${userId}`, p_limit: 3, p_window_seconds: 3600 });
   if (deletionLimitError || deletionAllowed !== true) return json({ error: "RATE_LIMITED" }, 429);
 
-  const { error: jobError } = await admin.rpc("begin_account_deletion_cleanup", { p_user_id: userId });
-  if (jobError) return json({ error: "ACCOUNT_DELETION_PREPARATION_FAILED" }, 409);
-
-  const { error: deleteError } = await userClient.rpc("delete_current_user_account");
-  if (deleteError) {
-    await admin.rpc("cancel_account_deletion_cleanup_job", { p_user_id: userId, p_error: "ACCOUNT_DELETION_FAILED" });
-    return json({ error: "ACCOUNT_DELETION_FAILED" }, 409);
-  }
+  const { error: deleteError } = await admin.rpc("delete_user_account", { p_user_id: userId });
+  if (deleteError) return json({ error: "ACCOUNT_DELETION_FAILED" }, 409);
 
   // Cleanup is durable and retried by the scheduled worker. A best-effort immediate
   // invocation reduces the time public image URLs remain available after deletion.
