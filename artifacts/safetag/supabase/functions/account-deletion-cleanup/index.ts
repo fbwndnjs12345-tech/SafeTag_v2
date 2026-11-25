@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
       return json({ error: "UNAUTHORIZED" }, 401);
     }
 
-    const { data: jobs, error: claimError } = await admin.rpc("claim_account_deletion_cleanup_jobs", { p_limit: 10 });
+    const { data: jobs, error: claimError } = await admin.rpc("claim_account_deletion_cleanup_jobs", { p_limit: 2 });
     if (claimError) throw new Error("CLEANUP_QUEUE_CLAIM_FAILED");
     let completed = 0, retried = 0, failed = 0;
     for (const job of (jobs ?? []) as Array<{ user_id: string; attempts: number }>) {
