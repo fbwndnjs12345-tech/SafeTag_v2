@@ -58,6 +58,16 @@ export async function initializeNativeRuntime() {
     void handleNativeUrl(url)
   })
 
+  await App.addListener("backButton", ({ canGoBack }) => {
+    if (canGoBack) {
+      window.history.back()
+    } else if (window.location.pathname.startsWith("/dashboard/")) {
+      navigateTo("/dashboard")
+    } else {
+      void App.exitApp()
+    }
+  })
+
   const launch = await App.getLaunchUrl()
   if (launch?.url) await handleNativeUrl(launch.url)
   await routeNativeStartup()
