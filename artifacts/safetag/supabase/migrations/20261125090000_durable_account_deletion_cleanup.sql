@@ -126,22 +126,6 @@ $$;
 revoke all on function public.finish_account_deletion_cleanup_job(uuid, text) from public, anon, authenticated;
 grant execute on function public.finish_account_deletion_cleanup_job(uuid, text) to service_role;
 
-create or replace function public.cancel_account_deletion_cleanup_job(p_user_id uuid, p_error text default 'ACCOUNT_DELETION_FAILED')
-returns void
-language plpgsql
-security definer
-set search_path to ''
-as $$
-begin
-  update public.account_deletion_cleanup_jobs
-     set status = 'failed', last_error = left(coalesce(p_error, 'ACCOUNT_DELETION_FAILED'), 500),
-         locked_at = null, updated_at = clock_timestamp()
-   where user_id = p_user_id and status <> 'completed';
-end;
-$$;
-revoke all on function public.cancel_account_deletion_cleanup_job(uuid, text) from public, anon, authenticated;
-grant execute on function public.cancel_account_deletion_cleanup_job(uuid, text) to service_role;
-
 create index if not exists account_deletion_cleanup_due_idx
   on public.account_deletion_cleanup_jobs(status, next_attempt_at, created_at);
 
