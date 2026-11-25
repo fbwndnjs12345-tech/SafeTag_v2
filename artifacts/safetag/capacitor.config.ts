@@ -1,10 +1,7 @@
-import type { CapacitorConfig } from "@capacitor/cli";
-
-const config: CapacitorConfig = {
+const config = {
   appId: "com.safetag.owner",
   appName: "SafeTag",
   webDir: "dist/public",
-  bundledWebRuntime: false,
   android: {
     allowMixedContent: false,
   },
