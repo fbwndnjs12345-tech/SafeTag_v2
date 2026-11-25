@@ -81,6 +81,13 @@ jobs:
       - name: Build Android debug APK
         working-directory: artifacts/safetag/android
         run: bash ./gradlew assembleDebug
+      - name: Upload Android debug APK for device testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: safetag-android-debug-apk
+          path: artifacts/safetag/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
 
   ios:
     needs: web-assets
