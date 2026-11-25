@@ -36,6 +36,7 @@ begin
   on conflict (user_id) do update
     set status = case when public.account_deletion_cleanup_jobs.status = 'completed'
                       then 'completed' else 'pending' end,
+        attempts = case when public.account_deletion_cleanup_jobs.status = 'completed' then public.account_deletion_cleanup_jobs.attempts else 0 end,
         next_attempt_at = clock_timestamp(),
         locked_at = null,
         last_error = null,
