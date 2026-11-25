@@ -33,11 +33,10 @@ jobs:
           cache: pnpm
       - name: Install workspace
         run: pnpm install --frozen-lockfile
-      - name: Build web assets for Capacitor scaffolding
-        run: pnpm --filter @workspace/safetag build
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://placeholder.supabase.co' }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'placeholder-anon-key' }}
+      - name: Prepare placeholder web directory for native scaffolding
+        run: |
+          mkdir -p artifacts/safetag/dist/public
+          printf '<!doctype html><html><head><meta charset="utf-8"><title>SafeTag</title></head><body></body></html>' > artifacts/safetag/dist/public/index.html
       - name: Generate Android and iOS projects
         working-directory: artifacts/safetag
         run: |
