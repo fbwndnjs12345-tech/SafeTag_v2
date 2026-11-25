@@ -1,0 +1,63 @@
+name: Generate SafeTag native platform projects
+
+on:
+  push:
+    branches:
+      - feat/owner-mobile-app
+    paths:
+      - "artifacts/safetag/capacitor.config.ts"
+      - "scripts/configure-capacitor-deeplinks.py"
+      - ".github/workflows/generate-safetag-native-platforms.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: safetag-native-platform-generation
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/owner-mobile-app
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install workspace
+        run: pnpm install --frozen-lockfile
+      - name: Build web assets for Capacitor scaffolding
+        run: pnpm --filter @workspace/safetag build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://placeholder.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'placeholder-anon-key' }}
+      - name: Generate Android and iOS projects
+        working-directory: artifacts/safetag
+        run: |
+          pnpm exec cap add android
+          pnpm exec cap add ios
+      - name: Register OAuth deep links
+        run: python3 scripts/configure-capacitor-deeplinks.py
+      - name: Remove placeholder web bundles
+        run: |
+          rm -rf artifacts/safetag/android/app/src/main/assets/public
+          rm -rf artifacts/safetag/ios/App/App/public
+      - name: Commit native projects
+        run: |
+          git add artifacts/safetag/android artifacts/safetag/ios
+          if git diff --cached --quiet; then
+            echo "Native platform projects are already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build(mobile): generate Android and iOS projects"
+          git pull --rebase origin feat/owner-mobile-app
+          git push origin HEAD:feat/owner-mobile-app
