@@ -13,7 +13,8 @@
     "cap:open:ios": "cap open ios",
     "cap:doctor": "cap doctor",
     "cap:sync:android": "cap sync android",
-    "cap:sync:ios": "cap sync ios"
+    "cap:sync:ios": "cap sync ios",
+    "cap:version": "cap --version"
   },
   "devDependencies": {
     "@hookform/resolvers": "^3.10.0",
