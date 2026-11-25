@@ -68,7 +68,7 @@ Deno.serve(async req => {
       // Stable notification ID allows browsers to replace a duplicate notification
       // if a worker retries after a partial provider failure.
       tag: `safetag-${type}-${record.id || record.scan_id || record.message_id || "notification"}`,
-      renotify: true,
+      renotify: false,
     });
 
     let delivered = 0, removed = 0, failed = 0;
