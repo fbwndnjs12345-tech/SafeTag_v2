@@ -14,6 +14,7 @@ The native app wraps the existing React/Vite owner experience with Capacitor. It
 - Android and iOS URL handlers for `safetag://auth/callback`.
 - Native Google/Kakao/Naver OAuth opens the provider flow in the system browser and returns through the deep link.
 - Native callback exchanges the Supabase PKCE code and restores the pending dashboard destination.
+- Native cold start opens the owner dashboard for an existing session, or the login screen when signed out.
 - Web OAuth callback behavior is preserved.
 - Web Push service-worker registration is disabled inside the native WebView.
 - Existing QR URLs, QR token encoding and public scan routes are unchanged.
