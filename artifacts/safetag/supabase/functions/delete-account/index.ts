@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
   if (adminRoleError) return json({ error: "ACCOUNT_STATUS_CHECK_FAILED" }, 503);
   if (adminRole?.is_final_admin) return json({ error: "FINAL_ADMIN_CANNOT_DELETE_ACCOUNT" }, 409);
 
-  const { error: jobError } = await userClient.rpc("begin_account_deletion_cleanup");
+  const { error: jobError } = await admin.rpc("begin_account_deletion_cleanup", { p_user_id: userId });
   if (jobError) return json({ error: "ACCOUNT_DELETION_PREPARATION_FAILED" }, 409);
 
   const { error: deleteError } = await userClient.rpc("delete_current_user_account");
