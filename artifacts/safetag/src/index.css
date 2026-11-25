@@ -1466,3 +1466,126 @@ body {
     flex-shrink: 0;
   }
 }
+
+
+/* Native owner-app presentation. This layer is activated only inside Capacitor;
+   the public website keeps its existing responsive web layout. */
+.native-app-shell {
+  --native-nav-height: 4.5rem;
+  background: hsl(var(--background));
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.native-app-shell .dashboard-mobile-topbar {
+  top: 0 !important;
+  height: calc(3.75rem + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(3.75rem + env(safe-area-inset-top, 0px)) !important;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  border-bottom-color: hsl(var(--border) / .65);
+  background: hsl(var(--background) / .96);
+  box-shadow: 0 4px 20px hsl(222 47% 11% / .035);
+}
+.native-app-shell .dashboard-main {
+  padding-top: calc(3.75rem + env(safe-area-inset-top, 0px) + 1rem) !important;
+  padding-bottom: calc(var(--native-nav-height) + 1.75rem + env(safe-area-inset-bottom, 0px)) !important;
+  padding-left: max(1rem, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(1rem, env(safe-area-inset-right, 0px)) !important;
+  scroll-padding-top: calc(4rem + env(safe-area-inset-top, 0px));
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.native-app-shell .dashboard-main > .dashboard-route-transition {
+  width: 100%;
+  max-width: 42rem;
+  margin-inline: auto;
+}
+.native-app-shell .dashboard-main .dashboard-home-page {
+  padding-top: .25rem !important;
+  gap: 1.5rem;
+}
+.native-app-shell .dashboard-main :is(.rounded-2xl.border, .rounded-3xl.border) {
+  border-color: hsl(var(--border) / .8);
+  box-shadow: 0 5px 18px hsl(222 47% 11% / .035);
+}
+.native-app-shell .dashboard-main :is(button, a, [role="button"]) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.native-app-shell .dashboard-main :is(button:not([data-radix-collection-item]), [role="button"]) {
+  min-height: 2.875rem;
+}
+.native-app-shell nav[aria-label="모바일 주요 메뉴"] {
+  left: max(.75rem, env(safe-area-inset-left, 0px)) !important;
+  right: max(.75rem, env(safe-area-inset-right, 0px)) !important;
+  bottom: calc(.5rem + env(safe-area-inset-bottom, 0px)) !important;
+  width: auto;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border) / .8);
+  border-radius: 1.25rem;
+  background: hsl(var(--card) / .97);
+  box-shadow: 0 8px 28px hsl(222 47% 11% / .13);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+}
+.native-app-shell nav[aria-label="모바일 주요 메뉴"] > div {
+  max-width: none;
+  min-height: 4.15rem;
+  padding: .35rem .4rem;
+  gap: .2rem;
+}
+.native-app-shell nav[aria-label="모바일 주요 메뉴"] a {
+  min-height: 3.45rem;
+  gap: .15rem;
+  border-radius: .875rem;
+}
+.native-app-shell nav[aria-label="모바일 주요 메뉴"] a[aria-current="page"] {
+  background: hsl(var(--primary) / .075);
+}
+.native-app-shell nav[aria-label="모바일 주요 메뉴"] a > span:first-child {
+  width: 2rem;
+  height: 2rem;
+  background: transparent;
+}
+.native-app-shell nav[aria-label="모바일 주요 메뉴"] a[aria-current="page"] > span:first-child {
+  color: hsl(var(--primary));
+}
+.native-app-shell nav[aria-label="모바일 주요 메뉴"] a > span:last-child {
+  font-size: .675rem;
+  letter-spacing: -.025em;
+}
+.native-app-shell .dashboard-main .page-header {
+  margin-bottom: 1.25rem;
+}
+.native-app-shell .dashboard-main .page-header-title {
+  font-size: 1.55rem;
+  letter-spacing: -.045em;
+}
+.native-app-shell .dashboard-main .page-header-description {
+  font-size: .875rem;
+}
+.native-app-shell .dashboard-main :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select, [role="combobox"]) {
+  min-height: 2.875rem;
+  border-radius: .875rem;
+  font-size: 1rem;
+}
+.native-app-shell .dashboard-main :is([role="dialog"], [data-radix-dialog-content]) {
+  border-radius: 1.25rem;
+}
+.native-app-shell .dashboard-main .dashboard-home-page section > h2 {
+  letter-spacing: -.035em;
+}
+@media (min-width: 1024px) {
+  .native-app-shell .dashboard-main {
+    padding-top: 2rem !important;
+    padding-bottom: 2rem !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .native-app-shell *,
+  .native-app-shell *::before,
+  .native-app-shell *::after {
+    scroll-behavior: auto !important;
+  }
+}
