@@ -11,7 +11,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const isNativeApp = Capacitor.isNativePlatform()
 
   return (
-    <div className={`dashboard-shell ${isNativeApp ? "native-app-shell" : ""} flex h-[100dvh} max-h-[100dvh] overflow-hidden bg-background`}>
+    <div className={`dashboard-shell ${isNativeApp ? "native-app-shell" : ""} flex h-[100dvh] max-h-[100dvh] overflow-hidden bg-background`}>
       <a href="#dashboard-main" className="sr-only z-[100] rounded-md bg-background px-4 py-3 font-semibold text-foreground shadow focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">본문으로 건너뛰기</a>
       <Sidebar />
       <div className="flex min-w-0 min-h-0 flex-1 flex-col overflow-hidden">
