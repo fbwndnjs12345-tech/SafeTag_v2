@@ -260,7 +260,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const result = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: getAuthRedirect(redirectPath ?? "/dashboard"), skipBrowserRedirect: Capacitor.isNativePlatform() } })
     if (result.error) throw result.error
     if (Capacitor.isNativePlatform() && result.data.url) await openOAuthUrl(result.data.url)
-    if (result.error) { console.error("Google sign-in failed", result.error); toast({ title: "로그인에 실패했습니다.", description: "Google 로그인을 시작하지 못했습니다.", variant: "destructive" }) }
   }
 
   const signInWithKakao = async (redirectPath?: string) => {
@@ -268,7 +267,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const result = await supabase.auth.signInWithOAuth({ provider: "kakao", options: { redirectTo: getAuthRedirect(redirectPath ?? "/dashboard"), skipBrowserRedirect: Capacitor.isNativePlatform() } })
     if (result.error) throw result.error
     if (Capacitor.isNativePlatform() && result.data.url) await openOAuthUrl(result.data.url)
-    if (result.error) { console.error("Kakao sign-in failed", result.error); toast({ title: "로그인에 실패했습니다.", description: "카카오 로그인을 시작하지 못했습니다.", variant: "destructive" }) }
   }
 
   const signInWithNaver = async (redirectPath?: string) => {
