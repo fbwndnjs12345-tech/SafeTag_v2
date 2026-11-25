@@ -1803,3 +1803,20 @@ body {
 .native-app-shell [data-mobile-support-button] {
   display: none !important;
 }
+
+
+/* Ensure native navigation remains available on large Android phones and tablets. */
+.native-app-shell .native-mobile-nav {
+  display: block !important;
+}
+.native-app-shell [data-radix-dialog-content],
+.native-app-shell [role="dialog"] {
+  top: auto !important;
+  left: .5rem !important;
+  right: .5rem !important;
+  bottom: max(.5rem, env(safe-area-inset-bottom)) !important;
+  transform: none !important;
+}
+.native-app-root .min-h-screen {
+  min-height: calc(100dvh - env(safe-area-inset-top));
+}
