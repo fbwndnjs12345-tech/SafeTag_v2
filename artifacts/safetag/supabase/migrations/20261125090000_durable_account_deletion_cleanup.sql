@@ -16,24 +16,23 @@ create table if not exists public.account_deletion_cleanup_jobs (
 alter table public.account_deletion_cleanup_jobs enable row level security;
 revoke all on public.account_deletion_cleanup_jobs from public, anon, authenticated;
 
-create or replace function public.begin_account_deletion_cleanup()
+create or replace function public.begin_account_deletion_cleanup(p_user_id uuid)
 returns void
 language plpgsql
 security definer
 set search_path to ''
 as $$
 declare
-  v_user_id uuid := auth.uid();
 begin
-  if v_user_id is null then
-    raise exception 'AUTHENTICATION_REQUIRED';
+  if p_user_id is null or not exists (select 1 from auth.users where id = p_user_id) then
+    raise exception 'USER_NOT_FOUND';
   end if;
-  if public.is_safetag_final_admin() then
+  if exists (select 1 from public.admins where user_id = p_user_id and is_final_admin = true) then
     raise exception 'FINAL_ADMIN_CANNOT_DELETE_ACCOUNT';
   end if;
 
   insert into public.account_deletion_cleanup_jobs(user_id, status, attempts, next_attempt_at, updated_at)
-  values (v_user_id, 'pending', 0, clock_timestamp(), clock_timestamp())
+  values (p_user_id, 'pending', 0, clock_timestamp(), clock_timestamp())
   on conflict (user_id) do update
     set status = case when public.account_deletion_cleanup_jobs.status = 'completed'
                       then 'completed' else 'pending' end,
@@ -44,8 +43,8 @@ begin
     where public.account_deletion_cleanup_jobs.status <> 'completed';
 end;
 $$;
-revoke all on function public.begin_account_deletion_cleanup() from public, anon;
-grant execute on function public.begin_account_deletion_cleanup() to authenticated;
+revoke all on function public.begin_account_deletion_cleanup(uuid) from public, anon, authenticated;
+grant execute on function public.begin_account_deletion_cleanup(uuid) to service_role;
 
 create or replace function public.claim_account_deletion_cleanup_jobs(p_limit integer default 10)
 returns table(user_id uuid, attempts integer)
