@@ -42,6 +42,39 @@ pnpm --filter @workspace/safetag cap:open:ios
 
 Android builds require Android Studio and an Android SDK. iOS builds require macOS, Xcode, an Apple Developer account, and signing configuration. iOS cannot be built on Windows or Linux.
 
+## Register the OAuth deep-link scheme
+
+After generating native projects, register the `safetag` URL scheme. Capacitor's App plugin requires an OS-level URL handler; the TypeScript callback alone is not sufficient.
+
+**Android** — add this intent filter inside the `MainActivity` activity in `android/app/src/main/AndroidManifest.xml`:
+
+```xml
+<intent-filter>
+  <action android:name="android.intent.action.VIEW" />
+  <category android:name="android.intent.category.DEFAULT" />
+  <category android:name="android.intent.category.BROWSABLE" />
+  <data android:scheme="safetag" android:host="auth" android:path="/callback" />
+</intent-filter>
+```
+
+**iOS** — add this URL type inside the top-level `<dict>` in `ios/App/App/Info.plist`:
+
+```xml
+<key>CFBundleURLTypes</key>
+<array>
+  <dict>
+    <key>CFBundleURLName</key>
+    <string>kr.safetag.owner</string>
+    <key>CFBundleURLSchemes</key>
+    <array>
+      <string>safetag</string>
+    </array>
+  </dict>
+</array>
+```
+
+Keep the callback restricted to the exact `safetag://auth/callback` URL. Rebuild and test all three OAuth providers on physical devices after configuring the Supabase redirect allow list.
+
 ## Compatibility invariants
 
 1. Do not change `QR_BASE_URL`, QR token encoding, or public scan routes as part of app packaging.
