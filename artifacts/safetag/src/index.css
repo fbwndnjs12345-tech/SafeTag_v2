@@ -1726,3 +1726,52 @@ body {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Native root: apply the same platform ergonomics to authentication and onboarding. */
+.native-app-root {
+  min-height: 100dvh;
+  min-height: 100svh;
+  padding-top: env(safe-area-inset-top);
+  background: hsl(var(--background));
+}
+.native-app-root .public-shell {
+  min-height: calc(100dvh - env(safe-area-inset-top));
+}
+.native-app-root .public-shell > .flex-1 > div:first-child {
+  display: none !important;
+}
+.native-app-root .public-shell > .flex-1 > div:nth-child(2) {
+  align-items: flex-start;
+  padding-top: 1.5rem;
+  padding-bottom: max(2rem, env(safe-area-inset-bottom));
+}
+.native-app-root .public-shell .max-w-md {
+  padding-bottom: 1rem;
+}
+.native-app-root input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.native-app-root textarea,
+.native-app-root select {
+  min-height: 3rem;
+  font-size: 16px;
+}
+.native-app-root button,
+.native-app-root [role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.native-app-root .public-shell button {
+  min-height: 3rem;
+}
+.native-app-root > div.min-h-screen {
+  min-height: calc(100dvh - env(safe-area-inset-top));
+  align-items: flex-start;
+  padding-top: 1.5rem;
+  padding-bottom: max(2rem, env(safe-area-inset-bottom));
+}
+.native-app-root form button[type="submit"] {
+  min-height: 3.25rem;
+}
+@media (max-width: 420px) {
+  .native-app-root .public-shell .max-w-md { gap: 1.25rem; }
+}
