@@ -1589,3 +1589,140 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Native SafeTag app experience — scoped to Capacitor Android/iOS only.
+   The responsive web application remains unchanged. */
+.native-app-shell {
+  min-height: 100dvh;
+  min-height: 100svh;
+  padding-top: env(safe-area-inset-top);
+  background: hsl(var(--background));
+}
+.native-app-shell > aside { display: none !important; }
+.native-app-shell .dashboard-mobile-topbar,
+.native-app-shell .dashboard-topbar { display: none !important; }
+.native-app-shell > div { min-width: 0; width: 100%; }
+.native-app-shell .dashboard-main {
+  width: 100%;
+  padding-top: max(1rem, env(safe-area-inset-top));
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-bottom: calc(6.25rem + env(safe-area-inset-bottom));
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.native-app-shell .dashboard-main > div {
+  width: 100%;
+  max-width: 48rem;
+}
+.native-app-shell .native-mobile-nav {
+  position: fixed;
+  left: .75rem;
+  right: .75rem;
+  bottom: max(.5rem, env(safe-area-inset-bottom));
+  width: auto;
+  max-width: 36rem;
+  margin-inline: auto;
+  border: 1px solid hsl(var(--border) / .9);
+  border-radius: 1.15rem;
+  background: hsl(var(--card) / .96);
+  box-shadow: 0 8px 32px hsl(var(--foreground) / .12);
+  padding-bottom: 0 !important;
+  overflow: hidden;
+  backdrop-filter: blur(20px);
+}
+.native-app-shell .native-mobile-nav > div {
+  min-height: 4.25rem;
+  padding: .35rem .4rem;
+}
+.native-app-shell .native-mobile-nav a {
+  min-height: 3.5rem;
+  min-width: 3rem;
+  gap: .15rem;
+  border-radius: .85rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.native-app-shell .native-mobile-nav a:active {
+  background: hsl(var(--primary) / .10);
+  transform: scale(.97);
+}
+.native-app-shell button,
+.native-app-shell [role="button"],
+.native-app-shell a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.native-app-shell button:not([data-icon-only="true"]),
+.native-app-shell [role="button"] {
+  min-height: 2.75rem;
+}
+.native-app-shell input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.native-app-shell select,
+.native-app-shell [role="combobox"] {
+  min-height: 3rem;
+  font-size: 16px;
+}
+.native-app-shell textarea {
+  min-height: 6rem;
+  font-size: 16px;
+}
+.native-app-shell .rounded-2xl,
+.native-app-shell .rounded-3xl,
+.native-app-shell [class*="rounded-[2rem]"] {
+  border-radius: 1rem !important;
+}
+.native-app-shell [data-radix-dialog-content],
+.native-app-shell [role="dialog"] {
+  border-radius: 1.25rem 1.25rem .75rem .75rem;
+  max-width: calc(100vw - 1rem);
+}
+.native-app-shell .dashboard-main table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.native-app-shell .dashboard-main th,
+.native-app-shell .dashboard-main td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: .7rem .55rem;
+}
+.native-app-shell .dashboard-main .page-header {
+  align-items: flex-start;
+  text-align: left;
+  margin-bottom: 1.15rem;
+}
+.native-app-shell .dashboard-main .page-header-copy {
+  align-items: flex-start;
+}
+.native-app-shell .dashboard-main .page-header-description {
+  text-align: left;
+}
+.native-app-shell .dashboard-main .page-header-actions {
+  justify-content: flex-start;
+}
+.native-app-shell .dashboard-main form > [type="submit"],
+.native-app-shell .dashboard-main form button[type="submit"] {
+  min-height: 3.25rem;
+}
+.native-app-shell .dashboard-main form:has(button[type="submit"]) {
+  padding-bottom: .5rem;
+}
+.native-app-shell .dashboard-main :focus-visible {
+  outline-offset: 3px;
+}
+@media (max-width: 420px) {
+  .native-app-shell .dashboard-main { padding-left: .875rem; padding-right: .875rem; }
+  .native-app-shell .native-mobile-nav > div { padding-inline: .2rem; }
+  .native-app-shell .native-mobile-nav a { padding-inline: .2rem; }
+  .native-app-shell .native-mobile-nav a span:last-child { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .native-app-shell *, .native-app-shell *::before, .native-app-shell *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
