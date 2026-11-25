@@ -101,3 +101,17 @@ Keep the callback restricted to the exact `safetag://auth/callback` URL. Rebuild
 ## Why finder QR stays web
 
 A finder should scan a label and contact the owner immediately. Requiring an app install, account, or store redirect adds friction and can reduce recovery success. QR URLs therefore remain stable public web URLs after the owner app is released.
+
+## Generated native projects
+
+A macOS GitHub Actions workflow generates both Capacitor platform projects and registers the `safetag://auth/callback` URL scheme in Android and iOS. It removes placeholder web bundles after scaffolding; run a real production web build followed by `cap sync` before building an installable app.
+
+For a local release build, provide the real `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` environment variables before building:
+
+```sh
+pnpm --filter @workspace/safetag build
+pnpm --filter @workspace/safetag cap:sync
+pnpm --filter @workspace/safetag cap:doctor
+```
+
+The repository's preview build is not a signed mobile release. Android signing keys, iOS provisioning profiles, Firebase/APNs credentials, and store metadata must be configured separately.
