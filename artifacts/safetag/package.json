@@ -76,18 +76,18 @@
     "vite": "catalog:",
     "wouter": "^3.3.5",
     "zod": "catalog:",
-    "@capacitor/cli": "^7.4.3"
+    "@capacitor/cli": "^7.0.0"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.110.2",
     "browser-image-compression": "^2.0.2",
     "jspdf": "^4.2.1",
     "qrcode": "^1.5.4",
-    "@capacitor/core": "^7.4.3",
-    "@capacitor/android": "^7.4.3",
-    "@capacitor/ios": "^7.4.3",
-    "@capacitor/app": "^7.4.3",
-    "@capacitor/browser": "^7.4.3",
-    "@capacitor/splash-screen": "^7.4.3"
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/browser": "^7.0.0",
+    "@capacitor/splash-screen": "^7.0.0"
   }
 }
