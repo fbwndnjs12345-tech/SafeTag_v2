@@ -1,0 +1,34 @@
+name: SafeTag mobile foundation checks
+
+on:
+  pull_request:
+    paths:
+      - "artifacts/safetag/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/safetag-mobile-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "artifacts/safetag/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+
+permissions:
+  contents: read
+
+jobs:
+  web-and-native-shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm --filter @workspace/safetag typecheck
+      - run: pnpm --filter @workspace/safetag build
