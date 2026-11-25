@@ -52,6 +52,18 @@ cd artifacts/safetag/android
 Windows PowerShell에서는 `./gradlew` 대신 `gradlew.bat assembleDebug`를 사용합니다.
 APK 경로: `artifacts/safetag/android/app/build/outputs/apk/debug/app-debug.apk`
 
+### GitHub Actions에서 APK 받기
+
+PR 브랜치에 변경을 올리면 **SafeTag native build checks** 워크플로가 실행됩니다. Android 작업이 성공하면:
+
+1. GitHub 저장소의 **Actions** 탭을 엽니다.
+2. 가장 최신 **SafeTag native build checks** 실행을 선택합니다.
+3. Android 작업이 성공했는지 확인합니다.
+4. 실행 페이지 아래 **Artifacts**에서 `safetag-android-debug-apk`를 내려받습니다.
+5. ZIP을 풀고 `app-debug.apk`를 Android 기기에 설치합니다.
+
+이 파일은 개발/테스트용 debug APK이며 Play 스토어 제출용 서명 AAB가 아닙니다. 설치 시 Android에서 출처를 알 수 없는 앱 설치를 허용해야 할 수 있습니다. 테스트 후 이 권한은 다시 끄세요.
+
 ## 3. iOS 개발 빌드
 
 iOS 빌드는 macOS와 Xcode가 필요합니다.
