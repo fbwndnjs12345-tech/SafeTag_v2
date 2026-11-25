@@ -32,6 +32,9 @@ Deno.serve(async (req) => {
   if (adminRoleError) return json({ error: "ACCOUNT_STATUS_CHECK_FAILED" }, 503);
   if (adminRole?.is_final_admin) return json({ error: "FINAL_ADMIN_CANNOT_DELETE_ACCOUNT" }, 409);
 
+  const { data: deletionAllowed, error: deletionLimitError } = await admin.rpc("consume_edge_rate_limit", { p_rate_key: `account-delete:${userId}`, p_limit: 3, p_window_seconds: 3600 });
+  if (deletionLimitError || deletionAllowed !== true) return json({ error: "RATE_LIMITED" }, 429);
+
   const { error: jobError } = await admin.rpc("begin_account_deletion_cleanup", { p_user_id: userId });
   if (jobError) return json({ error: "ACCOUNT_DELETION_PREPARATION_FAILED" }, 409);
 
