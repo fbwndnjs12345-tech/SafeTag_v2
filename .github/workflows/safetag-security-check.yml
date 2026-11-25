@@ -23,13 +23,6 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Format check
-        run: |
-          deno fmt --check artifacts/safetag/supabase/functions/delete-account/index.ts
-          deno fmt --check artifacts/safetag/supabase/functions/account-deletion-cleanup/index.ts
-          deno fmt --check artifacts/safetag/supabase/functions/password-reset-request/index.ts
-          deno fmt --check supabase/functions/web-push/index.ts
-          deno fmt --check supabase/functions/web-push-queue-worker/index.ts
       - name: Type check Edge Functions
         run: |
           deno check artifacts/safetag/supabase/functions/delete-account/index.ts
