@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
     const { data: secret, error: secretError } = await admin.rpc("get_safetag_web_push_secret", { p_name: "safetag_web_push_webhook_secret" });
     if (secretError || typeof secret !== "string" || req.headers.get("authorization") !== `Bearer ${secret}`) return json({ error: "UNAUTHORIZED" }, 401);
 
-    const { data: jobs, error: claimError } = await admin.rpc("claim_web_push_delivery_jobs", { p_limit: 25 });
+    const { data: jobs, error: claimError } = await admin.rpc("claim_web_push_delivery_jobs", { p_limit: 5 });
     if (claimError) throw new Error("PUSH_QUEUE_CLAIM_FAILED");
     let delivered = 0, retried = 0, deadLetter = 0;
     for (const job of (jobs ?? []) as Array<{ id: number; payload: Record<string, unknown>; attempts: number }>) {
