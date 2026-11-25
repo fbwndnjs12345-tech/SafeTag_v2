@@ -20,6 +20,17 @@ BEGIN
     RAISE EXCEPTION 'FAIL: queue table exposed to client roles';
   END IF;
 
+  IF has_function_privilege('anon', 'public.delete_current_user_account()', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.delete_current_user_account()', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.delete_user_account(uuid)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.delete_user_account(uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'FAIL: account deletion RPC exposed to client roles';
+  END IF;
+
+  IF NOT has_function_privilege('service_role', 'public.delete_user_account(uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'FAIL: service_role cannot invoke account deletion RPC';
+  END IF;
+
   IF has_function_privilege('anon', 'public.claim_account_deletion_cleanup_jobs(integer)', 'EXECUTE')
      OR has_function_privilege('authenticated', 'public.claim_account_deletion_cleanup_jobs(integer)', 'EXECUTE')
      OR has_function_privilege('anon', 'public.claim_web_push_delivery_jobs(integer)', 'EXECUTE')
