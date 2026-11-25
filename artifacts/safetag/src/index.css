@@ -1775,3 +1775,31 @@ body {
 @media (max-width: 420px) {
   .native-app-root .public-shell .max-w-md { gap: 1.25rem; }
 }
+
+
+/* Native forms: keep the primary action reachable above the bottom tab bar. */
+.native-app-shell .dashboard-main form > div:last-child:has(button[type="submit"]) {
+  position: sticky;
+  bottom: calc(4.9rem + env(safe-area-inset-bottom));
+  z-index: 20;
+  margin-inline: -.25rem;
+  padding: .75rem .25rem;
+  background: linear-gradient(to bottom, hsl(var(--background) / 0), hsl(var(--background) / .96) 22%);
+}
+.native-app-shell .dashboard-main .grid[class*="grid-cols-"] {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+.native-app-shell [data-radix-dialog-content],
+.native-app-shell [role="dialog"] {
+  position: fixed;
+  inset: auto .5rem max(.5rem, env(safe-area-inset-bottom)) .5rem;
+  width: auto;
+  max-width: none;
+  max-height: min(82dvh, 48rem);
+  overflow-y: auto;
+  border-radius: 1.25rem;
+}
+.native-app-shell .mobile-support-button,
+.native-app-shell [data-mobile-support-button] {
+  display: none !important;
+}
