@@ -48,6 +48,13 @@ export default function SupportPage(){
     const {data}=await supabase.from("support_faqs").select("id,category,question,answer,sort_order").eq("is_published",true).order("sort_order")
     setFaqs(data??[])
   }
+  const loadReplies=async(ticket:Ticket)=>{
+    setSelected(ticket)
+    setError("")
+    const {data,error}=await supabase.from("support_replies").select("id,admin_user_id,message,created_at").eq("ticket_id",ticket.id).order("created_at",{ascending:true})
+    if(error){setReplies([]);setError("문의 답변을 불러오지 못했습니다.");return}
+    setReplies((data??[]) as Reply[])
+  }
     useEffect(()=>{void loadFaqs();if(user)void loadTickets()},[user?.id])
 
   if(loading)return <div className="min-h-screen grid place-items-center">SafeTag를 준비하는 중...</div>
