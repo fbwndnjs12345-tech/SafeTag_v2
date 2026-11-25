@@ -1,0 +1,110 @@
+name: SafeTag native build checks
+
+on:
+  pull_request:
+    paths:
+      - "artifacts/safetag/android/**"
+      - "artifacts/safetag/ios/**"
+      - "artifacts/safetag/src/**"
+      - "artifacts/safetag/package.json"
+      - "artifacts/safetag/capacitor.config.ts"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/safetag-native-build.yml"
+  push:
+    branches: [main]
+    paths:
+      - "artifacts/safetag/android/**"
+      - "artifacts/safetag/ios/**"
+      - "artifacts/safetag/src/**"
+      - "artifacts/safetag/package.json"
+      - "artifacts/safetag/capacitor.config.ts"
+      - "pnpm-lock.yaml"
+
+permissions:
+  contents: read
+
+jobs:
+  web-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build web assets
+        run: pnpm --filter @workspace/safetag build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://placeholder.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'placeholder-anon-key' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: safetag-web-assets
+          path: artifacts/safetag/dist/public
+          if-no-files-found: error
+          retention-days: 1
+
+  android:
+    needs: web-assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+          cache-dependency-path: artifacts/safetag/android/**/*.gradle*
+      - uses: android-actions/setup-android@v3
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: safetag-web-assets
+          path: artifacts/safetag/dist/public
+      - name: Sync Capacitor Android
+        run: pnpm --filter @workspace/safetag cap:sync:android
+      - name: Build Android debug APK
+        working-directory: artifacts/safetag/android
+        run: bash ./gradlew assembleDebug
+
+  ios:
+    needs: web-assets
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: safetag-web-assets
+          path: artifacts/safetag/dist/public
+      - name: Sync Capacitor iOS
+        run: pnpm --filter @workspace/safetag cap:sync:ios
+      - name: Build iOS simulator app
+        run: |
+          xcodebuild \
+            -workspace artifacts/safetag/ios/App/App.xcworkspace \
+            -scheme App \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -derivedDataPath "$RUNNER_TEMP/SafeTagBuild" \
+            CODE_SIGNING_ALLOWED=NO build
