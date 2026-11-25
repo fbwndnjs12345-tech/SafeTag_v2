@@ -28,11 +28,6 @@ begin
   values (new.id, to_jsonb(new))
   on conflict (notification_id) do nothing;
   return new;
-exception when others then
-  -- Never abort creation of the in-app notification because the push queue is
-  -- unavailable. The missing queue row is observable through monitoring.
-  raise warning 'SafeTag web push enqueue failed: %', SQLERRM;
-  return new;
 end;
 $$;
 revoke all on function public.enqueue_web_push_delivery() from public, anon, authenticated;
@@ -103,9 +98,6 @@ begin
   insert into public.web_push_delivery_queue(notification_id, payload)
   values (new.id, to_jsonb(new))
   on conflict (notification_id) do nothing;
-  return new;
-exception when others then
-  raise warning 'SafeTag web push queue insert failed: %', SQLERRM;
   return new;
 end;
 $$;
