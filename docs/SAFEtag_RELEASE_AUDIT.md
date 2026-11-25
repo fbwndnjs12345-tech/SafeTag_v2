@@ -62,3 +62,15 @@ The current mobile workflows compile Android debug and iOS simulator targets but
 ## Safe release decision
 
 Keep PR #26 as Draft and do not merge or deploy the mobile app to production until the release blockers above are closed and the staging/device test evidence is recorded.
+
+## Additional production data-integrity checks (read-only)
+
+The following count-based checks returned zero: orphan items, orphan scans, orphan messages, orphan notifications, orphan push subscriptions, duplicate item QR tokens, duplicate conversation tokens, invalid scan coordinates, non-HTTPS push endpoints, and notifications without an owner. These checks do not prove every business rule or historical record is correct.
+
+## SECURITY DEFINER grant triage
+
+The 12 anon-executable SECURITY DEFINER signatures were enumerated. The public QR/finder operations (public item lookup, finder conversation start, finder message send/read, and finder scan-location handling) are intentionally callable without an account because the finder flow must work without app installation or login. Service-feature gates, QR token + per-conversation token checks, message length/rate limits and coordinate validation are present in the inspected definitions. Public service-feature/maintenance state readers are also exposed. This is a preliminary static review, not a penetration test; these functions still need negative authorization tests in staging and review of every overload. The other anon-executable functions should be restricted only after confirming no public route depends on them.
+
+## Delivery reliability caveat
+
+The notification trigger invokes the Edge Function asynchronously through pg_net and catches database-side exceptions to avoid blocking notification creation. The current path does not provide a durable retry queue/dead-letter workflow. Transient provider/network failures can therefore result in a notification row existing without confirmed device delivery. Add delivery attempt records, bounded retries and monitoring before claiming guaranteed delivery.
