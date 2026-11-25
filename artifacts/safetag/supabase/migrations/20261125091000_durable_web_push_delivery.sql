@@ -17,21 +17,6 @@ create table if not exists public.web_push_delivery_queue (
 alter table public.web_push_delivery_queue enable row level security;
 revoke all on public.web_push_delivery_queue from public, anon, authenticated;
 
-create or replace function public.enqueue_web_push_delivery()
-returns trigger
-language plpgsql
-security definer
-set search_path to ''
-as $$
-begin
-  insert into public.web_push_delivery_queue(notification_id, payload)
-  values (new.id, to_jsonb(new))
-  on conflict (notification_id) do nothing;
-  return new;
-end;
-$$;
-revoke all on function public.enqueue_web_push_delivery() from public, anon, authenticated;
-
 create or replace function public.claim_web_push_delivery_jobs(p_limit integer default 25)
 returns table(id bigint, notification_id uuid, payload jsonb, attempts integer)
 language plpgsql
