@@ -40,15 +40,13 @@ begin
   insert into public.account_deletion_cleanup_jobs(user_id, status, attempts, next_attempt_at, updated_at)
   values (p_user_id, 'pending', 0, clock_timestamp(), clock_timestamp())
   on conflict (user_id) do update
-    set status = case when public.account_deletion_cleanup_jobs.status = 'completed'
-                      then 'completed' else 'pending' end,
-        attempts = case when public.account_deletion_cleanup_jobs.status = 'completed'
-                        then public.account_deletion_cleanup_jobs.attempts else 0 end,
+    set status = 'pending',
+        attempts = 0,
         next_attempt_at = clock_timestamp(),
         locked_at = null,
         last_error = null,
-        updated_at = clock_timestamp()
-    where public.account_deletion_cleanup_jobs.status <> 'completed';
+        completed_at = null,
+        updated_at = clock_timestamp();
 
   delete from public.admins where user_id = p_user_id;
   delete from public.users where id = p_user_id;
