@@ -1,2 +1,5 @@
 [functions.web-push]
 verify_jwt = false
+
+[functions.web-push-queue-worker]
+verify_jwt = false
