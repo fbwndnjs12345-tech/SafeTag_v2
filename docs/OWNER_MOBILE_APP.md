@@ -3,48 +3,64 @@
 ## Product boundary
 
 - **Owner app (iOS/Android):** authenticated item registration and management, QR management, owner conversations, activity and notification settings.
-- **Finder web (mobile browser):** public QR landing and contact flow. It must remain usable without installing the app or creating an account.
+- **Finder web (mobile browser):** public QR landing and contact flow. It remains usable without installing the app or creating an account.
 - **Admin web:** remains a separate protected web experience.
 
-The native app should wrap the existing React/Vite owner experience with Capacitor. It shares the existing Supabase project and data model; it must not create a second user or item database.
+The native app wraps the existing React/Vite owner experience with Capacitor. It shares the existing Supabase project and data model; it does not create a second user or item database.
+
+## Implemented in this branch
+
+- Capacitor 7 runtime, iOS/Android platform packages, Browser, App lifecycle and Splash Screen plugins.
+- Native Google/Kakao/Naver OAuth opens the provider flow in the system browser and returns through `safetag://auth/callback`.
+- Native callback exchanges the Supabase PKCE code and restores the pending dashboard destination.
+- Web OAuth callback behavior is preserved.
+- Existing QR URLs, QR token encoding, and public scan routes are unchanged.
+
+## Required dashboard configuration
+
+Before native OAuth can work, add this exact redirect URL to the Supabase Auth URL allow list:
+
+```
+safetag://auth/callback
+```
+
+Keep the existing HTTPS callback URL(s) for the web app. Each OAuth provider must continue to redirect to the Supabase callback endpoint; Supabase then redirects to the allow-listed SafeTag callback URI.
+
+## Native project setup
+
+From the repository root, after the branch's dependency lockfile has been regenerated:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter @workspace/safetag build
+pnpm --filter @workspace/safetag exec cap add android
+pnpm --filter @workspace/safetag exec cap add ios
+pnpm --filter @workspace/safetag cap:sync
+pnpm --filter @workspace/safetag cap:open:android
+pnpm --filter @workspace/safetag cap:open:ios
+```
+
+Android builds require Android Studio and an Android SDK. iOS builds require macOS, Xcode, an Apple Developer account, and signing configuration. iOS cannot be built on Windows or Linux.
 
 ## Compatibility invariants
 
 1. Do not change `QR_BASE_URL`, QR token encoding, or public scan routes as part of app packaging.
-2. Existing QR labels must continue opening the public web origin, not a custom app scheme.
-3. Finder routes must not require owner authentication.
+2. Existing QR labels continue opening the public web origin, not the app scheme.
+3. Finder routes never require owner authentication or app installation.
 4. Owner routes continue to require Supabase authentication and server-side RLS/RPC authorization.
 5. Never embed Supabase service-role keys, APNs keys, FCM service-account JSON, or other server secrets in the app bundle.
 6. Native push is not complete until APNs/FCM credentials, server delivery, permission prompts, token lifecycle, and real-device tests are configured.
 
-## Capacitor setup
-
-Capacitor dependencies are intentionally installed only after the lockfile can be regenerated in a real pnpm workspace. From the repository root:
-
-```sh
-pnpm --filter @workspace/safetag add @capacitor/core
-pnpm --filter @workspace/safetag add -D @capacitor/cli @capacitor/android @capacitor/ios
-pnpm install
-pnpm --filter @workspace/safetag build
-pnpm --filter @workspace/safetag exec cap add android
-pnpm --filter @workspace/safetag exec cap add ios
-pnpm --filter @workspace/safetag exec cap sync
-pnpm --filter @workspace/safetag exec cap open android
-pnpm --filter @workspace/safetag exec cap open ios
-```
-
-The commands above update and regenerate `pnpm-lock.yaml`; commit that lockfile with the Capacitor dependencies. Android builds require Android Studio and an Android SDK. iOS builds require macOS, Xcode, an Apple Developer account, and signing configuration. iOS cannot be built on Windows or Linux.
-
 ## Release gates
 
-- [ ] Add Capacitor dependencies and commit the regenerated pnpm lockfile.
-- [ ] Generate Android and iOS native projects and configure app icons/splash assets.
-- [ ] Verify production `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are supplied through build environment.
-- [ ] Test signup, login, logout, session restore, deep links and password reset on physical devices.
+- [ ] Regenerate and commit `pnpm-lock.yaml`.
+- [ ] Add `safetag://auth/callback` to Supabase Auth redirect allow list.
+- [ ] Generate Android/iOS native projects and configure app icons/splash assets.
+- [ ] Test signup, email login, Google, Kakao, Naver, logout, session restore, deep links and password reset on physical devices.
 - [ ] Test item CRUD, image upload, QR generation and existing QR scans.
 - [ ] Test owner/finder messaging in both directions and read state.
 - [ ] Verify deployed RLS, Storage policies, public RPC grants and SECURITY DEFINER search_path.
-- [ ] Implement native push delivery separately; the existing browser Push API is not native push.
+- [ ] Implement native push delivery separately; browser Push API is not native push.
 - [ ] Verify location permission is opt-in and explain how scan location is used and retained.
 - [ ] Complete privacy policy, terms, account deletion and store review disclosures.
 - [ ] Run Android and iOS release builds and store validation.

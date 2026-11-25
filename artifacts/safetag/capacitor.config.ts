@@ -1,10 +1,10 @@
-const config = {
-  appId: "com.safetag.owner",
+import type { CapacitorConfig } from "@capacitor/cli"
+
+const config: CapacitorConfig = {
+  appId: "kr.safetag.owner",
   appName: "SafeTag",
   webDir: "dist/public",
-  android: {
-    allowMixedContent: false,
-  },
+  backgroundColor: "#ffffff",
   ios: {
     contentInset: "automatic",
   },
@@ -12,8 +12,9 @@ const config = {
     SplashScreen: {
       launchShowDuration: 0,
       launchAutoHide: true,
+      backgroundColor: "#ffffff",
     },
   },
-};
+}
 
-export default config;
+export default config

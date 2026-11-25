@@ -3,6 +3,8 @@ import type { Session, User as SupabaseUser } from "@supabase/supabase-js"
 import { supabase } from "@/lib/supabase"
 import { useToast } from "@/hooks/use-toast"
 import { assertServiceFeatureEnabled } from "@/lib/service-features"
+import { Capacitor } from "@capacitor/core"
+import { Browser } from "@capacitor/browser"
 
 interface SafeTagPasswordStatus {
   isSocialAccount: boolean
@@ -37,7 +39,15 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
 const SOCIAL_PROVIDERS = new Set(["google", "kakao", "custom:naver", "naver"])
 const getBasePath = () => import.meta.env.BASE_URL.replace(/\/$/, "")
-const getAuthRedirect = (path: string) => `${window.location.origin}${getBasePath()}${path}`
+const getAuthRedirect = (path: string) => Capacitor.isNativePlatform() ? "safetag://auth/callback" : `${window.location.origin}${getBasePath()}${path}`
+
+async function openOAuthUrl(url: string) {
+  if (Capacitor.isNativePlatform()) {
+    await Browser.open({ url })
+    return
+  }
+  window.location.assign(url)
+}
 
 function getVerifiedStatusFromSession(user: SupabaseUser | null, session: Session | null): SafeTagPasswordStatus {
   if (!user) return { isSocialAccount: false, configured: false, verified: false }
@@ -247,13 +257,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = async (redirectPath?: string) => {
     try { await assertServiceFeatureEnabled("login_google") } catch (error) { toast({ title: "Google 로그인 점검 중", description: error instanceof Error ? error.message : "잠시 후 다시 이용해주세요.", variant: "destructive" }); return }
-    const result = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: getAuthRedirect(redirectPath ?? "/dashboard") } })
+    const result = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: getAuthRedirect(redirectPath ?? "/dashboard"), skipBrowserRedirect: Capacitor.isNativePlatform() } })
+    if (result.error) throw result.error
+    if (Capacitor.isNativePlatform() && result.data.url) await openOAuthUrl(result.data.url)
     if (result.error) { console.error("Google sign-in failed", result.error); toast({ title: "로그인에 실패했습니다.", description: "Google 로그인을 시작하지 못했습니다.", variant: "destructive" }) }
   }
 
   const signInWithKakao = async (redirectPath?: string) => {
     try { await assertServiceFeatureEnabled("login_kakao") } catch (error) { toast({ title: "Kakao 로그인 점검 중", description: error instanceof Error ? error.message : "잠시 후 다시 이용해주세요.", variant: "destructive" }); return }
-    const result = await supabase.auth.signInWithOAuth({ provider: "kakao", options: { redirectTo: getAuthRedirect(redirectPath ?? "/dashboard") } })
+    const result = await supabase.auth.signInWithOAuth({ provider: "kakao", options: { redirectTo: getAuthRedirect(redirectPath ?? "/dashboard"), skipBrowserRedirect: Capacitor.isNativePlatform() } })
+    if (result.error) throw result.error
+    if (Capacitor.isNativePlatform() && result.data.url) await openOAuthUrl(result.data.url)
     if (result.error) { console.error("Kakao sign-in failed", result.error); toast({ title: "로그인에 실패했습니다.", description: "카카오 로그인을 시작하지 못했습니다.", variant: "destructive" }) }
   }
 
@@ -261,7 +275,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try { await assertServiceFeatureEnabled("login_naver") } catch (error) { toast({ title: "Naver 로그인 점검 중", description: error instanceof Error ? error.message : "잠시 후 다시 이용해주세요.", variant: "destructive" }); return }
     const result = await supabase.auth.signInWithOAuth({ provider: "custom:naver", options: { redirectTo: getAuthRedirect("/auth/callback"), skipBrowserRedirect: true } })
     if (result.error) { console.error("Naver sign-in failed", result.error); toast({ title: "로그인에 실패했습니다.", description: "로그인을 시작하지 못했습니다.", variant: "destructive" }); return }
-    if (result.data?.url) { window.location.assign(result.data.url); return }
+    if (result.data?.url) { await openOAuthUrl(result.data.url); return }
     console.error("Naver sign-in did not return an authorization URL")
     toast({ title: "로그인에 실패했습니다.", description: "네이버 로그인 인증창을 시작하지 못했습니다.", variant: "destructive" })
   }

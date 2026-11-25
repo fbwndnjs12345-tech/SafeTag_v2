@@ -7,7 +7,10 @@
     "dev": "vite --config vite.config.ts --host 0.0.0.0",
     "build": "vite build --config vite.config.ts",
     "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "cap:sync": "cap sync",
+    "cap:open:android": "cap open android",
+    "cap:open:ios": "cap open ios"
   },
   "devDependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -71,12 +74,19 @@
     "vaul": "^1.1.2",
     "vite": "catalog:",
     "wouter": "^3.3.5",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "@capacitor/cli": "^7.4.3"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.110.2",
     "browser-image-compression": "^2.0.2",
     "jspdf": "^4.2.1",
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/ios": "^7.4.3",
+    "@capacitor/app": "^7.4.3",
+    "@capacitor/browser": "^7.4.3",
+    "@capacitor/splash-screen": "^7.4.3"
   }
 }
