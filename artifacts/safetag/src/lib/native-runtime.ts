@@ -39,6 +39,14 @@ async function handleNativeUrl(rawUrl: string) {
   await Browser.close().catch(() => undefined)
 }
 
+async function routeNativeStartup() {
+  if (window.location.pathname !== "/" && window.location.pathname !== "/landing") return
+
+  const { data, error } = await supabase.auth.getSession()
+  if (error) console.warn("Could not restore native SafeTag session", error)
+  navigateTo(data.session ? "/dashboard" : "/login")
+}
+
 /**
  * Installs native lifecycle and OAuth deep-link handling.
  * Web builds return immediately and retain their existing browser callback flow.
@@ -52,4 +60,5 @@ export async function initializeNativeRuntime() {
 
   const launch = await App.getLaunchUrl()
   if (launch?.url) await handleNativeUrl(launch.url)
+  await routeNativeStartup()
 }
