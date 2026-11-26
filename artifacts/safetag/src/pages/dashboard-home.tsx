@@ -54,7 +54,7 @@ function ItemRow({ item }: { item: Item }) {
         href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=qr`}
         onClick={(event) => event.stopPropagation()}
         aria-label={`${item.name} QR 코드 보기`}
-        className="ml-3 flex h-[38px] shrink-0 items-center gap-1.5 rounded-[12px] bg-[#F2F4F6] px-3.5 text-[13px] font-semibold text-[#333D4B] transition-colors hover:bg-[#E5E8EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3182F6]"
+        className="ml-3 flex h-[34px] shrink-0 items-center gap-1.5 rounded-[10px] bg-[#F2F4F6] px-3 text-[13px] font-bold text-[#191F28] transition-colors hover:bg-[#E8F3FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3182F6]"
       >
         <QrCode className="h-4 w-4" />
         QR
@@ -91,15 +91,20 @@ export default function DashboardPage() {
   return (
     <div className="-mx-3 -mt-4 flex min-h-[100dvh] flex-col bg-[#F2F4F6] pb-[calc(76px+env(safe-area-inset-bottom))] text-[#191F28] sm:-mx-4 lg:mx-0 lg:-mt-5">
       <header className="flex h-[52px] shrink-0 items-center justify-between px-5">
-        <div className="text-[18px] font-extrabold tracking-tight text-[#191F28]" aria-label="SafeTag">
-          Safe<span className="text-[#3182F6]">Tag</span>
+        <div className="flex items-center gap-2" aria-label="SafeTag">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+            <path d="M12 2.5 20 5.6v5.7c0 5.1-3.3 8.5-8 10.2-4.7-1.7-8-5.1-8-10.2V5.6L12 2.5Z" fill="#3182F6"/>
+            <path d="M8.1 11.8 10.6 14.2 15.9 8.9" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M12 5.2v1.3" stroke="#B9D9FF" strokeWidth="1.2" strokeLinecap="round"/>
+          </svg>
+          <span className="text-[18px] font-extrabold tracking-tight text-[#191F28]">Safe<span className="text-[#3182F6]">Tag</span></span>
         </div>
         {permission !== "granted" && (
           <button
             type="button"
             onClick={() => void enableNotifications()}
             disabled={permissionBusy || permission === "unsupported"}
-            className="flex h-[30px] items-center rounded-full bg-[#E8F3FF] px-3 text-[12px] font-semibold text-[#3182F6] disabled:opacity-50"
+            className="flex h-[28px] items-center rounded-full bg-[#E8F3FF] px-2.5 text-[12px] font-semibold text-[#3182F6] disabled:opacity-50"
           >
             {permissionBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "알림 켜기"}
           </button>
@@ -107,14 +112,21 @@ export default function DashboardPage() {
       </header>
 
       <section className="mx-5 mt-1 rounded-[24px] bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-        <p className="text-[12px] font-semibold text-[#3182F6]">내 소지품 현황</p>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-[12px] font-semibold text-[#3182F6]">내 소지품 현황</p>
         <h1 className="mt-1 text-[21px] font-bold leading-[1.35] text-[#191F28]">
           {lostCount === 0 ? (
             <>총 <span className="tabular-nums">{items.length}</span>개의 소지품이 안전하게 보호되고 있어요</>
           ) : (
             <>현재 <span className="font-extrabold text-[#F04452]">{lostCount}</span>개의 소지품이 분실 상태예요</>
           )}
-        </h1>
+            </h1>
+          </div>
+          <div className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[14px] bg-[#E8F3FF] text-[#3182F6]">
+            <ShieldCheck className="h-[24px] w-[24px]" strokeWidth={1.9} />
+          </div>
+        </div>
         <div className="mt-3 flex flex-wrap gap-2">
           <span className="flex items-center gap-1.5 rounded-[10px] bg-[#F2F4F6] px-3 py-1.5 text-[13px] font-medium text-[#4E5968]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#00C471]" />
@@ -128,7 +140,7 @@ export default function DashboardPage() {
         {unreadCount > 0 && (
           <Link
             href="/dashboard/messages"
-            className="mt-4 flex items-center justify-between border-t border-[#F2F4F6] pt-3.5 text-[#F04452]"
+            className="mt-4 flex items-center justify-between gap-2 rounded-[14px] bg-[#FFF0F1] px-3.5 py-2.5 text-[#F04452]"
           >
             <span className="flex min-w-0 items-center gap-2">
               <Bell className="h-[18px] w-[18px] shrink-0" />
@@ -163,15 +175,14 @@ export default function DashboardPage() {
         ) : items.map((item) => <ItemRow key={item.id} item={item} />)}
       </section>
 
-      <div className="mt-5 px-5">
-        <Link
-          href="/dashboard/register"
-          className="flex h-[54px] w-full items-center justify-center gap-2 rounded-[16px] bg-[#3182F6] text-[16px] font-bold text-white shadow-[0_4px_14px_rgba(49,130,246,0.25)] transition-colors active:bg-[#1B64DA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191F28] focus-visible:ring-offset-2"
-        >
-          <Plus className="h-5 w-5" />
-          새 소지품 등록하기
-        </Link>
-      </div>
+      <Link
+        href="/dashboard/register"
+        aria-label="새 소지품 등록"
+        className="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] right-5 z-30 flex h-[48px] items-center gap-1.5 rounded-full bg-[#3182F6] px-4 text-[14px] font-bold text-white shadow-[0_6px_20px_rgba(49,130,246,0.35)] transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191F28] focus-visible:ring-offset-2"
+      >
+        <Plus className="h-[18px] w-[18px]" />
+        소지품 등록
+      </Link>
     </div>
   )
 }
