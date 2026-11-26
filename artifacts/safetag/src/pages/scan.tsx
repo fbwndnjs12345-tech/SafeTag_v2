@@ -1,26 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Link, useLocation, useParams } from "wouter"
 import {
-  Backpack,
-  BriefcaseBusiness,
   Check,
-  Headphones,
-  KeyRound,
-  Laptop,
   Loader2,
-  LockKeyhole,
   MapPin,
   MessageCircle,
   Package,
   RefreshCw,
   ShieldCheck,
-  Smartphone,
-  Wallet,
-  Watch,
 } from "lucide-react"
-import type { LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { ITEM_CATEGORIES, ITEM_STATUSES } from "@/constants"
+import { ITEM_CATEGORIES } from "@/constants"
 import { usePublicItem, useQrStickerStatus } from "@/hooks/use-items"
 import { useAuth } from "@/hooks/use-auth"
 import {
@@ -37,19 +27,6 @@ const categoryLabel = (category: string) =>
 const scanSessionKey = (qrToken: string) => `safetag:qr-scan-session:${qrToken}`
 
 type LocationStatus = "idle" | "requesting" | "saved" | "denied" | "error"
-
-function getCategoryIcon(category: string): LucideIcon {
-  const value = category.toLowerCase()
-  if (/가방|백팩|bag|backpack/.test(value)) return Backpack
-  if (/지갑|카드|wallet|card/.test(value)) return Wallet
-  if (/전자|휴대폰|스마트폰|phone|전자기기/.test(value)) return Smartphone
-  if (/노트북|컴퓨터|laptop/.test(value)) return Laptop
-  if (/이어폰|헤드폰|audio|headphone/.test(value)) return Headphones
-  if (/열쇠|키|key/.test(value)) return KeyRound
-  if (/시계|watch/.test(value)) return Watch
-  if (/서류|가방|briefcase/.test(value)) return BriefcaseBusiness
-  return Package
-}
 
 function ScanHeader() {
   return (
@@ -335,9 +312,7 @@ export default function ScanPage() {
     )
   }
 
-  const statusInfo = ITEM_STATUSES[item.status]
   const isLost = item.status === "lost"
-  const CategoryIcon = getCategoryIcon(item.category)
 
   return (
     <ScanShell>
