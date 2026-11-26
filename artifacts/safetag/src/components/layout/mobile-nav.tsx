@@ -7,8 +7,8 @@ import { useLanguage } from "@/lib/language"
 export function MobileNav() {
   const [pathname] = useLocation()
   const { data: conversations = [] } = useOwnerMessageConversations()
-  const { resolvedTheme, setTheme } = useTheme()
-  const { language, t } = useLanguage()
+  const { resolvedTheme } = useTheme()
+  const { language } = useLanguage()
   const isDark = resolvedTheme === "dark"
   const unreadCount = conversations.reduce((total, conversation) => total + conversation.unreadCount, 0)
   const tabs = [
@@ -28,12 +28,12 @@ export function MobileNav() {
   return <>
     <style>{`
       html.dark body { background: #101013 !important; color: #F4F4F6 !important; }
-      html.dark #dashboard-main [style*="#F2F4F6"], html.dark [style*="background-color: rgb(242, 244, 246)"] { background-color: #101013 !important; }
-      html.dark #dashboard-main [style*="#FFFFFF"], html.dark [style*="background-color: rgb(255, 255, 255)"] { background-color: #1C1C22 !important; }
-      html.dark #dashboard-main [style*="#191F28"] { color: #F4F4F6 !important; }
-      html.dark #dashboard-main [style*="#6B7684"], html.dark #dashboard-main [style*="#8B95A1"], html.dark #dashboard-main [style*="#596575"] { color: #9E9EA8 !important; }
-      html.dark #dashboard-main [style*="#E5E8EB"], html.dark #dashboard-main [style*="#F2F4F6"] { border-color: #2C2C35 !important; }
-      html.dark #dashboard-main [style*="#F8FAFC"] { background-color: #17171C !important; }
+      html.dark [style*="#F2F4F6"], html.dark [style*="background-color: rgb(242, 244, 246)"] { background-color: #101013 !important; }
+      html.dark [style*="#FFFFFF"], html.dark [style*="background-color: rgb(255, 255, 255)"] { background-color: #1C1C22 !important; }
+      html.dark [style*="#191F28"] { color: #F4F4F6 !important; }
+      html.dark [style*="#6B7684"], html.dark [style*="#8B95A1"], html.dark [style*="#596575"] { color: #9E9EA8 !important; }
+      html.dark [style*="#E5E8EB"], html.dark [style*="#F2F4F6"] { border-color: #2C2C35 !important; }
+      html.dark [style*="#F8FAFC"] { background-color: #17171C !important; }
       html.dark #dashboard-main input, html.dark #dashboard-main textarea { color: #F4F4F6 !important; }
     `}</style>
     <nav aria-label={language === "en" ? "Main navigation" : "주요 메뉴"} style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 50, backgroundColor: isDark ? "#17171C" : "#FFFFFF", borderTop: isDark ? "1px solid #2C2C35" : "1px solid #E5E8EB", paddingBottom: "env(safe-area-inset-bottom)", boxSizing: "border-box" }}>
