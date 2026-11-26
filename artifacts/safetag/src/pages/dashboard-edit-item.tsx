@@ -74,7 +74,7 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
   if (isLoading || !item) return <main style={{ minHeight: "100dvh", padding: 24, backgroundColor: C.page, color: C.muted }}>물건 정보를 불러오는 중...</main>
 
   return (
-    <div style={{ minHeight: "100dvh", backgroundColor: C.page, color: C.ink, fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased", paddingBottom: "calc(104px + env(safe-area-inset-bottom))", boxSizing: "border-box" }}>
+    <div style={{ minHeight: "100dvh", backgroundColor: C.page, color: C.ink, fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased", paddingBottom: "110px", boxSizing: "border-box" }}>
       <header style={{ height: 56, padding: "0 20px", display: "flex", flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.page, boxSizing: "border-box" }}>
         <button type="button" onClick={() => navigate("/dashboard/items")} aria-label="뒤로가기" style={{ width: 36, height: 36, border: 0, borderRadius: 12, backgroundColor: C.white, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><ArrowLeft size={19}/></button>
         <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>소지품 수정</h1>
@@ -111,7 +111,7 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
         </section>
         {submitError && <p role="alert" style={{ color: C.red, fontSize: 12, margin: "12px 2px" }}>{submitError}</p>}
       </form>
-      <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 30, padding: "12px 20px calc(16px + env(safe-area-inset-bottom))", backgroundColor: C.white, borderTop: "1px solid " + C.line, boxSizing: "border-box" }}>
+      <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 60, padding: "12px 20px calc(16px + env(safe-area-inset-bottom))", backgroundColor: C.white, borderTop: "1px solid " + C.line, boxSizing: "border-box" }}>
         <button type="button" disabled={updateItem.isPending} onClick={handleSubmit(submit)} style={{ width: "100%", maxWidth: 440, height: 54, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "center", border: 0, borderRadius: 16, backgroundColor: C.blue, color: C.white, fontSize: 16, fontWeight: 700, opacity: updateItem.isPending ? .65 : 1 }}>{updateItem.isPending ? "저장 중..." : "변경사항 저장하기"}</button>
       </div>
     </div>
