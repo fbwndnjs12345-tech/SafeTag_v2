@@ -1,43 +1,30 @@
-import { useEffect, useRef, useState } from "react"
-import { ArrowLeft, CheckCircle2, Loader2, MessageCircle } from "lucide-react"
-import { Link, useParams } from "wouter"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Textarea } from "@/components/ui/textarea"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { useQueryClient } from "@tanstack/react-query"
 import {
-  useFinderConversationToken,
-  usePublicItem,
-  usePublicMessages,
-  useSendFinderMessage,
-} from "@/hooks/use-items"
-import { MAX_MESSAGE_LENGTH } from "@/lib/messages"
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  Loader2,
+  MapPin,
+  MessageCircle,
+  Send,
+  ShieldCheck,
+} from "lucide-react"
+import { Link, useParams } from "wouter"
+import { usePublicItem, usePublicMessages, useFinderConversationToken, useSendFinderMessage } from "@/hooks/use-items"
+import { MAX_MESSAGE_LENGTH, markFinderScanLocationUnavailable, updateFinderScanLocation } from "@/lib/messages"
+import { supabase } from "@/lib/supabase"
 import type { Message } from "@/types"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 
-function InvalidQrState() {
-  return (
-    <Card className="w-full max-w-md rounded-3xl shadow-soft-lg">
-      <CardContent className="flex flex-col items-center gap-4 p-10 text-center">
-        <SafeTagLogo className="h-16 w-16 rounded-3xl bg-background p-1 shadow-sm" />
-        <h1 className="text-lg font-bold leading-relaxed">
-          이 QR 코드는 존재하지 않거나
-          <br />
-          비활성화되었습니다.
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          QR코드를 다시 확인하거나 물건 주인에게 문의해주세요.
-        </p>
-        <Link
-          href="/landing"
-          className="mt-2 inline-flex h-9 items-center justify-center rounded-xl border border-input bg-background px-3 text-sm font-semibold shadow-sm transition-colors hover:bg-muted"
-        >
-          SafeTag 알아보기
-        </Link>
-      </CardContent>
-    </Card>
-  )
-}
+const QUICK_MESSAGES = [
+  "지금 물건을 보관하고 있어요",
+  "발견한 자리에 그대로 두었어요",
+  "근처 안내데스크/카운터에 맡겼어요",
+  "어디로 전달해 드리면 될까요?",
+]
+
+type LocationState = "idle" | "requesting" | "saved" | "error" | "denied"
 
 function formatMessageDate(dateString: string) {
   return new Date(dateString).toLocaleString("ko-KR", {
@@ -52,18 +39,16 @@ function FinderMessageBubble({ message }: { message: Message }) {
   const isOwner = message.senderType === "owner"
 
   return (
-    <div className={`flex ${isOwner ? "justify-end" : "justify-start"}`}>
-      <div className={`flex max-w-[90%] flex-col gap-1 ${isOwner ? "items-end" : "items-start"}`}>
-        <div className="flex items-center gap-1.5 px-1 text-[11px] font-medium text-muted-foreground">
-          <span>{isOwner ? "주인" : "나"}</span>
-          <span className="text-muted-foreground/60">·</span>
-          <span>{formatMessageDate(message.createdAt)}</span>
+    <div className={`flex ${isOwner ? "justify-start" : "justify-end"}`}>
+      <div className={`flex max-w-[84%] flex-col gap-1 ${isOwner ? "items-start" : "items-end"}`}>
+        <div className="px-1 text-[11px] font-medium text-[#8B95A1]">
+          {isOwner ? "주인" : "나"} · {formatMessageDate(message.createdAt)}
         </div>
         <p
-          className={`break-words whitespace-pre-wrap px-3.5 py-2.5 text-left text-sm leading-relaxed shadow-sm ${
+          className={`break-words whitespace-pre-wrap px-4 py-3 text-left text-[14px] leading-[1.55] ${
             isOwner
-              ? "rounded-2xl rounded-br-md bg-primary text-primary-foreground"
-              : "rounded-2xl rounded-bl-md border border-primary/10 bg-background text-foreground"
+              ? "rounded-[18px_18px_18px_4px] bg-[#F2F4F6] text-[#191F28]"
+              : "rounded-[18px_18px_4px_18px] bg-[#3182F6] text-white"
           }`}
         >
           {message.message}
@@ -73,18 +58,89 @@ function FinderMessageBubble({ message }: { message: Message }) {
   )
 }
 
+function PageFrame({
+  children,
+  itemName,
+  qrToken,
+}: {
+  children: React.ReactNode
+  itemName?: string
+  qrToken?: string
+}) {
+  return (
+    <div
+      className="flex min-h-[100dvh] flex-col bg-white text-[#191F28]"
+      style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
+    >
+      <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#F2F4F6] px-4">
+        <div className="flex min-w-0 items-center gap-2.5">
+          {qrToken ? (
+            <Link
+              href={`/scan/${qrToken}`}
+              aria-label="물건 정보로 돌아가기"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#191F28] transition-colors hover:bg-[#F8FAFC]"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Link>
+          ) : (
+            <SafeTagLogo className="ml-1 h-7 w-7 shrink-0" />
+          )}
+          <h1 className="truncate text-[17px] font-bold tracking-[-0.03em] text-[#191F28]">
+            {itemName || "SafeTag"}
+          </h1>
+        </div>
+        <span className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-[#EFF6FF] px-2.5 text-[11px] font-semibold text-[#3182F6]">
+          <ShieldCheck className="h-3.5 w-3.5" />
+          익명 보안 채팅
+        </span>
+      </header>
+      <div className="flex min-h-9 shrink-0 items-center gap-2 bg-[#F8FAFC] px-5 py-2 text-[13px] leading-5 text-[#6B7684]">
+        <ShieldCheck className="h-4 w-4 shrink-0 text-[#3182F6]" />
+        내 전화번호와 프로필은 주인에게 공개되지 않아요.
+      </div>
+      {children}
+    </div>
+  )
+}
+
+function InvalidQrState() {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F8FAFC]">
+        <SafeTagLogo className="h-10 w-10" />
+      </div>
+      <h2 className="mt-5 text-[20px] font-bold leading-[1.4] tracking-[-0.04em]">
+        이 QR 코드는 존재하지 않거나 비활성화되었습니다.
+      </h2>
+      <p className="mt-2 text-[14px] leading-6 text-[#8B95A1]">
+        QR 코드를 다시 확인하거나 물건 주인에게 문의해 주세요.
+      </p>
+      <Link
+        href="/landing"
+        className="mt-6 inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#3182F6] px-5 text-[14px] font-semibold text-white"
+      >
+        SafeTag 알아보기
+      </Link>
+    </div>
+  )
+}
+
 export default function ScanContactPage() {
   const { qrToken } = useParams<{ qrToken: string }>()
+  const queryClient = useQueryClient()
   const { data: item, isLoading: itemLoading, isError: itemError } = usePublicItem(qrToken)
   const conversation = useFinderConversationToken(qrToken, !!qrToken && !!item && !itemLoading && !itemError)
-  const { data: publicMessages, isLoading: messagesLoading, isError: messagesError } = usePublicMessages(
-    qrToken,
-    conversation.conversationToken,
-  )
+  const {
+    data: publicMessages,
+    isLoading: messagesLoading,
+    isError: messagesError,
+  } = usePublicMessages(qrToken, conversation.conversationToken)
   const messages = publicMessages ?? []
   const sendMutation = useSendFinderMessage(qrToken, conversation.conversationToken)
   const [draft, setDraft] = useState("")
   const [sent, setSent] = useState(false)
+  const [locationState, setLocationState] = useState<LocationState>("idle")
+  const [locationMessage, setLocationMessage] = useState("")
   const messageListRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const stickToBottomRef = useRef(true)
@@ -105,140 +161,190 @@ export default function ScanContactPage() {
     const textarea = textareaRef.current
     if (!textarea) return
     textarea.style.height = "auto"
-    textarea.style.height = `${Math.min(textarea.scrollHeight, 144)}px`
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 120)}px`
   }, [draft])
 
   useEffect(() => {
     const element = messageListRef.current
     if (!element || messagesLoading || !messages.length) return
-
     const shouldScroll = !hasLoadedMessagesRef.current || stickToBottomRef.current
     hasLoadedMessagesRef.current = true
     if (!shouldScroll) return
-
     requestAnimationFrame(() => {
       element.scrollTop = element.scrollHeight
     })
   }, [messages, messagesLoading])
 
+  // Realtime events trigger a refresh; the existing public query remains the
+  // source of truth and its polling fallback is retained.
+  useEffect(() => {
+    if (!qrToken || !conversation.conversationToken) return
+    const channel = supabase
+      .channel(`finder-messages-${conversation.conversationToken}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
+        void queryClient.invalidateQueries({
+          queryKey: ["public-messages", qrToken, conversation.conversationToken],
+        })
+      })
+      .subscribe()
+    return () => {
+      void supabase.removeChannel(channel)
+    }
+  }, [qrToken, conversation.conversationToken, queryClient])
+
+  const handleSend = useCallback(async (message = draft) => {
+    const trimmed = message.trim()
+    if (!trimmed || sendMutation.isPending || !conversation.conversationToken) return
+    try {
+      await sendMutation.mutateAsync(trimmed)
+      setDraft("")
+      setSent(true)
+      setLocationMessage("")
+    } catch {
+      // The inline retry action keeps the draft available for another attempt.
+    }
+  }, [draft, sendMutation, conversation.conversationToken])
+
+  const shareLocation = useCallback(() => {
+    if (!qrToken || !conversation.conversationToken || locationState === "requesting") return
+    if (!window.isSecureContext || !navigator.geolocation) {
+      setLocationState("error")
+      setLocationMessage("이 기기에서는 위치 공유를 사용할 수 없습니다.")
+      void markFinderScanLocationUnavailable(qrToken, conversation.conversationToken).catch(() => undefined)
+      return
+    }
+    setLocationState("requesting")
+    setLocationMessage("")
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        void updateFinderScanLocation(qrToken, conversation.conversationToken!, {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          accuracy: Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : null,
+        }).then(() => {
+          setLocationState("saved")
+          setLocationMessage("현재 위치를 주인에게 전달했습니다.")
+        }).catch(() => {
+          setLocationState("error")
+          setLocationMessage("위치를 공유하지 못했습니다. 다시 시도해 주세요.")
+          void markFinderScanLocationUnavailable(qrToken, conversation.conversationToken!).catch(() => undefined)
+        })
+      },
+      (error) => {
+        setLocationState(error.code === error.PERMISSION_DENIED ? "denied" : "error")
+        setLocationMessage(
+          error.code === error.PERMISSION_DENIED
+            ? "위치 권한이 허용되지 않았습니다. 메시지로도 안내할 수 있어요."
+            : "현재 위치를 확인하지 못했습니다. 다시 시도해 주세요.",
+        )
+        void markFinderScanLocationUnavailable(qrToken, conversation.conversationToken!).catch(() => undefined)
+      },
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 30000 },
+    )
+  }, [qrToken, conversation.conversationToken, locationState])
+
   if (itemLoading) {
     return (
-      <div className="min-h-[100dvh] bg-muted/40">
-        <div className="flex items-center justify-center gap-2 py-5">
-          <SafeTagLogo className="h-8 w-8 rounded-xl bg-background p-1 shadow-sm" />
-          <span className="text-lg font-bold tracking-tight">SafeTag</span>
+      <PageFrame itemName="대화를 불러오는 중">
+        <div className="flex flex-1 flex-col gap-4 px-5 py-6">
+          <div className="h-24 animate-pulse rounded-2xl bg-[#F8FAFC]" />
+          <div className="h-14 w-3/4 animate-pulse rounded-[18px] bg-[#F2F4F6]" />
+          <div className="ml-auto h-14 w-2/3 animate-pulse rounded-[18px] bg-[#EFF6FF]" />
         </div>
-        <div className="flex justify-center px-4 pb-10">
-          <Card className="w-full max-w-md rounded-3xl p-6">
-            <Skeleton className="mb-5 h-6 w-40" />
-            <Skeleton className="mb-5 h-24 w-full rounded-2xl" />
-            <Skeleton className="h-12 w-full rounded-2xl" />
-          </Card>
-        </div>
-      </div>
+      </PageFrame>
     )
   }
 
   if (itemError || !item) {
     return (
-      <div className="min-h-[100dvh] bg-muted/40">
-        <div className="flex items-center justify-center gap-2 py-5">
-          <SafeTagLogo className="h-8 w-8 rounded-xl bg-background p-1 shadow-sm" />
-          <span className="text-lg font-bold tracking-tight">SafeTag</span>
-        </div>
-        <div className="flex items-center justify-center px-4 pb-10">
-          <InvalidQrState />
-        </div>
-      </div>
+      <PageFrame>
+        <InvalidQrState />
+      </PageFrame>
     )
   }
 
-  const handleSend = async () => {
-    try {
-      await sendMutation.mutateAsync(draft)
-      setDraft("")
-      setSent(true)
-    } catch {
-      // The mutation error is shown inline below without exposing raw database errors.
-    }
-  }
-
   return (
-    <div className="min-h-[100dvh] bg-muted/40">
-      <div className="flex items-center justify-center gap-2 py-4 md:py-5">
-        <SafeTagLogo className="h-8 w-8 rounded-xl bg-background p-1 shadow-sm" />
-        <span className="text-lg font-bold tracking-tight">SafeTag</span>
-      </div>
-
-      <main className="mx-auto w-full max-w-md space-y-3 px-4 pb-6 md:space-y-4 md:pb-10">
-        <Link
-          href={`/scan/${qrToken}`}
-          className="inline-flex h-9 items-center justify-center gap-2 rounded-xl px-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-background/70 hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          물건 정보로 돌아가기
-        </Link>
-
-        <Card className="rounded-3xl shadow-soft-lg">
-          <CardContent className="space-y-4 p-4 md:space-y-5 md:p-6">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <MessageCircle className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs text-muted-foreground">발견한 물건</p>
-                <h1 className="truncate text-lg font-bold">{item.name}</h1>
-              </div>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-extrabold">주인에게 연락하기</h2>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                이 물건을 발견하셨다면 주인에게 메시지를 보내주세요.
-                <br />
-                로그인 없이 안전하게 전달됩니다.
-              </p>
-            </div>
-
-            <div
-              ref={messageListRef}
-              onScroll={handleMessageScroll}
-              className="h-[min(40dvh,24rem)] min-h-[7rem] shrink-0 space-y-3 overflow-y-auto overscroll-contain rounded-2xl bg-muted/50 p-3.5 touch-pan-y md:p-4"
+    <PageFrame itemName={item.name} qrToken={qrToken}>
+      <main
+        ref={messageListRef}
+        onScroll={handleMessageScroll}
+        className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-5 pb-4 pt-5 touch-pan-y"
+      >
+        {conversation.isStarting || messagesLoading ? (
+          <div className="space-y-3">
+            <div className="h-24 animate-pulse rounded-2xl bg-[#F8FAFC]" />
+            <div className="h-14 w-3/4 animate-pulse rounded-[18px] bg-[#F2F4F6]" />
+            <div className="ml-auto h-14 w-2/3 animate-pulse rounded-[18px] bg-[#EFF6FF]" />
+          </div>
+        ) : conversation.startError || messagesError ? (
+          <div className="rounded-2xl bg-[#FFF0F1] p-4 text-[14px] leading-6 text-[#D93645]" role="alert">
+            대화를 불러오지 못했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.
+            <button
+              type="button"
+              onClick={() => void queryClient.invalidateQueries({ queryKey: ["public-messages", qrToken, conversation.conversationToken] })}
+              className="mt-2 block min-h-10 font-semibold underline underline-offset-2"
             >
-              {conversation.isStarting || messagesLoading ? (
-                <div className="space-y-3">
-                  <Skeleton className="h-14 w-3/4 rounded-2xl" />
-                  <Skeleton className="ml-auto h-14 w-3/4 rounded-2xl" />
-                </div>
-              ) : conversation.startError || messagesError ? (
-                <p className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">
-                  대화를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.
+              다시 불러오기
+            </button>
+          </div>
+        ) : (
+          <>
+            {messages.length === 0 && (
+              <section className="rounded-2xl bg-[#F8FAFC] p-[18px]">
+                <p className="text-[14px] font-semibold leading-[1.6] text-[#191F28]">
+                  주인에게 분실물 발견 알림이 전송되었어요.
                 </p>
-              ) : messages.length > 0 ? (
-                messages.map((message) => <FinderMessageBubble key={message.id} message={message} />)
-              ) : (
-                <div className="flex h-full min-h-24 items-center justify-center text-center text-sm text-muted-foreground">
-                  첫 메시지를 보내 대화를 시작해보세요.
-                </div>
-              )}
-            </div>
-
-            {sendMutation.isError && (
-              <p className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">
-                {sendMutation.error instanceof Error
-                  ? sendMutation.error.message
-                  : "메시지를 보내지 못했습니다. 잠시 후 다시 시도해주세요."}
-              </p>
+                <p className="mt-1 text-[13px] leading-[1.6] text-[#6B7684]">
+                  아래 문구를 눌러 상황을 바로 알려주세요.
+                </p>
+              </section>
             )}
+            {messages.map((message) => (
+              <FinderMessageBubble key={message.id} message={message} />
+            ))}
+          </>
+        )}
+      </main>
 
-            <div className="border-t border-border pt-3 md:pt-4">
-              <div className="rounded-[1.35rem] border border-input bg-background p-2 shadow-sm transition-colors focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10">
-                <div className="flex items-end gap-2">
-                  <Textarea
-                    ref={textareaRef}
-                    value={draft}
-                    maxLength={MAX_MESSAGE_LENGTH}
-                    onChange={(event) => {
+      <footer className="sticky bottom-0 z-20 shrink-0 border-t border-[#F2F4F6] bg-white px-4 pt-3" style={{ paddingBottom: "max(env(safe-area-inset-bottom), 12px)" }}>
+        <div className="mx-auto w-full max-w-md">
+          <div className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {QUICK_MESSAGES.map((message) => (
+              <button
+                key={message}
+                type="button"
+                onClick={() => void handleSend(message)}
+                disabled={sendMutation.isPending || !conversation.conversationToken}
+                className="flex h-9 shrink-0 items-center rounded-full bg-[#F2F4F6] px-3.5 text-[12px] font-medium text-[#191F28] transition-colors hover:bg-[#E9EDF2] disabled:opacity-50"
+              >
+                {message}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-end gap-2">
+            <button
+              type="button"
+              onClick={shareLocation}
+              disabled={!conversation.conversationToken || locationState === "requesting" || locationState === "saved"}
+              aria-label="현재 위치 첨부"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F2F4F6] text-[#4E5968] transition-colors hover:bg-[#E9EDF2] disabled:opacity-60"
+            >
+              {locationState === "requesting" ? (
+                <Loader2 className="h-[18px] w-[18px] animate-spin" />
+              ) : locationState === "saved" ? (
+                <Check className="h-[18px] w-[18px] text-[#3182F6]" />
+              ) : (
+                <MapPin className="h-[18px] w-[18px]" />
+              )}
+            </button>
+
+            <div className="flex min-h-11 min-w-0 flex-1 items-end rounded-full border border-[#E5E8EB] bg-[#F8FAFC] px-4 py-1.5 transition-colors focus-within:border-[#3182F6]">
+              <textarea
+                ref={textareaRef}
+                value={draft}
+                maxLength={MAX_MESSAGE_LENGTH}
+                onChange={(event) => {
                   setDraft(event.target.value)
                   setSent(false)
                   sendMutation.reset()
@@ -246,51 +352,61 @@ export default function ScanContactPage() {
                 onKeyDown={(event) => {
                   if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                     event.preventDefault()
-                    if (draft.trim() && !sendMutation.isPending && conversation.conversationToken) {
-                      void handleSend()
-                    }
+                    void handleSend()
                   }
                 }}
-                placeholder="주인에게 메시지를 입력하세요."
+                placeholder="메시지를 입력하세요"
                 aria-label="주인에게 보낼 메시지"
                 disabled={sendMutation.isPending}
-                    className="min-h-11 max-h-32 flex-1 resize-none border-0 bg-transparent px-2.5 py-2 text-sm shadow-none focus-visible:ring-0"
-                  />
-                  <Button
-                    size="icon"
-                    aria-label="메시지 보내기"
-                    onClick={handleSend}
-                    disabled={sendMutation.isPending || !draft.trim() || !conversation.conversationToken}
-                    className="h-10 w-10 shrink-0 rounded-full"
-                  >
-                    {sendMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageCircle className="h-4 w-4" />}
-                  </Button>
-                </div>
-                <div className="flex items-center justify-between px-2.5 pt-1">
-                  <span className="text-[11px] tabular-nums text-muted-foreground">{draft.length}/{MAX_MESSAGE_LENGTH}</span>
-                  <span className="text-[11px] text-muted-foreground">Enter로 보내기</span>
-                </div>
-              </div>
+                rows={1}
+                className="max-h-[120px] min-h-[30px] w-full resize-none border-0 bg-transparent py-1.5 text-[14px] leading-5 text-[#191F28] outline-none placeholder:text-[#8B95A1]"
+              />
             </div>
 
-            <div className="min-h-[3.75rem]" aria-live="polite">
-              {sent && (
-                <div className="flex items-start gap-3 rounded-2xl bg-success/10 p-3.5 text-sm text-success">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-                  <div>
-                    <p className="font-semibold">메시지가 전송되었습니다.</p>
-                    <p className="mt-1 text-success/80">주인이 확인하면 답변을 보낼 수 있습니다.</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+            <button
+              type="button"
+              aria-label="메시지 보내기"
+              onClick={() => void handleSend()}
+              disabled={sendMutation.isPending || !draft.trim() || !conversation.conversationToken}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#3182F6] text-white transition-colors hover:bg-[#1B6FE5] disabled:cursor-not-allowed disabled:bg-[#A9C9F8]"
+            >
+              {sendMutation.isPending ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <Send className="h-[18px] w-[18px]" />}
+            </button>
+          </div>
 
-        <p className="text-center text-xs text-muted-foreground">
-          SafeTag는 개인정보를 공개하지 않고 안전하게 연결해드립니다.
-        </p>
-      </main>
-    </div>
+          {locationMessage && (
+            <p className="mt-2 px-1 text-[12px] leading-5 text-[#6B7684]" role="status">
+              {locationMessage}
+            </p>
+          )}
+
+          {sendMutation.isError && (
+            <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-[#FFF0F1] px-3 py-2.5" role="alert">
+              <p className="min-w-0 text-[12px] leading-5 text-[#D93645]">
+                메시지를 보내지 못했습니다. 입력 내용은 유지됩니다.
+              </p>
+              <button
+                type="button"
+                onClick={() => void handleSend()}
+                disabled={sendMutation.isPending || !draft.trim()}
+                className="min-h-9 shrink-0 text-[12px] font-bold text-[#D93645] underline underline-offset-2 disabled:opacity-50"
+              >
+                재시도
+              </button>
+            </div>
+          )}
+
+          {sent && (
+            <div className="mt-2 flex items-center gap-2 px-1 text-[12px] text-[#3182F6]" aria-live="polite">
+              <CheckCircle2 className="h-4 w-4" />
+              메시지가 주인에게 전송되었습니다.
+            </div>
+          )}
+          <p className="mt-1 px-1 text-right text-[10px] tabular-nums text-[#8B95A1]">
+            {draft.length}/{MAX_MESSAGE_LENGTH}
+          </p>
+        </div>
+      </footer>
+    </PageFrame>
   )
 }
