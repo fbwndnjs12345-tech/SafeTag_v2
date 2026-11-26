@@ -25,7 +25,6 @@ function DashboardRoute({ page }: { page?: "home" | "messages" }) { const { user
       <Route path="/dashboard/items/:id/qr" component={DashboardItemQrPage} />
       <Route path="/dashboard/items/:id/scans/:scanId/edit" component={DashboardEditScanPage} />
       <Route path="/dashboard/items/:id/scans" component={DashboardItemScansPage} />
-      <Route path="/dashboard/messages" component={DashboardMessagesPage} />
       <Route path="/dashboard/activity" component={DashboardActivityPage} />
       <Route path="/dashboard/items" component={DashboardItemsPage} />
       <Route path="/dashboard/register" component={DashboardRegisterPage} />
