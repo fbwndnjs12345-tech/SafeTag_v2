@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState, type CSSProperties } from "react"
 import { Link, useLocation } from "wouter"
 import { useSearch as useBrowserSearch } from "wouter/use-browser-location"
-import { ArrowLeft, ChevronRight, ImageOff, Package, Plus, QrCode, Search, ShieldCheck, ShieldAlert, Trash2, Pencil, MapPin, UsersRound, X } from "lucide-react"
-import { ITEM_CATEGORIES, ITEM_STATUSES, type ItemStatus } from "@/constants"
+import { ArrowLeft, ChevronRight, Package, Plus, QrCode, Search, Trash2, Pencil, MapPin, UsersRound, X, type LucideIcon } from "lucide-react"
+import { ITEM_CATEGORIES, type ItemStatus } from "@/constants"
 import { useItems, useDeleteItem, useUpdateItemStatus, useUpdateItem } from "@/hooks/use-items"
 import { useMySharedItems } from "@/hooks/use-item-sharing"
 import type { Item } from "@/types"
@@ -13,8 +13,8 @@ import DashboardEditScanPage from "@/pages/dashboard-edit-scan"
 
 type DisplayItem = Item & {isShared?:boolean;ownerName?:string;ownerEmail?:string}
 const colors={page:"#F2F4F6",white:"#FFFFFF",ink:"#191F28",blue:"#3182F6",muted:"#6B7684",subtle:"#8B95A1",line:"#E5E8EB",red:"#F04452",green:"#00B06B"}
-const resetButton:React.CSSProperties={border:0,cursor:"pointer",fontFamily:"inherit"}
-const card:React.CSSProperties={backgroundColor:colors.white,borderRadius:22,boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
+const resetButton:CSSProperties={border:0,cursor:"pointer",fontFamily:"inherit"}
+const card:CSSProperties={backgroundColor:colors.white,borderRadius:22,boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
 const lostMarker="\n\n[SafeTag 분실 안내] "
 function readLostNote(description:string){const index=description.lastIndexOf(lostMarker);return index<0?{base:description,note:""}:{base:description.slice(0,index),note:description.slice(index+lostMarker.length)}}
 function ItemPhoto({item,size=54}:{item:DisplayItem;size?:number}){return <span style={{width:size,height:size,borderRadius:16,backgroundColor:colors.page,display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",flexShrink:0,color:colors.muted}}>{item.imageUrl?<img src={item.imageUrl} alt="" loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<Package size={size*.42}/>}</span>}
@@ -24,7 +24,7 @@ function ItemRow({item,onOpen}:{item:DisplayItem;onOpen:()=>void}){
   <ItemPhoto item={item}/><span style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:15,fontWeight:700,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{item.name}</strong><span style={{display:"flex",alignItems:"center",gap:6,marginTop:5,fontSize:12,color:colors.subtle}}><span>{category}</span><span>·</span><span style={{color:lost?colors.red:colors.green,fontWeight:700}}>{lost?"분실 신고됨":item.status==="recovered"?"찾음":"보호 중"}</span>{item.isShared&&<span style={{color:colors.blue}}>공동 사용</span>}</span></span><ChevronRight size={19} color="#AAB2BC"/>
  </button>
 }
-function DetailAction({icon:Icon,label,description,onClick,danger=false}:{icon:React.ComponentType<{size?:number;color?:string}>;label:string;description?:string;onClick:()=>void;danger?:boolean}){
+function DetailAction({icon:Icon,label,description,onClick,danger=false}:{icon:LucideIcon;label:string;description?:string;onClick:()=>void;danger?:boolean}){
  return <button type="button" onClick={onClick} style={{...resetButton,width:"100%",padding:"14px 2px",display:"flex",flexDirection:"row",alignItems:"center",gap:13,borderBottom:"1px solid #F2F4F6",backgroundColor:"transparent",textAlign:"left"}}>
   <span style={{width:38,height:38,borderRadius:12,backgroundColor:danger?"#FFF0F1":colors.page,color:danger?colors.red:colors.ink,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Icon size={18}/></span>
   <span style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:14,color:danger?colors.red:colors.ink}}>{label}</strong>{description&&<span style={{display:"block",fontSize:11.5,color:colors.subtle,marginTop:3}}>{description}</span>}</span><ChevronRight size={17} color="#B0B8C1"/>
