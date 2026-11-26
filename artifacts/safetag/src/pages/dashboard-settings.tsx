@@ -19,7 +19,7 @@ const providerLabels: Record<string, { name: string; mark: string }> = {
   google: { name: "Google", mark: "G" }, kakao: { name: "Kakao", mark: "K" },
   naver: { name: "Naver", mark: "N" }, "custom:naver": { name: "Naver", mark: "N" },
 };
-const DELETE_PHRASE = "탈퇴하겠습니다";
+function readThemePreference(): "light" | "dark" | null {\n  try {\n    const value = window.localStorage.getItem("safetag_theme");\n    return value === "dark" || value === "light" ? value : null;\n  } catch {\n    return null;\n  }\n}\n\nfunction writeThemePreference(value: "light" | "dark") {\n  try { window.localStorage.setItem("safetag_theme", value); } catch { /* Theme still works for this session without storage. */ }\n}\n\nconst DELETE_PHRASE = "탈퇴하겠습니다";
 const DELETE_ACKNOWLEDGEMENT = "이 내용을 충분히 숙지하였습니다";
 const C = { page: "#F2F4F6", white: "#FFFFFF", ink: "#191F28", muted: "#6B7684", subtle: "#8B95A1", blue: "#3182F6", green: "#00B06B", red: "#F04452", line: "#F2F4F6" };
 const contentStyle: CSSProperties = { width: "100%", maxWidth: 480, margin: "0 auto", boxSizing: "border-box", paddingBottom: "calc(116px + env(safe-area-inset-bottom))", fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", color: C.ink, WebkitFontSmoothing: "antialiased" };
@@ -180,7 +180,7 @@ export default function SettingsPage() {
             <div style={rowStyle}>
               <span style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: 14, fontWeight: 650 }}>테마</span><span style={{ fontSize: 12, color: C.subtle }}>라이트 / 다크 모드</span></span>
               <div role="group" aria-label="테마 선택" style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 2, padding: 3, borderRadius: 10, backgroundColor: C.page, flexShrink: 0 }}>
-                {(["light", "dark"] as const).map((mode) => <button key={mode} type="button" aria-pressed={(mode === "dark") === isDark} onClick={() => { localStorage.setItem("safetag_theme", mode); setTheme(mode); }} style={{ ...resetButton, padding: "7px 10px", borderRadius: 8, backgroundColor: (mode === "dark") === isDark ? C.white : "transparent", color: (mode === "dark") === isDark ? C.ink : C.muted, fontSize: 11.5, fontWeight: (mode === "dark") === isDark ? 700 : 500, boxShadow: (mode === "dark") === isDark ? "0 1px 3px rgba(0,0,0,.08)" : "none" }}>{mode === "light" ? "라이트" : "다크"}</button>)}
+                {(["light", "dark"] as const).map((mode) => <button key={mode} type="button" aria-pressed={(mode === "dark") === isDark} onClick={() => { writeThemePreference(mode); setTheme(mode); }} style={{ ...resetButton, padding: "7px 10px", borderRadius: 8, backgroundColor: (mode === "dark") === isDark ? C.white : "transparent", color: (mode === "dark") === isDark ? C.ink : C.muted, fontSize: 11.5, fontWeight: (mode === "dark") === isDark ? 700 : 500, boxShadow: (mode === "dark") === isDark ? "0 1px 3px rgba(0,0,0,.08)" : "none" }}>{mode === "light" ? "라이트" : "다크"}</button>)}
               </div>
             </div>
             <div style={{ ...rowStyle, borderBottom: "none" }}>
