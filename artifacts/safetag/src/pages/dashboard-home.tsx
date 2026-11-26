@@ -1,162 +1,300 @@
-import { useQuery } from "@tanstack/react-query"
+import { useMemo, useState } from "react"
 import { Link } from "wouter"
 import {
-  Package,
   AlertTriangle,
-  CheckCircle2,
+  Bell,
+  BriefcaseBusiness,
+  Check,
+  ChevronRight,
+  CircleHelp,
+  Headphones,
+  KeyRound,
+  Laptop,
+  Loader2,
+  Plus,
   QrCode,
-  ArrowRight,
-  Scan,
+  ShieldCheck,
+  Smartphone,
+  Watch,
+  Wallet,
+  Package,
 } from "lucide-react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Skeleton } from "@/components/ui/skeleton"
-import { PageHeader } from "@/components/ui/page-header"
 import { useAuth } from "@/hooks/use-auth"
-import { useItems } from "@/hooks/use-items"
-import { ITEM_STATUSES, ITEM_CATEGORIES } from "@/constants"
-import { fetchDashboardScanCount } from "@/lib/items"
-import { getUserDisplayName } from "@/lib/user-display"
-import { useLanguage } from "@/lib/language"
+import { useItems, useUpdateItemStatus, useOwnerMessageConversations } from "@/hooks/use-items"
+import { useNotifications } from "@/hooks/use-notifications"
+import { ITEM_STATUSES, ITEM_CATEGORIES, type ItemStatus } from "@/constants"
+import type { Item } from "@/types"
 
-const categoryLabel = (cat: string) =>
-  ITEM_CATEGORIES.find((c) => c.value === cat)?.label ?? cat
+const categoryLabel = (category: string) =>
+  ITEM_CATEGORIES.find((entry) => entry.value === category)?.label ?? category
+
+function CategoryIcon({ category, className }: { category: string; className?: string }) {
+  const value = category.toLowerCase()
+  const Icon = /electronics/.test(value) ? Smartphone
+    : /bag/.test(value) ? BriefcaseBusiness
+    : /keys/.test(value) ? KeyRound
+    : /wallet/.test(value) ? Wallet
+    : /bicycle|sports/.test(value) ? Watch
+    : /clothing/.test(value) ? ShieldCheck
+    : /accessories/.test(value) ? Headphones
+    : /laptop/.test(value) ? Laptop
+    : Package
+  return <Icon className={className ?? "h-5 w-5"} strokeWidth={1.8} />
+}
+
+function ItemRow({ item, onToggleStatus, isUpdating }: {
+  item: Item
+  onToggleStatus: (item: Item) => void
+  isUpdating: boolean
+}) {
+  const isLost = item.status === "lost"
+  const statusLabel = ITEM_STATUSES[item.status]?.label ?? item.status
+
+  return (
+    <article className="flex min-h-[76px] items-center gap-3 rounded-2xl border border-[#F2F4F6] bg-[#F8FAFC] px-3 py-2.5">
+      <Link
+        href={`/dashboard/items?edit=${encodeURIComponent(item.id)}`}
+        className="flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[#3182F6]"
+        aria-label={`${item.name} 상세 정보`}
+      >
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-white text-[#8B95A1]">
+          {item.imageUrl ? (
+            <img src={item.imageUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
+          ) : (
+            <CategoryIcon category={item.category} />
+          )}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-bold leading-5 text-[#191F28]">{item.name}</span>
+          <span className="mt-1 flex min-w-0 items-center gap-1.5 text-[12px] leading-4 text-[#8B95A1]">
+            <span className="truncate">{categoryLabel(item.category)}</span>
+            <span aria-hidden="true">·</span>
+            <span className={isLost ? "shrink-0 font-semibold text-[#F04452]" : "shrink-0"}>
+              {isLost ? "분실 중" : statusLabel}
+            </span>
+          </span>
+        </span>
+      </Link>
+
+      <button
+        type="button"
+        onClick={() => onToggleStatus(item)}
+        disabled={isUpdating}
+        className={`flex h-8 shrink-0 items-center rounded-full px-2.5 text-[11px] font-semibold transition-colors disabled:opacity-50 ${
+          isLost ? "bg-[#FFF0F1] text-[#F04452]" : "bg-white text-[#6B7684]"
+        }`}
+        aria-label={isLost ? `${item.name} 분실 상태 해제` : `${item.name} 분실 신고`}
+      >
+        {isUpdating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : isLost ? "분실 해제" : "분실 신고"}
+      </button>
+
+      <Link
+        href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=qr`}
+        aria-label={`${item.name} QR 보기`}
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#3182F6] transition-colors hover:bg-[#E8F3FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3182F6]"
+      >
+        <QrCode className="h-[18px] w-[18px]" />
+      </Link>
+    </article>
+  )
+}
 
 export default function DashboardPage() {
   const { user } = useAuth()
-  const { t } = useLanguage()
-  const displayName = getUserDisplayName(user)
-  const { data: items = [], isLoading: isItemsLoading } = useItems()
-  const { data: scanCount = 0 } = useQuery({
-    queryKey: ["dashboard-scan-count", user?.id],
-    queryFn: fetchDashboardScanCount,
-    enabled: !!user,
+  const { data: items = [], isLoading: itemsLoading, isError: itemsError, refetch } = useItems()
+  const { data: conversations = [] } = useOwnerMessageConversations()
+  const { data: notifications = [] } = useNotifications()
+  const updateStatus = useUpdateItemStatus()
+  const [permission, setPermission] = useState<NotificationPermission | "unsupported">(() => {
+    if (typeof window === "undefined" || !("Notification" in window)) return "unsupported"
+    return window.Notification.permission
   })
+  const [permissionBusy, setPermissionBusy] = useState(false)
 
-  const lostItems = items.filter((i) => i.status === "lost")
-  const stats = [
-    { title: t("등록된 물건"), value: items.length, icon: Package, color: "bg-primary/10 text-primary", description: t("내가 등록한 물건") },
-    { title: t("분실 중"), value: lostItems.length, icon: AlertTriangle, color: "bg-destructive/10 text-destructive", description: t("확인이 필요한 물건") },
-    { title: t("찾은 물건"), value: items.filter((i) => i.status === "recovered").length, icon: CheckCircle2, color: "bg-success/10 text-success", description: t("회수 완료") },
-    { title: t("QR 스캔"), value: scanCount, icon: Scan, color: "bg-warning/10 text-warning", description: t("누적 스캔 횟수") },
-  ]
+  const unreadMessages = useMemo(
+    () => conversations.reduce((total, conversation) => total + conversation.unreadCount, 0),
+    [conversations],
+  )
+  const unreadNotifications = notifications.filter((notification) => !notification.read).length
+  const lostItems = items.filter((item) => item.status === "lost")
+  const hasUrgentActivity = unreadMessages > 0 || lostItems.length > 0
+  const isPermissionGranted = permission === "granted"
+
+  const requestNotificationPermission = async () => {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      setPermission("unsupported")
+      return
+    }
+    setPermissionBusy(true)
+    try {
+      const next = await window.Notification.requestPermission()
+      setPermission(next)
+    } finally {
+      setPermissionBusy(false)
+    }
+  }
+
+  const toggleItemStatus = (item: Item) => {
+    const nextStatus: ItemStatus = item.status === "lost" ? "active" : "lost"
+    updateStatus.mutate({ id: item.id, status: nextStatus })
+  }
 
   return (
-    <div className="dashboard-home-page ui-page mx-auto w-full max-w-6xl space-y-6 pt-4 sm:space-y-7 sm:pt-5 lg:space-y-8 lg:pt-6 animate-fade-in">
-      <PageHeader
-        title={t("안녕하세요") + ", " + displayName + "님 👋"}
-        description={t("SafeTag에서 내 물건과 분실물 정보를 한눈에 관리하세요.")}
-      />
-
-      <Link href="/qr-order" className="ui-focus-card group block rounded-2xl border border-primary/15 bg-primary/[0.035] p-4 transition-colors hover:bg-primary/[0.07] sm:p-5">
-        <div className="flex items-center justify-between gap-4">
-          <div className="min-w-0 space-y-1">
-            <p className="text-sm font-semibold tracking-tight text-foreground sm:text-base">SafeTag QR 스티커가 필요하신가요?</p>
-            <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">실물 QR 스티커를 주문해 소중한 물건에 부착해 보세요.</p>
-          </div>
-          <div className="flex shrink-0 items-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-sm font-semibold text-primary-foreground transition-transform group-hover:translate-x-0.5 sm:px-4">
-            QR 구매 <ArrowRight className="h-4 w-4" />
-          </div>
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-3xl flex-col bg-white pb-5 text-[#191F28]">
+      <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#F2F4F6]">
+        <div className="flex items-baseline gap-2">
+          <h1 className="text-[22px] font-bold tracking-[-0.045em] text-[#191F28]">내 소지품</h1>
+          <span className="text-[15px] font-bold tabular-nums text-[#3182F6]">
+            {itemsLoading ? "—" : items.length}
+          </span>
         </div>
-      </Link>
-
-      {lostItems.length > 0 && (
-        <div className="flex items-start gap-3 rounded-2xl border border-destructive/20 bg-destructive/[0.04] p-4 sm:p-5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
-            <AlertTriangle className="h-4 w-4" />
-          </div>
-          <div className="min-w-0 flex-1 pt-0.5">
-            <p className="text-sm font-semibold text-foreground">분실 상태인 물건이 있어요</p>
-            <p className="mt-1 break-words text-sm leading-relaxed text-muted-foreground">{lostItems.map((i) => i.name).join(", ")}의 QR 스캔을 기다리고 있습니다.</p>
-          </div>
-          <Link href="/dashboard/items"><Button variant="outline" size="sm" className="shrink-0 text-xs">확인하기</Button></Link>
-        </div>
-      )}
-
-      <section aria-label="내 물건 통계" className="space-y-3">
-        <div className="flex items-end justify-between gap-3">
-          <h2 className="text-base font-bold tracking-tight sm:text-lg">내 물건 현황</h2>
-          <span className="text-xs text-muted-foreground">실시간 요약</span>
-        </div>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {isItemsLoading
-            ? Array.from({ length: 4 }).map((_, i) => (
-                <Card key={i} className="overflow-hidden rounded-2xl"><CardContent className="min-h-[142px] space-y-4 p-4 sm:min-h-[154px] sm:p-5"><Skeleton className="h-9 w-9 rounded-xl" /><Skeleton className="h-3 w-20" /><Skeleton className="h-8 w-12" /></CardContent></Card>
-              ))
-            : stats.map((stat) => {
-                const Icon = stat.icon
-                return (
-                  <Card key={stat.title} className="ui-focus-card h-full overflow-hidden rounded-2xl border-border/70 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-                    <CardContent className="flex min-h-[132px] flex-col justify-between gap-4 p-4 sm:min-h-[144px] sm:p-5">
-                      <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-                        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${stat.color}`}>
-                          <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
-                        </div>
-                        <p className="min-w-0 text-xs font-semibold leading-snug text-muted-foreground sm:text-sm">{stat.title}</p>
-                      </div>
-                      <div className="flex min-w-0 items-end justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="text-3xl font-bold leading-none tracking-tight tabular-nums text-foreground sm:text-[2rem]">{stat.value}</p>
-                          <p className="mt-2 text-[11px] leading-snug text-muted-foreground sm:text-xs">{stat.description}</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                )
-              })}
-        </div>
-      </section>
-
-      <section className="space-y-3 sm:space-y-4">
-        <div className="flex items-center justify-between gap-3">
-          <div className="space-y-0.5">
-            <h2 className="text-base font-bold tracking-tight sm:text-lg">{t("최근 등록 물건")}</h2>
-            <p className="text-xs text-muted-foreground">최근에 등록한 물건을 확인하세요.</p>
-          </div>
-          <Link href="/dashboard/items" className="shrink-0">
-            <Button variant="ghost" size="sm" className="gap-1 rounded-lg px-2 text-xs text-muted-foreground hover:text-foreground sm:px-3">{t("전체 보기")} <ArrowRight className="h-3.5 w-3.5" /></Button>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/dashboard/messages"
+            aria-label={`메시지 알림 ${unreadMessages}개`}
+            className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#4E5968] hover:bg-[#F8FAFC]"
+          >
+            <Bell className="h-5 w-5" />
+            {unreadMessages > 0 && (
+              <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F04452] px-1 text-[9px] font-bold text-white">
+                {unreadMessages > 9 ? "9+" : unreadMessages}
+              </span>
+            )}
+          </Link>
+          <Link
+            href="/qr-order"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#E8F3FF] px-3 text-[13px] font-semibold text-[#3182F6] transition-colors hover:bg-[#DCEEFF]"
+          >
+            <Plus className="h-4 w-4" />
+            등록
           </Link>
         </div>
-        {isItemsLoading ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
-            {Array.from({ length: 3 }).map((_, i) => <Card key={i} className="overflow-hidden rounded-2xl"><Skeleton className="h-28 w-full rounded-none sm:h-32" /><CardContent className="space-y-3 p-4"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-1/3" /></CardContent></Card>)}
-          </div>
-        ) : items.length === 0 ? (
-          <Card className="rounded-2xl border-dashed">
-            <CardContent className="flex flex-col items-center gap-3 p-8 text-center sm:p-10">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted"><Package className="h-6 w-6 text-muted-foreground" /></div>
-              <div className="space-y-1"><p className="text-sm font-semibold">{t("등록된 물건이 없습니다.")}</p><p className="text-xs text-muted-foreground">물건을 등록하면 이곳에서 바로 확인할 수 있어요.</p></div>
-              <Link href="/dashboard/items"><Button size="sm" className="mt-1 rounded-xl">물건 등록하기 <ArrowRight className="ml-1 h-4 w-4" /></Button></Link>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
-            {items.slice(0, 3).map((item) => {
-              const statusInfo = ITEM_STATUSES[item.status]
-              const badgeVariant = item.status === "active" ? "success" : item.status === "lost" ? "destructive" : "default"
-              return (
-                <Link key={item.id} href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=qr`} className="group block min-w-0">
-                  <Card className="h-full cursor-pointer overflow-hidden rounded-2xl border-border/70 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md">
-                    <div className="flex h-28 items-center justify-center overflow-hidden bg-muted/40 sm:h-32">
-                      {item.imageUrl ? <img src={item.imageUrl} alt={item.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" /> : <QrCode className="h-10 w-10 text-muted-foreground/35" />}
-                    </div>
-                    <CardContent className="space-y-3 p-4">
-                      <div className="flex min-w-0 items-start justify-between gap-3">
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <p className="truncate text-sm font-semibold leading-5">{item.name}</p>
-                          <p className="text-xs text-muted-foreground">{categoryLabel(item.category)}</p>
-                        </div>
-                        <Badge variant={badgeVariant} className="shrink-0 rounded-md px-2 py-1 text-[11px] font-medium">{statusInfo?.label ?? item.status}</Badge>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
-              )
-            })}
-          </div>
+      </header>
+
+      <main className="flex flex-1 flex-col gap-4 pt-4">
+        {hasUrgentActivity && (
+          <Link
+            href={unreadMessages > 0 ? "/dashboard/messages" : "/dashboard/items"}
+            className="flex min-h-12 items-center gap-2.5 rounded-2xl bg-[#FFF0F1] px-4 py-3 text-[13px] font-semibold leading-5 text-[#D93645] transition-colors hover:bg-[#FFE7E9]"
+          >
+            <AlertTriangle className="h-[17px] w-[17px] shrink-0" />
+            <span className="min-w-0 flex-1">
+              {unreadMessages > 0
+                ? `새로운 습득자 메시지 ${unreadMessages}개가 도착했어요 · 지금 확인하기`
+                : `분실 상태인 물건 ${lostItems.length}개가 있어요 · 지금 확인하기`}
+            </span>
+            <ChevronRight className="h-4 w-4 shrink-0" />
+          </Link>
         )}
-      </section>
+
+        {!isPermissionGranted && (
+          <section className="flex items-center gap-3 rounded-2xl bg-[#FFF8E6] px-4 py-3">
+            <Bell className="h-[18px] w-[18px] shrink-0 text-[#A66A00]" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] font-semibold leading-5 text-[#664400]">
+                습득 알림을 놓치지 않으려면 알림을 켜주세요
+              </p>
+              {permission === "unsupported" && (
+                <p className="mt-0.5 text-[11px] leading-4 text-[#8B6B32]">
+                  현재 브라우저에서는 알림 권한을 지원하지 않습니다.
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => void requestNotificationPermission()}
+              disabled={permissionBusy || permission === "unsupported"}
+              className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-white px-3 text-[12px] font-semibold text-[#8A5A00] disabled:opacity-50"
+            >
+              {permissionBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : "알림 켜기"}
+            </button>
+          </section>
+        )}
+
+        {itemsError ? (
+          <section className="rounded-2xl border border-[#F2F4F6] bg-[#F8FAFC] p-5 text-center">
+            <p className="text-[14px] font-semibold text-[#191F28]">소지품을 불러오지 못했습니다.</p>
+            <button type="button" onClick={() => void refetch()} className="mt-3 min-h-10 rounded-xl bg-[#3182F6] px-4 text-[13px] font-semibold text-white">
+              다시 시도
+            </button>
+          </section>
+        ) : itemsLoading ? (
+          <section className="space-y-2.5" aria-label="소지품 불러오는 중">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div key={index} className="h-[76px] animate-pulse rounded-2xl bg-[#F8FAFC]" />
+            ))}
+          </section>
+        ) : items.length === 0 ? (
+          <section className="flex min-h-[300px] flex-1 flex-col items-center justify-center rounded-[20px] bg-[#F8FAFC] px-6 py-10 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[#3182F6]">
+              <Package className="h-7 w-7" strokeWidth={1.7} />
+            </div>
+            <h2 className="mt-5 max-w-[260px] text-[18px] font-bold leading-[1.45] tracking-[-0.03em] text-[#191F28]">
+              첫 소지품을 등록하고 QR 태그를 연결해 보세요
+            </h2>
+            <p className="mt-2 max-w-[260px] text-[13px] leading-5 text-[#8B95A1]">
+              QR 태그를 연결하면 분실 시 습득자와 안전하게 연락할 수 있어요.
+            </p>
+            <Link
+              href="/qr-order"
+              className="mt-5 inline-flex h-12 items-center justify-center rounded-xl bg-[#3182F6] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[#1B6FE5]"
+            >
+              새 소지품 등록하기
+            </Link>
+          </section>
+        ) : (
+          <>
+            <section className="space-y-2.5" aria-label="내 소지품 목록">
+              <div className="flex items-center justify-between">
+                <h2 className="text-[15px] font-bold text-[#191F28]">내 소지품</h2>
+                <Link href="/dashboard/items" className="inline-flex min-h-8 items-center gap-1 text-[12px] font-semibold text-[#8B95A1]">
+                  전체 관리 <ChevronRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+              <div className="space-y-2.5">
+                {items.map((item) => (
+                  <ItemRow
+                    key={item.id}
+                    item={item}
+                    onToggleStatus={toggleItemStatus}
+                    isUpdating={updateStatus.isPending && updateStatus.variables?.id === item.id}
+                  />
+                ))}
+              </div>
+            </section>
+
+            {conversations.length > 0 && (
+              <Link
+                href="/dashboard/messages"
+                className="flex min-h-[64px] items-center gap-3 rounded-2xl border border-[#F2F4F6] px-4 py-3 transition-colors hover:bg-[#F8FAFC]"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E8F3FF] text-[#3182F6]">
+                  <MessageCircleIcon />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14px] font-semibold text-[#191F28]">습득자 메시지</span>
+                  <span className="mt-0.5 block text-[12px] text-[#8B95A1]">
+                    {unreadMessages > 0 ? `읽지 않은 메시지 ${unreadMessages}개` : `${conversations.length}개의 대화가 있어요`}
+                  </span>
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-[#8B95A1]" />
+              </Link>
+            )}
+          </>
+        )}
+
+        <Link href="/qr-order" className="flex items-center justify-between gap-3 rounded-2xl bg-[#F8FAFC] px-4 py-3.5 transition-colors hover:bg-[#F2F4F6]">
+          <span className="min-w-0">
+            <span className="block text-[13px] font-semibold text-[#191F28]">SafeTag QR 스티커</span>
+            <span className="mt-0.5 block text-[12px] text-[#8B95A1]">실물 태그를 주문하고 소지품에 연결하세요.</span>
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-[#8B95A1]" />
+        </Link>
+      </main>
     </div>
   )
+}
+
+function MessageCircleIcon() {
+  return <CircleHelp className="h-[19px] w-[19px]" />
 }
