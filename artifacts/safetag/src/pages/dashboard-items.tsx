@@ -1,19 +1,9 @@
-import { useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Link, useLocation } from "wouter"
 import { useSearch as useBrowserSearch } from "wouter/use-browser-location"
-import { MoreVertical, Pencil, Trash2, Eye, PlusCircle, Search, Package, ImageOff, MapPin, UsersRound } from "lucide-react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
-import { EmptyState } from "@/components/ui/feedback"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { PageHeader } from "@/components/ui/page-header"
-import { ITEM_CATEGORIES, ITEM_STATUSES } from "@/constants"
-import { useItems, useDeleteItem } from "@/hooks/use-items"
+import { ArrowLeft, ChevronRight, ImageOff, Package, Plus, QrCode, Search, ShieldCheck, ShieldAlert, Trash2, Pencil, MapPin, UsersRound, X } from "lucide-react"
+import { ITEM_CATEGORIES, ITEM_STATUSES, type ItemStatus } from "@/constants"
+import { useItems, useDeleteItem, useUpdateItemStatus, useUpdateItem } from "@/hooks/use-items"
 import { useMySharedItems } from "@/hooks/use-item-sharing"
 import type { Item } from "@/types"
 import DashboardEditItemPage from "@/pages/dashboard-edit-item"
@@ -21,98 +11,110 @@ import DashboardItemQrPage from "@/pages/dashboard-item-qr"
 import DashboardItemScansPage from "@/pages/dashboard-item-scans"
 import DashboardEditScanPage from "@/pages/dashboard-edit-scan"
 
-const categoryLabel = (cat: string) => ITEM_CATEGORIES.find((c) => c.value === cat)?.label ?? cat
-const dateLabel = (iso: string) => new Date(iso).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" })
-type DisplayItem = Item & { isShared?: boolean; ownerName?: string; ownerEmail?: string }
-
-function ItemCard({ item, onDelete }: { item: DisplayItem; onDelete: (id: string) => void }) {
-  const [, setLocation] = useLocation()
-  const statusInfo = ITEM_STATUSES[item.status]
-  const badgeVariant: "success" | "destructive" | "default" = item.status === "active" ? "success" : item.status === "lost" ? "destructive" : "default"
-  return <Card className="overflow-hidden border-border/80 shadow-soft-sm hover:shadow-soft-lg transition-all duration-200 group">
-    <div className="relative h-44 xs:h-48 sm:h-44 md:h-48 lg:h-52 bg-gradient-to-br from-muted to-accent flex items-center justify-center overflow-hidden">
-      {item.imageUrl ? <img src={item.imageUrl} alt={item.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" loading="lazy" /> : <ImageOff className="h-11 w-11 sm:h-12 sm:w-12 text-muted-foreground/30 group-hover:text-muted-foreground/50 transition-colors" />}
-      <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-          <Badge variant={badgeVariant} className="text-[11px] sm:text-xs shadow-soft">{statusInfo?.label ?? item.status}</Badge>
-          {item.isShared && <Badge variant="secondary" className="gap-1 text-[11px] sm:text-xs"><UsersRound className="h-3 w-3" />공동 사용</Badge>}
-        </div>
-        {!item.isShared && <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={`${item.name} 메뉴`} className="h-8 w-8 shrink-0 rounded-xl bg-background/80 backdrop-blur-sm hover:bg-background shadow-soft"><MoreVertical className="h-4 w-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="w-44"><DropdownMenuItem className="gap-2 cursor-pointer" onSelect={() => setLocation(`/dashboard/items?edit=${item.id}`)}><Pencil className="h-4 w-4" />수정</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem className="gap-2 cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10" onClick={() => onDelete(item.id)}><Trash2 className="h-4 w-4" />삭제</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
-      </div>
-    </div>
-    <CardContent className="item-card-content p-3.5 sm:p-4 space-y-3">
-      <div className="min-w-0">
-        <h3 className="font-semibold text-sm sm:text-[15px] leading-tight truncate">{item.name}</h3>
-        <p className="text-xs text-muted-foreground mt-1 truncate">{item.isShared ? `소유자: ${item.ownerName ?? item.ownerEmail ?? "알 수 없음"}` : dateLabel(item.createdAt)}</p>
-        {item.isShared && item.ownerEmail && <p className="text-xs text-muted-foreground mt-0.5 break-all">{item.ownerEmail}</p>}
-      </div>
-      <div className="flex items-center gap-1.5 flex-wrap min-h-6">
-        <span className="text-[11px] sm:text-xs bg-muted text-muted-foreground rounded-lg px-2 py-1">{categoryLabel(item.category)}</span>
-        {item.color && <span className="text-[11px] sm:text-xs bg-muted text-muted-foreground rounded-lg px-2 py-1">{item.color}</span>}
-      </div>
-      {item.isShared ? <Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=qr`}><Button variant="outline" size="sm" className="w-full min-h-9 gap-1.5 text-xs"><Eye className="h-3.5 w-3.5" />물품 확인</Button></Link> : <div className="grid grid-cols-2 gap-2 pt-0.5"><Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=qr`}><Button variant="outline" size="sm" className="w-full min-h-9 gap-1.5 text-xs"><Eye className="h-3.5 w-3.5" />보기</Button></Link><Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=scans`}><Button variant="outline" size="sm" className="w-full min-h-9 gap-1.5 text-xs"><MapPin className="h-3.5 w-3.5" />위치</Button></Link></div>}
-    </CardContent>
-  </Card>
+type DisplayItem = Item & {isShared?:boolean;ownerName?:string;ownerEmail?:string}
+const colors={page:"#F2F4F6",white:"#FFFFFF",ink:"#191F28",blue:"#3182F6",muted:"#6B7684",subtle:"#8B95A1",line:"#E5E8EB",red:"#F04452",green:"#00B06B"}
+const resetButton:React.CSSProperties={border:0,cursor:"pointer",fontFamily:"inherit"}
+const card:React.CSSProperties={backgroundColor:colors.white,borderRadius:22,boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
+const lostMarker="\n\n[SafeTag 분실 안내] "
+function readLostNote(description:string){const index=description.lastIndexOf(lostMarker);return index<0?{base:description,note:""}:{base:description.slice(0,index),note:description.slice(index+lostMarker.length)}}
+function ItemPhoto({item,size=54}:{item:DisplayItem;size?:number}){return <span style={{width:size,height:size,borderRadius:16,backgroundColor:colors.page,display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",flexShrink:0,color:colors.muted}}>{item.imageUrl?<img src={item.imageUrl} alt="" loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<Package size={size*.42}/>}</span>}
+function ItemRow({item,onOpen}:{item:DisplayItem;onOpen:()=>void}){
+ const lost=item.status==="lost";const category=ITEM_CATEGORIES.find(c=>c.value===item.category)?.label??item.category
+ return <button type="button" onClick={onOpen} style={{...resetButton,width:"100%",padding:"15px 16px",display:"flex",flexDirection:"row",alignItems:"center",gap:13,backgroundColor:colors.white,textAlign:"left",borderBottom:"1px solid #F2F4F6",color:colors.ink}}>
+  <ItemPhoto item={item}/><span style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:15,fontWeight:700,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{item.name}</strong><span style={{display:"flex",alignItems:"center",gap:6,marginTop:5,fontSize:12,color:colors.subtle}}><span>{category}</span><span>·</span><span style={{color:lost?colors.red:colors.green,fontWeight:700}}>{lost?"분실 신고됨":item.status==="recovered"?"찾음":"보호 중"}</span>{item.isShared&&<span style={{color:colors.blue}}>공동 사용</span>}</span></span><ChevronRight size={19} color="#AAB2BC"/>
+ </button>
 }
-
-function ItemCardSkeleton() { return <Card className="overflow-hidden"><Skeleton className="h-44 sm:h-44 md:h-48 lg:h-52 w-full rounded-none" /><CardContent className="p-3.5 sm:p-4 space-y-3"><div className="space-y-1.5"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-1/3" /></div><div className="flex gap-2"><Skeleton className="h-5 w-16 rounded-lg" /><Skeleton className="h-5 w-12 rounded-lg" /></div><div className="grid grid-cols-2 gap-2 pt-1"><Skeleton className="h-9 rounded-xl" /><Skeleton className="h-9 rounded-xl" /></div></CardContent></Card> }
-
-export default function ItemsPage() {
-  const searchQuery = useBrowserSearch()
-  const { data: items = [], isLoading, isError } = useItems()
-  const { data: sharedItems = [], isLoading: sharedItemsLoading, isError: sharedItemsError } = useMySharedItems()
-  const deleteItem = useDeleteItem()
-  const [search, setSearch] = useState("")
-  const [statusFilter, setStatusFilter] = useState("all")
-  const [categoryFilter, setCategoryFilter] = useState("all")
-  const [sourceFilter, setSourceFilter] = useState("all")
-  const [deleteId, setDeleteId] = useState<string | null>(null)
-  const searchParams = new URLSearchParams(searchQuery)
-  const editId = searchParams.get("edit")
-  const itemId = searchParams.get("item")
-  const view = searchParams.get("view")
-  if (editId) return <DashboardEditItemPage itemId={editId} />
-  if (itemId && view === "qr") return <DashboardItemQrPage />
-  if (itemId && view === "scans") return <DashboardItemScansPage />
-  if (itemId && view === "scan-edit" && searchParams.get("scan")) return <DashboardEditScanPage />
-
-  const ownDisplayItems: DisplayItem[] = items.map((item) => ({ ...item, isShared: false }))
-  const sharedDisplayItems: DisplayItem[] = sharedItems.map((item) => ({ id: item.id, name: item.name, description: item.description, category: item.category as Item["category"], brand: item.brand, color: item.color, status: item.status as Item["status"], imageUrl: item.imageUrl, qrToken: item.qrToken, qrActive: item.qrActive, qrDesign: item.qrDesign, createdAt: item.createdAt, updatedAt: item.updatedAt, userId: item.userId, isShared: true, ownerName: item.ownerName, ownerEmail: item.ownerEmail }))
-  const displayItems = Array.from(new Map([...ownDisplayItems, ...sharedDisplayItems].map((item) => [item.id, item])).values())
-  const filtered = displayItems.filter((item) => {
-    const query = search.trim().toLocaleLowerCase()
-    const matchSearch = [item.name, item.description, item.ownerName, item.ownerEmail]
-      .some((value) => String(value ?? "").toLocaleLowerCase().includes(query))
-    const matchStatus = statusFilter === "all" || String(item.status ?? "") === statusFilter
-    const matchCategory = categoryFilter === "all" || String(item.category ?? "") === categoryFilter
-    const matchSource = sourceFilter === "all" || (sourceFilter === "owned" && !item.isShared) || (sourceFilter === "shared" && item.isShared)
-    return matchSearch && matchStatus && matchCategory && matchSource
-  })
-  const confirmDelete = () => { if (deleteId) { deleteItem.mutate(deleteId); setDeleteId(null) } }
-  const hasNoItemsAtAll = !isLoading && !sharedItemsLoading && displayItems.length === 0
-  const statusOptions = ["all", "active", "lost", "recovered"]
-  const sourceOptions = ["all", "owned", "shared"]
-  const hasActiveFilters = search.trim().length > 0 || statusFilter !== "all" || categoryFilter !== "all" || sourceFilter !== "all"
-  const resetFilters = () => { setSearch(""); setStatusFilter("all"); setCategoryFilter("all"); setSourceFilter("all") }
-
-  return <div className="w-full max-w-6xl mx-auto space-y-4 sm:space-y-5 animate-fade-in px-0">
-    <PageHeader
-      className="item-page-header"
-      title="내 물건"
-      description={`등록한 물품을 한곳에서 관리하세요. ${isLoading || sharedItemsLoading ? "불러오는 중..." : `총 ${displayItems.length}개 표시됨`}`}
-      actions={<div className="item-page-actions-inner grid w-full grid-cols-2 gap-2 sm:w-auto sm:flex"><Link href="/dashboard/transfers" className="min-w-0"><Button variant="outline" className="w-full sm:w-auto h-10 sm:h-9 gap-1.5 sm:gap-2 px-3 sm:px-4 text-xs sm:text-sm"><UsersRound className="h-4 w-4 shrink-0" />공유 · 양도</Button></Link><Link href="/dashboard/register" className="min-w-0"><Button className="w-full sm:w-auto h-10 sm:h-9 gap-1.5 sm:gap-2 px-3 sm:px-4 text-xs sm:text-sm"><PlusCircle className="h-4 w-4 shrink-0" />{"물건 등록"}</Button></Link></div>}
-    />
-    {sharedItemsError && <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">공동 사용 중인 물품을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</div>}
-    {isError && <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">물건 목록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</div>}
-    {!hasNoItemsAtAll && <Card className="border-border/80 shadow-soft-sm overflow-hidden"><CardContent className="item-search-panel-content space-y-4 px-4 py-4 sm:px-6 sm:py-5">
-      <div className="space-y-3"><p className="text-sm font-semibold leading-5 text-foreground">물품 검색</p><div className="relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" /><Input placeholder="물건 이름, 설명 또는 소유자 검색..." aria-label="물품 검색" className="h-10 pl-9 sm:pl-10 pr-3 text-sm" value={search} onChange={(e) => setSearch(e.target.value)} /></div></div>
-      <div className="grid gap-4 rounded-2xl border border-border/70 bg-muted/20 p-4 sm:grid-cols-[minmax(0,1.25fr)_minmax(240px,1fr)] sm:gap-5 sm:p-4">
-        <div className="min-w-0 space-y-3"><p className="text-sm font-semibold text-foreground">물품 구분</p><div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3" role="group" aria-label="물품 구분">{sourceOptions.map((source) => { const count = source === "all" ? displayItems.length : source === "owned" ? ownDisplayItems.length : sharedDisplayItems.length; const label = source === "all" ? "전체" : source === "owned" ? "내 물건" : "공동 사용"; const selected = sourceFilter === source; return <button type="button" key={source} onClick={() => setSourceFilter(source)} aria-pressed={selected} className={`w-full min-w-0 min-h-10 rounded-xl border px-2 py-2 flex items-center justify-center gap-1.5 text-xs sm:text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${selected ? "border-primary bg-primary text-primary-foreground shadow-soft" : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"}`}><span className="whitespace-nowrap">{label}</span><span className={`shrink-0 inline-flex min-w-5 h-5 items-center justify-center rounded-full px-1.5 text-[11px] leading-none ${selected ? "bg-primary-foreground/15 text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{count}</span></button> })}</div></div>
-        <div className="min-w-0 space-y-3"><p className="text-sm font-semibold text-foreground">상세 필터</p><div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:grid-cols-1 lg:grid-cols-2"><div className="min-w-0"><label className="sr-only" htmlFor="item-status-filter">상태</label><Select value={statusFilter} onValueChange={setStatusFilter}><SelectTrigger id="item-status-filter" className="h-10 w-full px-3"><SelectValue placeholder="모든 상태" /></SelectTrigger><SelectContent><SelectItem value="all">모든 상태</SelectItem>{statusOptions.filter((status) => status !== "all").map((status) => { const label = ITEM_STATUSES[status as keyof typeof ITEM_STATUSES]?.label ?? status; return <SelectItem key={status} value={status}>{label}</SelectItem> })}</SelectContent></Select></div><div className="min-w-0"><label className="sr-only" htmlFor="item-category-filter">카테고리</label><Select value={categoryFilter} onValueChange={setCategoryFilter}><SelectTrigger id="item-category-filter" className="h-10 w-full px-3"><SelectValue placeholder="모든 카테고리" /></SelectTrigger><SelectContent><SelectItem value="all">모든 카테고리</SelectItem>{ITEM_CATEGORIES.map((cat) => <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>)}</SelectContent></Select></div></div></div>
-      </div>
-      <div className="flex min-h-10 items-center justify-between gap-3 border-t border-border/60 pt-4"><p className="text-sm font-medium tabular-nums">{filtered.length}개의 물품</p>{hasActiveFilters && <Button type="button" variant="ghost" size="sm" className="h-8 shrink-0 px-2.5 text-xs" onClick={resetFilters}>필터 초기화</Button>}</div>
-    </CardContent></Card>}
-    {isLoading || sharedItemsLoading ? <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-5"><ItemCardSkeleton /><ItemCardSkeleton /><ItemCardSkeleton /></div> : filtered.length > 0 ? <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-5">{filtered.map((item) => <ItemCard key={`${item.isShared ? "shared" : "owned"}-${item.id}`} item={item} onDelete={setDeleteId} />)}</div> : <EmptyState icon={<Package className="h-8 w-8" />} title={displayItems.length === 0 ? "아직 등록된 물건이 없습니다." : "검색 결과가 없습니다."} description={displayItems.length === 0 ? "QR코드로 물건을 안전하게 지켜보세요. 첫 물건을 등록하고 나만의 QR 태그를 만들어보세요." : "검색어나 필터 조건을 변경해보세요."} action={displayItems.length === 0 ? <Link href="/dashboard/register"><Button>첫 물건 등록하기</Button></Link> : undefined} />}
-    <AlertDialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>물건을 삭제하시겠습니까?</AlertDialogTitle><AlertDialogDescription>삭제한 물건과 연결된 QR 정보도 더 이상 사용할 수 없습니다. 이 작업은 되돌릴 수 없습니다.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>취소</AlertDialogCancel><AlertDialogAction onClick={confirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">삭제</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+function DetailAction({icon:Icon,label,description,onClick,danger=false}:{icon:React.ComponentType<{size?:number;color?:string}>;label:string;description?:string;onClick:()=>void;danger?:boolean}){
+ return <button type="button" onClick={onClick} style={{...resetButton,width:"100%",padding:"14px 2px",display:"flex",flexDirection:"row",alignItems:"center",gap:13,borderBottom:"1px solid #F2F4F6",backgroundColor:"transparent",textAlign:"left"}}>
+  <span style={{width:38,height:38,borderRadius:12,backgroundColor:danger?"#FFF0F1":colors.page,color:danger?colors.red:colors.ink,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Icon size={18}/></span>
+  <span style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:14,color:danger?colors.red:colors.ink}}>{label}</strong>{description&&<span style={{display:"block",fontSize:11.5,color:colors.subtle,marginTop:3}}>{description}</span>}</span><ChevronRight size={17} color="#B0B8C1"/>
+ </button>
+}
+export default function ItemsPage(){
+ const searchQuery=useBrowserSearch();const [,navigate]=useLocation()
+ const {data:items=[],isLoading,isError,refetch}=useItems()
+ const {data:sharedItems=[],isLoading:sharedLoading,isError:sharedError}=useMySharedItems()
+ const deleteItem=useDeleteItem();const updateStatus=useUpdateItemStatus();const updateItem=useUpdateItem()
+ const [search,setSearch]=useState("");const [statusFilter,setStatusFilter]=useState("all");const [sourceFilter,setSourceFilter]=useState("all")
+ const [selectedId,setSelectedId]=useState<string|null>(null);const [deleteId,setDeleteId]=useState<string|null>(null);const [memoDraft,setMemoDraft]=useState("")
+ const params=new URLSearchParams(searchQuery);const editId=params.get("edit");const itemId=params.get("item");const view=params.get("view")
+ const ownItems:DisplayItem[]=items.map(item=>({...item,isShared:false}))
+ const shared:DisplayItem[]=sharedItems.map(item=>({id:item.id,name:item.name,description:item.description,category:item.category as Item["category"],brand:item.brand,color:item.color,status:item.status as Item["status"],imageUrl:item.imageUrl,qrToken:item.qrToken,qrActive:item.qrActive,qrDesign:item.qrDesign,createdAt:item.createdAt,updatedAt:item.updatedAt,userId:item.userId,isShared:true,ownerName:item.ownerName,ownerEmail:item.ownerEmail}))
+ const displayItems=Array.from(new Map([...ownItems,...shared].map(item=>[item.id,item])).values())
+ const selected=displayItems.find(item=>item.id===selectedId)??null
+ const selectedNote=selected?readLostNote(selected.description??""):{base:"",note:""}
+ useEffect(()=>{setMemoDraft(selectedNote.note)},[selectedId,selected?.description])
+ const filtered=displayItems.filter(item=>{
+  const query=search.trim().toLocaleLowerCase()
+  const matches=[item.name,item.description,item.ownerName,item.ownerEmail].some(value=>String(value??"").toLocaleLowerCase().includes(query))
+  const statusMatch=statusFilter==="all"||(statusFilter==="lost"?item.status==="lost":statusFilter==="safe"?item.status!=="lost":item.status===statusFilter)
+  const sourceMatch=sourceFilter==="all"||(sourceFilter==="owned"&&!item.isShared)||(sourceFilter==="shared"&&item.isShared)
+  return matches&&statusMatch&&sourceMatch
+ })
+ const confirmDelete=()=>{if(deleteId){deleteItem.mutate(deleteId);if(selectedId===deleteId)setSelectedId(null);setDeleteId(null)}}
+ const saveLostMemo=async()=>{
+  if(!selected||selected.isShared)return
+  const description=(selectedNote.base+ (memoDraft.trim()?lostMarker+memoDraft.trim():"")).trim()
+  try{await updateItem.mutateAsync({id:selected.id,name:selected.name,description,category:selected.category,brand:selected.brand,color:selected.color,status:"lost",photo:null})}catch{}
+ }
+ const toggleLost=async()=>{
+  if(!selected||selected.isShared)return
+  const nextStatus:ItemStatus=selected.status==="lost"?"active":"lost"
+  const hasNote=!!memoDraft.trim()||!!selectedNote.note
+  if(hasNote){
+   const description=(selectedNote.base+(nextStatus==="lost"&&memoDraft.trim()?lostMarker+memoDraft.trim():"")).trim()
+   try{await updateItem.mutateAsync({id:selected.id,name:selected.name,description,category:selected.category,brand:selected.brand,color:selected.color,status:nextStatus,photo:null})}catch{}
+  }else{
+   updateStatus.mutate({id:selected.id,status:nextStatus})
+  }
+ }
+ if(editId)return <DashboardEditItemPage itemId={editId}/>
+ if(itemId&&view==="qr")return <DashboardItemQrPage/>
+ if(itemId&&view==="scans")return <DashboardItemScansPage/>
+ if(itemId&&view==="scan-edit"&&params.get("scan"))return <DashboardEditScanPage/>
+ const selectedCategory=selected?ITEM_CATEGORIES.find(c=>c.value===selected.category)?.label??selected.category:""
+ return <div style={{minHeight:"100dvh",backgroundColor:colors.page,color:colors.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"calc(28px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
+  <div style={{maxWidth:520,width:"100%",margin:"0 auto"}}>
+   <header style={{height:56,padding:"0 20px",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}>
+    <div style={{display:"flex",alignItems:"center",gap:10}}><button type="button" onClick={()=>navigate("/dashboard")} aria-label="뒤로가기" style={{...resetButton,width:36,height:36,borderRadius:12,backgroundColor:colors.white,color:colors.ink,display:"flex",alignItems:"center",justifyContent:"center"}}><ArrowLeft size={19}/></button><h1 style={{fontSize:18,fontWeight:800,margin:0}}>내 소지품</h1></div>
+    <Link href="/dashboard/register" style={{height:36,padding:"0 13px",borderRadius:9999,backgroundColor:colors.ink,color:colors.white,textDecoration:"none",display:"flex",alignItems:"center",gap:5,fontSize:13,fontWeight:700}}><Plus size={16}/>등록</Link>
+   </header>
+   <main style={{padding:"10px 20px 30px"}}>
+    <div style={{...card,padding:16,marginBottom:14}}>
+     <div style={{height:46,borderRadius:13,backgroundColor:colors.page,display:"flex",alignItems:"center",padding:"0 13px",gap:9}}><Search size={17} color={colors.subtle}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="물건 이름이나 설명 검색" aria-label="물건 검색" style={{flex:1,minWidth:0,border:0,outline:0,background:"transparent",fontSize:14,color:colors.ink,fontFamily:"inherit"}}/>{search&&<button type="button" onClick={()=>setSearch("")} style={{...resetButton,background:"transparent",color:colors.subtle}}><X size={16}/></button>}</div>
+     <div style={{display:"flex",flexDirection:"row",gap:7,marginTop:13,flexWrap:"wrap"}}>
+      {[["all","전체"],["safe","보호 중"],["lost","분실 신고됨"]].map(([key,label])=><button key={key} type="button" onClick={()=>setStatusFilter(key)} aria-pressed={statusFilter===key} style={{...resetButton,padding:"7px 12px",borderRadius:9999,backgroundColor:statusFilter===key?colors.ink:colors.page,color:statusFilter===key?colors.white:colors.muted,fontSize:12,fontWeight:700}}>{label}</button>)}
+      <span style={{flex:1}}/>
+      {[["all","모두"],["owned","내 물건"],["shared","공유"]].map(([key,label])=><button key={key} type="button" onClick={()=>setSourceFilter(key)} aria-pressed={sourceFilter===key} style={{...resetButton,padding:"7px 10px",borderRadius:9999,backgroundColor:sourceFilter===key?"#E8F3FF":"transparent",color:sourceFilter===key?colors.blue:colors.subtle,fontSize:11.5,fontWeight:700}}>{label}</button>)}
+     </div>
+     <div style={{marginTop:12,paddingTop:11,borderTop:"1px solid #F2F4F6",display:"flex",justifyContent:"space-between",fontSize:12,color:colors.subtle}}><span>등록한 소지품</span><strong style={{color:colors.ink}}>{filtered.length}개</strong></div>
+    </div>
+    {sharedError&&<div role="alert" style={{...card,padding:13,marginBottom:12,color:colors.red,fontSize:12}}>공유된 소지품을 불러오지 못했습니다.</div>}
+    {isError?<div style={{...card,padding:24,textAlign:"center"}}><p style={{fontSize:13,color:colors.muted}}>소지품을 불러오지 못했습니다.</p><button onClick={()=>void refetch()} type="button" style={{...resetButton,padding:"9px 15px",borderRadius:10,backgroundColor:colors.blue,color:colors.white}}>다시 시도</button></div>
+    :isLoading||sharedLoading?<div style={{...card,padding:18,color:colors.subtle,fontSize:13}}>소지품을 불러오는 중...</div>
+    :filtered.length===0?<div style={{...card,padding:"48px 20px",textAlign:"center"}}><span style={{width:52,height:52,borderRadius:18,backgroundColor:colors.page,display:"inline-flex",alignItems:"center",justifyContent:"center",color:colors.subtle}}><Package size={25}/></span><h2 style={{fontSize:16,margin:"14px 0 5px"}}>{displayItems.length?"검색 결과가 없어요":"등록된 소지품이 없어요"}</h2><p style={{fontSize:12.5,color:colors.subtle,margin:"0 0 15px"}}>{displayItems.length?"검색어나 필터를 변경해 보세요":"첫 번째 SafeTag QR 태그를 연결해 보세요."}</p>{!displayItems.length&&<Link href="/dashboard/register" style={{display:"inline-flex",alignItems:"center",height:40,padding:"0 15px",borderRadius:12,backgroundColor:colors.blue,color:colors.white,textDecoration:"none",fontSize:13,fontWeight:700}}>소지품 등록하기</Link>}</div>
+    :<div style={{...card,overflow:"hidden"}}>{filtered.map(item=><ItemRow key={(item.isShared?"shared-":"owned-")+item.id} item={item} onOpen={()=>setSelectedId(item.id)}/>)}</div>}
+   </main>
   </div>
+  {selected&&<div role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setSelectedId(null)}} style={{position:"fixed",inset:0,zIndex:80,backgroundColor:"rgba(25,31,40,.38)",display:"flex",alignItems:"flex-end",justifyContent:"center",padding:"16px 12px calc(12px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
+   <section role="dialog" aria-modal="true" aria-label={selected.name+" 관리"} style={{width:"100%",maxWidth:500,maxHeight:"88dvh",overflowY:"auto",backgroundColor:colors.page,borderRadius:26,padding:"18px 18px 20px",boxSizing:"border-box"}}>
+    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:15}}><strong style={{fontSize:16}}>소지품 관리</strong><button type="button" aria-label="닫기" onClick={()=>setSelectedId(null)} style={{...resetButton,width:34,height:34,borderRadius:11,backgroundColor:colors.white,color:colors.ink,display:"flex",alignItems:"center",justifyContent:"center"}}><X size={18}/></button></div>
+    <div style={{...card,padding:16,display:"flex",alignItems:"center",gap:13}}>
+     <ItemPhoto item={selected} size={64}/><div style={{minWidth:0,flex:1}}><strong style={{fontSize:17,display:"block",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{selected.name}</strong><span style={{fontSize:12,color:colors.subtle,display:"block",marginTop:4}}>{selectedCategory}</span><span style={{fontSize:12,fontWeight:700,color:selected.status==="lost"?colors.red:colors.green,display:"block",marginTop:5}}>{selected.status==="lost"?"분실 신고됨":selected.status==="recovered"?"찾음":"보호 중"}</span></div>
+    </div>
+    {!selected.isShared&&<div style={{...card,padding:16,marginTop:12}}>
+     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}><div><strong style={{fontSize:14}}>분실 상태</strong><p style={{fontSize:11.5,color:colors.subtle,margin:"4px 0 0"}}>보호 중 ↔ 분실 신고됨</p></div><button type="button" role="switch" aria-checked={selected.status==="lost"} disabled={updateStatus.isPending||updateItem.isPending} onClick={()=>void toggleLost()} style={{...resetButton,width:52,height:30,borderRadius:9999,padding:3,backgroundColor:selected.status==="lost"?colors.blue:"#D8DDE3",display:"flex",alignItems:"center",justifyContent:selected.status==="lost"?"flex-end":"flex-start"}}><span style={{width:24,height:24,borderRadius:9999,backgroundColor:colors.white,boxShadow:"0 1px 3px rgba(0,0,0,.18)"}}/></button></div>
+     {selected.status==="lost"&&<div style={{marginTop:14}}><label htmlFor="lost-note" style={{fontSize:12,fontWeight:700,display:"block",marginBottom:7}}>습득자에게 보여줄 분실 긴급 메모</label><textarea id="lost-note" value={memoDraft} onChange={e=>setMemoDraft(e.target.value)} maxLength={250} rows={3} placeholder="예: 검정 케이스가 씌워져 있습니다. 발견하시면 연락 부탁드립니다." style={{width:"100%",minHeight:78,boxSizing:"border-box",resize:"vertical",border:0,borderRadius:12,backgroundColor:colors.page,padding:12,fontFamily:"inherit",fontSize:13,outline:"none"}}/><button type="button" disabled={updateItem.isPending} onClick={()=>void saveLostMemo()} style={{...resetButton,marginTop:8,padding:"9px 13px",borderRadius:10,backgroundColor:colors.blue,color:colors.white,fontSize:12,fontWeight:700}}>{updateItem.isPending?"저장 중...":"긴급 메모 저장"}</button><p style={{fontSize:10.5,color:colors.subtle,lineHeight:1.5,margin:"7px 0 0"}}>기존 물건 설명은 유지되며, 긴급 메모는 공개 QR 안내의 설명에 함께 표시됩니다.</p></div>}
+    </div>}
+    <div style={{...card,padding:"2px 16px",marginTop:12}}>
+     <DetailAction icon={QrCode} label="QR 코드 보기" description="QR 이미지 저장 및 공유" onClick={()=>navigate("/dashboard/items?item="+encodeURIComponent(selected.id)+"&view=qr")}/>
+     {!selected.isShared&&<DetailAction icon={Pencil} label="정보 수정" description="이름, 사진, 카테고리 및 설명" onClick={()=>navigate("/dashboard/items?edit="+encodeURIComponent(selected.id))}/>}
+     <DetailAction icon={MapPin} label="스캔 위치 및 기록" description="QR 스캔 내역 확인" onClick={()=>navigate("/dashboard/items?item="+encodeURIComponent(selected.id)+"&view=scans")}/>
+     {!selected.isShared&&<DetailAction icon={Trash2} label="소지품 삭제" description="연결된 QR 정보도 사용할 수 없게 됩니다" danger onClick={()=>setDeleteId(selected.id)}/>}
+    </div>
+    {selected.isShared&&<p style={{fontSize:11.5,color:colors.subtle,textAlign:"center",margin:"12px 4px 0"}}><UsersRound size={13} style={{verticalAlign:"middle",marginRight:4}}/>공유받은 소지품은 소유자만 수정하거나 삭제할 수 있습니다.</p>}
+   </section>
+  </div>}
+  {deleteId&&<div role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setDeleteId(null)}} style={{position:"fixed",inset:0,zIndex:100,backgroundColor:"rgba(25,31,40,.45)",display:"flex",alignItems:"center",justifyContent:"center",padding:24,boxSizing:"border-box"}}><section role="alertdialog" aria-modal="true" style={{...card,width:"100%",maxWidth:360,padding:22}}><h2 style={{fontSize:17,margin:"0 0 8px"}}>소지품을 삭제할까요?</h2><p style={{fontSize:13,lineHeight:1.6,color:colors.muted,margin:"0 0 20px"}}>삭제한 물건과 연결된 QR 정보는 더 이상 사용할 수 없습니다. 이 작업은 되돌릴 수 없습니다.</p><div style={{display:"flex",gap:9}}><button type="button" onClick={()=>setDeleteId(null)} style={{...resetButton,flex:1,height:44,borderRadius:12,backgroundColor:colors.page,color:colors.ink,fontWeight:700}}>취소</button><button type="button" disabled={deleteItem.isPending} onClick={confirmDelete} style={{...resetButton,flex:1,height:44,borderRadius:12,backgroundColor:colors.red,color:colors.white,fontWeight:700}}>{deleteItem.isPending?"삭제 중...":"삭제"}</button></div></section></div>}
+ </div>
 }
