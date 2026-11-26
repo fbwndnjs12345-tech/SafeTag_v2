@@ -6,6 +6,23 @@ export type AppLanguage = "ko" | "en"
 const STORAGE_KEY = "safetag_lang"
 const LEGACY_STORAGE_KEY = "safetag-language"
 
+function readStoredLanguage(): AppLanguage {
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_STORAGE_KEY)
+    return stored === "en" ? "en" : "ko"
+  } catch {
+    return "ko"
+  }
+}
+
+function persistLanguage(language: AppLanguage) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, language)
+  } catch {
+    // Storage can be unavailable in private browsing or restricted webviews.
+  }
+}
+
 const translations: Record<string, string> = {
   "대시보드": "Dashboard", "내 물건": "My Items", "메시지": "Messages", "물건 등록": "Register Item", "설정": "Settings", "접기": "Collapse",
   "안녕하세요,": "Hello,", "빠른 실행": "Quick actions", "최근 활동": "Recent activity", "전체 보기": "View all", "최근 등록 물건": "Recently registered items",
@@ -153,10 +170,10 @@ interface LanguageContextValue {
   t: (key: string) => string
 }
 
-const LanguageContext = createContext<LanguageContextValue | null>(null)
+const LanguageContext = createContext<LanguageContextValue>({\n  language: "ko",\n  setLanguage: async () => undefined,\n  t: (key) => key,\n})
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<AppLanguage>(() => (localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY)) === "en" ? "en" : "ko")
+  const [language, setLanguageState] = useState<AppLanguage>(readStoredLanguage)
   const { data: authUser } = useCurrentUser()
 
   useEffect(() => {
@@ -166,13 +183,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       if (cancelled) return
       const saved = data?.language === "en" ? "en" : "ko"
       setLanguageState(saved)
-      localStorage.setItem(STORAGE_KEY, saved)
+      persistLanguage(saved)
     })
     return () => { cancelled = true }
   }, [authUser])
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, language)
+    persistLanguage(language)
   }, [language])
 
   const value = useMemo<LanguageContextValue>(() => ({
@@ -181,12 +198,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     setLanguage: async (next) => {
       const previous = language
       setLanguageState(next)
-      localStorage.setItem(STORAGE_KEY, next)
+      persistLanguage(next)
       if (authUser) {
         const { error } = await supabase.from("users").update({ language: next, updated_at: new Date().toISOString() }).eq("id", authUser.id)
         if (error) {
           setLanguageState(previous)
-          localStorage.setItem(STORAGE_KEY, previous)
+          persistLanguage(previous)
           throw new Error(error.message)
         }
       }
@@ -200,7 +217,7 @@ function useCurrentUser() {
   const [user, setUser] = useState<{ id: string } | null>(null)
   useEffect(() => {
     let mounted = true
-    supabase.auth.getUser().then(({ data }) => { if (mounted) setUser(data.user ? { id: data.user.id } : null) })
+    supabase.auth.getUser().then(({ data }) => { if (mounted) setUser(data.user ? { id: data.user.id } : null) }).catch(() => { if (mounted) setUser(null) })
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ? { id: session.user.id } : null))
     return () => { mounted = false; listener.subscription.unsubscribe() }
   }, [])
