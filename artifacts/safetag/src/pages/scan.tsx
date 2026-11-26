@@ -69,7 +69,7 @@ function ScanHeader() {
 function ScanShell({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="min-h-[100svh] bg-white text-[#191F28]"
+      className="flex min-h-[100dvh] flex-col justify-between bg-white text-[#191F28]"
       style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
     >
       <ScanHeader />
@@ -343,15 +343,8 @@ export default function ScanPage() {
     <ScanShell>
       <main className="mx-auto w-full max-w-md px-5 pb-[230px] pt-5">
         <section aria-label="분실물 정보">
-          {isLost && (
-            <div className="mb-3 inline-flex min-h-8 items-center gap-1.5 rounded-full bg-[#FFF0F1] px-3 text-[12px] font-semibold text-[#F04452]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#F04452]" />
-              주인이 찾고 있는 물건입니다
-            </div>
-          )}
-
-          {item.imageUrl ? (
-            <div className="h-[220px] w-full overflow-hidden rounded-2xl bg-[#F2F4F6]">
+          {item.imageUrl && (
+            <div className="h-[220px] w-full overflow-hidden rounded-2xl border border-[#F2F4F6] bg-[#F8FAFC] p-4">
               <img
                 src={item.imageUrl}
                 alt={item.name}
@@ -360,60 +353,65 @@ export default function ScanPage() {
                 decoding="async"
               />
             </div>
-          ) : (
-            <div className="relative flex h-[220px] w-full items-center overflow-hidden rounded-2xl bg-[#F2F4F6] px-6">
-              <div className="pointer-events-none absolute -right-8 -top-10 h-52 w-52 rounded-full border-[24px] border-white/60" />
-              <div className="relative z-10 max-w-[72%]">
-                <span className="text-[13px] font-semibold text-[#8B95A1]">
-                  {categoryLabel(item.category)}
-                </span>
-                <h1 className="mt-2 break-words text-[26px] font-bold leading-[1.3] tracking-[-0.045em] text-[#191F28]">
-                  {item.name}
-                </h1>
-                <p className="mt-2 text-[13px] font-medium text-[#8B95A1]">SafeTag 등록 물건</p>
-              </div>
-              <div className="absolute right-7 top-1/2 flex h-[104px] w-[104px] -translate-y-1/2 items-center justify-center rounded-[30px] bg-white/80 text-[#3182F6]">
-                <CategoryIcon className="h-12 w-12 stroke-[1.5]" />
-              </div>
-            </div>
           )}
 
-          <div className="mt-5">
-            <div className="flex items-center gap-2">
+          <div className={item.imageUrl ? "mt-5" : "mt-1"}>
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-[13px] font-semibold text-[#8B95A1]">
                 {categoryLabel(item.category)}
               </span>
-              {statusInfo && !isLost && (
-                <span className="text-[13px] font-medium text-[#8B95A1]">· {statusInfo.label}</span>
+              {isLost ? (
+                <span className="inline-flex min-h-7 items-center rounded-full bg-[#FFF0F1] px-3 text-[12px] font-semibold text-[#F04452]">
+                  주인이 애타게 찾고 있는 물건이에요
+                </span>
+              ) : (
+                <span className="text-[13px] font-medium text-[#8B95A1]">
+                  · 소유자 보호 중
+                </span>
               )}
             </div>
-            {item.imageUrl && (
-              <h1 className="mt-1 break-words text-[26px] font-bold leading-[1.3] tracking-[-0.045em] text-[#191F28]">
-                {item.name}
-              </h1>
-            )}
-            {item.description && (
-              <p className="mt-2 line-clamp-2 whitespace-pre-line text-[14px] leading-[1.55] text-[#6B7684]">
+            <h1 className="mt-1 break-words text-[26px] font-bold leading-[1.3] tracking-[-0.045em] text-[#191F28]">
+              {item.name}
+            </h1>
+          </div>
+
+          <section
+            className="mt-4 rounded-2xl bg-[#F8FAFC] p-[18px]"
+            aria-label="습득자 안내 요약"
+          >
+            <ul className="space-y-3">
+              <li className="flex items-start gap-2.5">
+                <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#3182F6]" strokeWidth={2.5} />
+                <span className="text-[14px] leading-[1.55] text-[#333D4B]">
+                  별도 앱 설치나 회원가입이 필요 없어요
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#3182F6]" strokeWidth={2.5} />
+                <span className="text-[14px] leading-[1.55] text-[#333D4B]">
+                  주인과 습득자 서로의 전화번호·개인정보는 절대 공개되지 않아요
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#3182F6]" strokeWidth={2.5} />
+                <span className="text-[14px] leading-[1.55] text-[#333D4B]">
+                  메시지를 남기면 주인에게 즉시 알림이 전송돼요
+                </span>
+              </li>
+            </ul>
+          </section>
+
+          {item.description?.trim() && item.description.trim() !== item.name?.trim() && (
+            <section
+              className="mt-3 rounded-2xl border border-[#F2F4F6] bg-white px-4 py-3.5"
+              aria-label="주인의 메모"
+            >
+              <p className="text-[12px] font-semibold text-[#8B95A1]">주인의 메모</p>
+              <p className="mt-1.5 whitespace-pre-line break-words text-[14px] leading-[1.6] text-[#4E5968]">
                 {item.description}
               </p>
-            )}
-          </div>
-        </section>
-
-        <section className="mt-6 border-t border-[#F2F4F6] pt-4" aria-label="개인정보 보호 안내">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#3182F6]">
-              <LockKeyhole className="h-[18px] w-[18px]" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[14px] font-semibold leading-5 text-[#191F28]">
-                연락처·전화번호는 서로 공개되지 않아요
-              </p>
-              <p className="mt-1 text-[12px] leading-5 text-[#8B95A1]">
-                SafeTag 안에서 안전하게 연결됩니다.
-              </p>
-            </div>
-          </div>
+            </section>
+          )}
         </section>
 
         {sessionError && (
