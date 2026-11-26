@@ -175,7 +175,7 @@ export default function DashboardHomePage() {
 
         <section aria-label="내 소지품 목록" style={{ padding: "26px 20px 24px" }}>
           <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12, gap: 8 }}>
-            <h1 style={{ fontSize: 18, fontWeight: 700, color: colors.ink, letterSpacing: "-.025em", margin: 0, whiteSpace: "nowrap" }}>내 소지품</h1>
+            <Link href="/dashboard/items" aria-label="내 소지품 전체보기" style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 4, cursor: "pointer", textDecoration: "none", color: colors.ink }}><h1 style={{ fontSize: 18, fontWeight: 700, color: colors.ink, letterSpacing: "-.025em", margin: 0, whiteSpace: "nowrap" }}>내 소지품</h1><ChevronRight style={{ width: 18, height: 18, color: colors.subtle }} /></Link>
             <div role="group" aria-label="소지품 필터" style={{ display: "flex", flexDirection: "row", backgroundColor: "#E5E8EB", padding: 3, borderRadius: 10, gap: 2, flexShrink: 0 }}>
               {([["all", "전체"], ["safe", "보호 중"], ["lost", "분실"]] as const).map(([value, label]) => {
                 const active = filter === value
