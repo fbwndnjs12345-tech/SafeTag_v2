@@ -1,138 +1,119 @@
-import { useEffect, useRef, useState } from "react"
-import { Link, useLocation } from "wouter"
-import { ImagePlus, Package, Palette, FileText, Tag, Type, Upload, X } from "lucide-react"
-import { useForm, Controller } from "react-hook-form"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
+import { useLocation } from "wouter"
+import { ArrowLeft, Camera, Check, ChevronLeft } from "lucide-react"
+import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { StatusAlert } from "@/components/ui/feedback"
-import { ITEM_CATEGORIES, ITEM_STATUSES, ACCEPTED_IMAGE_TYPES, type ItemCategory, type ItemStatus } from "@/constants"
+import { ITEM_CATEGORIES, ACCEPTED_IMAGE_TYPES, type ItemCategory, type ItemStatus } from "@/constants"
 import { validateImageFile } from "@/lib/image"
 import { useItem, useUpdateItem } from "@/hooks/use-items"
 
-const formSchema = z.object({
+const schema = z.object({
   name: z.string().min(1, "물건 이름을 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
-  description: z.string().max(300, "최대 300자 이내로 입력해주세요.").optional(),
-  category: z.string().min(1, "카테고리를 선택해주세요."),
   brand: z.string().max(50, "최대 50자 이내로 입력해주세요.").optional(),
   color: z.string().max(20, "최대 20자 이내로 입력해주세요.").optional(),
-  status: z.string().min(1, "상태를 선택해주세요."),
+  description: z.string().max(300, "최대 300자 이내로 입력해주세요.").optional(),
+  category: z.string().min(1, "카테고리를 선택해주세요."),
+  status: z.enum(["active", "lost", "recovered"]),
 })
-
-type FormData = z.infer<typeof formSchema>
+type FormData = z.infer<typeof schema>
+const C = { page: "#F2F4F6", white: "#FFFFFF", ink: "#191F28", blue: "#3182F6", muted: "#6B7684", subtle: "#8B95A1", line: "#E5E8EB", red: "#F04452", green: "#00B06B" }
+const input: CSSProperties = { width: "100%", height: 48, border: 0, outline: "none", borderRadius: 14, backgroundColor: C.page, padding: "0 16px", fontSize: 15, color: C.ink, boxSizing: "border-box", fontFamily: "inherit" }
+const card: CSSProperties = { backgroundColor: C.white, borderRadius: 22, padding: 20, boxSizing: "border-box", boxShadow: "0 1px 3px rgba(0,0,0,.025)" }
+const categories = [{ value: "bag", label: "가방" }, { value: "electronics", label: "전자기기" }, { value: "wallet", label: "지갑·카드" }, { value: "keys", label: "열쇠·차키" }, { value: "sports", label: "스포츠 용품" }, { value: "other", label: "기타" }]
 
 export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }) {
   const [, navigate] = useLocation()
   const itemId = itemIdProp ?? new URLSearchParams(window.location.search).get("edit") ?? undefined
   const { data: item, isLoading, isError } = useItem(itemId)
   const updateItem = useUpdateItem()
-  const [photoFile, setPhotoFile] = useState<File | null>(null)
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null)
-  const [photoError, setPhotoError] = useState<string | null>(null)
-  const fileInputRef = useRef<HTMLInputElement>(null)
-
-  const { register, handleSubmit, control, reset, formState: { errors } } = useForm<FormData>({
-    resolver: zodResolver(formSchema),
-    defaultValues: { name: "", description: "", category: "", brand: "", color: "", status: "active" },
+  const fileInput = useRef<HTMLInputElement>(null)
+  const [photo, setPhoto] = useState<File | null>(null)
+  const [preview, setPreview] = useState<string | null>(null)
+  const [photoError, setPhotoError] = useState("")
+  const [submitError, setSubmitError] = useState("")
+  const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<FormData>({
+    resolver: zodResolver(schema),
+    defaultValues: { name: "", brand: "", color: "", description: "", category: "other", status: "active" },
   })
+  const category = watch("category")
+  const status = watch("status")
 
   useEffect(() => {
     if (!item) return
-
-    // 기존 데이터가 category value(예: "electronics")가 아닌
-    // 표시명(예: "전자기기")으로 저장된 경우에도 Select가 현재 값을
-    // 정확히 인식하도록 value를 정규화한다.
-    const categoryValue =
-      ITEM_CATEGORIES.find((category) => category.value === item.category)?.value ??
-      ITEM_CATEGORIES.find((category) => category.label === item.category)?.value ??
-      ""
-
-    reset({
-      name: item.name,
-      description: item.description,
-      category: categoryValue,
-      brand: item.brand ?? "",
-      color: item.color ?? "",
-      status: item.status,
-    })
-    setPhotoFile(null)
-    setPhotoPreview(item.imageUrl ?? null)
+    const normalizedCategory = ITEM_CATEGORIES.find((entry) => entry.value === item.category)?.value
+      ?? ITEM_CATEGORIES.find((entry) => entry.label === item.category)?.value ?? "other"
+    reset({ name: item.name, brand: item.brand ?? "", color: item.color ?? "", description: item.description ?? "", category: normalizedCategory, status: item.status })
+    setPreview(item.imageUrl ?? null)
+    setPhoto(null)
   }, [item, reset])
 
-  const applyPhotoFile = (file: File) => {
-    const validationError = validateImageFile(file)
-    if (validationError) { setPhotoError(validationError); return }
-    setPhotoError(null)
-    setPhotoFile(file)
+  const choosePhoto = (file?: File) => {
+    if (!file) return
+    const error = validateImageFile(file)
+    if (error) { setPhotoError(error); return }
+    setPhotoError("")
+    setPhoto(file)
     const reader = new FileReader()
-    reader.onloadend = () => setPhotoPreview(reader.result as string)
+    reader.onloadend = () => setPreview(reader.result as string)
     reader.readAsDataURL(file)
   }
 
-  const onSubmit = async (data: FormData) => {
+  const submit = async (data: FormData) => {
     if (!item) return
+    setSubmitError("")
     try {
-      await updateItem.mutateAsync({
-        id: item.id,
-        name: data.name,
-        description: data.description,
-        category: data.category as ItemCategory,
-        brand: data.brand,
-        color: data.color,
-        status: data.status as ItemStatus,
-        photo: photoFile,
-      })
+      await updateItem.mutateAsync({ id: item.id, name: data.name.trim(), brand: data.brand, color: data.color, description: data.description, category: data.category as ItemCategory, status: data.status as ItemStatus, photo })
       navigate("/dashboard/items")
-    } catch {
-      // useUpdateItem shows the user-facing error toast.
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : "변경사항을 저장하지 못했습니다.")
     }
   }
 
-  if (!itemId) return <div className="max-w-2xl mx-auto"><StatusAlert variant="error" title="물건을 찾을 수 없습니다.">수정할 물건이 지정되지 않았습니다.</StatusAlert></div>
-  if (isLoading) return <div className="max-w-2xl mx-auto py-12 text-center text-sm text-muted-foreground">물건 정보를 불러오는 중...</div>
-  if (isError || !item) return <div className="max-w-2xl mx-auto"><StatusAlert variant="error" title="물건을 불러오지 못했습니다.">본인의 물건만 수정할 수 있습니다.</StatusAlert><Link href="/dashboard/items" className="inline-block mt-4"><Button variant="outline">물건 목록으로</Button></Link></div>
+  if (!itemId || isError || (!isLoading && !item)) return <main style={{ minHeight: "100dvh", padding: 24, backgroundColor: C.page, color: C.ink }}>물건 정보를 불러오지 못했습니다.</main>
+  if (isLoading || !item) return <main style={{ minHeight: "100dvh", padding: 24, backgroundColor: C.page, color: C.muted }}>물건 정보를 불러오는 중...</main>
 
   return (
-    <div className="max-w-2xl mx-auto animate-fade-in">
-      <div className="flex items-center gap-3 mb-6">
-        <div><h1 className="text-2xl font-extrabold">물건 수정</h1><p className="text-sm text-muted-foreground">등록된 물건 정보를 수정하세요.</p></div>
-      </div>
-
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        <Card>
-          <CardHeader className="pb-4"><CardTitle className="text-base flex items-center gap-2"><ImagePlus className="h-4 w-4" />사진</CardTitle><CardDescription>새 사진을 선택하지 않으면 현재 사진을 유지합니다.</CardDescription></CardHeader>
-          <CardContent>
-            <div className="relative border-2 border-dashed rounded-2xl border-border hover:border-primary/50 transition-all">
-              {photoPreview ? <div className="relative"><img src={photoPreview} alt={item.name} className="w-full h-56 object-cover rounded-2xl" /><button type="button" onClick={() => { setPhotoFile(null); setPhotoPreview(item.imageUrl ?? null) }} className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-xl bg-background/80 backdrop-blur-sm shadow-soft"><X className="h-4 w-4" /></button></div> : <div className="flex flex-col items-center justify-center py-12 gap-3 text-center"><Package className="h-10 w-10 text-muted-foreground/50" /><p className="text-sm text-muted-foreground">현재 등록된 사진이 없습니다.</p></div>}
+    <div style={{ minHeight: "100dvh", backgroundColor: C.page, color: C.ink, fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased", paddingBottom: "calc(104px + env(safe-area-inset-bottom))", boxSizing: "border-box" }}>
+      <header style={{ height: 56, padding: "0 20px", display: "flex", flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.page, boxSizing: "border-box" }}>
+        <button type="button" onClick={() => navigate("/dashboard/items")} aria-label="뒤로가기" style={{ width: 36, height: 36, border: 0, borderRadius: 12, backgroundColor: C.white, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><ArrowLeft size={19}/></button>
+        <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>소지품 수정</h1>
+      </header>
+      <form onSubmit={handleSubmit(submit)} style={{ maxWidth: 480, width: "100%", margin: "0 auto", padding: "12px 20px 28px", boxSizing: "border-box" }}>
+        <section style={{ ...card, padding: 24, textAlign: "center" }}>
+          <input ref={fileInput} type="file" accept={ACCEPTED_IMAGE_TYPES.join(",")} onChange={(event) => choosePhoto(event.target.files?.[0])} style={{ display: "none" }}/>
+          <button type="button" onClick={() => fileInput.current?.click()} aria-label="사진 변경" style={{ width: 100, height: 100, border: 0, borderRadius: 24, padding: 0, overflow: "hidden", backgroundColor: C.page, color: C.muted, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+            {preview ? <img src={preview} alt="물건 사진" style={{ width: "100%", height: "100%", objectFit: "cover" }}/> : <Camera size={30}/>}
+          </button>
+          <div><button type="button" onClick={() => fileInput.current?.click()} style={{ marginTop: 12, border: 0, borderRadius: 10, backgroundColor: C.page, color: C.ink, padding: "8px 14px", fontSize: 13, fontWeight: 600 }}>사진 변경</button></div>
+          {photoError && <p role="alert" style={{ margin: "8px 0 0", color: C.red, fontSize: 12 }}>{photoError}</p>}
+        </section>
+        <section style={{ ...card, marginTop: 12 }}>
+          <h2 style={{ margin: "0 0 17px", fontSize: 15, fontWeight: 800 }}>기본 정보</h2>
+          <label htmlFor="edit-name" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>물건 이름 *</label>
+          <input id="edit-name" maxLength={50} placeholder="예: 에어팟 프로, 검정 백팩" {...register("name")} style={input}/>
+          {errors.name && <p style={{ color: C.red, fontSize: 12, margin: "6px 0 0" }}>{errors.name.message}</p>}
+          <div style={{ marginTop: 16 }}><label htmlFor="edit-brand" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>브랜드</label><input id="edit-brand" maxLength={50} placeholder="예: Apple, Samsung" {...register("brand")} style={input}/></div>
+          <div style={{ marginTop: 16 }}><label htmlFor="edit-color" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>색상</label><input id="edit-color" maxLength={20} placeholder="예: 검정, 실버" {...register("color")} style={input}/></div>
+          <div style={{ marginTop: 18 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 9 }}>카테고리</div>
+            <div role="group" aria-label="카테고리 선택" style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 7 }}>
+              {categories.map((entry) => { const active = category === entry.value; return <button key={entry.value} type="button" aria-pressed={active} onClick={() => setValue("category", entry.value, { shouldDirty: true, shouldValidate: true })} style={{ height: 36, padding: "0 12px", borderRadius: 9999, border: "1px solid " + (active ? C.ink : C.line), backgroundColor: active ? C.ink : C.white, color: active ? C.white : C.muted, fontSize: 12.5, fontWeight: active ? 700 : 600 }}>{entry.label}</button> })}
             </div>
-            <div className="mt-3 flex justify-end"><Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} className="gap-2"><Upload className="h-4 w-4" />사진 변경</Button></div>
-            {photoError && <p className="text-xs text-destructive mt-2">{photoError}</p>}
-            <input ref={fileInputRef} type="file" accept={ACCEPTED_IMAGE_TYPES.join(",")} className="hidden" onChange={(e) => { const file = e.target.files?.[0]; if (file) applyPhotoFile(file) }} />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-4"><CardTitle className="text-base flex items-center gap-2"><FileText className="h-4 w-4" />기본 정보</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2"><Label htmlFor="name"><Type className="h-3.5 w-3.5 inline mr-2" />물건 이름</Label><Input id="name" maxLength={50} {...register("name")} aria-invalid={!!errors.name} />{errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}</div>
-            <div className="space-y-2"><Label htmlFor="description"><FileText className="h-3.5 w-3.5 inline mr-2" />설명</Label><Textarea id="description" rows={3} maxLength={300} {...register("description")} />{errors.description && <p className="text-xs text-destructive">{errors.description.message}</p>}</div>
-            <div className="space-y-2"><Label><Tag className="h-3.5 w-3.5 inline mr-2" />카테고리</Label><Controller name="category" control={control} render={({ field }) => <Select value={field.value} onValueChange={field.onChange}><SelectTrigger><SelectValue placeholder="카테고리를 선택하세요" /></SelectTrigger><SelectContent>{ITEM_CATEGORIES.map((cat) => <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>)}</SelectContent></Select>} />{errors.category && <p className="text-xs text-destructive">{errors.category.message}</p>}</div>
-            <div className="space-y-2"><Label htmlFor="brand">브랜드</Label><Input id="brand" maxLength={50} placeholder="예: Apple" {...register("brand")} /></div>
-            <div className="space-y-2"><Label htmlFor="color"><Palette className="h-3.5 w-3.5 inline mr-2" />색상</Label><Input id="color" maxLength={20} {...register("color")} /></div>
-            <div className="space-y-2"><Label>상태</Label><Controller name="status" control={control} render={({ field }) => <Select value={field.value} onValueChange={field.onChange}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(ITEM_STATUSES).map(([value, info]) => <SelectItem key={value} value={value}>{info.label}</SelectItem>)}</SelectContent></Select>} /></div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-primary/20 bg-primary/5"><CardContent className="p-4 flex items-start gap-3"><Badge variant="muted">QR 유지</Badge><p className="text-xs text-muted-foreground leading-relaxed">물건 정보를 수정해도 기존 QR token은 변경되지 않습니다.</p></CardContent></Card>
-
-        <div className="flex flex-col-reverse sm:flex-row gap-3 sm:justify-end"><Link href="/dashboard/items"><Button type="button" variant="outline" className="w-full sm:w-auto">취소</Button></Link><Button type="submit" disabled={updateItem.isPending} className="w-full sm:w-auto">{updateItem.isPending ? "저장 중..." : "변경사항 저장"}</Button></div>
+          </div>
+          <div style={{ marginTop: 18 }}><label htmlFor="edit-description" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>반환 메모</label><textarea id="edit-description" rows={3} maxLength={300} placeholder="습득자에게 보여줄 안내를 적어주세요." {...register("description")} style={{ ...input, height: "auto", minHeight: 88, padding: "13px 16px", resize: "vertical", lineHeight: 1.55 }}/></div>
+        </section>
+        <section style={{ ...card, marginTop: 12 }}>
+          <h2 style={{ margin: "0 0 13px", fontSize: 14, fontWeight: 800 }}>소지품 상태</h2>
+          <div role="group" aria-label="소지품 상태 선택" style={{ display: "flex", gap: 8 }}>
+            {[["active", "보호 중"], ["lost", "분실 신고됨"]].map(([value, label]) => { const active = status === value; return <button key={value} type="button" aria-pressed={active} onClick={() => setValue("status", value as "active" | "lost", { shouldDirty: true })} style={{ flex: 1, height: 44, borderRadius: 13, border: "1px solid " + (active ? C.blue : C.line), backgroundColor: active ? "#EAF3FF" : C.white, color: active ? C.blue : C.muted, fontSize: 13, fontWeight: 700 }}>{label}</button> })}
+          </div>
+        </section>
+        {submitError && <p role="alert" style={{ color: C.red, fontSize: 12, margin: "12px 2px" }}>{submitError}</p>}
       </form>
+      <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 30, padding: "12px 20px calc(16px + env(safe-area-inset-bottom))", backgroundColor: C.white, borderTop: "1px solid " + C.line, boxSizing: "border-box" }}>
+        <button type="button" disabled={updateItem.isPending} onClick={handleSubmit(submit)} style={{ width: "100%", maxWidth: 440, height: 54, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "center", border: 0, borderRadius: 16, backgroundColor: C.blue, color: C.white, fontSize: 16, fontWeight: 700, opacity: updateItem.isPending ? .65 : 1 }}>{updateItem.isPending ? "저장 중..." : "변경사항 저장하기"}</button>
+      </div>
     </div>
   )
 }
