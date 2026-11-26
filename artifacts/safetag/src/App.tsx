@@ -46,10 +46,10 @@ html.dark body { background: #101013 !important; color: #F4F4F6 !important; }
 html.dark [style*="background-color:#F2F4F6"], html.dark [style*="background-color: #F2F4F6"], html.dark [style*="background-color: rgb(242, 244, 246)"] { background-color: #101013 !important; }
 html.dark [style*="rgba(242,244,246"] { background-color: #17171C !important; }
 html.dark [style*="background-color:#FFFFFF"], html.dark [style*="background-color: #FFFFFF"], html.dark [style*="background-color: rgb(255, 255, 255)"] { background-color: #1C1C22 !important; }
-html.dark [style*="#191F28"] { color: #F4F4F6 !important; }
-html.dark [style*="#6B7684"], html.dark [style*="#8B95A1"], html.dark [style*="#596575"], html.dark [style*="#4E5968"], html.dark [style*="#333D4B"] { color: #9E9EA8 !important; }
-html.dark [style*="#E5E8EB"], html.dark [style*="#F2F4F6"] { border-color: #2C2C35 !important; }
-html.dark [style*="#F8FAFC"] { background-color: #17171C !important; }
+html.dark [style*="#191F28"], html.dark [style*="color: rgb(25, 31, 40)"] { color: #F4F4F6 !important; }
+html.dark [style*="#6B7684"], html.dark [style*="#8B95A1"], html.dark [style*="#596575"], html.dark [style*="#4E5968"], html.dark [style*="#333D4B"], html.dark [style*="color: rgb(107, 118, 132)"], html.dark [style*="color: rgb(139, 149, 161)"], html.dark [style*="color: rgb(89, 101, 117)"], html.dark [style*="color: rgb(78, 89, 104)"], html.dark [style*="color: rgb(51, 61, 75)"] { color: #9E9EA8 !important; }
+html.dark [style*="#E5E8EB"], html.dark [style*="#F2F4F6"], html.dark [style*="rgb(229, 232, 235)"], html.dark [style*="rgb(242, 244, 246)"] { border-color: #2C2C35 !important; }
+html.dark [style*="#F8FAFC"], html.dark [style*="rgb(248, 250, 252)"] { background-color: #17171C !important; }
 html.dark input, html.dark textarea { color: #F4F4F6 !important; }
 `}</style><AuthProvider><LanguageProvider><LanguageDomBridge /><LanguageCompleteBridge /><TooltipProvider><MaintenanceGate><ServiceFeatureGate><Router /></ServiceFeatureGate></MaintenanceGate><Toaster /></TooltipProvider></LanguageProvider></AuthProvider></ThemeProvider></QueryClientProvider></AppErrorBoundary>; }
 export default App;
