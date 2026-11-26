@@ -17,11 +17,11 @@ export function MobileNav() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-[#F2F4F6] bg-white lg:hidden"
+      className="fixed bottom-0 inset-x-0 z-40 border-t border-[#E5E8EB] bg-white/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] lg:hidden"
       aria-label="모바일 주요 메뉴"
-      style={{ paddingBottom: "env(safe-area-inset-bottom)", WebkitTransform: "translateZ(0)" }}
+      style={{ WebkitTransform: "translateZ(0)" }}
     >
-      <div className="mx-auto flex h-[60px] w-full min-w-0 max-w-lg items-center justify-around px-4">
+      <div className="grid h-[60px] grid-cols-3">
         {navItems.map((item) => {
           const active = isActive(item.href, item.exact)
           const Icon = item.icon
@@ -31,19 +31,20 @@ export function MobileNav() {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3182F6]",
-                active ? "text-[#3182F6]" : "text-[#8B95A1] hover:text-[#191F28]",
+                "flex h-full min-w-0 flex-col items-center justify-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3182F6]",
+                active ? "font-bold text-[#191F28]" : "font-medium text-[#8B95A1]",
               )}
             >
-              <span className="relative flex h-7 w-9 items-center justify-center">
-                <Icon className="h-[19px] w-[19px]" aria-hidden="true" />
+              <span className="relative flex h-[22px] w-10 items-center justify-center">
+                <Icon className="h-[22px] w-[22px]" aria-hidden="true" />
                 {item.href === "/dashboard/messages" && unreadCount > 0 && (
-                  <span className="absolute right-1 top-0 h-2 w-2 rounded-full bg-[#F04452] ring-2 ring-white" aria-label={`읽지 않은 메시지 ${unreadCount}개`} />
+                  <span className="absolute -right-1 -top-1 min-w-[17px] rounded-full bg-[#F04452] px-1.5 py-0.5 text-center text-[10px] font-bold leading-[14px] text-white">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                    <span className="sr-only">읽지 않은 메시지</span>
+                  </span>
                 )}
               </span>
-              <span className={cn("max-w-full whitespace-nowrap text-center text-[11px] leading-4", active ? "font-bold" : "font-medium")}>
-                {item.label}
-              </span>
+              <span className="max-w-full whitespace-nowrap text-[11px] leading-4">{item.label}</span>
             </Link>
           )
         })}
