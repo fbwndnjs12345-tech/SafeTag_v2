@@ -56,7 +56,7 @@ export default function RegisterPage() {
         photo:photoFile,
         onProgress:(nextStage,percent)=>{setStage(nextStage);setProgress(percent)},
       })
-      setCreatedItemId(item.id);setCreatedItemName(item.name)
+      navigate("/dashboard/items/"+encodeURIComponent(item.id)+"/qr")
     } catch(error) {
       setSubmitError(error instanceof Error ? error.message : "물건 등록에 실패했습니다. 잠시 후 다시 시도해주세요.")
     } finally {setStage(null)}
@@ -64,7 +64,7 @@ export default function RegisterPage() {
   const cardStyle:CSSProperties = {backgroundColor:palette.white,borderRadius:22,boxSizing:"border-box",boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
   const inputStyle:CSSProperties = {width:"100%",height:48,border:0,outline:"none",borderRadius:14,backgroundColor:palette.page,padding:"0 16px",fontSize:15,color:palette.ink,boxSizing:"border-box",fontFamily:"inherit"}
   if(createdItemId) return <main style={{minHeight:"100dvh",backgroundColor:palette.page,padding:"24px 20px",boxSizing:"border-box",fontFamily:"Pretendard Variable, Pretendard, sans-serif",color:palette.ink}}><div style={{...cardStyle,maxWidth:440,margin:"64px auto 0",padding:28,textAlign:"center"}}><span style={{width:68,height:68,borderRadius:22,backgroundColor:"#E8F8F0",color:"#00B06B",display:"inline-flex",alignItems:"center",justifyContent:"center"}}><CheckCircle2 size={34}/></span><h1 style={{fontSize:22,fontWeight:800,margin:"18px 0 8px"}}>등록 완료!</h1><p style={{fontSize:14,lineHeight:1.7,color:palette.muted,margin:"0 0 22px"}}><strong style={{color:palette.ink}}>{createdItemName}</strong>이 등록되었습니다. 전용 QR 코드가 자동 발급되었습니다.</p><Link href={"/dashboard/items/"+encodeURIComponent(createdItemId)+"/qr"} style={{height:50,borderRadius:15,backgroundColor:palette.blue,color:palette.white,textDecoration:"none",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700,fontSize:15}}>QR 코드 확인</Link><button type="button" onClick={()=>navigate("/dashboard/items")} style={{width:"100%",height:48,marginTop:9,border:0,background:"transparent",color:palette.muted,fontSize:14,fontWeight:600}}>내 소지품으로</button></div></main>
-  return <div style={{minHeight:"100dvh",backgroundColor:palette.page,color:palette.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"calc(100px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
+  return <div style={{minHeight:"100dvh",backgroundColor:palette.page,color:palette.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"110px",boxSizing:"border-box"}}>
     <header style={{position:"sticky",top:0,zIndex:20,height:56,backgroundColor:palette.page,display:"flex",alignItems:"center",gap:12,padding:"0 20px",boxSizing:"border-box"}}><button type="button" aria-label="뒤로가기" onClick={()=>navigate("/dashboard/items")} style={{width:36,height:36,border:0,borderRadius:12,backgroundColor:palette.white,color:palette.ink,display:"flex",alignItems:"center",justifyContent:"center"}}><ArrowLeft size={19}/></button><h1 style={{fontSize:18,fontWeight:800,margin:0}}>새 소지품 등록</h1></header>
     <form onSubmit={handleSubmit(onSubmit)} style={{maxWidth:480,width:"100%",margin:"0 auto",padding:"12px 20px 24px",boxSizing:"border-box"}}>
       <section style={{...cardStyle,padding:24,textAlign:"center"}}>
@@ -110,7 +110,7 @@ export default function RegisterPage() {
       {isSubmitting && <div style={{marginTop:14,padding:14,borderRadius:14,backgroundColor:palette.white}}><div style={{display:"flex",justifyContent:"space-between",fontSize:12,color:palette.muted,marginBottom:8}}><span>{stage==="compressing"?"사진 최적화 중...":stage==="uploading"?"사진 업로드 중...":"물건 정보 저장 중..."}</span><strong>{progress}%</strong></div><div style={{height:6,borderRadius:99,backgroundColor:palette.page,overflow:"hidden"}}><div style={{width:progress+"%",height:"100%",backgroundColor:palette.blue,transition:"width .2s"}}/></div></div>}
       <div style={{fontSize:11.5,color:palette.subtle,lineHeight:1.6,margin:"14px 2px 0"}}>등록과 동시에 전용 QR 코드가 자동 발급됩니다. 스캔한 사람은 이 메모를 확인하고 소유자에게 연락할 수 있습니다.</div>
     </form>
-    <div style={{position:"fixed",bottom:0,left:0,right:0,padding:"12px 20px calc(16px + env(safe-area-inset-bottom))",backgroundColor:palette.white,borderTop:"1px solid "+palette.line,zIndex:30,boxSizing:"border-box"}}>
+    <div style={{position:"fixed",bottom:0,left:0,right:0,padding:"12px 20px calc(16px + env(safe-area-inset-bottom))",backgroundColor:palette.white,borderTop:"1px solid "+palette.line,zIndex:60,boxSizing:"border-box"}}>
       <button type="button" onClick={handleSubmit(onSubmit)} disabled={isSubmitting} style={{width:"100%",maxWidth:440,margin:"0 auto",display:"flex",alignItems:"center",justifyContent:"center",height:54,border:0,borderRadius:16,backgroundColor:isSubmitting?"#A9C9F5":palette.blue,color:palette.white,fontSize:16,fontWeight:700,cursor:isSubmitting?"wait":"pointer"}}>{isSubmitting?"등록 중...":"등록하고 QR 코드 받기"}</button>
     </div>
   </div>
