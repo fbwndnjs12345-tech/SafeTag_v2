@@ -36,7 +36,7 @@ export function MobileNav() {
               )}
             >
               <span className="relative flex h-[22px] w-10 items-center justify-center">
-                <Icon className="h-[22px] w-[22px]" aria-hidden="true" />
+                <Icon className={cn("h-[22px] w-[22px]", active ? "fill-current stroke-white" : "fill-none stroke-[#B0B8C1]")} aria-hidden="true" />
                 {item.href === "/dashboard/messages" && unreadCount > 0 && (
                   <span className="absolute -right-1 -top-1 min-w-[17px] rounded-full bg-[#F04452] px-1.5 py-0.5 text-center text-[10px] font-bold leading-[14px] text-white">
                     {unreadCount > 99 ? "99+" : unreadCount}
