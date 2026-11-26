@@ -257,15 +257,59 @@ export default function DashboardMessagesPage() {
   const [filter, setFilter] = useState<Filter>("all")
   const [viewMode, setViewMode] = useState<ViewMode>("grouped")
   const [expandedGroups, setExpandedGroups] = useState<Record<string,boolean>>({})
-  const [trashedConversationIds, setTrashedConversationIds] = useState<string[]>(() => {\n    try { const raw = window.localStorage.getItem(TRASH_STORAGE_KEY); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [] } catch { return [] }\n  })\n  const [toastMessage, setToastMessage] = useState<{ id:string; text:string } | null>(null)\n  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [trashedConversationIds, setTrashedConversationIds] = useState<string[]>(() => {
+    try { if (typeof window === "undefined") return []; const raw = window.localStorage.getItem(TRASH_STORAGE_KEY); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [] } catch { return [] }
+  })
+  const [toastMessage, setToastMessage] = useState<{ id:string; text:string } | null>(null)
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [locationIds, setLocationIds] = useState<Set<string>>(new Set())
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null)
   const sorted = useMemo(() => [...conversations].sort((a,b) => new Date(b.latestMessageAt).getTime()-new Date(a.latestMessageAt).getTime()), [conversations])
   const unreadCount = conversations.reduce((sum, conversation) => sum + conversation.unreadCount, 0)
-  const trashed = sorted.filter(conversation => trashedConversationIds.includes(conversation.conversationId))\n  const visible = sorted.filter(conversation => !trashedConversationIds.includes(conversation.conversationId) && (filter==="all" || (filter==="unread" && conversation.unreadCount>0)))\n  const listed = filter === "trash" ? trashed : visible
+  const trashed = sorted.filter(conversation => trashedConversationIds.includes(conversation.conversationId))
+  const visible = sorted.filter(conversation => !trashedConversationIds.includes(conversation.conversationId) && (filter==="all" || (filter==="unread" && conversation.unreadCount>0)))
+  const listed = filter === "trash" ? trashed : visible
   const selected = conversations.find(conversation => conversation.conversationId===selectedConversationId)
   const selectedItem = selected ? items.find(item => item.id===selected.itemId) : undefined
   const itemById = useMemo(() => new Map(items.map(item => [item.id,item])), [items])
+
+  useEffect(() => {
+    try { window.localStorage.setItem(TRASH_STORAGE_KEY, JSON.stringify(trashedConversationIds)) } catch { /* In-memory trash remains available when storage is blocked. */ }
+  }, [trashedConversationIds])
+
+  // Only a newly inserted finder message restores a trashed conversation.
+  useEffect(() => {
+    const channel = supabase.channel(`owner-trash-restore-${Date.now()}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (payload) => {
+        const row = payload.new as { scan_id?: string; sender_type?: string }
+        if (row.sender_type !== "finder" || !row.scan_id) return
+        setTrashedConversationIds(current => current.includes(row.scan_id!) ? current.filter(id => id !== row.scan_id) : current)
+      })
+      .subscribe()
+    return () => { void supabase.removeChannel(channel) }
+  }, [])
+
+  useEffect(() => () => { if (toastTimerRef.current) clearTimeout(toastTimerRef.current) }, [])
+
+  const showTrashToast = (id:string) => {
+    setToastMessage({ id, text:"대화를 휴지통으로 옮겼어요" })
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+    toastTimerRef.current = setTimeout(() => setToastMessage(null), 3000)
+  }
+  const moveToTrash = (id:string) => {
+    setTrashedConversationIds(current => current.includes(id) ? current : [...current,id])
+    showTrashToast(id)
+  }
+  const restoreConversation = (id:string) => {
+    setTrashedConversationIds(current => current.filter(value => value !== id))
+    setToastMessage(null)
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+  }
+  const restoreAll = () => {
+    setTrashedConversationIds([])
+    setToastMessage(null)
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+  }
 
   useEffect(() => {
     let active = true
@@ -301,8 +345,8 @@ export default function DashboardMessagesPage() {
           </div>
           <Segmented value={viewMode} onChange={setViewMode} options={[["grouped","물건별 묶음"],["timeline","전체 시간순"]]} />
         </div>
-        <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 7, marginTop: 12 }}>
-          {([["all","전체"],["unread","안 읽음"]] as Array<[Filter,string]>).map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)} style={{ ...S.reset, padding: "7px 13px", borderRadius: 9999, backgroundColor: filter===key ? C.ink : C.white, color: filter===key ? C.white : C.muted, fontSize: 12, fontWeight: filter===key ? 700 : 500 }}>{label}</button>)}
+        <div style={{ display:"flex", flexDirection:"row", alignItems:"center", gap:7, marginTop:12 }}>
+          {([["all","전체"],["unread","안 읽음"],["trash",`휴지통${trashed.length ? " "+trashed.length : ""}`]] as Array<[Filter,string]>).map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)} style={{ ...S.reset, padding:"7px 13px", borderRadius:9999, backgroundColor:filter===key ? C.ink : C.white, color:filter===key ? C.white : C.muted, fontSize:12, fontWeight:filter===key ? 700 : 500 }}>{label}</button>)}
         </div>
       </header>
       <section style={{ padding:"8px 20px 24px" }}>
@@ -328,6 +372,8 @@ export default function DashboardMessagesPage() {
         </div>}
       </section>
     </div>
-    {toastMessage && <div role="status" aria-live="polite" style={{ position:"fixed", left:"50%", bottom:"calc(76px + env(safe-area-inset-bottom))", transform:"translateX(-50%)", zIndex:80, width:"calc(100% - 32px)", maxWidth:440, padding:"13px 15px", borderRadius:14, backgroundColor:"#191F28", color:"#FFFFFF", boxShadow:"0 8px 28px rgba(25,31,40,.2)", display:"flex", flexDirection:"row", alignItems:"center", gap:12, boxSizing:"border-box" }}><span style={{ flex:1, fontSize:13.5, fontWeight:600 }}>{toastMessage.text}</span><button type="button" onClick={()=>restoreConversation(toastMessage.id)} style={{ ...S.reset, color:"#8FC2FF", backgroundColor:"transparent", fontSize:13, fontWeight:700, whiteSpace:"nowrap" }}>실행 취소</button></div>}\n    <OwnerBottomNav unreadCount={unreadCount}/>
+    {toastMessage && <div role="status" aria-live="polite" style={{ position:"fixed", left:"50%", bottom:"calc(76px + env(safe-area-inset-bottom))", transform:"translateX(-50%)", zIndex:80, width:"calc(100% - 32px)", maxWidth:440, padding:"13px 15px", borderRadius:14, backgroundColor:"#191F28", color:"#FFFFFF", boxShadow:"0 8px 28px rgba(25,31,40,.2)", display:"flex", flexDirection:"row", alignItems:"center", gap:12, boxSizing:"border-box" }}><span style={{ flex:1, fontSize:13.5, fontWeight:600 }}>{toastMessage.text}</span><button type="button" onClick={()=>restoreConversation(toastMessage.id)} style={{ ...S.reset, color:"#8FC2FF", backgroundColor:"transparent", fontSize:13, fontWeight:700, whiteSpace:"nowrap" }}>실행 취소</button></div>}
+    {toastMessage && <div role="status" aria-live="polite" style={{ position:"fixed", left:"50%", bottom:"calc(76px + env(safe-area-inset-bottom))", transform:"translateX(-50%)", zIndex:80, width:"calc(100% - 32px)", maxWidth:440, padding:"13px 15px", borderRadius:14, backgroundColor:"#191F28", color:"#FFFFFF", boxShadow:"0 8px 28px rgba(25,31,40,.2)", display:"flex", flexDirection:"row", alignItems:"center", gap:12, boxSizing:"border-box" }}><span style={{ flex:1, fontSize:13.5, fontWeight:600 }}>{toastMessage.text}</span><button type="button" onClick={()=>restoreConversation(toastMessage.id)} style={{ ...S.reset, color:"#8FC2FF", backgroundColor:"transparent", fontSize:13, fontWeight:700, whiteSpace:"nowrap" }}>실행 취소</button></div>}
+    <OwnerBottomNav unreadCount={unreadCount}/>
   </div>
 }
