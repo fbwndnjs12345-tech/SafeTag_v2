@@ -3,7 +3,8 @@ import { supabase } from "@/lib/supabase"
 
 export type AppLanguage = "ko" | "en"
 
-const STORAGE_KEY = "safetag-language"
+const STORAGE_KEY = "safetag_lang"
+const LEGACY_STORAGE_KEY = "safetag-language"
 
 const translations: Record<string, string> = {
   "대시보드": "Dashboard", "내 물건": "My Items", "메시지": "Messages", "물건 등록": "Register Item", "설정": "Settings", "접기": "Collapse",
@@ -155,7 +156,7 @@ interface LanguageContextValue {
 const LanguageContext = createContext<LanguageContextValue | null>(null)
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<AppLanguage>(() => localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "ko")
+  const [language, setLanguageState] = useState<AppLanguage>(() => (localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY)) === "en" ? "en" : "ko")
   const { data: authUser } = useCurrentUser()
 
   useEffect(() => {
