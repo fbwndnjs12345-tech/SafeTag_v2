@@ -43,9 +43,9 @@ function Router() { return <Suspense fallback={<FullScreenLoader />}><Switch><Ro
 function ScrollToTop() { const [location] = useLocation(); useEffect(() => { window.scrollTo(0, 0); }, [location]); return null; }
 function App() { return <AppErrorBoundary><QueryClientProvider client={queryClient}><ScrollToTop /><ThemeProvider attribute="class" defaultTheme="light" enableSystem><style>{`
 html.dark body { background: #101013 !important; color: #F4F4F6 !important; }
-html.dark [style*="#F2F4F6"], html.dark [style*="background-color: rgb(242, 244, 246)"] { background-color: #101013 !important; }
+html.dark [style*="background-color:#F2F4F6"], html.dark [style*="background-color: #F2F4F6"], html.dark [style*="background-color: rgb(242, 244, 246)"] { background-color: #101013 !important; }
 html.dark [style*="rgba(242,244,246"] { background-color: #17171C !important; }
-html.dark [style*="#FFFFFF"], html.dark [style*="background-color: rgb(255, 255, 255)"] { background-color: #1C1C22 !important; }
+html.dark [style*="background-color:#FFFFFF"], html.dark [style*="background-color: #FFFFFF"], html.dark [style*="background-color: rgb(255, 255, 255)"] { background-color: #1C1C22 !important; }
 html.dark [style*="#191F28"] { color: #F4F4F6 !important; }
 html.dark [style*="#6B7684"], html.dark [style*="#8B95A1"], html.dark [style*="#596575"], html.dark [style*="#4E5968"], html.dark [style*="#333D4B"] { color: #9E9EA8 !important; }
 html.dark [style*="#E5E8EB"], html.dark [style*="#F2F4F6"] { border-color: #2C2C35 !important; }
