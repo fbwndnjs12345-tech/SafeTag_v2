@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   Loader2,
   MapPin,
-  MessageCircle,
   Send,
   ShieldCheck,
 } from "lucide-react"
@@ -201,7 +200,8 @@ export default function ScanContactPage() {
       setSent(true)
       setLocationMessage("")
     } catch {
-      // The inline retry action keeps the draft available for another attempt.
+      // Keep even a quick-chip message in the input so retry always has a payload.
+      setDraft(trimmed)
     }
   }, [draft, sendMutation, conversation.conversationToken])
 
