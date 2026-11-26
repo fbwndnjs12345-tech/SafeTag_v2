@@ -1,50 +1,29 @@
 import { Link, useLocation } from "wouter"
-import { LayoutDashboard, MessageCircle, Settings } from "lucide-react"
+import { Package, MessageCircle, Settings } from "lucide-react"
 import { useOwnerMessageConversations } from "@/hooks/use-items"
-import { cn } from "@/lib/utils"
 
-const navItems = [
-  { href: "/dashboard", label: "내 소지품", icon: LayoutDashboard, exact: true },
-  { href: "/dashboard/messages", label: "메시지", icon: MessageCircle },
-  { href: "/dashboard/settings", label: "마이페이지", icon: Settings },
+const tabs = [
+  { href: "/dashboard", label: "내 소지품", Icon: Package },
+  { href: "/dashboard/messages", label: "메시지", Icon: MessageCircle },
+  { href: "/dashboard/settings", label: "마이페이지", Icon: Settings },
 ]
 
 export function MobileNav() {
   const [pathname] = useLocation()
   const { data: conversations = [] } = useOwnerMessageConversations()
   const unreadCount = conversations.reduce((total, conversation) => total + conversation.unreadCount, 0)
-  const isActive = (href: string, exact?: boolean) => exact ? pathname === href : pathname.startsWith(href)
-
   return (
-    <nav
-      className="fixed bottom-0 inset-x-0 z-40 border-t border-[#E5E8EB] bg-white/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] lg:hidden"
-      aria-label="모바일 주요 메뉴"
-      style={{ WebkitTransform: "translateZ(0)" }}
-    >
-      <div className="grid h-[60px] grid-cols-3">
-        {navItems.map((item) => {
-          const active = isActive(item.href, item.exact)
-          const Icon = item.icon
+    <nav aria-label="주요 메뉴" style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 50, backgroundColor: "rgba(255,255,255,.97)", borderTop: "1px solid #E5E8EB", paddingBottom: "env(safe-area-inset-bottom)", boxSizing: "border-box" }}>
+      <div style={{ maxWidth: 480, width: "100%", height: 58, margin: "0 auto", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-around" }}>
+        {tabs.map(({ href, label, Icon }) => {
+          const active = href === "/dashboard" ? pathname === href || pathname.startsWith("/dashboard/items") || pathname.startsWith("/dashboard/register") : pathname.startsWith(href)
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex h-full min-w-0 flex-col items-center justify-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3182F6]",
-                active ? "font-bold text-[#191F28]" : "font-medium text-[#8B95A1]",
-              )}
-            >
-              <span className="relative flex h-[22px] w-10 items-center justify-center">
-                <Icon className={cn("h-[22px] w-[22px]", active ? "fill-current stroke-white" : "fill-none stroke-[#B0B8C1]")} aria-hidden="true" />
-                {item.href === "/dashboard/messages" && unreadCount > 0 && (
-                  <span className="absolute -right-1 -top-1 min-w-[17px] rounded-full bg-[#F04452] px-1.5 py-0.5 text-center text-[10px] font-bold leading-[14px] text-white">
-                    {unreadCount > 99 ? "99+" : unreadCount}
-                    <span className="sr-only">읽지 않은 메시지</span>
-                  </span>
-                )}
+            <Link key={href} href={href} aria-current={active ? "page" : undefined} style={{ flex: 1, height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, color: active ? "#191F28" : "#8B95A1", textDecoration: "none", minWidth: 0 }}>
+              <span style={{ width: 22, height: 22, display: "block", position: "relative" }}>
+                <Icon style={{ width: 22, height: 22, display: "block" }} strokeWidth={active ? 2.2 : 1.75} />
+                {href === "/dashboard/messages" && unreadCount > 0 && <span style={{ position: "absolute", top: -5, right: -9, minWidth: 16, height: 16, padding: "0 4px", borderRadius: 9999, backgroundColor: "#F04452", color: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 700, boxSizing: "border-box" }}>{unreadCount > 99 ? "99+" : unreadCount}</span>}
               </span>
-              <span className="max-w-full whitespace-nowrap text-[11px] leading-4">{item.label}</span>
+              <span style={{ fontSize: 11, fontWeight: active ? 700 : 500, lineHeight: 1 }}>{label}</span>
             </Link>
           )
         })}
