@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link } from "wouter"
 import {
-  ArrowLeft, Bell, BriefcaseBusiness, Check, CheckCheck, ChevronRight,
+  ArrowLeft, BriefcaseBusiness, CheckCheck, ChevronRight,
   Headphones, KeyRound, Laptop, MapPin, MessageCircle, Package, Send,
-  Smartphone, Watch, Wallet, X,
+  Smartphone, Watch, Wallet,
 } from "lucide-react"
 import { useItems, useOwnerMessageConversations, useOwnerMessages, useSendOwnerMessage, useMarkOwnerConversationRead, useUpdateItemStatus } from "@/hooks/use-items"
 import { useToast } from "@/hooks/use-toast"
@@ -106,7 +106,6 @@ function OwnerConversation({ conversation, item, onBack, onReturned }: { convers
   const updateStatus = useUpdateItemStatus()
   const [draft, setDraft] = useState("")
   const [location, setLocation] = useState<{ location: string | null; latitude: number | null; longitude: number | null } | null>(null)
-  const [locationLoading, setLocationLoading] = useState(true)
   const [confirmReturn, setConfirmReturn] = useState(false)
   const [sending, setSending] = useState(false)
 
@@ -115,9 +114,8 @@ function OwnerConversation({ conversation, item, onBack, onReturned }: { convers
   }, [conversation.conversationId])
   useEffect(() => {
     let active = true
-    setLocationLoading(true)
     void supabase.from("scans").select("location,latitude,longitude").eq("id", conversation.conversationId).maybeSingle()
-      .then(({data,error}) => { if(active) { setLocation(error || !data ? null : { location: data.location, latitude: data.latitude, longitude: data.longitude }); setLocationLoading(false) } })
+      .then(({data,error}) => { if(active) { setLocation(error || !data ? null : { location: data.location, latitude: data.latitude, longitude: data.longitude }) } })
     return () => { active = false }
   }, [conversation.conversationId])
 
@@ -163,7 +161,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned }: { convers
       : messages.length === 0 ? <div style={{ height: "100%", minHeight: 220, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", gap: 8, color: C.subtle }}><MessageCircle style={{ width: 30, height: 30 }} /><strong style={{ fontSize: 14, color: C.ink }}>아직 메시지가 없습니다.</strong><span style={{ fontSize: 12 }}>습득자에게 첫 메시지를 보내보세요.</span></div>
       : <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>{messages.map(message => <MessageBubble key={message.id} message={message} />)}</div>}
     </main>
-    <div style={{ flexShrink: 0, backgroundColor: C.white, borderTop: "1px solid #F2F4F6", paddingBottom: "env(safe-area-inset-bottom)" }}>
+    <div style={{ flexShrink: 0, backgroundColor: C.white, borderTop: "1px solid #F2F4F6" }}>
       <div aria-label="빠른 답변" style={{ overflowX: "auto", display: "flex", flexDirection: "row", gap: 6, padding: "8px 16px", scrollbarWidth: "none", whiteSpace: "nowrap" }}>
         {QUICK_REPLIES.map(reply => <button key={reply} type="button" onClick={() => setDraft(reply)} style={{ ...S.reset, border: "1px solid #E5E8EB", borderRadius: 9999, backgroundColor: C.white, color: C.muted, padding: "8px 11px", fontSize: 12, flexShrink: 0, whiteSpace: "nowrap" }}>{reply}</button>)}
       </div>
