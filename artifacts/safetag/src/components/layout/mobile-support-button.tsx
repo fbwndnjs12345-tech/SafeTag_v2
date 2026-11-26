@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 export function MobileSupportButton() {
   const [location] = useLocation()
-  if (location === "/support" || location.startsWith("/admin")) return null
+  if (location === "/dashboard" || location === "/support" || location.startsWith("/admin")) return null
 
   return (
     <Link
