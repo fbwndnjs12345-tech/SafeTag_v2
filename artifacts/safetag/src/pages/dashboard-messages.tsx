@@ -18,7 +18,8 @@ const S = {
   row: { display: "flex", flexDirection: "row" as const, alignItems: "center" },
   reset: { border: "none", font: "inherit", cursor: "pointer" },
 }
-type Filter = "all" | "unread"
+type Filter = "all" | "unread" | "trash"
+const TRASH_STORAGE_KEY = "safetag_trashed_conversations"
 type ViewMode = "grouped" | "timeline"
 const QUICK_REPLIES = ["감사합니다! 지금 확인했어요", "어디에 맡겨주셨는지 알 수 있을까요?", "근처로 바로 찾으러 가겠습니다", "사례하고 싶은데 편하신 방법 알려주세요"]
 
@@ -123,6 +124,27 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
     </div>)}
   </div>
 }
+
+function TrashGroupedCard({ group, item, onOpen, onRestore }: { group: MessageConversation[]; item?: Item; onOpen:(id:string)=>void; onRestore:(id:string)=>void }) {
+  const latest = group[0]
+  return <div style={{ backgroundColor:C.white, borderRadius:22, marginBottom:12, overflow:"hidden" }}>
+    <div style={{ padding:"15px 18px", display:"flex", flexDirection:"row", alignItems:"center", gap:12 }}>
+      <ItemImage item={item} size={44}/>
+      <span style={{ flex:1, minWidth:0 }}>
+        <span style={{ display:"block", fontSize:15, fontWeight:700, color:C.ink, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{latest.itemName}</span>
+        <span style={{ display:"block", marginTop:3, fontSize:12, color:C.muted }}>습득 제보 {group.length}건 · 최근 {timeAgo(latest.latestMessageAt)}</span>
+      </span>
+    </div>
+    {group.map((conversation,index)=><div key={conversation.conversationId} style={{ padding:"12px 16px 12px 22px", borderTop:"1px solid #F2F4F6", display:"flex", flexDirection:"row", alignItems:"center", gap:9, backgroundColor:"#F8FAFC" }}>
+      <button type="button" onClick={()=>onOpen(conversation.conversationId)} style={{ ...S.reset, flex:1, minWidth:0, textAlign:"left", background:"transparent", display:"flex", flexDirection:"column", gap:4 }}>
+        <span style={{ fontSize:12.5, fontWeight:700, color:"#333D4B" }}>습득 제보 #{index+1} · {timeAgo(conversation.latestMessageAt)}</span>
+        <span style={{ fontSize:13, color:C.muted, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{conversation.latestMessage}</span>
+      </button>
+      <button type="button" onClick={()=>onRestore(conversation.conversationId)} style={{ ...S.reset, backgroundColor:"#E8F3FF", color:C.blue, fontSize:12, fontWeight:700, padding:"5px 10px", borderRadius:8, flexShrink:0 }}>복원</button>
+    </div>)}
+  </div>
+}
+
 function MessageBubble({ message, previousMessage }: { message: Message; previousMessage?: Message }) {
   const mine = message.senderType === "owner"
   const sameSender = previousMessage?.senderType === message.senderType
@@ -235,12 +257,12 @@ export default function DashboardMessagesPage() {
   const [filter, setFilter] = useState<Filter>("all")
   const [viewMode, setViewMode] = useState<ViewMode>("grouped")
   const [expandedGroups, setExpandedGroups] = useState<Record<string,boolean>>({})
-  const [hiddenConversationIds, setHiddenConversationIds] = useState<string[]>([])
+  const [trashedConversationIds, setTrashedConversationIds] = useState<string[]>(() => {\n    try { const raw = window.localStorage.getItem(TRASH_STORAGE_KEY); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [] } catch { return [] }\n  })\n  const [toastMessage, setToastMessage] = useState<{ id:string; text:string } | null>(null)\n  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [locationIds, setLocationIds] = useState<Set<string>>(new Set())
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null)
   const sorted = useMemo(() => [...conversations].sort((a,b) => new Date(b.latestMessageAt).getTime()-new Date(a.latestMessageAt).getTime()), [conversations])
   const unreadCount = conversations.reduce((sum, conversation) => sum + conversation.unreadCount, 0)
-  const visible = sorted.filter(conversation => !hiddenConversationIds.includes(conversation.conversationId) && (filter==="all" || conversation.unreadCount>0))
+  const trashed = sorted.filter(conversation => trashedConversationIds.includes(conversation.conversationId))\n  const visible = sorted.filter(conversation => !trashedConversationIds.includes(conversation.conversationId) && (filter==="all" || (filter==="unread" && conversation.unreadCount>0)))\n  const listed = filter === "trash" ? trashed : visible
   const selected = conversations.find(conversation => conversation.conversationId===selectedConversationId)
   const selectedItem = selected ? items.find(item => item.id===selected.itemId) : undefined
   const itemById = useMemo(() => new Map(items.map(item => [item.id,item])), [items])
@@ -266,7 +288,7 @@ export default function DashboardMessagesPage() {
     return Array.from(map.entries()).sort((a,b)=>new Date(b[1][0].latestMessageAt).getTime()-new Date(a[1][0].latestMessageAt).getTime())
   }, [visible])
 
-  const hideConversation = (id:string) => setHiddenConversationIds(current=>current.includes(id)?current:[...current,id])
+  const hideConversation = moveToTrash
   if (selected) return <OwnerConversation conversation={selected} item={selectedItem} onBack={() => setSelectedConversationId(null)} onReturned={() => setSelectedConversationId(null)} />
 
   return <div style={S.page}>
@@ -283,21 +305,29 @@ export default function DashboardMessagesPage() {
           {([["all","전체"],["unread","안 읽음"]] as Array<[Filter,string]>).map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)} style={{ ...S.reset, padding: "7px 13px", borderRadius: 9999, backgroundColor: filter===key ? C.ink : C.white, color: filter===key ? C.white : C.muted, fontSize: 12, fontWeight: filter===key ? 700 : 500 }}>{label}</button>)}
         </div>
       </header>
-      <section style={{ padding: "8px 20px 24px" }}>
-        {isError ? <div style={{ backgroundColor: C.white, borderRadius: 22, padding: 28, textAlign: "center" }}>
-          <p style={{ margin: 0, fontSize: 13, color: C.muted }}>메시지를 불러오지 못했습니다.</p>
-          <button type="button" onClick={() => void refetch()} style={{ ...S.reset, marginTop: 12, padding: "9px 15px", borderRadius: 10, backgroundColor: C.ink, color: C.white, fontSize: 13 }}>다시 시도</button>
-        </div> : isLoading ? <div style={{ backgroundColor: C.white, borderRadius: 22, overflow: "hidden" }}>{[0,1,2,3].map(i=><div key={i} style={{ padding: "18px 20px", display: "flex", flexDirection: "row", alignItems: "center", gap: 14, borderBottom: "1px solid #F2F4F6" }}><span style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: "#E9EDF1" }}/><span style={{ flex: 1 }}><span style={{ display: "block", width: "55%", height: 13, borderRadius: 6, backgroundColor: "#E9EDF1" }}/><span style={{ display: "block", width: "82%", height: 11, marginTop: 9, borderRadius: 6, backgroundColor: "#E9EDF1" }}/></span></div>)}</div>
-        : visible.length===0 ? <div style={{ backgroundColor: C.white, borderRadius: 22, padding: "56px 24px", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", boxSizing: "border-box" }}>
-          <div style={{ width: 54, height: 54, borderRadius: 18, backgroundColor: C.page, display: "flex", alignItems: "center", justifyContent: "center", color: C.subtle, marginBottom: 16 }}><MessageCircle style={{ width: 26, height: 26 }}/></div>
-          <strong style={{ fontSize: 16, fontWeight: 700, color: C.ink }}>{filter==="unread" ? "읽지 않은 메시지가 없어요" : "아직 도착한 습득 메시지가 없어요"}</strong>
-          <p style={{ margin: "6px 0 0", fontSize: 13, lineHeight: 1.55, color: C.subtle }}>{filter==="unread" ? "모든 대화를 확인했습니다." : "누군가 내 소지품의 QR을 스캔해 연락을 남기면 이곳에서 바로 대화할 수 있어요"}</p>
-        </div> : viewMode==="grouped" ? grouped.map(([key,group])=><GroupedItemCard key={key} group={group} item={itemById.get(group[0].itemId)} expanded={expandedGroups[key] ?? true} hasLocation={id=>locationIds.has(id)} onToggle={()=>setExpandedGroups(current=>({...current,[key]:!(current[key] ?? true)}))} onOpen={setSelectedConversationId} onHide={hideConversation}/>)
-        : <div style={{ backgroundColor: C.white, borderRadius: 22, overflow: "hidden" }}>
+      <section style={{ padding:"8px 20px 24px" }}>
+        {filter === "trash" && <div style={{ marginBottom:12, padding:"12px 13px", borderRadius:14, backgroundColor:"#FFFFFF", display:"flex", flexDirection:"row", alignItems:"center", gap:10 }}>
+          <span style={{ flex:1, fontSize:12.5, lineHeight:1.5, color:"#6B7684" }}>휴지통에 보관된 대화는 새로고침 후에도 유지되며, 새 메시지가 오면 자동으로 복원돼요.</span>
+          <button type="button" onClick={restoreAll} disabled={trashed.length===0} style={{ ...S.reset, padding:"7px 10px", borderRadius:8, backgroundColor:trashed.length ? "#E8F3FF" : "#F2F4F6", color:trashed.length ? C.blue : C.subtle, fontSize:12, fontWeight:700, whiteSpace:"nowrap" }}>전체 복원</button>
+        </div>}
+        {filter !== "trash" && isError ? <div style={{ backgroundColor:C.white, borderRadius:22, padding:28, textAlign:"center" }}>
+          <p style={{ margin:0, fontSize:13, color:C.muted }}>메시지를 불러오지 못했습니다.</p>
+          <button type="button" onClick={()=>void refetch()} style={{ ...S.reset, marginTop:12, padding:"9px 15px", borderRadius:10, backgroundColor:C.ink, color:C.white, fontSize:13 }}>다시 시도</button>
+        </div> : filter !== "trash" && isLoading ? <div style={{ backgroundColor:C.white, borderRadius:22, overflow:"hidden" }}>{[0,1,2,3].map(i=><div key={i} style={{ padding:"18px 20px", display:"flex", flexDirection:"row", alignItems:"center", gap:14, borderBottom:"1px solid #F2F4F6" }}><span style={{ width:48, height:48, borderRadius:16, backgroundColor:"#E9EDF1" }}/><span style={{ flex:1 }}><span style={{ display:"block", width:"55%", height:13, borderRadius:6, backgroundColor:"#E9EDF1" }}/><span style={{ display:"block", width:"82%", height:11, marginTop:9, borderRadius:6, backgroundColor:"#E9EDF1" }}/></span></div>)}</div>
+        : listed.length===0 ? <div style={{ backgroundColor:C.white, borderRadius:22, padding:"56px 24px", textAlign:"center", display:"flex", flexDirection:"column", alignItems:"center", boxSizing:"border-box" }}>
+          <div style={{ width:54, height:54, borderRadius:18, backgroundColor:C.page, display:"flex", alignItems:"center", justifyContent:"center", color:C.subtle, marginBottom:16 }}><MessageCircle style={{ width:26, height:26 }}/></div>
+          <strong style={{ fontSize:16, fontWeight:700, color:C.ink }}>{filter==="trash" ? "휴지통이 비어 있어요" : filter==="unread" ? "읽지 않은 메시지가 없어요" : "아직 도착한 습득 메시지가 없어요"}</strong>
+          {filter!=="trash" && <p style={{ margin:"6px 0 0", fontSize:13, lineHeight:1.55, color:C.subtle }}>{filter==="unread" ? "모든 대화를 확인했습니다." : "누군가 내 소지품의 QR을 스캔해 연락을 남기면 이곳에서 바로 대화할 수 있어요"}</p>}
+        </div> : filter==="trash" ? (() => {
+          const map = new Map<string,MessageConversation[]>()
+          trashed.forEach(conversation => { const key=conversation.itemId || conversation.itemName; map.set(key,[...(map.get(key) ?? []),conversation]) })
+          return Array.from(map.entries()).map(([key,group])=><TrashGroupedCard key={key} group={group} item={itemById.get(group[0].itemId)} onOpen={setSelectedConversationId} onRestore={restoreConversation}/>)
+        })() : viewMode==="grouped" ? grouped.map(([key,group])=><GroupedItemCard key={key} group={group} item={itemById.get(group[0].itemId)} expanded={expandedGroups[key] ?? true} hasLocation={id=>locationIds.has(id)} onToggle={()=>setExpandedGroups(current=>({...current,[key]:!(current[key] ?? true)}))} onOpen={setSelectedConversationId} onHide={hideConversation}/>)
+        : <div style={{ backgroundColor:C.white, borderRadius:22, overflow:"hidden" }}>
           {visible.map((conversation,index)=><ConversationRow key={conversation.conversationId} conversation={conversation} item={itemById.get(conversation.itemId)} isLast={index===visible.length-1} hasLocation={locationIds.has(conversation.conversationId)} onClick={()=>setSelectedConversationId(conversation.conversationId)} onHide={()=>hideConversation(conversation.conversationId)}/>)}
         </div>}
       </section>
     </div>
-    <OwnerBottomNav unreadCount={unreadCount}/>
+    {toastMessage && <div role="status" aria-live="polite" style={{ position:"fixed", left:"50%", bottom:"calc(76px + env(safe-area-inset-bottom))", transform:"translateX(-50%)", zIndex:80, width:"calc(100% - 32px)", maxWidth:440, padding:"13px 15px", borderRadius:14, backgroundColor:"#191F28", color:"#FFFFFF", boxShadow:"0 8px 28px rgba(25,31,40,.2)", display:"flex", flexDirection:"row", alignItems:"center", gap:12, boxSizing:"border-box" }}><span style={{ flex:1, fontSize:13.5, fontWeight:600 }}>{toastMessage.text}</span><button type="button" onClick={()=>restoreConversation(toastMessage.id)} style={{ ...S.reset, color:"#8FC2FF", backgroundColor:"transparent", fontSize:13, fontWeight:700, whiteSpace:"nowrap" }}>실행 취소</button></div>}\n    <OwnerBottomNav unreadCount={unreadCount}/>
   </div>
 }
