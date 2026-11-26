@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "wouter"
+import { MobileNav } from "@/components/layout/mobile-nav"
 import {
   ArrowLeft, BriefcaseBusiness, CheckCheck,
   Headphones, KeyRound, Laptop, MapPin, MessageCircle, Package, Send,
@@ -13,7 +14,7 @@ import type { Item, Message, MessageConversation } from "@/types"
 
 const C = { page: "#F2F4F6", ink: "#191F28", muted: "#6B7684", subtle: "#8B95A1", blue: "#3182F6", red: "#F04452", green: "#00B06B", line: "#E5E8EB", white: "#FFFFFF" }
 const S = {
-  page: { minHeight: "100dvh", width: "100%", backgroundColor: C.page, color: C.ink, paddingBottom: "calc(84px + env(safe-area-inset-bottom))", boxSizing: "border-box" as const, fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased" as const },
+  page: { minHeight: "100dvh", width: "100%", backgroundColor: C.page, color: C.ink, paddingBottom: "calc(76px + env(safe-area-inset-bottom))", boxSizing: "border-box" as const, fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased" as const },
   frame: { maxWidth: 480, margin: "0 auto", width: "100%", boxSizing: "border-box" as const },
   row: { display: "flex", flexDirection: "row" as const, alignItems: "center" },
   reset: { border: "none", font: "inherit", cursor: "pointer" },
@@ -56,24 +57,13 @@ function Segmented({ value, onChange, options }: { value: string; onChange: (val
     {options.map(([key,label]) => <button key={key} type="button" aria-pressed={value===key} onClick={() => onChange(key)} style={{ ...S.reset, padding: "7px 11px", borderRadius: 8, backgroundColor: value===key ? C.white : "transparent", color: value===key ? C.ink : C.muted, fontSize: 12, fontWeight: value===key ? 700 : 500, whiteSpace: "nowrap" }}>{label}</button>)}
   </div>
 }
-function OwnerBottomNav({ unreadCount }: { unreadCount: number }) {
-  const tabs = [{ href: "/dashboard", label: "내 소지품", Icon: Package }, { href: "/dashboard/messages", label: "메시지", Icon: MessageCircle }, { href: "/dashboard/settings", label: "마이페이지", Icon: Wallet }]
-  return <nav aria-label="주요 메뉴" style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 50, backgroundColor: "rgba(255,255,255,.97)", borderTop: "1px solid #E5E8EB", paddingBottom: "env(safe-area-inset-bottom)", boxSizing: "border-box" }}>
-    <div style={{ ...S.frame, height: 58, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-around" }}>
-      {tabs.map(({href,label,Icon}) => <Link key={href} href={href} aria-current={href==="/dashboard/messages" ? "page" : undefined} style={{ flex: 1, height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, background: "none", border: "none", cursor: "pointer", color: href==="/dashboard/messages" ? C.ink : C.subtle, textDecoration: "none", minWidth: 0 }}>
-        <span style={{ width: 22, height: 22, display: "block", position: "relative" }}><Icon style={{ width: 22, height: 22, display: "block" }} strokeWidth={href==="/dashboard/messages" ? 2.2 : 1.7} />{href==="/dashboard/messages" && unreadCount>0 && <span style={{ position: "absolute", top: -5, right: -9, minWidth: 16, height: 16, padding: "0 4px", borderRadius: 9999, backgroundColor: C.red, color: C.white, fontSize: 9, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box" }}>{unreadCount>99 ? "99+" : unreadCount}</span>}</span>
-        <span style={{ fontSize: 11, fontWeight: href==="/dashboard/messages" ? 700 : 500, lineHeight: 1 }}>{label}</span>
-      </Link>)}
-    </div>
-  </nav>
-}
 function UnreadBadge({ count }: { count: number }) {
   if (count <= 0) return null
   return <span style={{ minWidth: 20, height: 20, padding: "0 6px", borderRadius: 9999, backgroundColor: C.red, color: C.white, fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, boxSizing: "border-box" }}>{count > 99 ? "99+" : count}</span>
 }
 function ConversationRow({ conversation, item, isLast, hasLocation, onClick, onHide }: { conversation: MessageConversation; item?: Item; isLast: boolean; hasLocation: boolean; onClick: () => void; onHide: () => void }) {
   const unread = conversation.unreadCount > 0
-  return <div style={{ width: "100%", padding: "18px 20px", display: "flex", flexDirection: "row", alignItems: "center", gap: 14, borderBottom: isLast ? "none" : "1px solid #F2F4F6", backgroundColor: unread ? "#F8FBFF" : C.white, boxSizing: "border-box" }}>
+  return <div style={{ width: "100%", padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", gap: 14, borderBottom: isLast ? "none" : "1px solid #F2F4F6", backgroundColor: unread ? "#F8FBFF" : C.white, boxSizing: "border-box" }}>
     <button type="button" onClick={onClick} style={{ ...S.reset, flex: 1, minWidth: 0, display: "flex", flexDirection: "row", alignItems: "center", gap: 14, textAlign: "left", backgroundColor: "transparent" }}>
       <ItemImage item={item} />
       <span style={{ flex: 1, minWidth: 0, display: "block" }}>
@@ -94,8 +84,8 @@ function ConversationRow({ conversation, item, isLast, hasLocation, onClick, onH
 function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen, onHide }: { group: MessageConversation[]; item?: Item; expanded: boolean; hasLocation: (id:string)=>boolean; onToggle:()=>void; onOpen:(id:string)=>void; onHide:(id:string)=>void }) {
   const unreadSum = group.reduce((sum,c)=>sum+c.unreadCount,0)
   const latest = group[0]
-  return <div style={{ backgroundColor: C.white, borderRadius: 22, marginBottom: 12, overflow: "hidden" }}>
-    <button type="button" onClick={onToggle} aria-expanded={expanded} style={{ ...S.reset, width: "100%", padding: "16px 18px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, backgroundColor: C.white, textAlign: "left", boxSizing: "border-box" }}>
+  return <div style={{ backgroundColor: C.white, borderRadius: 18, marginBottom: 8, overflow: "hidden" }}>
+    <button type="button" onClick={onToggle} aria-expanded={expanded} style={{ ...S.reset, width: "100%", padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, backgroundColor: C.white, textAlign: "left", boxSizing: "border-box" }}>
       <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
         <ItemImage item={item} size={46}/>
         <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
@@ -127,8 +117,8 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
 
 function TrashGroupedCard({ group, item, onOpen, onRestore }: { group: MessageConversation[]; item?: Item; onOpen:(id:string)=>void; onRestore:(id:string)=>void }) {
   const latest = group[0]
-  return <div style={{ backgroundColor:C.white, borderRadius:22, marginBottom:12, overflow:"hidden" }}>
-    <div style={{ padding:"15px 18px", display:"flex", flexDirection:"row", alignItems:"center", gap:12 }}>
+  return <div style={{ backgroundColor:C.white, borderRadius:22, marginBottom:8, overflow:"hidden" }}>
+    <div style={{ padding:"14px 16px", display:"flex", flexDirection:"row", alignItems:"center", gap:12 }}>
       <ItemImage item={item} size={44}/>
       <span style={{ flex:1, minWidth:0 }}>
         <span style={{ display:"block", fontSize:15, fontWeight:700, color:C.ink, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{latest.itemName}</span>
@@ -337,7 +327,7 @@ export default function DashboardMessagesPage() {
 
   return <div style={S.page}>
     <div style={S.frame}>
-      <header style={{ position: "sticky", top: 0, zIndex: 30, padding: "12px 20px 10px", backgroundColor: "rgba(242,244,246,.94)", backdropFilter: "blur(12px)", boxSizing: "border-box" }}>
+      <header style={{ position: "sticky", top: 0, zIndex: 30, padding: "8px 20px 6px", backgroundColor: "rgba(242,244,246,.94)", backdropFilter: "blur(12px)", boxSizing: "border-box" }}>
         <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
           <div style={{ display: "flex", flexDirection: "row", alignItems: "baseline", minWidth: 0 }}>
             <h1 style={{ margin: 0, fontSize: 21, fontWeight: 800, color: C.ink, letterSpacing: "-.03em" }}>메시지</h1>
@@ -345,7 +335,7 @@ export default function DashboardMessagesPage() {
           </div>
           <Segmented value={viewMode} onChange={setViewMode} options={[["grouped","물건별 묶음"],["timeline","전체 시간순"]]} />
         </div>
-        <div style={{ display:"flex", flexDirection:"row", alignItems:"center", gap:7, marginTop:12 }}>
+        <div style={{ display:"flex", flexDirection:"row", alignItems:"center", gap:7, marginTop:6 }}>
           {([["all","전체"],["unread","안 읽음"],["trash",`휴지통${trashed.length ? " "+trashed.length : ""}`]] as Array<[Filter,string]>).map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)} style={{ ...S.reset, padding:"7px 13px", borderRadius:9999, backgroundColor:filter===key ? C.ink : C.white, color:filter===key ? C.white : C.muted, fontSize:12, fontWeight:filter===key ? 700 : 500 }}>{label}</button>)}
         </div>
       </header>
@@ -357,7 +347,7 @@ export default function DashboardMessagesPage() {
         {filter !== "trash" && isError ? <div style={{ backgroundColor:C.white, borderRadius:22, padding:28, textAlign:"center" }}>
           <p style={{ margin:0, fontSize:13, color:C.muted }}>메시지를 불러오지 못했습니다.</p>
           <button type="button" onClick={()=>void refetch()} style={{ ...S.reset, marginTop:12, padding:"9px 15px", borderRadius:10, backgroundColor:C.ink, color:C.white, fontSize:13 }}>다시 시도</button>
-        </div> : filter !== "trash" && isLoading ? <div style={{ backgroundColor:C.white, borderRadius:22, overflow:"hidden" }}>{[0,1,2,3].map(i=><div key={i} style={{ padding:"18px 20px", display:"flex", flexDirection:"row", alignItems:"center", gap:14, borderBottom:"1px solid #F2F4F6" }}><span style={{ width:48, height:48, borderRadius:16, backgroundColor:"#E9EDF1" }}/><span style={{ flex:1 }}><span style={{ display:"block", width:"55%", height:13, borderRadius:6, backgroundColor:"#E9EDF1" }}/><span style={{ display:"block", width:"82%", height:11, marginTop:9, borderRadius:6, backgroundColor:"#E9EDF1" }}/></span></div>)}</div>
+        </div> : filter !== "trash" && isLoading ? <div style={{ backgroundColor:C.white, borderRadius:22, overflow:"hidden" }}>{[0,1,2,3].map(i=><div key={i} style={{ padding:"14px 16px", display:"flex", flexDirection:"row", alignItems:"center", gap:14, borderBottom:"1px solid #F2F4F6" }}><span style={{ width:48, height:48, borderRadius:16, backgroundColor:"#E9EDF1" }}/><span style={{ flex:1 }}><span style={{ display:"block", width:"55%", height:13, borderRadius:6, backgroundColor:"#E9EDF1" }}/><span style={{ display:"block", width:"82%", height:11, marginTop:9, borderRadius:6, backgroundColor:"#E9EDF1" }}/></span></div>)}</div>
         : listed.length===0 ? <div style={{ backgroundColor:C.white, borderRadius:22, padding:"56px 24px", textAlign:"center", display:"flex", flexDirection:"column", alignItems:"center", boxSizing:"border-box" }}>
           <div style={{ width:54, height:54, borderRadius:18, backgroundColor:C.page, display:"flex", alignItems:"center", justifyContent:"center", color:C.subtle, marginBottom:16 }}><MessageCircle style={{ width:26, height:26 }}/></div>
           <strong style={{ fontSize:16, fontWeight:700, color:C.ink }}>{filter==="trash" ? "휴지통이 비어 있어요" : filter==="unread" ? "읽지 않은 메시지가 없어요" : "아직 도착한 습득 메시지가 없어요"}</strong>
@@ -366,7 +356,7 @@ export default function DashboardMessagesPage() {
           const map = new Map<string,MessageConversation[]>()
           trashed.forEach(conversation => { const key=conversation.itemId || conversation.itemName; map.set(key,[...(map.get(key) ?? []),conversation]) })
           return Array.from(map.entries()).map(([key,group])=><TrashGroupedCard key={key} group={group} item={itemById.get(group[0].itemId)} onOpen={setSelectedConversationId} onRestore={restoreConversation}/>)
-        })() : viewMode==="grouped" ? grouped.map(([key,group])=><GroupedItemCard key={key} group={group} item={itemById.get(group[0].itemId)} expanded={expandedGroups[key] ?? true} hasLocation={id=>locationIds.has(id)} onToggle={()=>setExpandedGroups(current=>({...current,[key]:!(current[key] ?? true)}))} onOpen={setSelectedConversationId} onHide={hideConversation}/>)
+        })() : viewMode==="grouped" ? grouped.map(([key,group])=><GroupedItemCard key={key} group={group} item={itemById.get(group[0].itemId)} expanded={expandedGroups[key] ?? false} hasLocation={id=>locationIds.has(id)} onToggle={()=>setExpandedGroups(current=>({...current,[key]:!(current[key] ?? false)}))} onOpen={setSelectedConversationId} onHide={hideConversation}/>)
         : <div style={{ backgroundColor:C.white, borderRadius:22, overflow:"hidden" }}>
           {visible.map((conversation,index)=><ConversationRow key={conversation.conversationId} conversation={conversation} item={itemById.get(conversation.itemId)} isLast={index===visible.length-1} hasLocation={locationIds.has(conversation.conversationId)} onClick={()=>setSelectedConversationId(conversation.conversationId)} onHide={()=>hideConversation(conversation.conversationId)}/>)}
         </div>}
@@ -374,6 +364,6 @@ export default function DashboardMessagesPage() {
     </div>
     {toastMessage && <div role="status" aria-live="polite" style={{ position:"fixed", left:"50%", bottom:"calc(76px + env(safe-area-inset-bottom))", transform:"translateX(-50%)", zIndex:80, width:"calc(100% - 32px)", maxWidth:440, padding:"13px 15px", borderRadius:14, backgroundColor:"#191F28", color:"#FFFFFF", boxShadow:"0 8px 28px rgba(25,31,40,.2)", display:"flex", flexDirection:"row", alignItems:"center", gap:12, boxSizing:"border-box" }}><span style={{ flex:1, fontSize:13.5, fontWeight:600 }}>{toastMessage.text}</span><button type="button" onClick={()=>restoreConversation(toastMessage.id)} style={{ ...S.reset, color:"#8FC2FF", backgroundColor:"transparent", fontSize:13, fontWeight:700, whiteSpace:"nowrap" }}>실행 취소</button></div>}
 
-    <OwnerBottomNav unreadCount={unreadCount}/>
+    <MobileNav />
   </div>
 }
