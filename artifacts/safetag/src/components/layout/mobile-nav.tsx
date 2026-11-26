@@ -21,7 +21,7 @@ export function MobileNav() {
   const activeFor = (href: string) => href === "/dashboard"
     ? pathname === "/dashboard"
     : href === "/dashboard/items"
-      ? pathname.startsWith("/dashboard/items") && !pathname.includes("/qr")
+      ? pathname.startsWith("/dashboard/items")
       : href === "/dashboard/register"
         ? pathname === href
         : pathname.startsWith(href)
