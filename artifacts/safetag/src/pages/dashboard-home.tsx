@@ -1,8 +1,9 @@
 import { useState, type CSSProperties } from "react"
+import { MobileNav } from "@/components/layout/mobile-nav"
 import { Link } from "wouter"
 import {
   Bell, BriefcaseBusiness, ChevronRight, Headphones, KeyRound, Laptop,
-  MessageCircle, Package, Plus, QrCode, Settings, Smartphone, Watch, Wallet,
+  MessageCircle, Package, Plus, QrCode, Smartphone, Watch,
 } from "lucide-react"
 import { useItems, useOwnerMessageConversations, useUpdateItemStatus } from "@/hooks/use-items"
 import { ITEM_CATEGORIES } from "@/constants"
@@ -77,29 +78,6 @@ function ItemRow({ item, isLast, onToggleLost, isUpdating }: { item: Item; isLas
         </Link>
       </div>
     </div>
-  )
-}
-
-function NativeBottomNav({ unreadCount }: { unreadCount: number }) {
-  const tabs = [
-    { href: "/dashboard", label: "내 소지품", Icon: Package, active: true },
-    { href: "/dashboard/messages", label: "메시지", Icon: MessageCircle, active: false },
-    { href: "/dashboard/settings", label: "마이페이지", Icon: Settings, active: false },
-  ]
-  return (
-    <nav aria-label="주요 메뉴" style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 50, backgroundColor: "rgba(255,255,255,.96)", borderTop: "1px solid #E5E8EB", paddingBottom: "env(safe-area-inset-bottom)", boxSizing: "border-box" }}>
-      <div style={{ ...styles.content, height: 58, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-around" }}>
-        {tabs.map(({ href, label, Icon, active }) => (
-          <Link key={href} href={href} aria-current={active ? "page" : undefined} style={{ flex: 1, height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, background: "none", border: "none", cursor: "pointer", color: active ? colors.ink : colors.subtle, textDecoration: "none", minWidth: 0 }}>
-            <span style={{ width: 22, height: 22, display: "block", position: "relative", flexShrink: 0 }}>
-              <Icon style={{ width: 22, height: 22, display: "block" }} strokeWidth={active ? 2.2 : 1.75} />
-              {href === "/dashboard/messages" && unreadCount > 0 && <span style={{ position: "absolute", top: -5, right: -9, minWidth: 16, height: 16, padding: "0 4px", borderRadius: 9999, backgroundColor: colors.red, color: colors.white, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 700, boxSizing: "border-box" }}>{unreadCount > 99 ? "99+" : unreadCount}</span>}
-            </span>
-            <span style={{ fontSize: 11, fontWeight: active ? 700 : 500, lineHeight: 1 }}>{label}</span>
-          </Link>
-        ))}
-      </div>
-    </nav>
   )
 }
 
@@ -212,7 +190,7 @@ export default function DashboardHomePage() {
           )}
         </section>
       </div>
-      <NativeBottomNav unreadCount={unreadCount} />
+      <MobileNav />
     </div>
   )
 }
