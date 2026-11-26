@@ -1,12 +1,12 @@
-import { useState,useEffect } from "react"
+import { useState,useEffect,type CSSProperties } from "react"
 import { useParams,useSearch,Link } from "wouter"
-import { ArrowLeft,Check,Copy,Download,Eye,EyeOff,FileText,ImageDown,Package,Share2,ShieldCheck,ShieldOff } from "lucide-react"
+import { ArrowLeft,Copy,Download,Eye,EyeOff,FileText,ImageDown,Package,Share2 } from "lucide-react"
 import { useItem,useSetQrActive } from "@/hooks/use-items"
 import { generateQrDataUrl,downloadQrPng,downloadQrPdf,qrTokenToUrl } from "@/lib/qr"
 import { ITEM_CATEGORIES } from "@/constants"
 
 const colors={page:"#F2F4F6",white:"#FFFFFF",ink:"#191F28",blue:"#3182F6",muted:"#6B7684",subtle:"#8B95A1",line:"#E5E8EB",red:"#F04452",green:"#00B06B"}
-const reset:React.CSSProperties={border:0,cursor:"pointer",fontFamily:"inherit"}
+const reset:CSSProperties={border:0,cursor:"pointer",fontFamily:"inherit"}
 export default function ItemQrPage(){
  const {id:routeId}=useParams<{id:string}>();const search=useSearch();const id=routeId??new URLSearchParams(search).get("item")??undefined
  const {data:item,isLoading,isError}=useItem(id);const setActive=useSetQrActive()
@@ -16,7 +16,7 @@ export default function ItemQrPage(){
  const handleDownload=async(kind:"png"|"png-hd"|"pdf")=>{if(!item)return;setDownloading(kind);try{if(kind==="png")await downloadQrPng(item.qrToken,item.name,false,item.qrDesign);else if(kind==="png-hd")await downloadQrPng(item.qrToken,item.name,true,item.qrDesign);else await downloadQrPdf(item.qrToken,item.name,item.qrDesign)}catch(error){console.error("QR download failed",error);setShareMessage("QR 파일을 저장하지 못했습니다. 다시 시도해주세요.")}finally{setDownloading(null)}}
  const copyLink=async()=>{if(!item)return;const url=qrTokenToUrl(item.qrToken);try{await navigator.clipboard.writeText(url);setCopied(true);setShareMessage("QR 링크를 복사했어요.");window.setTimeout(()=>setCopied(false),2200)}catch{setShareMessage("링크 복사에 실패했습니다. 브라우저 권한을 확인해주세요.")}}
  const shareLink=async()=>{if(!item)return;const url=qrTokenToUrl(item.qrToken);if(navigator.share){try{await navigator.share({title:"SafeTag · "+item.name,text:"이 QR을 스캔하면 SafeTag에서 소유자에게 연락할 수 있습니다.",url})}catch(error){if(error instanceof Error&&error.name!=="AbortError")setShareMessage("공유를 완료하지 못했습니다.")}}else await copyLink()}
- const buttonStyle=(primary:boolean):React.CSSProperties=>({...reset,flex:1,minWidth:0,height:52,borderRadius:16,backgroundColor:primary?colors.blue:colors.white,color:primary?colors.white:colors.ink,fontSize:13.5,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",gap:7,border:primary?0:"1px solid "+colors.line,boxShadow:primary?"none":"0 1px 2px rgba(0,0,0,.025)"})
+ const buttonStyle=(primary:boolean):CSSProperties=>({...reset,flex:1,minWidth:0,height:52,borderRadius:16,backgroundColor:primary?colors.blue:colors.white,color:primary?colors.white:colors.ink,fontSize:13.5,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",gap:7,border:primary?0:"1px solid "+colors.line,boxShadow:primary?"none":"0 1px 2px rgba(0,0,0,.025)"})
  if(isLoading)return <main style={{minHeight:"100dvh",backgroundColor:colors.page,padding:20,color:colors.muted,fontFamily:"Pretendard Variable, Pretendard, sans-serif"}}>QR 태그 정보를 불러오는 중...</main>
  if(isError||!item)return <main style={{minHeight:"100dvh",backgroundColor:colors.page,padding:20,fontFamily:"Pretendard Variable, Pretendard, sans-serif"}}><p style={{fontSize:14,color:colors.red}}>물건을 찾을 수 없거나 접근 권한이 없습니다.</p><Link href={backHref} style={{color:colors.blue,fontSize:13}}>내 소지품으로 돌아가기</Link></main>
  const category=ITEM_CATEGORIES.find(entry=>entry.value===item.category)?.label??item.category
@@ -38,7 +38,7 @@ export default function ItemQrPage(){
     </section>
     <div style={{display:"flex",flexDirection:"row",gap:10,marginTop:20}}>
      <button type="button" onClick={()=>void copyLink()} style={buttonStyle(false)}><Copy size={16}/>{copied?"복사 완료":"링크 복사"}</button>
-     <button type="button" disabled={!qrDataUrl||!!downloading} onClick={()=>void handleDownload("png-hd")} style={{...buttonStyle(true),opacity:!qrDataUrl||downloading?.65:1}}><ImageDown size={16}/>{downloading==="png-hd"?"저장 중...":"QR 이미지 저장"}</button>
+     <button type="button" disabled={!qrDataUrl||!!downloading} onClick={()=>void handleDownload("png-hd")} style={{...buttonStyle(true),opacity:!qrDataUrl||downloading ? .65 : 1}}><ImageDown size={16}/>{downloading==="png-hd"?"저장 중...":"QR 이미지 저장"}</button>
     </div>
     <button type="button" onClick={()=>void shareLink()} style={{...buttonStyle(false),width:"100%",marginTop:9,height:46}}><Share2 size={16}/>공유하기</button>
     <section style={{...{backgroundColor:colors.white,borderRadius:20,padding:16,marginTop:18},boxSizing:"border-box"}}>
