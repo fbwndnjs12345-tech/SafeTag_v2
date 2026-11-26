@@ -83,7 +83,13 @@
     <script src="/seo.js" defer></script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;background:#F2F4F6;color:#191F28;font-family:Inter,system-ui,sans-serif;text-align:center">
+        <img src="/safetag-logo.png" alt="SafeTag" width="76" height="76" style="object-fit:contain" />
+        <strong style="font-size:16px">SafeTag를 불러오는 중입니다.</strong>
+        <span style="font-size:13px;color:#6B7684">화면이 계속 표시되지 않으면 페이지를 새로고침해 주세요.</span>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
