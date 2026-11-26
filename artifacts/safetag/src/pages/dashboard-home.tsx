@@ -1,18 +1,8 @@
 import { useState } from "react"
 import { Link } from "wouter"
 import {
-  BriefcaseBusiness,
-  Headphones,
-  KeyRound,
-  Laptop,
-  Loader2,
-  Plus,
-  QrCode,
-  ShieldCheck,
-  Smartphone,
-  Watch,
-  Wallet,
-  Package,
+  Bell, BriefcaseBusiness, Headphones, KeyRound, Laptop, Loader2,
+  Package, Plus, QrCode, ShieldCheck, Smartphone, Watch, Wallet,
 } from "lucide-react"
 import { useItems, useOwnerMessageConversations } from "@/hooks/use-items"
 import { ITEM_CATEGORIES } from "@/constants"
@@ -23,63 +13,69 @@ const categoryLabel = (category: string) =>
 
 function CategoryIcon({ category }: { category: string }) {
   const value = category.toLowerCase()
-  const Icon = /electronics/.test(value) ? Smartphone
-    : /bag/.test(value) ? BriefcaseBusiness
-    : /keys/.test(value) ? KeyRound
+  const Icon = /electronics|phone|tablet/.test(value) ? Smartphone
+    : /bag|backpack/.test(value) ? BriefcaseBusiness
+    : /key/.test(value) ? KeyRound
     : /wallet/.test(value) ? Wallet
-    : /bicycle|sports/.test(value) ? Watch
-    : /clothing/.test(value) ? ShieldCheck
-    : /accessories/.test(value) ? Headphones
-    : /laptop/.test(value) ? Laptop
+    : /bicycle|sports|watch/.test(value) ? Watch
+    : /clothing|fashion/.test(value) ? ShieldCheck
+    : /accessor/.test(value) ? Headphones
+    : /laptop|computer/.test(value) ? Laptop
     : Package
-  return <Icon className="h-5 w-5" strokeWidth={1.8} />
+  return <Icon className="h-[22px] w-[22px]" strokeWidth={1.8} />
 }
 
 function ItemRow({ item }: { item: Item }) {
   const isLost = item.status === "lost"
   return (
-    <article className="flex h-[76px] items-center gap-3 rounded-2xl bg-[#F8FAFC] px-3">
+    <article className="flex items-center justify-between rounded-[20px] bg-white p-4 transition-transform active:scale-[0.99]">
       <Link
         href={`/dashboard/items?edit=${encodeURIComponent(item.id)}`}
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[#3182F6]"
-        aria-label={`${item.name} 상세 및 관리`}
+        className="flex min-w-0 flex-1 items-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[#3182F6]"
+        aria-label={`${item.name} 상세 및 상태 관리`}
       >
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white text-[#8B95A1]">
-          {item.imageUrl ? (
-            <img src={item.imageUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
-          ) : (
-            <CategoryIcon category={item.category} />
-          )}
+        <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center overflow-hidden rounded-[16px] border border-[#F2F4F6] bg-[#F8FAFC] text-[#3182F6]">
+          {item.imageUrl
+            ? <img src={item.imageUrl} alt="" className="h-full w-full object-contain p-1.5" loading="lazy" />
+            : <CategoryIcon category={item.category} />}
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[16px] font-bold leading-5 text-[#191F28]">{item.name}</span>
-          <span className={`mt-1 block truncate text-[13px] leading-4 ${isLost ? "font-semibold text-[#F04452]" : "text-[#8B95A1]"}`}>
-            {isLost ? "분실 신고됨" : `${categoryLabel(item.category)} · 보호 중`}
+        <span className="ml-3.5 min-w-0 flex-1">
+          <span className="block truncate text-[16px] font-bold text-[#191F28]">{item.name}</span>
+          <span className="mt-1 flex min-w-0 items-center gap-1.5 text-[13px]">
+            <span className="truncate text-[#8B95A1]">{categoryLabel(item.category)}</span>
+            <span className="text-[#B0B8C1]">·</span>
+            <span className={isLost ? "shrink-0 font-bold text-[#F04452]" : "shrink-0 font-medium text-[#00B06B]"}>
+              {isLost ? "분실 신고됨" : "보호 중"}
+            </span>
           </span>
         </span>
       </Link>
       <Link
         href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=qr`}
+        onClick={(event) => event.stopPropagation()}
         aria-label={`${item.name} QR 코드 보기`}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#3182F6] transition-colors hover:bg-[#E8F3FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3182F6]"
+        className="ml-3 flex h-[38px] shrink-0 items-center gap-1.5 rounded-[12px] bg-[#F2F4F6] px-3.5 text-[13px] font-semibold text-[#333D4B] transition-colors hover:bg-[#E5E8EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3182F6]"
       >
-        <QrCode className="h-[19px] w-[19px]" />
+        <QrCode className="h-4 w-4" />
+        QR
       </Link>
     </article>
   )
 }
 
 export default function DashboardPage() {
-  const { data: items = [], isLoading: itemsLoading, isError: itemsError, refetch } = useItems()
+  const { data: items = [], isLoading, isError, refetch } = useItems()
   const { data: conversations = [] } = useOwnerMessageConversations()
   const [permission, setPermission] = useState<NotificationPermission | "unsupported">(() => {
     if (typeof window === "undefined" || !("Notification" in window)) return "unsupported"
     return window.Notification.permission
   })
   const [permissionBusy, setPermissionBusy] = useState(false)
-  const unreadMessages = conversations.reduce((total, conversation) => total + conversation.unreadCount, 0)
+  const unreadCount = conversations.reduce((total, conversation) => total + conversation.unreadCount, 0)
+  const lostCount = items.filter((item) => item.status === "lost").length
+  const safeCount = items.length - lostCount
 
-  const requestNotificationPermission = async () => {
+  const enableNotifications = async () => {
     if (typeof window === "undefined" || !("Notification" in window)) {
       setPermission("unsupported")
       return
@@ -93,84 +89,89 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="-mx-3 -mt-4 flex min-h-full w-[calc(100%+1.5rem)] flex-col bg-white text-[#191F28] sm:-mx-4 sm:-mt-4 sm:w-[calc(100%+2rem)] lg:mx-0 lg:mt-0 lg:w-full">
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#F2F4F6] px-5">
-        <div className="flex items-baseline gap-2">
-          <h1 className="text-[24px] font-bold tracking-[-0.045em] text-[#191F28]">내 소지품</h1>
-          <span className="text-[16px] font-bold tabular-nums text-[#3182F6]">
-            {itemsLoading ? "—" : items.length}
-          </span>
+    <div className="-mx-3 -mt-4 flex min-h-[100dvh] flex-col bg-[#F2F4F6] pb-[calc(76px+env(safe-area-inset-bottom))] text-[#191F28] sm:-mx-4 lg:mx-0 lg:-mt-5">
+      <header className="flex h-[52px] shrink-0 items-center justify-between px-5">
+        <div className="text-[18px] font-extrabold tracking-tight text-[#191F28]" aria-label="SafeTag">
+          Safe<span className="text-[#3182F6]">Tag</span>
         </div>
-        <Link
-          href="/dashboard/register"
-          className="inline-flex h-9 items-center gap-1 rounded-full bg-[#E8F3FF] px-3.5 text-[13px] font-semibold text-[#3182F6] transition-colors hover:bg-[#DCEEFF]"
-        >
-          <Plus className="h-4 w-4" />
-          등록
-        </Link>
+        {permission !== "granted" && (
+          <button
+            type="button"
+            onClick={() => void enableNotifications()}
+            disabled={permissionBusy || permission === "unsupported"}
+            className="flex h-[30px] items-center rounded-full bg-[#E8F3FF] px-3 text-[12px] font-semibold text-[#3182F6] disabled:opacity-50"
+          >
+            {permissionBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "알림 켜기"}
+          </button>
+        )}
       </header>
 
-      <main className="flex flex-1 flex-col gap-3 px-5 pb-5 pt-4">
-        {unreadMessages > 0 ? (
+      <section className="mx-5 mt-1 rounded-[24px] bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+        <p className="text-[12px] font-semibold text-[#3182F6]">내 소지품 현황</p>
+        <h1 className="mt-1 text-[21px] font-bold leading-[1.35] text-[#191F28]">
+          {lostCount === 0 ? (
+            <>총 <span className="tabular-nums">{items.length}</span>개의 소지품이 안전하게 보호되고 있어요</>
+          ) : (
+            <>현재 <span className="font-extrabold text-[#F04452]">{lostCount}</span>개의 소지품이 분실 상태예요</>
+          )}
+        </h1>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <span className="flex items-center gap-1.5 rounded-[10px] bg-[#F2F4F6] px-3 py-1.5 text-[13px] font-medium text-[#4E5968]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#00C471]" />
+            정상 보호 {safeCount}개
+          </span>
+          <span className={`flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-[13px] ${lostCount > 0 ? "bg-[#FFF0F1] font-semibold text-[#F04452]" : "bg-[#F2F4F6] font-medium text-[#8B95A1]"}`}>
+            <span className={`h-1.5 w-1.5 rounded-full ${lostCount > 0 ? "bg-[#F04452]" : "bg-[#8B95A1]"}`} />
+            분실 중 {lostCount}개
+          </span>
+        </div>
+        {unreadCount > 0 && (
           <Link
             href="/dashboard/messages"
-            className="flex h-12 shrink-0 items-center justify-between gap-3 rounded-[14px] bg-[#FFF0F1] px-4 text-[13px] font-semibold text-[#D93645]"
+            className="mt-4 flex items-center justify-between border-t border-[#F2F4F6] pt-3.5 text-[#F04452]"
           >
-            <span>새 습득 메시지 {unreadMessages}건이 도착했어요</span>
-            <span aria-hidden="true" className="text-base">›</span>
+            <span className="flex min-w-0 items-center gap-2">
+              <Bell className="h-[18px] w-[18px] shrink-0" />
+              <span className="truncate text-[14px] font-bold">새 습득 메시지 {unreadCount}건이 도착했어요</span>
+            </span>
+            <span className="ml-2 shrink-0 text-[13px] font-semibold">확인하기 &gt;</span>
           </Link>
-        ) : permission !== "granted" ? (
-          <section className="flex min-h-12 shrink-0 items-center gap-3 rounded-[14px] bg-[#FFF8E6] px-4 py-2.5">
-            <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-semibold leading-5 text-[#664400]">
-                {permission === "unsupported" ? "이 환경에서는 알림을 지원하지 않습니다" : "습득 알림을 받으려면 알림을 켜주세요"}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => void requestNotificationPermission()}
-              disabled={permissionBusy || permission === "unsupported"}
-              className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-white px-3 text-[12px] font-semibold text-[#8A5A00] disabled:opacity-50"
-            >
-              {permissionBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : "알림 켜기"}
-            </button>
-          </section>
-        ) : null}
-
-        {itemsError ? (
-          <section className="rounded-2xl bg-[#F8FAFC] p-5 text-center">
-            <p className="text-[14px] font-semibold text-[#191F28]">소지품을 불러오지 못했습니다.</p>
-            <button type="button" onClick={() => void refetch()} className="mt-3 min-h-10 rounded-xl bg-[#3182F6] px-4 text-[13px] font-semibold text-white">
-              다시 시도
-            </button>
-          </section>
-        ) : itemsLoading ? (
-          <section className="space-y-2.5" aria-label="소지품 불러오는 중">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="h-[76px] animate-pulse rounded-2xl bg-[#F8FAFC]" />
-            ))}
-          </section>
-        ) : items.length === 0 ? (
-          <section className="flex min-h-[300px] flex-1 flex-col items-center justify-center rounded-[20px] bg-[#F8FAFC] px-6 py-10 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[#3182F6]">
-              <Package className="h-7 w-7" strokeWidth={1.7} />
-            </div>
-            <h2 className="mt-5 max-w-[260px] text-[18px] font-bold leading-[1.45] tracking-[-0.03em] text-[#191F28]">
-              첫 소지품을 등록해 보세요
-            </h2>
-            <p className="mt-2 max-w-[260px] text-[13px] leading-5 text-[#8B95A1]">
-              QR 태그를 연결하면 분실 시 습득자와 안전하게 연락할 수 있어요.
-            </p>
-            <Link href="/dashboard/register" className="mt-5 inline-flex h-12 items-center justify-center rounded-xl bg-[#3182F6] px-5 text-[14px] font-semibold text-white">
-              새 소지품 등록하기
-            </Link>
-          </section>
-        ) : (
-          <section className="space-y-2.5" aria-label="내 소지품 목록">
-            {items.map((item) => <ItemRow key={item.id} item={item} />)}
-          </section>
         )}
-      </main>
+      </section>
+
+      <div className="mt-7 mb-3 flex items-center justify-between px-5">
+        <h2 className="text-[16px] font-bold text-[#191F28]">등록된 소지품</h2>
+        <span className="text-[13px] font-medium text-[#8B95A1]">총 {isLoading ? "—" : items.length}개</span>
+      </div>
+
+      <section className="flex flex-col gap-3 px-5" aria-label="등록된 소지품 목록">
+        {isError ? (
+          <div className="rounded-[20px] bg-white p-6 text-center">
+            <p className="text-[14px] font-medium text-[#4E5968]">소지품을 불러오지 못했습니다.</p>
+            <button type="button" onClick={() => void refetch()} className="mt-3 rounded-xl bg-[#3182F6] px-4 py-2.5 text-[13px] font-semibold text-white">다시 시도</button>
+          </div>
+        ) : isLoading ? (
+          Array.from({ length: 3 }).map((_, index) => <div key={index} className="h-[84px] animate-pulse rounded-[20px] bg-white" />)
+        ) : items.length === 0 ? (
+          <div className="flex flex-col items-center rounded-[24px] bg-white p-8 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#E8F3FF] text-[#3182F6]">
+              <Package className="h-7 w-7" strokeWidth={1.8} />
+            </div>
+            <h3 className="mt-4 text-[17px] font-bold text-[#191F28]">아직 등록된 소지품이 없어요</h3>
+            <p className="mt-1.5 text-[14px] text-[#8B95A1]">자주 잃어버리는 물건에 SafeTag QR을 연결해 보세요</p>
+          </div>
+        ) : items.map((item) => <ItemRow key={item.id} item={item} />)}
+      </section>
+
+      <div className="mt-5 px-5">
+        <Link
+          href="/dashboard/register"
+          className="flex h-[54px] w-full items-center justify-center gap-2 rounded-[16px] bg-[#3182F6] text-[16px] font-bold text-white shadow-[0_4px_14px_rgba(49,130,246,0.25)] transition-colors active:bg-[#1B64DA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191F28] focus-visible:ring-offset-2"
+        >
+          <Plus className="h-5 w-5" />
+          새 소지품 등록하기
+        </Link>
+      </div>
     </div>
   )
 }
