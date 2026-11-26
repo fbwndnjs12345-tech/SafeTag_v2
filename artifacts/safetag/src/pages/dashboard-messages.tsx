@@ -327,7 +327,7 @@ export default function DashboardMessagesPage() {
 
   return <div style={S.page}>
     <div style={S.frame}>
-      <header style={{ position: "sticky", top: 0, zIndex: 30, padding: "8px 20px 6px", backgroundColor: "rgba(242,244,246,.94)", backdropFilter: "blur(12px)", boxSizing: "border-box" }}>
+      <header style={{ position: "sticky", top: 0, zIndex: 30, height: 52, minHeight: 52, padding: "6px 20px", display: "flex", flexDirection: "column", justifyContent: "center", backgroundColor: "rgba(242,244,246,.94)", backdropFilter: "blur(12px)", boxSizing: "border-box" }}>
         <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
           <div style={{ display: "flex", flexDirection: "row", alignItems: "baseline", minWidth: 0 }}>
             <h1 style={{ margin: 0, fontSize: 21, fontWeight: 800, color: C.ink, letterSpacing: "-.03em" }}>메시지</h1>
