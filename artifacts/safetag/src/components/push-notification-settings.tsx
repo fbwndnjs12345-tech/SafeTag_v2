@@ -27,7 +27,7 @@ export function PushNotificationSettings({ userId, variant = "default" }: Props)
     {key:"push_order_notifications_enabled" as const,label:"QR 스티커 주문 알림",description:"결제·배송·취소 등 주문 상태 알림",icon:ShoppingBag,checked:orderEnabled,setter:setOrderEnabled,title:"QR 스티커 주문"},
   ];
   const switchStyle=(checked:boolean,disabled:boolean)=>({width:46,height:26,borderRadius:9999,border:"none",padding:3,backgroundColor:checked?colors.blue:"#E5E8EB",display:"flex",alignItems:"center",justifyContent:checked?"flex-end":"flex-start",cursor:disabled?"not-allowed":"pointer",opacity:disabled ? .5 : 1,flexShrink:0,transition:"background-color .18s ease"});
-  const knobStyle={width:20,height:20,borderRadius:9999,backgroundColor:colors.white,boxShadow:"0 1px 3px rgba(0,0,0,.18)"};
+  const knobStyle={width:20,height:20,borderRadius:9999,backgroundColor:"white",boxShadow:"0 1px 3px rgba(0,0,0,.18)"};
   const toggle=(checked:boolean,disabled:boolean,onChange:()=>void,label:string)=><button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={onChange} style={switchStyle(checked,disabled)}><span style={knobStyle}/></button>;
   if (!compact) return <div style={{display:"flex",flexDirection:"column",gap:12}}>
     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:16,padding:16,borderRadius:16,border:"1px solid #E5E8EB",backgroundColor:colors.white}}>
