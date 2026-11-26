@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation } from "wouter";
-import { Camera, ChevronRight, Globe, Lock, LogOut, Mail, ShieldCheck, Trash2, UserRound } from "lucide-react";
+import { Camera, ChevronRight, ShieldCheck, UserRound } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { useTheme } from "next-themes";
 import { PushNotificationSettings } from "@/components/push-notification-settings";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
@@ -22,7 +22,7 @@ const providerLabels: Record<string, { name: string; mark: string }> = {
 const DELETE_PHRASE = "탈퇴하겠습니다";
 const DELETE_ACKNOWLEDGEMENT = "이 내용을 충분히 숙지하였습니다";
 const C = { page: "#F2F4F6", white: "#FFFFFF", ink: "#191F28", muted: "#6B7684", subtle: "#8B95A1", blue: "#3182F6", green: "#00B06B", red: "#F04452", line: "#F2F4F6" };
-const contentStyle: CSSProperties = { width: "100%", maxWidth: 480, margin: "0 auto", boxSizing: "border-box", fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", color: C.ink, WebkitFontSmoothing: "antialiased" };
+const contentStyle: CSSProperties = { width: "100%", maxWidth: 480, margin: "0 auto", boxSizing: "border-box", paddingBottom: "calc(116px + env(safe-area-inset-bottom))", fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", color: C.ink, WebkitFontSmoothing: "antialiased" };
 const sectionTitle: CSSProperties = { margin: 0, padding: "0 4px 8px", fontSize: 13, lineHeight: "18px", fontWeight: 600, color: C.muted };
 const groupCard: CSSProperties = { backgroundColor: C.white, borderRadius: 22, overflow: "hidden", boxSizing: "border-box" };
 const rowStyle: CSSProperties = { minHeight: 62, padding: "13px 18px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, boxSizing: "border-box", borderBottom: "1px solid #F2F4F6" };
@@ -43,6 +43,8 @@ export default function SettingsPage() {
   const { user, signOut, passwordStatus } = useAuth();
   const [, navigate] = useLocation();
   const { language, setLanguage } = useLanguage();
+  const { resolvedTheme, setTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
   const authName = getUserDisplayName(user);
   const authAvatarUrl = user?.user_metadata?.avatar_url as string | undefined;
   const linkedProviders = Array.from(new Set((user?.identities ?? []).map((i) => i.provider).filter((p): p is string => p in providerLabels)));
@@ -59,6 +61,12 @@ export default function SettingsPage() {
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [appVersion, setAppVersion] = useState("");
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem("safetag_theme");
+    if (savedTheme === "dark" || savedTheme === "light") setTheme(savedTheme);
+    else localStorage.setItem("safetag_theme", resolvedTheme === "dark" ? "dark" : "light");
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -171,7 +179,9 @@ export default function SettingsPage() {
           <div style={groupCard}>
             <div style={rowStyle}>
               <span style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: 14, fontWeight: 650 }}>테마</span><span style={{ fontSize: 12, color: C.subtle }}>라이트 / 다크 모드</span></span>
-              <div style={{ display: "flex", alignItems: "center", flexShrink: 0 }}><ThemeToggle /></div>
+              <div role="group" aria-label="테마 선택" style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 2, padding: 3, borderRadius: 10, backgroundColor: C.page, flexShrink: 0 }}>
+                {(["light", "dark"] as const).map((mode) => <button key={mode} type="button" aria-pressed={(mode === "dark") === isDark} onClick={() => { localStorage.setItem("safetag_theme", mode); setTheme(mode); }} style={{ ...resetButton, padding: "7px 10px", borderRadius: 8, backgroundColor: (mode === "dark") === isDark ? C.white : "transparent", color: (mode === "dark") === isDark ? C.ink : C.muted, fontSize: 11.5, fontWeight: (mode === "dark") === isDark ? 700 : 500, boxShadow: (mode === "dark") === isDark ? "0 1px 3px rgba(0,0,0,.08)" : "none" }}>{mode === "light" ? "라이트" : "다크"}</button>)}
+              </div>
             </div>
             <div style={{ ...rowStyle, borderBottom: "none" }}>
               <span style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: 14, fontWeight: 650 }}>언어</span><span style={{ fontSize: 12, color: C.subtle }}>앱 표시 언어</span></span>
@@ -195,7 +205,7 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        <section aria-label="계정" style={{ padding: "24px 20px calc(96px + env(safe-area-inset-bottom))", boxSizing: "border-box" }}>
+        <section aria-label="계정" style={{ padding: "24px 20px 0", boxSizing: "border-box" }}>
           <button type="button" onClick={() => void signOut()} style={{ ...resetButton, width: "100%", height: 52, borderRadius: 18, backgroundColor: C.white, color: C.ink, fontSize: 15, fontWeight: 600 }}>로그아웃</button>
           <div style={{ marginTop: 20, textAlign: "center" }}>
             <p style={{ margin: 0, fontSize: 12, color: C.subtle }}>SafeTag v{appVersion || "1.3.1"} · © 2026 SafeTag</p>
