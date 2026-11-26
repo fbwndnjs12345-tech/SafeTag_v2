@@ -205,7 +205,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned }: { convers
           <span style={{ fontSize: 12, color: C.green }}>익명 보호 중</span>
         </span>
       </div>
-      <button type="button" onClick={() => setConfirmReturn(true)} disabled={updateStatus.isPending || item?.status === "active"} style={{ ...S.reset, height: 32, padding: "0 12px", borderRadius: 9999, backgroundColor: C.ink, color: C.white, fontSize: 12, fontWeight: 600, padding: "7px 12px", borderRadius: 9999, whiteSpace: "nowrap", flexShrink: 0, opacity: item?.status === "active" ? .55 : 1 }}>반환 완료</button>
+      <button type="button" onClick={() => setConfirmReturn(true)} disabled={updateStatus.isPending || item?.status === "active"} style={{ ...S.reset, height: 32, padding: "7px 12px", borderRadius: 9999, backgroundColor: C.ink, color: C.white, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", flexShrink: 0, opacity: item?.status === "active" ? .55 : 1 }}>반환 완료</button>
     </header>
     {mapQuery && <div style={{ backgroundColor: "#E8F3FF", padding: "12px 20px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
       <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0 }}><MapPin style={{ width: 17, height: 17, color: C.blue, flexShrink: 0 }} /><span style={{ fontSize: 13.5, fontWeight: 700, color: "#1B64DA", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>습득자가 발견 위치를 공유했어요</span></span>
