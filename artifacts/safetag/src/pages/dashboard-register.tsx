@@ -1,9 +1,9 @@
 import { useRef, useState, type CSSProperties } from "react"
-import { Link, useLocation } from "wouter"
+import { useLocation } from "wouter"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { ArrowLeft, Camera, CheckCircle2 } from "lucide-react"
+import { ArrowLeft, Camera } from "lucide-react"
 import { ACCEPTED_IMAGE_TYPES, type ItemCategory } from "@/constants"
 import { validateImageFile } from "@/lib/image"
 import { useCreateItem } from "@/hooks/use-items"
@@ -27,8 +27,6 @@ export default function RegisterPage() {
   const [photoFile,setPhotoFile] = useState<File|null>(null)
   const [photoPreview,setPhotoPreview] = useState<string|null>(null)
   const [photoError,setPhotoError] = useState<string|null>(null)
-  const [createdItemId,setCreatedItemId] = useState<string|null>(null)
-  const [createdItemName,setCreatedItemName] = useState("")
   const [progress,setProgress] = useState(0)
   const [stage,setStage] = useState<string|null>(null)
   const [submitError,setSubmitError] = useState<string|null>(null)
@@ -63,7 +61,6 @@ export default function RegisterPage() {
   }
   const cardStyle:CSSProperties = {backgroundColor:palette.white,borderRadius:22,boxSizing:"border-box",boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
   const inputStyle:CSSProperties = {width:"100%",height:48,border:0,outline:"none",borderRadius:14,backgroundColor:palette.page,padding:"0 16px",fontSize:15,color:palette.ink,boxSizing:"border-box",fontFamily:"inherit"}
-  if(createdItemId) return <main style={{minHeight:"100dvh",backgroundColor:palette.page,padding:"24px 20px",boxSizing:"border-box",fontFamily:"Pretendard Variable, Pretendard, sans-serif",color:palette.ink}}><div style={{...cardStyle,maxWidth:440,margin:"64px auto 0",padding:28,textAlign:"center"}}><span style={{width:68,height:68,borderRadius:22,backgroundColor:"#E8F8F0",color:"#00B06B",display:"inline-flex",alignItems:"center",justifyContent:"center"}}><CheckCircle2 size={34}/></span><h1 style={{fontSize:22,fontWeight:800,margin:"18px 0 8px"}}>등록 완료!</h1><p style={{fontSize:14,lineHeight:1.7,color:palette.muted,margin:"0 0 22px"}}><strong style={{color:palette.ink}}>{createdItemName}</strong>이 등록되었습니다. 전용 QR 코드가 자동 발급되었습니다.</p><Link href={"/dashboard/items/"+encodeURIComponent(createdItemId)+"/qr"} style={{height:50,borderRadius:15,backgroundColor:palette.blue,color:palette.white,textDecoration:"none",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700,fontSize:15}}>QR 코드 확인</Link><button type="button" onClick={()=>navigate("/dashboard/items")} style={{width:"100%",height:48,marginTop:9,border:0,background:"transparent",color:palette.muted,fontSize:14,fontWeight:600}}>내 소지품으로</button></div></main>
   return <div style={{minHeight:"100dvh",backgroundColor:palette.page,color:palette.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"110px",boxSizing:"border-box"}}>
     <header style={{position:"sticky",top:0,zIndex:20,height:56,backgroundColor:palette.page,display:"flex",alignItems:"center",gap:12,padding:"0 20px",boxSizing:"border-box"}}><button type="button" aria-label="뒤로가기" onClick={()=>navigate("/dashboard/items")} style={{width:36,height:36,border:0,borderRadius:12,backgroundColor:palette.white,color:palette.ink,display:"flex",alignItems:"center",justifyContent:"center"}}><ArrowLeft size={19}/></button><h1 style={{fontSize:18,fontWeight:800,margin:0}}>새 소지품 등록</h1></header>
     <form onSubmit={handleSubmit(onSubmit)} style={{maxWidth:480,width:"100%",margin:"0 auto",padding:"12px 20px 24px",boxSizing:"border-box"}}>
