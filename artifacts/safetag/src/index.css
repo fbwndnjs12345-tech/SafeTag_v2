@@ -1596,7 +1596,8 @@ body {
 .native-app-shell {
   min-height: 100dvh;
   min-height: 100svh;
-  padding-top: env(safe-area-inset-top);
+  /* The visible mobile top bar owns the top safe-area inset. */
+  padding-top: 0 !important;
   background: hsl(var(--background));
 }
 .native-app-shell > aside { display: none !important; }
