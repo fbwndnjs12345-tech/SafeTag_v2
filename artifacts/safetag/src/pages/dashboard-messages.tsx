@@ -327,7 +327,7 @@ export default function DashboardMessagesPage() {
 
   return <div style={S.page}>
     <div style={S.frame}>
-      <header style={{ position: "sticky", top: 0, zIndex: 30, height: 52, minHeight: 52, padding: "6px 20px", display: "flex", flexDirection: "column", justifyContent: "center", backgroundColor: "rgba(242,244,246,.94)", backdropFilter: "blur(12px)", boxSizing: "border-box" }}>
+      <header style={{ position: "sticky", top: 0, zIndex: 30, height: 52, minHeight: 52, padding: "0 20px", display: "flex", flexDirection: "row", alignItems: "center", backgroundColor: "rgba(242,244,246,.94)", backdropFilter: "blur(12px)", boxSizing: "border-box" }}>
         <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
           <div style={{ display: "flex", flexDirection: "row", alignItems: "baseline", minWidth: 0 }}>
             <h1 style={{ margin: 0, fontSize: 21, fontWeight: 800, color: C.ink, letterSpacing: "-.03em" }}>메시지</h1>
@@ -335,10 +335,10 @@ export default function DashboardMessagesPage() {
           </div>
           <Segmented value={viewMode} onChange={setViewMode} options={[["grouped","물건별 묶음"],["timeline","전체 시간순"]]} />
         </div>
-        <div style={{ display:"flex", flexDirection:"row", alignItems:"center", gap:7, marginTop:6 }}>
-          {([["all","전체"],["unread","안 읽음"],["trash",`휴지통${trashed.length ? " "+trashed.length : ""}`]] as Array<[Filter,string]>).map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)} style={{ ...S.reset, padding:"7px 13px", borderRadius:9999, backgroundColor:filter===key ? C.ink : C.white, color:filter===key ? C.white : C.muted, fontSize:12, fontWeight:filter===key ? 700 : 500 }}>{label}</button>)}
-        </div>
       </header>
+      <div style={{ padding:"6px 20px 0", display:"flex", flexDirection:"row", alignItems:"center", gap:7, boxSizing:"border-box" }}>
+        {([["all","전체"],["unread","안 읽음"],["trash",`휴지통${trashed.length ? " "+trashed.length : ""}`]] as Array<[Filter,string]>).map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)} style={{ ...S.reset, padding:"7px 13px", borderRadius:9999, backgroundColor:filter===key ? C.ink : C.white, color:filter===key ? C.white : C.muted, fontSize:12, fontWeight:filter===key ? 700 : 500 }}>{label}</button>)}
+      </div>
       <section style={{ padding:"8px 20px 24px" }}>
         {filter === "trash" && <div style={{ marginBottom:12, padding:"12px 13px", borderRadius:14, backgroundColor:"#FFFFFF", display:"flex", flexDirection:"row", alignItems:"center", gap:10 }}>
           <span style={{ flex:1, fontSize:12.5, lineHeight:1.5, color:"#6B7684" }}>휴지통에 보관된 대화는 새로고침 후에도 유지되며, 새 메시지가 오면 자동으로 복원돼요.</span>
