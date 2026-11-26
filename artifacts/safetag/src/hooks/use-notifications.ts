@@ -1,4 +1,6 @@
 import { useEffect } from "react"
+
+let notificationsChannelSequence = 0
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "@/hooks/use-auth"
 import { fetchNotifications } from "@/lib/notifications"
@@ -11,8 +13,11 @@ export function useNotifications() {
   useEffect(() => {
     if (!user?.id) return
     const queryKey = ["notifications", user.id] as const
+    // Supabase reuses channels with the same topic. Use a unique topic per effect
+    // so multiple hook instances and StrictMode remounts never mutate a subscribed channel.
+    const channelTopic = `notifications-${user.id}-${++notificationsChannelSequence}`
     const channel = supabase
-      .channel(`notifications-${user.id}`)
+      .channel(channelTopic)
       .on("postgres_changes", {
         event: "*",
         schema: "public",
