@@ -1,6 +1,5 @@
 import { useState, type CSSProperties } from "react"
 import { Link } from "wouter"
-import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import {
   Bell, BriefcaseBusiness, ChevronRight, Headphones, KeyRound, Laptop,
   MessageCircle, Package, Plus, QrCode, Settings, Smartphone, Watch, Wallet,
@@ -129,7 +128,7 @@ export default function DashboardHomePage() {
       <div style={styles.content}>
         <header style={{ position: "sticky", top: 0, zIndex: 30, height: 56, padding: "0 20px", backgroundColor: "rgba(242,244,246,.94)", backdropFilter: "blur(12px)", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", boxSizing: "border-box" }}>
           <div aria-label="SafeTag" style={{ width: 112, height: 36, padding: "3px 7px", borderRadius: 9, backgroundColor: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", flexShrink: 0 }}>
-            <SafeTagLogo imageClassName="h-full w-full object-contain" />
+            <img src="/safetag-logo.png" alt="SafeTag" style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
           </div>
           <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8 }}>
             {permission !== "granted" && permission !== "unsupported" && (
