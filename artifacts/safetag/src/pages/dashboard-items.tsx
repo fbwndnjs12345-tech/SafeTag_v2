@@ -77,14 +77,13 @@ export default function ItemsPage(){
     <Link href="/dashboard/register" style={{height:36,padding:"0 13px",borderRadius:9999,backgroundColor:colors.ink,color:colors.white,textDecoration:"none",display:"flex",alignItems:"center",gap:5,fontSize:13,fontWeight:700}}><Plus size={16}/>등록</Link>
    </header>
    <main style={{padding:"10px 20px 30px"}}>
-    <div style={{...card,padding:16,marginBottom:14}}>
-     <div style={{height:46,borderRadius:13,backgroundColor:colors.page,display:"flex",alignItems:"center",padding:"0 13px",gap:9}}><Search size={17} color={colors.subtle}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="물건 이름이나 설명 검색" aria-label="물건 검색" style={{flex:1,minWidth:0,border:0,outline:0,background:"transparent",fontSize:14,color:colors.ink,fontFamily:"inherit"}}/>{search&&<button type="button" onClick={()=>setSearch("")} style={{...resetButton,background:"transparent",color:colors.subtle}}><X size={16}/></button>}</div>
-     <div style={{display:"flex",flexDirection:"row",gap:7,marginTop:13,flexWrap:"wrap"}}>
-      {[["all","전체"],["safe","보호 중"],["lost","분실 신고됨"]].map(([key,label])=><button key={key} type="button" onClick={()=>setStatusFilter(key)} aria-pressed={statusFilter===key} style={{...resetButton,padding:"7px 12px",borderRadius:9999,backgroundColor:statusFilter===key?colors.ink:colors.page,color:statusFilter===key?colors.white:colors.muted,fontSize:12,fontWeight:700}}>{label}</button>)}
-      <span style={{flex:1}}/>
-      {[["all","모두"],["owned","내 물건"],["shared","공유"]].map(([key,label])=><button key={key} type="button" onClick={()=>setSourceFilter(key)} aria-pressed={sourceFilter===key} style={{...resetButton,padding:"7px 10px",borderRadius:9999,backgroundColor:sourceFilter===key?"#E8F3FF":"transparent",color:sourceFilter===key?colors.blue:colors.subtle,fontSize:11.5,fontWeight:700}}>{label}</button>)}
+    <div style={{...card,padding:15,marginBottom:12}}>
+     <div style={{display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10}}>
+      <div role="group" aria-label="소지품 상태 필터" style={{display:"flex",flexDirection:"row",backgroundColor:colors.page,padding:3,borderRadius:10,gap:2}}>
+       {[[ "all","전체"],["safe","보호 중"],["lost","분실"]].map(([key,label])=><button key={key} type="button" onClick={()=>setStatusFilter(key)} aria-pressed={statusFilter===key} style={{...resetButton,padding:"7px 11px",borderRadius:8,backgroundColor:statusFilter===key?colors.white:"transparent",color:statusFilter===key?colors.ink:colors.muted,fontSize:12,fontWeight:700}}>{label}</button>)}
+      </div>
+      <span style={{fontSize:12,color:colors.subtle}}>총 <strong style={{color:colors.ink}}>{filtered.length}개</strong></span>
      </div>
-     <div style={{marginTop:12,paddingTop:11,borderTop:"1px solid #F2F4F6",display:"flex",justifyContent:"space-between",fontSize:12,color:colors.subtle}}><span>등록한 소지품</span><strong style={{color:colors.ink}}>{filtered.length}개</strong></div>
     </div>
     {sharedError&&<div role="alert" style={{...card,padding:13,marginBottom:12,color:colors.red,fontSize:12}}>공유된 소지품을 불러오지 못했습니다.</div>}
     {isError?<div style={{...card,padding:24,textAlign:"center"}}><p style={{fontSize:13,color:colors.muted}}>소지품을 불러오지 못했습니다.</p><button onClick={()=>void refetch()} type="button" style={{...resetButton,padding:"9px 15px",borderRadius:10,backgroundColor:colors.blue,color:colors.white}}>다시 시도</button></div>
