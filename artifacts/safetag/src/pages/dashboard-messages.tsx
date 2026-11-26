@@ -373,7 +373,7 @@ export default function DashboardMessagesPage() {
       </section>
     </div>
     {toastMessage && <div role="status" aria-live="polite" style={{ position:"fixed", left:"50%", bottom:"calc(76px + env(safe-area-inset-bottom))", transform:"translateX(-50%)", zIndex:80, width:"calc(100% - 32px)", maxWidth:440, padding:"13px 15px", borderRadius:14, backgroundColor:"#191F28", color:"#FFFFFF", boxShadow:"0 8px 28px rgba(25,31,40,.2)", display:"flex", flexDirection:"row", alignItems:"center", gap:12, boxSizing:"border-box" }}><span style={{ flex:1, fontSize:13.5, fontWeight:600 }}>{toastMessage.text}</span><button type="button" onClick={()=>restoreConversation(toastMessage.id)} style={{ ...S.reset, color:"#8FC2FF", backgroundColor:"transparent", fontSize:13, fontWeight:700, whiteSpace:"nowrap" }}>실행 취소</button></div>}
-    {toastMessage && <div role="status" aria-live="polite" style={{ position:"fixed", left:"50%", bottom:"calc(76px + env(safe-area-inset-bottom))", transform:"translateX(-50%)", zIndex:80, width:"calc(100% - 32px)", maxWidth:440, padding:"13px 15px", borderRadius:14, backgroundColor:"#191F28", color:"#FFFFFF", boxShadow:"0 8px 28px rgba(25,31,40,.2)", display:"flex", flexDirection:"row", alignItems:"center", gap:12, boxSizing:"border-box" }}><span style={{ flex:1, fontSize:13.5, fontWeight:600 }}>{toastMessage.text}</span><button type="button" onClick={()=>restoreConversation(toastMessage.id)} style={{ ...S.reset, color:"#8FC2FF", backgroundColor:"transparent", fontSize:13, fontWeight:700, whiteSpace:"nowrap" }}>실행 취소</button></div>}
+
     <OwnerBottomNav unreadCount={unreadCount}/>
   </div>
 }
