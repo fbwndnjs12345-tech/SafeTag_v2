@@ -30,7 +30,9 @@ function readThemePreference(): "light" | "dark" | null {
 
 function writeThemePreference(value: "light" | "dark") {
   try { window.localStorage.setItem("safetag_theme", value); } catch { /* Theme still works for this session without storage. */ }
-}\n\nconst DELETE_PHRASE = "탈퇴하겠습니다";
+}
+
+const DELETE_PHRASE = "탈퇴하겠습니다";
 const DELETE_ACKNOWLEDGEMENT = "이 내용을 충분히 숙지하였습니다";
 const C = { page: "#F2F4F6", white: "#FFFFFF", ink: "#191F28", muted: "#6B7684", subtle: "#8B95A1", blue: "#3182F6", green: "#00B06B", red: "#F04452", line: "#F2F4F6" };
 const contentStyle: CSSProperties = { width: "100%", maxWidth: 480, margin: "0 auto", boxSizing: "border-box", paddingBottom: "calc(116px + env(safe-area-inset-bottom))", fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", color: C.ink, WebkitFontSmoothing: "antialiased" };
