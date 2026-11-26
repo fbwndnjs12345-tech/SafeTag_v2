@@ -26,17 +26,7 @@ export function MobileNav() {
         ? pathname === href
         : pathname.startsWith(href)
   return <>
-    <style>{`
-      html.dark body { background: #101013 !important; color: #F4F4F6 !important; }
-      html.dark [style*="rgba(242,244,246"] { background-color: #17171C !important; }
-      html.dark [style*="#F2F4F6"], html.dark [style*="background-color: rgb(242, 244, 246)"] { background-color: #101013 !important; }
-      html.dark [style*="#FFFFFF"], html.dark [style*="background-color: rgb(255, 255, 255)"] { background-color: #1C1C22 !important; }
-      html.dark [style*="#191F28"] { color: #F4F4F6 !important; }
-      html.dark [style*="#6B7684"], html.dark [style*="#8B95A1"], html.dark [style*="#596575"], html.dark [style*="#4E5968"], html.dark [style*="#333D4B"] { color: #9E9EA8 !important; }
-      html.dark [style*="#E5E8EB"], html.dark [style*="#F2F4F6"] { border-color: #2C2C35 !important; }
-      html.dark [style*="#F8FAFC"] { background-color: #17171C !important; }
-      html.dark input, html.dark textarea { color: #F4F4F6 !important; }
-    `}</style>
+    
     <nav aria-label={language === "en" ? "Main navigation" : "주요 메뉴"} style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 50, backgroundColor: isDark ? "#17171C" : "#FFFFFF", borderTop: isDark ? "1px solid #2C2C35" : "1px solid #E5E8EB", paddingBottom: "env(safe-area-inset-bottom)", boxSizing: "border-box" }}>
       <div style={{ maxWidth: 480, width: "100%", margin: "0 auto", height: 60, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: "0 4px", boxSizing: "border-box" }}>
         {tabs.map(({ href, label, Icon, action }) => {
