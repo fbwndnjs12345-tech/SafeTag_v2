@@ -1,238 +1,62 @@
-import { useState, useEffect } from "react"
-import { useParams, useSearch, Link } from "wouter"
-import {
-  ArrowLeft, Download, Eye, EyeOff, FileImage,
-  FileText, Package, ShieldOff, ShieldCheck, Loader2,
-} from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Skeleton } from "@/components/ui/skeleton"
-import { StatusAlert } from "@/components/ui/feedback"
-import { ITEM_CATEGORIES, ITEM_STATUSES } from "@/constants"
-import { useItem, useSetQrActive } from "@/hooks/use-items"
-import { generateQrDataUrl, downloadQrPng, downloadQrPdf, qrTokenToUrl, type QrDesign } from "@/lib/qr"
-import { useLanguage } from "@/lib/language"
+import { useState,useEffect } from "react"
+import { useParams,useSearch,Link } from "wouter"
+import { ArrowLeft,Check,Copy,Download,Eye,EyeOff,FileText,ImageDown,Package,Share2,ShieldCheck,ShieldOff } from "lucide-react"
+import { useItem,useSetQrActive } from "@/hooks/use-items"
+import { generateQrDataUrl,downloadQrPng,downloadQrPdf,qrTokenToUrl } from "@/lib/qr"
+import { ITEM_CATEGORIES } from "@/constants"
 
-const categoryLabel = (cat: string, t: (value: string) => string) =>
-  t(ITEM_CATEGORIES.find((c) => c.value === cat)?.label ?? cat)
-
-const dateLabel = (iso: string, language: "ko" | "en") =>
-  new Date(iso).toLocaleDateString(language === "en" ? "en-US" : "ko-KR", { year: "numeric", month: "long", day: "numeric" })
-
-const QR_DESIGNS: Array<{ value: QrDesign; label: string; description: string }> = [
-  { value: "basic", label: "기본형", description: "일반 사각형 모듈" },
-  { value: "rounded", label: "라운드형", description: "둥근 모서리 모듈" },
-  { value: "dots", label: "도트형", description: "원형 점 모듈" },
-]
-
-export default function ItemQrPage() {
-  const { id: routeId } = useParams<{ id: string }>(); const search = useSearch(); const id = routeId ?? new URLSearchParams(search).get("item") ?? undefined
-  const { data: item, isLoading, isError } = useItem(id)
-  const setActive = useSetQrActive()
-  const { language, t } = useLanguage()
-
-  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null)
-  const [revealToken, setRevealToken] = useState(false)
-  const [downloading, setDownloading] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!item) return
-    let cancelled = false
-    generateQrDataUrl(item.qrToken, 480, item.qrDesign).then((url) => {
-      if (!cancelled) setQrDataUrl(url)
-    }).catch(() => {
-      if (!cancelled) setQrDataUrl(null)
-    })
-    return () => { cancelled = true }
-  }, [item?.qrToken, item?.qrDesign])
-
-  if (isLoading) {
-    return (
-      <div className="max-w-xl mx-auto space-y-6 animate-fade-in">
-        <div className="flex items-center gap-3">
-          <Skeleton className="h-10 w-10 rounded-xl" />
-          <Skeleton className="h-6 w-32" />
-        </div>
-        <Card>
-          <CardContent className="p-8 flex flex-col items-center gap-4">
-            <Skeleton className="h-64 w-64 rounded-2xl" />
-            <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-4 w-24" />
-          </CardContent>
-        </Card>
-      </div>
-    )
-  }
-
-  if (isError || !item) {
-    return (
-      <div className="max-w-xl mx-auto animate-fade-in">
-        <StatusAlert variant="error" title={t("물건을 찾을 수 없습니다")}>
-          {t("삭제되었거나 접근 권한이 없는 물건입니다.")}
-        </StatusAlert>
-        <Link href="/dashboard/items" className="inline-block mt-4">
-          <Button variant="outline" className="gap-2">
-            <ArrowLeft className="h-4 w-4" />
-            {t("내 물건으로 돌아가기")}
-          </Button>
-        </Link>
-      </div>
-    )
-  }
-
-  const statusInfo = ITEM_STATUSES[item.status]
-  const badgeVariant: "success" | "destructive" | "default" =
-    item.status === "active" ? "success" : item.status === "lost" ? "destructive" : "default"
-
-  const handleDownload = async (kind: "png" | "png-hd" | "pdf") => {
-    setDownloading(kind)
-    try {
-      if (kind === "png") await downloadQrPng(item.qrToken, item.name, false, item.qrDesign)
-      else if (kind === "png-hd") await downloadQrPng(item.qrToken, item.name, true, item.qrDesign)
-      else await downloadQrPdf(item.qrToken, item.name, item.qrDesign)
-    } catch (error) {
-      console.error("QR download failed", error)
-    } finally {
-      setDownloading(null)
-    }
-  }
-
-  const handleToggleActive = () => {
-    setActive.mutate({ id: item.id, active: !item.qrActive })
-  }
-
-  const designInfo = QR_DESIGNS.find((option) => option.value === item.qrDesign) ?? QR_DESIGNS[0]
-
-  return (
-    <div className="max-w-xl mx-auto space-y-6 animate-fade-in">
-      <div className="flex items-center gap-3">
-        <Link href="/dashboard/items">
-          <Button variant="ghost" size="icon" className="rounded-xl">
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-        </Link>
-        <div>
-          <h1 className="text-2xl font-extrabold">{t("QR코드")}</h1>
-          <p className="text-sm text-muted-foreground">{t("물건에 부착할 QR코드를 관리하세요")}</p>
-        </div>
-      </div>
-
-      {!item.qrActive && (
-        <StatusAlert variant="warning" title={t("QR코드가 비활성화되어 있습니다")}>
-          {t("지금은 이 QR코드를 스캔해도 정보가 표시되지 않습니다. 다시 사용하려면 활성화하세요.")}
-        </StatusAlert>
-      )}
-
-      <Card className="border-primary/20">
-        <CardContent className="p-8 flex flex-col items-center gap-5 text-center">
-          <div className="relative">
-            {qrDataUrl ? (
-              <img
-                src={qrDataUrl}
-                alt={`${item.name} QR코드`}
-                className={`h-64 w-64 rounded-2xl border border-border p-2 bg-white transition-opacity animate-scale-in ${
-                  item.qrActive ? "" : "opacity-30"
-                }`}
-              />
-            ) : (
-              <Skeleton className="h-64 w-64 rounded-2xl" />
-            )}
-            {!item.qrActive && qrDataUrl && (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Badge variant="destructive" className="shadow-soft">{t("비활성화됨")}</Badge>
-              </div>
-            )}
-          </div>
-
-          <div className="flex items-center gap-3">
-            {item.imageUrl ? (
-              <img src={item.imageUrl} alt="" className="h-12 w-12 rounded-xl object-cover" />
-            ) : (
-              <div className="h-12 w-12 rounded-xl bg-muted flex items-center justify-center">
-                <Package className="h-6 w-6 text-muted-foreground" />
-              </div>
-            )}
-            <div className="text-left">
-              <p className="font-bold text-lg leading-tight">{item.name}</p>
-              <p className="text-xs text-muted-foreground">{categoryLabel(item.category, t)}</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Badge variant={badgeVariant}>{t(statusInfo.label)}</Badge>
-            <span className="text-xs text-muted-foreground">{t("등록일")} {dateLabel(item.createdAt, language)}</span>
-          </div>
-
-          <div className="w-full rounded-2xl bg-muted/50 p-3 space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">{t("QR 토큰")}</span>
-              <button
-                onClick={() => setRevealToken((v) => !v)}
-                className="flex items-center gap-1 text-xs text-primary hover:underline"
-              >
-                {revealToken ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                {revealToken ? t("숨기기") : t("표시")}
-              </button>
-            </div>
-            <p data-no-translate="true" className="text-xs font-mono text-left break-all">
-              {revealToken ? qrTokenToUrl(item.qrToken) : "••••••••-••••-••••-••••-••••••••••••"}
-            </p>
-          </div>
-
-          <div className="w-full space-y-2 text-left">
-            <p className="text-sm font-semibold">{t("QR 디자인")}</p>
-            <div className="rounded-2xl border border-border bg-muted/30 p-3">
-              <p className="text-sm font-semibold">{t(designInfo.label)}</p>
-              <p className="mt-1 text-[11px] leading-tight text-muted-foreground">{t(designInfo.description)}</p>
-              <p className="mt-2 text-xs text-muted-foreground">{t("물건 등록 시 선택된 디자인은 이후 변경할 수 없습니다.")}</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="pb-4">
-          <CardTitle className="text-base flex items-center gap-2">
-            <Download className="h-4 w-4" />
-            {t("QR코드 다운로드")}
-          </CardTitle>
-          <CardDescription>{t("물건에 부착할 QR코드를 다운로드하세요.")}</CardDescription>
-        </CardHeader>
-        <CardContent className="grid grid-cols-3 gap-3">
-          <Button variant="outline" className="flex-col h-auto py-4 gap-2" onClick={() => handleDownload("png")} disabled={!!downloading}>
-            {downloading === "png" ? <Loader2 className="h-5 w-5 animate-spin" /> : <FileImage className="h-5 w-5" />}
-            <span className="text-xs">PNG</span>
-          </Button>
-          <Button variant="outline" className="flex-col h-auto py-4 gap-2" onClick={() => handleDownload("png-hd")} disabled={!!downloading}>
-            {downloading === "png-hd" ? <Loader2 className="h-5 w-5 animate-spin" /> : <FileImage className="h-5 w-5" />}
-            <span className="text-xs">{t("고해상도 PNG")}</span>
-          </Button>
-          <Button variant="outline" className="flex-col h-auto py-4 gap-2" onClick={() => handleDownload("pdf")} disabled={!!downloading}>
-            {downloading === "pdf" ? <Loader2 className="h-5 w-5 animate-spin" /> : <FileText className="h-5 w-5" />}
-            <span className="text-xs">PDF (A4)</span>
-          </Button>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="pb-4">
-          <CardTitle className="text-base">{t("QR코드 관리")}</CardTitle>
-          <CardDescription>{t("실물 SafeTag QR 스티커의 활성 상태를 관리할 수 있습니다.")}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <Button
-            variant="outline"
-            className={`w-full justify-start gap-3 h-12 rounded-2xl ${item.qrActive ? "text-destructive border-destructive/30 hover:bg-destructive/5 hover:text-destructive" : "text-success border-success/30 hover:bg-success/5 hover:text-success"}`}
-            onClick={handleToggleActive}
-            disabled={setActive.isPending}
-          >
-            {setActive.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : item.qrActive ? <ShieldOff className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
-            {item.qrActive ? t("QR코드 비활성화") : t("QR코드 활성화")}
-          </Button>
-        </CardContent>
-      </Card>
-
+const colors={page:"#F2F4F6",white:"#FFFFFF",ink:"#191F28",blue:"#3182F6",muted:"#6B7684",subtle:"#8B95A1",line:"#E5E8EB",red:"#F04452",green:"#00B06B"}
+const reset:React.CSSProperties={border:0,cursor:"pointer",fontFamily:"inherit"}
+export default function ItemQrPage(){
+ const {id:routeId}=useParams<{id:string}>();const search=useSearch();const id=routeId??new URLSearchParams(search).get("item")??undefined
+ const {data:item,isLoading,isError}=useItem(id);const setActive=useSetQrActive()
+ const [qrDataUrl,setQrDataUrl]=useState<string|null>(null);const [downloading,setDownloading]=useState<string|null>(null);const [revealToken,setRevealToken]=useState(false);const [copied,setCopied]=useState(false);const [shareMessage,setShareMessage]=useState("")
+ useEffect(()=>{if(!item)return;let cancelled=false;generateQrDataUrl(item.qrToken,720,item.qrDesign).then(url=>{if(!cancelled)setQrDataUrl(url)}).catch(()=>{if(!cancelled)setQrDataUrl(null)});return()=>{cancelled=true}},[item?.qrToken,item?.qrDesign])
+ const backHref="/dashboard/items"
+ const handleDownload=async(kind:"png"|"png-hd"|"pdf")=>{if(!item)return;setDownloading(kind);try{if(kind==="png")await downloadQrPng(item.qrToken,item.name,false,item.qrDesign);else if(kind==="png-hd")await downloadQrPng(item.qrToken,item.name,true,item.qrDesign);else await downloadQrPdf(item.qrToken,item.name,item.qrDesign)}catch(error){console.error("QR download failed",error);setShareMessage("QR 파일을 저장하지 못했습니다. 다시 시도해주세요.")}finally{setDownloading(null)}}
+ const copyLink=async()=>{if(!item)return;const url=qrTokenToUrl(item.qrToken);try{await navigator.clipboard.writeText(url);setCopied(true);setShareMessage("QR 링크를 복사했어요.");window.setTimeout(()=>setCopied(false),2200)}catch{setShareMessage("링크 복사에 실패했습니다. 브라우저 권한을 확인해주세요.")}}
+ const shareLink=async()=>{if(!item)return;const url=qrTokenToUrl(item.qrToken);if(navigator.share){try{await navigator.share({title:"SafeTag · "+item.name,text:"이 QR을 스캔하면 SafeTag에서 소유자에게 연락할 수 있습니다.",url})}catch(error){if(error instanceof Error&&error.name!=="AbortError")setShareMessage("공유를 완료하지 못했습니다.")}}else await copyLink()}
+ const buttonStyle=(primary:boolean):React.CSSProperties=>({...reset,flex:1,minWidth:0,height:52,borderRadius:16,backgroundColor:primary?colors.blue:colors.white,color:primary?colors.white:colors.ink,fontSize:13.5,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",gap:7,border:primary?0:"1px solid "+colors.line,boxShadow:primary?"none":"0 1px 2px rgba(0,0,0,.025)"})
+ if(isLoading)return <main style={{minHeight:"100dvh",backgroundColor:colors.page,padding:20,color:colors.muted,fontFamily:"Pretendard Variable, Pretendard, sans-serif"}}>QR 태그 정보를 불러오는 중...</main>
+ if(isError||!item)return <main style={{minHeight:"100dvh",backgroundColor:colors.page,padding:20,fontFamily:"Pretendard Variable, Pretendard, sans-serif"}}><p style={{fontSize:14,color:colors.red}}>물건을 찾을 수 없거나 접근 권한이 없습니다.</p><Link href={backHref} style={{color:colors.blue,fontSize:13}}>내 소지품으로 돌아가기</Link></main>
+ const category=ITEM_CATEGORIES.find(entry=>entry.value===item.category)?.label??item.category
+ const lost=item.status==="lost"
+ return <div style={{minHeight:"100dvh",backgroundColor:colors.page,color:colors.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"calc(36px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
+  <div style={{maxWidth:480,width:"100%",margin:"0 auto",padding:"0 20px",boxSizing:"border-box"}}>
+   <header style={{height:56,display:"flex",alignItems:"center",gap:11}}><Link href={backHref} aria-label="뒤로가기" style={{width:36,height:36,borderRadius:12,backgroundColor:colors.white,color:colors.ink,display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}><ArrowLeft size={19}/></Link><h1 style={{fontSize:18,fontWeight:800,margin:0}}>QR 태그 관리</h1></header>
+   {!item.qrActive&&<div role="status" style={{marginTop:8,padding:12,borderRadius:13,backgroundColor:"#FFF6E8",color:"#9A6700",fontSize:12.5,lineHeight:1.5}}>QR 코드가 비활성화되어 있습니다. 다시 활성화해야 스캔으로 연결할 수 있습니다.</div>}
+   <main style={{paddingTop:14}}>
+    <section style={{backgroundColor:colors.white,borderRadius:28,padding:"28px 20px 24px",textAlign:"center",boxShadow:"0 8px 24px rgba(0,0,0,.04)",boxSizing:"border-box"}}>
+     <div style={{fontSize:19,fontWeight:900,letterSpacing:"-.04em",color:colors.ink}}>Safe<span style={{color:colors.blue}}>Tag</span></div>
+     <h2 style={{fontSize:20,fontWeight:850,letterSpacing:"-.03em",margin:"13px 0 8px",overflowWrap:"anywhere"}}>{item.name}</h2>
+     <span style={{display:"inline-flex",alignItems:"center",height:25,padding:"0 10px",borderRadius:9999,backgroundColor:lost?"#FFF0F1":"#E8F8F0",color:lost?colors.red:colors.green,fontSize:11.5,fontWeight:800}}>{lost?"분실 중":"보호 중"}</span>
+     <div style={{width:216,height:216,margin:"22px auto 13px",borderRadius:22,backgroundColor:colors.white,border:"1px solid #EEF0F2",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",opacity:item.qrActive?1:.32}}>
+      {qrDataUrl?<img src={qrDataUrl} alt={item.name+" QR 코드"} style={{width:200,height:200,objectFit:"contain",display:"block"}}/>:<span style={{fontSize:12,color:colors.subtle}}>QR 생성 중...</span>}
+     </div>
+     <p style={{fontSize:12.5,color:colors.muted,lineHeight:1.6,margin:"0 auto",maxWidth:270}}>QR을 스캔하면 소유자에게 안전하게 연결됩니다</p>
+     <div style={{marginTop:16,padding:"10px 12px",borderRadius:12,backgroundColor:colors.page,display:"flex",alignItems:"center",justifyContent:"center",gap:7,fontSize:11.5,color:colors.subtle}}><Package size={14}/>{category}{item.color?" · "+item.color:""}</div>
+    </section>
+    <div style={{display:"flex",flexDirection:"row",gap:10,marginTop:20}}>
+     <button type="button" onClick={()=>void copyLink()} style={buttonStyle(false)}><Copy size={16}/>{copied?"복사 완료":"링크 복사"}</button>
+     <button type="button" disabled={!qrDataUrl||!!downloading} onClick={()=>void handleDownload("png-hd")} style={{...buttonStyle(true),opacity:!qrDataUrl||downloading?.65:1}}><ImageDown size={16}/>{downloading==="png-hd"?"저장 중...":"QR 이미지 저장"}</button>
     </div>
-  )
+    <button type="button" onClick={()=>void shareLink()} style={{...buttonStyle(false),width:"100%",marginTop:9,height:46}}><Share2 size={16}/>공유하기</button>
+    <section style={{...{backgroundColor:colors.white,borderRadius:20,padding:16,marginTop:18},boxSizing:"border-box"}}>
+     <div style={{fontSize:13,fontWeight:800,marginBottom:11}}>추가 저장 옵션</div>
+     <div style={{display:"flex",gap:8}}>
+      <button type="button" disabled={!!downloading} onClick={()=>void handleDownload("png")} style={{...buttonStyle(false),height:44,fontSize:12}}><Download size={15}/>일반 PNG</button>
+      <button type="button" disabled={!!downloading} onClick={()=>void handleDownload("pdf")} style={{...buttonStyle(false),height:44,fontSize:12}}><FileText size={15}/>인쇄용 PDF</button>
+     </div>
+    </section>
+    <section style={{backgroundColor:colors.white,borderRadius:20,padding:16,marginTop:12,boxSizing:"border-box"}}>
+     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}><div><strong style={{fontSize:14}}>QR 스티커 사용 상태</strong><p style={{fontSize:11.5,color:colors.subtle,margin:"4px 0 0"}}>{item.qrActive?"현재 스캔할 수 있습니다.":"현재 스캔할 수 없습니다."}</p></div><button type="button" role="switch" aria-checked={item.qrActive} disabled={setActive.isPending} onClick={()=>setActive.mutate({id:item.id,active:!item.qrActive})} style={{...reset,width:52,height:30,borderRadius:9999,padding:3,backgroundColor:item.qrActive?colors.blue:"#D8DDE3",display:"flex",alignItems:"center",justifyContent:item.qrActive?"flex-end":"flex-start"}}><span style={{width:24,height:24,borderRadius:9999,backgroundColor:colors.white,boxShadow:"0 1px 3px rgba(0,0,0,.18)"}}/></button></div>
+    </section>
+    <section style={{backgroundColor:colors.white,borderRadius:20,padding:15,marginTop:12,boxSizing:"border-box"}}>
+     <button type="button" onClick={()=>setRevealToken(value=>!value)} style={{...reset,width:"100%",display:"flex",alignItems:"center",justifyContent:"space-between",backgroundColor:"transparent",fontSize:12,fontWeight:700,color:colors.muted}}>{revealToken?"QR 링크 숨기기":"QR 링크 확인"}{revealToken?<EyeOff size={16}/>:<Eye size={16}/>}</button>
+     {revealToken&&<p style={{fontSize:11.5,lineHeight:1.5,overflowWrap:"anywhere",color:colors.ink,margin:"10px 0 0"}}>{qrTokenToUrl(item.qrToken)}</p>}
+    </section>
+    {shareMessage&&<p role="status" aria-live="polite" style={{fontSize:12,textAlign:"center",color:copied?colors.green:colors.muted,margin:"12px 0 0"}}>{shareMessage}</p>}
+   </main>
+  </div>
+ </div>
 }
