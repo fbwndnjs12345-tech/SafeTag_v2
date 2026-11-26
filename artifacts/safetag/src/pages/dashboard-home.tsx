@@ -4,9 +4,8 @@ import {
   AlertTriangle,
   Bell,
   BriefcaseBusiness,
-  Check,
   ChevronRight,
-  CircleHelp,
+  MessageCircle,
   Headphones,
   KeyRound,
   Laptop,
@@ -19,7 +18,6 @@ import {
   Wallet,
   Package,
 } from "lucide-react"
-import { useAuth } from "@/hooks/use-auth"
 import { useItems, useUpdateItemStatus, useOwnerMessageConversations } from "@/hooks/use-items"
 import { useNotifications } from "@/hooks/use-notifications"
 import { ITEM_STATUSES, ITEM_CATEGORIES, type ItemStatus } from "@/constants"
@@ -100,7 +98,6 @@ function ItemRow({ item, onToggleStatus, isUpdating }: {
 }
 
 export default function DashboardPage() {
-  const { user } = useAuth()
   const { data: items = [], isLoading: itemsLoading, isError: itemsError, refetch } = useItems()
   const { data: conversations = [] } = useOwnerMessageConversations()
   const { data: notifications = [] } = useNotifications()
@@ -115,7 +112,6 @@ export default function DashboardPage() {
     () => conversations.reduce((total, conversation) => total + conversation.unreadCount, 0),
     [conversations],
   )
-  const unreadNotifications = notifications.filter((notification) => !notification.read).length
   const lostItems = items.filter((item) => item.status === "lost")
   const hasUrgentActivity = unreadMessages > 0 || lostItems.length > 0
   const isPermissionGranted = permission === "granted"
@@ -155,9 +151,9 @@ export default function DashboardPage() {
             className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#4E5968] hover:bg-[#F8FAFC]"
           >
             <Bell className="h-5 w-5" />
-            {unreadMessages > 0 && (
+            {notifications.filter((notification) => !notification.read).length > 0 && (
               <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F04452] px-1 text-[9px] font-bold text-white">
-                {unreadMessages > 9 ? "9+" : unreadMessages}
+                {notifications.filter((notification) => !notification.read).length > 9 ? "9+" : notifications.filter((notification) => !notification.read).length}
               </span>
             )}
           </Link>
@@ -269,7 +265,7 @@ export default function DashboardPage() {
                 className="flex min-h-[64px] items-center gap-3 rounded-2xl border border-[#F2F4F6] px-4 py-3 transition-colors hover:bg-[#F8FAFC]"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E8F3FF] text-[#3182F6]">
-                  <MessageCircleIcon />
+                  <MessageCircle className="h-[19px] w-[19px]" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[14px] font-semibold text-[#191F28]">습득자 메시지</span>
@@ -293,8 +289,4 @@ export default function DashboardPage() {
       </main>
     </div>
   )
-}
-
-function MessageCircleIcon() {
-  return <CircleHelp className="h-[19px] w-[19px]" />
 }
