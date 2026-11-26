@@ -118,32 +118,35 @@ revoke all on function public.dispatch_web_push_notification() from public, anon
 
 -- Schedule the worker only when pg_cron is installed. The worker and pg_net
 -- extension are already part of the SafeTag Supabase configuration.
-do $$
+do $
 begin
-  if to_regclass('cron.job') is not null
-     and not exists (
-       select 1 from cron.job where jobname = 'safetag-web-push-delivery-worker'
-     ) then
-    perform cron.schedule(
-      'safetag-web-push-delivery-worker',
-      '* * * * *',
-      $job$
-        select net.http_post(
-          url := 'https://qftghkiqjruurggtsduu.supabase.co/functions/v1/web-push-queue-worker',
-          headers := jsonb_build_object(
-            'Content-Type', 'application/json',
-            'Authorization', 'Bearer ' || (
-              select decrypted_secret
-              from vault.decrypted_secrets
-              where name = 'safetag_web_push_webhook_secret'
-              limit 1
-            )
-          ),
-          body := '{}'::jsonb,
-          timeout_milliseconds := 10000
-        );
-      $job$
-    );
+  -- Keep this migration safe on projects where pg_cron is not enabled.
+  -- The cron schema is referenced only after the extension check succeeds.
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    if not exists (
+      select 1 from cron.job where jobname = 'safetag-web-push-delivery-worker'
+    ) then
+      perform cron.schedule(
+        'safetag-web-push-delivery-worker',
+        '* * * * *',
+        $job$
+          select net.http_post(
+            url := 'https://qftghkiqjruurggtsduu.supabase.co/functions/v1/web-push-queue-worker',
+            headers := jsonb_build_object(
+              'Content-Type', 'application/json',
+              'Authorization', 'Bearer ' || (
+                select decrypted_secret
+                from vault.decrypted_secrets
+                where name = 'safetag_web_push_webhook_secret'
+                limit 1
+              )
+            ),
+            body := '{}'::jsonb,
+            timeout_milliseconds := 10000
+          );
+        $job$
+      );
+    end if;
   end if;
 end
-$$;
+$;
