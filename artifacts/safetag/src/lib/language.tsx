@@ -170,7 +170,11 @@ interface LanguageContextValue {
   t: (key: string) => string
 }
 
-const LanguageContext = createContext<LanguageContextValue>({\n  language: "ko",\n  setLanguage: async () => undefined,\n  t: (key) => key,\n})
+const LanguageContext = createContext<LanguageContextValue>({
+  language: "ko",
+  setLanguage: async () => undefined,
+  t: (key) => key,
+})
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<AppLanguage>(readStoredLanguage)
@@ -225,7 +229,5 @@ function useCurrentUser() {
 }
 
 export function useLanguage() {
-  const context = useContext(LanguageContext)
-  if (!context) throw new Error("useLanguage must be used within LanguageProvider")
-  return context
+  return useContext(LanguageContext)
 }
