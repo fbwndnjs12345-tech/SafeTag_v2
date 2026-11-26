@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "wouter"
 import {
   ArrowLeft, BriefcaseBusiness, CheckCheck,
@@ -19,6 +19,7 @@ const S = {
   reset: { border: "none", font: "inherit", cursor: "pointer" },
 }
 type Filter = "all" | "unread"
+type ViewMode = "grouped" | "timeline"
 const QUICK_REPLIES = ["감사합니다! 지금 확인했어요", "어디에 맡겨주셨는지 알 수 있을까요?", "근처로 바로 찾으러 가겠습니다", "사례하고 싶은데 편하신 방법 알려주세요"]
 
 function timeAgo(value: string) {
@@ -65,21 +66,62 @@ function OwnerBottomNav({ unreadCount }: { unreadCount: number }) {
     </div>
   </nav>
 }
-function ConversationRow({ conversation, item, isLast, onClick }: { conversation: MessageConversation; item?: Item; isLast: boolean; onClick: () => void }) {
+function UnreadBadge({ count }: { count: number }) {
+  if (count <= 0) return null
+  return <span style={{ minWidth: 20, height: 20, padding: "0 6px", borderRadius: 9999, backgroundColor: C.red, color: C.white, fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, boxSizing: "border-box" }}>{count > 99 ? "99+" : count}</span>
+}
+function ConversationRow({ conversation, item, isLast, hasLocation, onClick, onHide }: { conversation: MessageConversation; item?: Item; isLast: boolean; hasLocation: boolean; onClick: () => void; onHide: () => void }) {
   const unread = conversation.unreadCount > 0
-  return <button type="button" onClick={onClick} style={{ width: "100%", padding: "18px 20px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "flex-start", gap: 14, border: "none", borderBottom: isLast ? "none" : "1px solid #F2F4F6", cursor: "pointer", backgroundColor: unread ? "#F8FBFF" : C.white, textAlign: "left", boxSizing: "border-box" }}>
-    <ItemImage item={item} />
-    <span style={{ flex: 1, marginLeft: 14, minWidth: 0, display: "block" }}>
-      <span style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, minWidth: 0 }}>
-        <span style={{ fontSize: 15.5, fontWeight: 700, color: C.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{conversation.itemName}</span>
-        <span style={{ fontSize: 12, color: C.subtle, flexShrink: 0 }}>{timeAgo(conversation.latestMessageAt)}</span>
+  return <div style={{ width: "100%", padding: "18px 20px", display: "flex", flexDirection: "row", alignItems: "center", gap: 14, borderBottom: isLast ? "none" : "1px solid #F2F4F6", backgroundColor: unread ? "#F8FBFF" : C.white, boxSizing: "border-box" }}>
+    <button type="button" onClick={onClick} style={{ ...S.reset, flex: 1, minWidth: 0, display: "flex", flexDirection: "row", alignItems: "center", gap: 14, textAlign: "left", backgroundColor: "transparent" }}>
+      <ItemImage item={item} />
+      <span style={{ flex: 1, minWidth: 0, display: "block" }}>
+        <span style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, minWidth: 0 }}>
+          <span style={{ fontSize: 15.5, fontWeight: 700, color: C.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{conversation.itemName}</span>
+          <span style={{ fontSize: 12, color: C.subtle, flexShrink: 0 }}>{timeAgo(conversation.latestMessageAt)}</span>
+        </span>
+        <span style={{ marginTop: 6, display: "flex", flexDirection: "row", alignItems: "center", gap: 7, minWidth: 0 }}>
+          <span style={{ fontSize: 14, lineHeight: 1.4, color: unread ? C.ink : C.muted, fontWeight: unread ? 600 : 400, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0, flex: 1 }}>{conversation.latestMessage}</span>
+          {hasLocation && <span style={{ fontSize: 10.5, fontWeight: 700, color: C.blue, backgroundColor: "#E8F3FF", padding: "3px 6px", borderRadius: 6, flexShrink: 0 }}>위치 첨부</span>}
+        </span>
       </span>
-      <span style={{ marginTop: 6, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-        <span style={{ fontSize: 14, lineHeight: 1.4, color: unread ? C.ink : C.muted, fontWeight: unread ? 600 : 400, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{conversation.latestMessage}</span>
-        {unread && <span style={{ minWidth: 20, height: 20, padding: "0 6px", borderRadius: 9999, backgroundColor: C.red, color: C.white, fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, boxSizing: "border-box" }}>{conversation.unreadCount>99 ? "99+" : conversation.unreadCount}</span>}
+    </button>
+    <UnreadBadge count={conversation.unreadCount}/>
+    <button type="button" aria-label="대화를 목록에서 숨기기" title="목록에서 숨기기" onClick={onHide} style={{ ...S.reset, width: 28, height: 32, borderRadius: 8, backgroundColor: "transparent", color: C.subtle, fontSize: 22, fontWeight: 400, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>×</button>
+  </div>
+}
+function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen, onHide }: { group: MessageConversation[]; item?: Item; expanded: boolean; hasLocation: (id:string)=>boolean; onToggle:()=>void; onOpen:(id:string)=>void; onHide:(id:string)=>void }) {
+  const unreadSum = group.reduce((sum,c)=>sum+c.unreadCount,0)
+  const latest = group[0]
+  return <div style={{ backgroundColor: C.white, borderRadius: 22, marginBottom: 12, overflow: "hidden" }}>
+    <button type="button" onClick={onToggle} aria-expanded={expanded} style={{ ...S.reset, width: "100%", padding: "16px 18px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, backgroundColor: C.white, textAlign: "left", boxSizing: "border-box" }}>
+      <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
+        <ItemImage item={item} size={46}/>
+        <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+          <span style={{ fontSize: 16, fontWeight: 700, color: C.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{latest.itemName}</span>
+          <span style={{ fontSize: 12.5, color: C.muted, marginTop: 3 }}>{"습득 제보 " + group.length + "건 · 최근 " + timeAgo(latest.latestMessageAt)}</span>
+        </span>
       </span>
-    </span>
-  </button>
+      <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 10, flexShrink: 0 }}>
+        <UnreadBadge count={unreadSum}/>
+        <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1, color: C.subtle, width: 18, textAlign: "center" }}>{expanded ? "▾" : "▸"}</span>
+      </span>
+    </button>
+    {expanded && group.map((conversation,index)=><div key={conversation.conversationId} style={{ padding: "14px 18px 14px 28px", backgroundColor: "#F8FAFC", borderTop: "1px solid #F2F4F6", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, boxSizing: "border-box" }}>
+      <button type="button" onClick={()=>onOpen(conversation.conversationId)} style={{ ...S.reset, flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 5, textAlign: "left", backgroundColor: "transparent" }}>
+        <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 7, minWidth: 0 }}>
+          <span style={{ fontSize: 13, fontWeight: 700, color: "#333D4B", whiteSpace: "nowrap" }}>{"습득 제보 #" + (index+1)}</span>
+          {hasLocation(conversation.conversationId) && <span style={{ fontSize: 10.5, fontWeight: 700, color: C.blue, backgroundColor: "#E8F3FF", padding: "3px 6px", borderRadius: 6 }}>위치 첨부</span>}
+          <span style={{ fontSize: 11.5, color: C.subtle, marginLeft: "auto", flexShrink: 0 }}>{timeAgo(conversation.latestMessageAt)}</span>
+        </span>
+        <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0 }}>
+          <span style={{ fontSize: 13.5, color: conversation.unreadCount>0 ? C.ink : C.muted, fontWeight: conversation.unreadCount>0 ? 600 : 400, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>{conversation.latestMessage}</span>
+        </span>
+      </button>
+      <UnreadBadge count={conversation.unreadCount}/>
+      <button type="button" aria-label="대화를 목록에서 숨기기" title="목록에서 숨기기" onClick={()=>onHide(conversation.conversationId)} style={{ ...S.reset, width: 26, height: 30, borderRadius: 8, backgroundColor: "transparent", color: C.subtle, fontSize: 21, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>×</button>
+    </div>)}
+  </div>
 }
 function MessageBubble({ message, previousMessage }: { message: Message; previousMessage?: Message }) {
   const mine = message.senderType === "owner"
@@ -88,8 +130,8 @@ function MessageBubble({ message, previousMessage }: { message: Message; previou
     <div style={{ maxWidth: "88%", display: "flex", flexDirection: "row", alignItems: "flex-end", gap: 6 }}>
       {mine && <span style={{ fontSize: 11, color: C.subtle, marginBottom: 2, flexShrink: 0, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 3 }}>{new Date(message.createdAt).toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}<CheckCheck style={{ width: 13, height: 13, display: "block" }} /></span>}
       <div style={{ minWidth: 0, display: "flex", flexDirection: "column", alignItems: mine ? "flex-end" : "flex-start", gap: 3 }}>
-        {!mine && !sameSender && <span style={{ fontSize: 11, color: C.subtle, padding: "0 4px" }}>습득자</span>}
-        <div style={{ backgroundColor: mine ? C.blue : C.page, color: mine ? C.white : C.ink, borderRadius: mine ? "18px 18px 4px 18px" : "18px 18px 18px 4px", padding: "11px 15px", fontSize: 14.5, lineHeight: 1.45, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{message.message}</div>
+        
+        <div style={{ backgroundColor: mine ? C.blue : C.white, color: mine ? C.white : C.ink, boxShadow: mine ? "none" : "0 1px 2px rgba(0,0,0,0.04)", borderRadius: mine ? "18px 18px 4px 18px" : "18px 18px 18px 4px", padding: "11px 15px", fontSize: 14.5, lineHeight: 1.45, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{message.message}</div>
       </div>
       {!mine && <span style={{ fontSize: 11, color: C.subtle, marginBottom: 2, flexShrink: 0, whiteSpace: "nowrap" }}>{new Date(message.createdAt).toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}</span>}
     </div>
@@ -105,6 +147,8 @@ function OwnerConversation({ conversation, item, onBack, onReturned }: { convers
   const [location, setLocation] = useState<{ location: string | null; latitude: number | null; longitude: number | null } | null>(null)
   const [confirmReturn, setConfirmReturn] = useState(false)
   const [sending, setSending] = useState(false)
+  const messageScrollRef = useRef<HTMLElement | null>(null)
+  const latestMessageId = messages[messages.length-1]?.id
 
   useEffect(() => {
     void markRead.mutate(conversation.conversationId)
@@ -115,6 +159,10 @@ function OwnerConversation({ conversation, item, onBack, onReturned }: { convers
       .then(({data,error}) => { if(active) { setLocation(error || !data ? null : { location: data.location, latitude: data.latitude, longitude: data.longitude }) } })
     return () => { active = false }
   }, [conversation.conversationId])
+
+  useEffect(() => {
+    if (!isLoading) messageScrollRef.current?.scrollTo({ top: messageScrollRef.current.scrollHeight, behavior: "smooth" })
+  }, [conversation.conversationId, latestMessageId, isLoading])
 
   const mapQuery = location?.latitude != null && location?.longitude != null
     ? `${location.latitude},${location.longitude}`
@@ -152,7 +200,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned }: { convers
       <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0 }}><MapPin style={{ width: 17, height: 17, color: C.blue, flexShrink: 0 }} /><span style={{ fontSize: 13.5, fontWeight: 700, color: "#1B64DA", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>습득자가 발견 위치를 공유했어요</span></span>
       <a href={mapUrl} target="_blank" rel="noreferrer" style={{ backgroundColor: C.white, color: C.blue, fontSize: 12, fontWeight: 700, padding: "5px 10px", borderRadius: 8, textDecoration: "none", whiteSpace: "nowrap", flexShrink: 0 }}>지도 열기 &gt;</a>
     </div>}
-    <main aria-label="메시지 대화 내용" style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "0 16px 20px", backgroundColor: C.white, boxSizing: "border-box" }}>
+    <main aria-label="메시지 대화 내용" ref={messageScrollRef} style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "0 16px 20px", backgroundColor: "#F4F6F8", boxSizing: "border-box" }}>
       <div style={{ display: "flex", justifyContent: "center" }}><span style={{ backgroundColor: C.page, color: C.muted, fontSize: 12, padding: "6px 14px", borderRadius: 9999, margin: "16px auto", textAlign: "center" }}>QR 스캔을 통해 습득자와의 익명 대화가 시작되었어요</span></div>
       {isLoading ? <div style={{ display: "flex", flexDirection: "column", gap: 14, paddingTop: 12 }}><span style={{ width: "72%", height: 54, borderRadius: 18, backgroundColor: C.page }} /><span style={{ width: "66%", height: 54, borderRadius: 18, backgroundColor: C.page, alignSelf: "flex-end" }} /><span style={{ width: "55%", height: 54, borderRadius: 18, backgroundColor: C.page }} /></div>
       : isError ? <p style={{ margin: 0, padding: 16, borderRadius: 14, backgroundColor: "#FFF0F1", color: C.red, fontSize: 13 }}>대화 내용을 불러오지 못했습니다. 다시 시도해주세요.</p>
@@ -185,36 +233,68 @@ export default function DashboardMessagesPage() {
   const { data: conversations = [], isLoading, isError, refetch } = useOwnerMessageConversations()
   const { data: items = [] } = useItems()
   const [filter, setFilter] = useState<Filter>("all")
+  const [viewMode, setViewMode] = useState<ViewMode>("grouped")
+  const [expandedGroups, setExpandedGroups] = useState<Record<string,boolean>>({})
+  const [hiddenConversationIds, setHiddenConversationIds] = useState<string[]>([])
+  const [locationIds, setLocationIds] = useState<Set<string>>(new Set())
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null)
   const sorted = useMemo(() => [...conversations].sort((a,b) => new Date(b.latestMessageAt).getTime()-new Date(a.latestMessageAt).getTime()), [conversations])
   const unreadCount = conversations.reduce((sum, conversation) => sum + conversation.unreadCount, 0)
-  const visible = sorted.filter(conversation => filter==="all" || conversation.unreadCount>0)
+  const visible = sorted.filter(conversation => !hiddenConversationIds.includes(conversation.conversationId) && (filter==="all" || conversation.unreadCount>0))
   const selected = conversations.find(conversation => conversation.conversationId===selectedConversationId)
   const selectedItem = selected ? items.find(item => item.id===selected.itemId) : undefined
   const itemById = useMemo(() => new Map(items.map(item => [item.id,item])), [items])
 
+  useEffect(() => {
+    let active = true
+    const ids = visible.map(c=>c.conversationId)
+    if (!ids.length) { setLocationIds(new Set()); return }
+    void supabase.from("scans").select("id,location,latitude,longitude").in("id",ids).then(({data,error}) => {
+      if (active && !error) setLocationIds(new Set((data ?? []).filter(row => !!row.location || row.latitude != null || row.longitude != null).map(row=>row.id)))
+    })
+    return () => { active = false }
+  }, [visible.map(c=>c.conversationId).join("|")])
+
+  const grouped = useMemo(() => {
+    const map = new Map<string,MessageConversation[]>()
+    visible.forEach(conversation => {
+      const key = conversation.itemId || conversation.itemName
+      const current = map.get(key) ?? []
+      current.push(conversation)
+      map.set(key,current)
+    })
+    return Array.from(map.entries()).sort((a,b)=>new Date(b[1][0].latestMessageAt).getTime()-new Date(a[1][0].latestMessageAt).getTime())
+  }, [visible])
+
+  const hideConversation = (id:string) => setHiddenConversationIds(current=>current.includes(id)?current:[...current,id])
   if (selected) return <OwnerConversation conversation={selected} item={selectedItem} onBack={() => setSelectedConversationId(null)} onReturned={() => setSelectedConversationId(null)} />
 
   return <div style={S.page}>
     <div style={S.frame}>
-      <header style={{ position: "sticky", top: 0, zIndex: 30, height: 56, padding: "0 20px", backgroundColor: "rgba(242,244,246,.92)", backdropFilter: "blur(12px)", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", boxSizing: "border-box" }}>
-        <div style={{ display: "flex", flexDirection: "row", alignItems: "baseline", minWidth: 0 }}>
-          <h1 style={{ margin: 0, fontSize: 21, fontWeight: 800, color: C.ink, letterSpacing: "-.03em" }}>메시지</h1>
-          {unreadCount>0 && <span style={{ fontSize: 18, fontWeight: 800, color: C.blue, marginLeft: 6, fontVariantNumeric: "tabular-nums" }}>{unreadCount>99 ? "99+" : unreadCount}</span>}
+      <header style={{ position: "sticky", top: 0, zIndex: 30, padding: "12px 20px 10px", backgroundColor: "rgba(242,244,246,.94)", backdropFilter: "blur(12px)", boxSizing: "border-box" }}>
+        <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+          <div style={{ display: "flex", flexDirection: "row", alignItems: "baseline", minWidth: 0 }}>
+            <h1 style={{ margin: 0, fontSize: 21, fontWeight: 800, color: C.ink, letterSpacing: "-.03em" }}>메시지</h1>
+            {unreadCount>0 && <span style={{ fontSize: 18, fontWeight: 800, color: C.blue, marginLeft: 6, fontVariantNumeric: "tabular-nums" }}>{unreadCount>99 ? "99+" : unreadCount}</span>}
+          </div>
+          <Segmented value={viewMode} onChange={setViewMode} options={[["grouped","물건별 묶음"],["timeline","전체 시간순"]]} />
         </div>
-        <Segmented value={filter} onChange={setFilter} options={[["all","전체"],["unread","안 읽음"]]} />
+        <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 7, marginTop: 12 }}>
+          {([["all","전체"],["unread","안 읽음"]] as Array<[Filter,string]>).map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)} style={{ ...S.reset, padding: "7px 13px", borderRadius: 9999, backgroundColor: filter===key ? C.ink : C.white, color: filter===key ? C.white : C.muted, fontSize: 12, fontWeight: filter===key ? 700 : 500 }}>{label}</button>)}
+        </div>
       </header>
       <section style={{ padding: "8px 20px 24px" }}>
         {isError ? <div style={{ backgroundColor: C.white, borderRadius: 22, padding: 28, textAlign: "center" }}>
           <p style={{ margin: 0, fontSize: 13, color: C.muted }}>메시지를 불러오지 못했습니다.</p>
           <button type="button" onClick={() => void refetch()} style={{ ...S.reset, marginTop: 12, padding: "9px 15px", borderRadius: 10, backgroundColor: C.ink, color: C.white, fontSize: 13 }}>다시 시도</button>
-        </div> : isLoading ? <div style={{ backgroundColor: C.white, borderRadius: 22, overflow: "hidden" }}>{[0,1,2,3].map(i=><div key={i} style={{ padding: 16, display: "flex", flexDirection: "row", alignItems: "center", gap: 14, borderBottom: "1px solid #F2F4F6" }}><span style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: "#E9EDF1" }}/><span style={{ flex: 1 }}><span style={{ display: "block", width: "55%", height: 13, borderRadius: 6, backgroundColor: "#E9EDF1" }}/><span style={{ display: "block", width: "82%", height: 11, marginTop: 9, borderRadius: 6, backgroundColor: "#E9EDF1" }}/></span></div>)}</div>
+        </div> : isLoading ? <div style={{ backgroundColor: C.white, borderRadius: 22, overflow: "hidden" }}>{[0,1,2,3].map(i=><div key={i} style={{ padding: "18px 20px", display: "flex", flexDirection: "row", alignItems: "center", gap: 14, borderBottom: "1px solid #F2F4F6" }}><span style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: "#E9EDF1" }}/><span style={{ flex: 1 }}><span style={{ display: "block", width: "55%", height: 13, borderRadius: 6, backgroundColor: "#E9EDF1" }}/><span style={{ display: "block", width: "82%", height: 11, marginTop: 9, borderRadius: 6, backgroundColor: "#E9EDF1" }}/></span></div>)}</div>
         : visible.length===0 ? <div style={{ backgroundColor: C.white, borderRadius: 22, padding: "56px 24px", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", boxSizing: "border-box" }}>
           <div style={{ width: 54, height: 54, borderRadius: 18, backgroundColor: C.page, display: "flex", alignItems: "center", justifyContent: "center", color: C.subtle, marginBottom: 16 }}><MessageCircle style={{ width: 26, height: 26 }}/></div>
           <strong style={{ fontSize: 16, fontWeight: 700, color: C.ink }}>{filter==="unread" ? "읽지 않은 메시지가 없어요" : "아직 도착한 습득 메시지가 없어요"}</strong>
           <p style={{ margin: "6px 0 0", fontSize: 13, lineHeight: 1.55, color: C.subtle }}>{filter==="unread" ? "모든 대화를 확인했습니다." : "누군가 내 소지품의 QR을 스캔해 연락을 남기면 이곳에서 바로 대화할 수 있어요"}</p>
-        </div> : <div style={{ backgroundColor: C.white, borderRadius: 22, overflow: "hidden" }}>
-          {visible.map((conversation,index)=><ConversationRow key={conversation.conversationId} conversation={conversation} item={itemById.get(conversation.itemId)} isLast={index===visible.length-1} onClick={()=>setSelectedConversationId(conversation.conversationId)} />)}
+        </div> : viewMode==="grouped" ? grouped.map(([key,group])=><GroupedItemCard key={key} group={group} item={itemById.get(group[0].itemId)} expanded={expandedGroups[key] ?? true} hasLocation={id=>locationIds.has(id)} onToggle={()=>setExpandedGroups(current=>({...current,[key]:!(current[key] ?? true)}))} onOpen={setSelectedConversationId} onHide={hideConversation}/>)
+        : <div style={{ backgroundColor: C.white, borderRadius: 22, overflow: "hidden" }}>
+          {visible.map((conversation,index)=><ConversationRow key={conversation.conversationId} conversation={conversation} item={itemById.get(conversation.itemId)} isLast={index===visible.length-1} hasLocation={locationIds.has(conversation.conversationId)} onClick={()=>setSelectedConversationId(conversation.conversationId)} onHide={()=>hideConversation(conversation.conversationId)}/>)}
         </div>}
       </section>
     </div>
