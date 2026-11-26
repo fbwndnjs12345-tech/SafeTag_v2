@@ -1600,8 +1600,9 @@ body {
   background: hsl(var(--background));
 }
 .native-app-shell > aside { display: none !important; }
-.native-app-shell .dashboard-mobile-topbar,
 .native-app-shell .dashboard-topbar { display: none !important; }
+/* Keep the compact mobile header in the native app: it contains the notification center. */
+.native-app-shell .dashboard-mobile-topbar { display: flex !important; }
 .native-app-shell > div { min-width: 0; width: 100%; }
 .native-app-shell .dashboard-main {
   width: 100%;
