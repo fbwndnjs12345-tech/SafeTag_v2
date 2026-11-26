@@ -1,7 +1,6 @@
 import { Link, useLocation } from "wouter"
 import { LayoutDashboard, MessageCircle, Settings } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { useOwnerMessageConversations } from "@/hooks/use-items"
 
 const navItems = [
   { href: "/dashboard", label: "홈", icon: LayoutDashboard, exact: true },
@@ -11,8 +10,6 @@ const navItems = [
 
 export function MobileNav() {
   const [pathname] = useLocation()
-  const { data: conversations = [] } = useOwnerMessageConversations()
-  const unreadCount = conversations.reduce((total, conversation) => total + conversation.unreadCount, 0)
   const isActive = (href: string, exact?: boolean) => exact ? pathname === href : pathname.startsWith(href)
 
   return (
@@ -37,11 +34,6 @@ export function MobileNav() {
             >
               <span className="relative flex h-8 w-9 items-center justify-center">
                 <Icon className="h-[19px] w-[19px]" aria-hidden="true" />
-                {item.href === "/dashboard/messages" && unreadCount > 0 && (
-                  <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F04452] px-1 text-[9px] font-bold text-white">
-                    {unreadCount > 9 ? "9+" : unreadCount}
-                  </span>
-                )}
               </span>
               <span className={cn("max-w-full whitespace-nowrap text-center text-[11px] leading-4", active ? "font-bold" : "font-medium")}>
                 {item.label}
