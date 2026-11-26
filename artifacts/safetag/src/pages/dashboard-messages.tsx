@@ -147,7 +147,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned }: { convers
   const [location, setLocation] = useState<{ location: string | null; latitude: number | null; longitude: number | null } | null>(null)
   const [confirmReturn, setConfirmReturn] = useState(false)
   const [sending, setSending] = useState(false)
-  const messageScrollRef = useRef<HTMLElement | null>(null)
+  const messageScrollRef = useRef<HTMLMainElement | null>(null)
   const latestMessageId = messages[messages.length-1]?.id
 
   useEffect(() => {
