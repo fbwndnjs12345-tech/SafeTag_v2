@@ -68,7 +68,6 @@ export function PushNotificationSettings({ userId }: { userId: string }) {
         if (!data) throw new Error("알림 설정을 찾을 수 없습니다.");
         if (!mounted) return;
 
-        setEnabled(data.push_notifications_enabled === true);
         setScanEnabled(data.push_scan_notifications_enabled !== false);
         setMessageEnabled(data.push_message_notifications_enabled !== false);
         setSupportEnabled(data.push_support_notifications_enabled !== false);
@@ -76,15 +75,23 @@ export function PushNotificationSettings({ userId }: { userId: string }) {
         setOrderEnabled(data.push_order_notifications_enabled !== false);
         setPermission(getWebPushPermission());
 
+        // The database preference alone does not prove this browser has an
+        // active endpoint. Do not display "enabled" when no subscription
+        // exists, otherwise users can believe push is working when it is not.
+        let hasActiveSubscription = false;
         if (
           !isNativeApp &&
           data.push_notifications_enabled === true &&
           getWebPushPermission() === "granted"
         ) {
-          await syncWebPushSubscription(userId).catch((error) => {
+          const subscription = await syncWebPushSubscription(userId).catch((error) => {
             console.warn("SafeTag push subscription sync failed", error);
+            return null;
           });
+          hasActiveSubscription = Boolean(subscription);
         }
+        if (!mounted) return;
+        setEnabled(data.push_notifications_enabled === true && hasActiveSubscription);
       } catch (error) {
         if (!mounted) return;
         setLoadError(
