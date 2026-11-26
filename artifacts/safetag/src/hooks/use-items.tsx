@@ -11,6 +11,7 @@ import { useQuery as useMessageQuery, useMutation as useMessageMutation } from "
 import { fetchPublicMessagesByConversation, getStoredFinderConversationToken, sendFinderMessage, startFinderConversation, storeFinderConversationToken, fetchOwnerMessageConversations, fetchOwnerMessages, sendOwnerMessage, markOwnerMessageRead, markOwnerConversationRead, markAllOwnerMessagesRead } from "@/lib/messages"
 
 const ITEMS_KEY = ["items"] as const
+let ownerMessageChannelSequence = 0
 
 export function useItems() { const { user } = useAuth(); return useQuery({ queryKey: [...ITEMS_KEY, user?.id], queryFn: fetchItems, enabled: !!user }) }
 export function useItemQuota() { const { user } = useAuth(); return useQuery({ queryKey: ["item-quota", user?.id], queryFn: fetchItemQuota, enabled: !!user, refetchOnWindowFocus: true }) }
@@ -39,7 +40,7 @@ export function useOwnerMessageConversations() {
   useEffect(() => {
     if (!user?.id) return
     const channel = supabase
-      .channel(`owner-message-list-${user.id}`)
+      .channel(`owner-message-list-${user.id}-${++ownerMessageChannelSequence}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
         void queryClient.invalidateQueries({ queryKey: ["owner-message-conversations", user.id] })
       })
@@ -60,7 +61,7 @@ export function useOwnerMessages(conversationId: string | undefined) {
   useEffect(() => {
     if (!user?.id || !conversationId) return
     const channel = supabase
-      .channel(`owner-messages-${user.id}-${conversationId}`)
+      .channel(`owner-messages-${user.id}-${conversationId}-${++ownerMessageChannelSequence}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "messages", filter: `scan_id=eq.${conversationId}` }, () => {
         void queryClient.invalidateQueries({ queryKey: ["owner-messages", user.id, conversationId] })
         void queryClient.invalidateQueries({ queryKey: ["owner-message-conversations", user.id] })
