@@ -44,8 +44,6 @@ const UI_TRANSLATIONS: Record<string, string> = {
   "언어": "Language",
   "외관": "Appearance",
   "테마": "Theme",
-  "라이트": "Light",
-  "다크": "Dark",
   "저장": "Save",
   "취소": "Cancel",
   "확인": "Confirm",
