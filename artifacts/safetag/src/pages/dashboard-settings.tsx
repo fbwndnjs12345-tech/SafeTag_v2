@@ -22,14 +22,14 @@ const providerLabels: Record<string, { name: string; mark: string }> = {
 const DELETE_PHRASE = "탈퇴하겠습니다";
 const DELETE_ACKNOWLEDGEMENT = "이 내용을 충분히 숙지하였습니다";
 const C = { page: "#F2F4F6", white: "#FFFFFF", ink: "#191F28", muted: "#6B7684", subtle: "#8B95A1", blue: "#3182F6", green: "#00B06B", red: "#F04452", line: "#F2F4F6" };
-const contentStyle: CSSProperties = { width: "100%", maxWidth: 480, margin: "0 auto", boxSizing: "border-box", paddingBottom: "calc(96px + env(safe-area-inset-bottom))", fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", color: C.ink, WebkitFontSmoothing: "antialiased" };
+const contentStyle: CSSProperties = { width: "100%", maxWidth: 480, margin: "0 auto", boxSizing: "border-box", fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", color: C.ink, WebkitFontSmoothing: "antialiased" };
 const sectionTitle: CSSProperties = { margin: 0, padding: "0 4px 8px", fontSize: 13, lineHeight: "18px", fontWeight: 600, color: C.muted };
 const groupCard: CSSProperties = { backgroundColor: C.white, borderRadius: 22, overflow: "hidden", boxSizing: "border-box" };
 const rowStyle: CSSProperties = { minHeight: 62, padding: "13px 18px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, boxSizing: "border-box", borderBottom: "1px solid #F2F4F6" };
 const resetButton: CSSProperties = { border: "none", cursor: "pointer", font: "inherit" };
 
 function SettingLink({ href, title, description, last = false }: { href: string; title: string; description?: string; last?: boolean }) {
-  return <Link href={href} style={{ ...rowStyle, minHeight: 64, borderBottom: last ? "none" : rowStyle.borderBottom, color: C.ink, textDecoration: "none" }}>
+  return <Link href={href} target="_blank" rel="noopener noreferrer" style={{ ...rowStyle, minHeight: 64, borderBottom: last ? "none" : rowStyle.borderBottom, color: C.ink, textDecoration: "none" }}>
     <span style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
       <span style={{ fontSize: 14, fontWeight: 650 }}>{title}</span>
       {description && <span style={{ fontSize: 12, color: C.subtle }}>{description}</span>}
@@ -84,6 +84,7 @@ export default function SettingsPage() {
       return;
     }
     setAvatarFile(file);
+    setProfileOpen(true);
     const previewUrl = URL.createObjectURL(file);
     setAvatarPreview((previous) => { if (previous) URL.revokeObjectURL(previous); return previewUrl; });
   };
