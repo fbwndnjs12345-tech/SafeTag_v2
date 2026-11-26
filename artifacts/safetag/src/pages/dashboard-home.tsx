@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, type CSSProperties } from "react"
 import { Link } from "wouter"
 import {
   Bell, BriefcaseBusiness, ChevronRight, Headphones, KeyRound, Laptop,
@@ -13,7 +13,7 @@ const colors = {
   page: "#F2F4F6", ink: "#191F28", muted: "#6B7684", subtle: "#8B95A1",
   blue: "#3182F6", red: "#F04452", green: "#00B06B", line: "#E5E8EB", white: "#FFFFFF",
 }
-const styles = {
+const styles: { page: CSSProperties; content: CSSProperties; row: CSSProperties; card: CSSProperties; label: CSSProperties; count: CSSProperties; unit: CSSProperties; buttonReset: CSSProperties } = {
   page: { minHeight: "100dvh", width: "100%", backgroundColor: colors.page, color: colors.ink, paddingBottom: "calc(84px + env(safe-area-inset-bottom))", boxSizing: "border-box" as const, fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased" as const },
   content: { maxWidth: "480px", width: "100%", margin: "0 auto", boxSizing: "border-box" as const },
   row: { display: "flex", flexDirection: "row" as const, alignItems: "center", minWidth: 0 },
