@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react"
 import { Link, useLocation } from "wouter"
 import { useSearch as useBrowserSearch } from "wouter/use-browser-location"
-import { ArrowLeft, ChevronRight, Package, Plus, QrCode, Search, Trash2, Pencil, MapPin, UsersRound, X, type LucideIcon } from "lucide-react"
+import { ArrowLeft, ChevronRight, Package, Plus, QrCode, Trash2, Pencil, MapPin, UsersRound, X, type LucideIcon } from "lucide-react"
 import { ITEM_CATEGORIES, type ItemStatus } from "@/constants"
 import { useItems, useDeleteItem, useUpdateItemStatus, useUpdateItem } from "@/hooks/use-items"
 import { useMySharedItems } from "@/hooks/use-item-sharing"
@@ -35,7 +35,7 @@ export default function ItemsPage(){
  const {data:items=[],isLoading,isError,refetch}=useItems()
  const {data:sharedItems=[],isLoading:sharedLoading,isError:sharedError}=useMySharedItems()
  const deleteItem=useDeleteItem();const updateStatus=useUpdateItemStatus();const updateItem=useUpdateItem()
- const [search,setSearch]=useState("");const [statusFilter,setStatusFilter]=useState("all");const [sourceFilter,setSourceFilter]=useState("all")
+ const [statusFilter,setStatusFilter]=useState("all")
  const [selectedId,setSelectedId]=useState<string|null>(null);const [deleteId,setDeleteId]=useState<string|null>(null);const [memoDraft,setMemoDraft]=useState("")
  const params=new URLSearchParams(searchQuery);const editId=params.get("edit");const itemId=params.get("item");const view=params.get("view")
  const ownItems:DisplayItem[]=items.map(item=>({...item,isShared:false}))
@@ -45,11 +45,8 @@ export default function ItemsPage(){
  const selectedNote=selected?readLostNote(selected.description??""):{base:"",note:""}
  useEffect(()=>{setMemoDraft(selectedNote.note)},[selectedId,selected?.description])
  const filtered=displayItems.filter(item=>{
-  const query=search.trim().toLocaleLowerCase()
-  const matches=[item.name,item.description,item.ownerName,item.ownerEmail].some(value=>String(value??"").toLocaleLowerCase().includes(query))
   const statusMatch=statusFilter==="all"||(statusFilter==="lost"?item.status==="lost":statusFilter==="safe"?item.status!=="lost":item.status===statusFilter)
-  const sourceMatch=sourceFilter==="all"||(sourceFilter==="owned"&&!item.isShared)||(sourceFilter==="shared"&&item.isShared)
-  return matches&&statusMatch&&sourceMatch
+  return statusMatch
  })
  const confirmDelete=()=>{if(deleteId){deleteItem.mutate(deleteId);if(selectedId===deleteId)setSelectedId(null);setDeleteId(null)}}
  const saveLostMemo=async()=>{
