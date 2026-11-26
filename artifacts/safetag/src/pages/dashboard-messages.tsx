@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link } from "wouter"
 import {
-  ArrowLeft, BriefcaseBusiness, CheckCheck, ChevronRight,
+  ArrowLeft, BriefcaseBusiness, CheckCheck,
   Headphones, KeyRound, Laptop, MapPin, MessageCircle, Package, Send,
   Smartphone, Watch, Wallet,
 } from "lucide-react"
@@ -67,34 +67,31 @@ function OwnerBottomNav({ unreadCount }: { unreadCount: number }) {
 }
 function ConversationRow({ conversation, item, isLast, onClick }: { conversation: MessageConversation; item?: Item; isLast: boolean; onClick: () => void }) {
   const unread = conversation.unreadCount > 0
-  return <button type="button" onClick={onClick} style={{ width: "100%", padding: 16, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", border: "none", borderBottom: isLast ? "none" : "1px solid #F2F4F6", cursor: "pointer", backgroundColor: unread ? "#F8FBFF" : C.white, textAlign: "left", boxSizing: "border-box" }}>
+  return <button type="button" onClick={onClick} style={{ width: "100%", padding: "18px 20px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "flex-start", gap: 14, border: "none", borderBottom: isLast ? "none" : "1px solid #F2F4F6", cursor: "pointer", backgroundColor: unread ? "#F8FBFF" : C.white, textAlign: "left", boxSizing: "border-box" }}>
     <ItemImage item={item} />
     <span style={{ flex: 1, marginLeft: 14, minWidth: 0, display: "block" }}>
       <span style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, minWidth: 0 }}>
-        <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0 }}>
-          <span style={{ fontSize: 15, fontWeight: 700, color: C.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{conversation.itemName}</span>
-          <span style={{ fontSize: 10, fontWeight: 600, color: C.subtle, backgroundColor: "#F2F4F6", padding: "3px 6px", borderRadius: 5, flexShrink: 0 }}>습득자</span>
-        </span>
+        <span style={{ fontSize: 15.5, fontWeight: 700, color: C.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{conversation.itemName}</span>
         <span style={{ fontSize: 12, color: C.subtle, flexShrink: 0 }}>{timeAgo(conversation.latestMessageAt)}</span>
       </span>
-      <span style={{ marginTop: 4, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <span style={{ fontSize: 13.5, color: unread ? C.ink : C.muted, fontWeight: unread ? 600 : 400, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{conversation.latestMessage}</span>
+      <span style={{ marginTop: 6, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+        <span style={{ fontSize: 14, lineHeight: 1.4, color: unread ? C.ink : C.muted, fontWeight: unread ? 600 : 400, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{conversation.latestMessage}</span>
         {unread && <span style={{ minWidth: 20, height: 20, padding: "0 6px", borderRadius: 9999, backgroundColor: C.red, color: C.white, fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, boxSizing: "border-box" }}>{conversation.unreadCount>99 ? "99+" : conversation.unreadCount}</span>}
       </span>
     </span>
-    <ChevronRight style={{ width: 17, height: 17, marginLeft: 8, color: "#B0B8C1", flexShrink: 0 }} />
   </button>
 }
-function MessageBubble({ message }: { message: Message }) {
+function MessageBubble({ message, previousMessage }: { message: Message; previousMessage?: Message }) {
   const mine = message.senderType === "owner"
-  return <div style={{ width: "100%", display: "flex", flexDirection: "row", justifyContent: mine ? "flex-end" : "flex-start", marginTop: 12 }}>
-    <div style={{ maxWidth: "84%", display: "flex", flexDirection: "column", alignItems: mine ? "flex-end" : "flex-start", gap: 4 }}>
-      {!mine && <span style={{ fontSize: 11, color: C.subtle, padding: "0 4px" }}>습득자</span>}
-      <div style={{ backgroundColor: mine ? C.blue : C.page, color: mine ? C.white : C.ink, borderRadius: mine ? "18px 18px 4px 18px" : "18px 18px 18px 4px", padding: "11px 15px", fontSize: 14.5, lineHeight: 1.45, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{message.message}</div>
-      <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 4, fontSize: 11, color: C.subtle }}>
-        {new Date(message.createdAt).toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}
-        {mine && <CheckCheck style={{ width: 13, height: 13, display: "block" }} />}
-      </span>
+  const sameSender = previousMessage?.senderType === message.senderType
+  return <div style={{ width: "100%", display: "flex", flexDirection: "row", justifyContent: mine ? "flex-end" : "flex-start", marginTop: sameSender ? 4 : 14 }}>
+    <div style={{ maxWidth: "88%", display: "flex", flexDirection: "row", alignItems: "flex-end", gap: 6 }}>
+      {mine && <span style={{ fontSize: 11, color: C.subtle, marginBottom: 2, flexShrink: 0, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 3 }}>{new Date(message.createdAt).toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}<CheckCheck style={{ width: 13, height: 13, display: "block" }} /></span>}
+      <div style={{ minWidth: 0, display: "flex", flexDirection: "column", alignItems: mine ? "flex-end" : "flex-start", gap: 3 }}>
+        {!mine && !sameSender && <span style={{ fontSize: 11, color: C.subtle, padding: "0 4px" }}>습득자</span>}
+        <div style={{ backgroundColor: mine ? C.blue : C.page, color: mine ? C.white : C.ink, borderRadius: mine ? "18px 18px 4px 18px" : "18px 18px 18px 4px", padding: "11px 15px", fontSize: 14.5, lineHeight: 1.45, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{message.message}</div>
+      </div>
+      {!mine && <span style={{ fontSize: 11, color: C.subtle, marginBottom: 2, flexShrink: 0, whiteSpace: "nowrap" }}>{new Date(message.createdAt).toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}</span>}
     </div>
   </div>
 }
@@ -140,30 +137,31 @@ function OwnerConversation({ conversation, item, onBack, onReturned }: { convers
     } catch (error) { toast({ title: "반환 처리에 실패했습니다.", description: error instanceof Error ? error.message : "잠시 후 다시 시도해주세요.", variant: "destructive" }) }
   }
   return <div style={{ width: "100%", height: "100dvh", minHeight: "100dvh", maxWidth: 480, margin: "0 auto", backgroundColor: C.white, display: "flex", flexDirection: "column", boxSizing: "border-box", overflow: "hidden", fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif" }}>
-    <header style={{ height: 56, minHeight: 56, padding: "0 12px", backgroundColor: C.white, borderBottom: "1px solid #F2F4F6", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, boxSizing: "border-box" }}>
+    <header style={{ height: 58, minHeight: 58, padding: "0 16px", backgroundColor: C.white, borderBottom: "1px solid #F2F4F6", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, boxSizing: "border-box" }}>
       <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0, flex: 1 }}>
         <button type="button" onClick={onBack} aria-label="메시지 목록으로" style={{ ...S.reset, width: 32, height: 36, backgroundColor: "transparent", display: "flex", alignItems: "center", justifyContent: "center", color: C.ink, flexShrink: 0 }}><ArrowLeft style={{ width: 21, height: 21 }} /></button>
         <ItemImage item={item} size={32} round />
         <span style={{ display: "flex", flexDirection: "column", minWidth: 0, gap: 2 }}>
           <span style={{ fontSize: 16, fontWeight: 700, color: C.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{conversation.itemName}</span>
-          <span style={{ fontSize: 11.5, color: C.green }}>익명 안전 대화</span>
+          <span style={{ fontSize: 12, color: C.green }}>익명 보호 중</span>
         </span>
       </div>
-      <button type="button" onClick={() => setConfirmReturn(true)} disabled={updateStatus.isPending || item?.status === "active"} style={{ ...S.reset, height: 32, padding: "0 12px", borderRadius: 9999, backgroundColor: "#E8F3FF", color: C.blue, fontSize: 12, fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0, opacity: item?.status === "active" ? .55 : 1 }}>반환 완료</button>
+      <button type="button" onClick={() => setConfirmReturn(true)} disabled={updateStatus.isPending || item?.status === "active"} style={{ ...S.reset, height: 32, padding: "0 12px", borderRadius: 9999, backgroundColor: C.ink, color: C.white, fontSize: 12, fontWeight: 600, padding: "7px 12px", borderRadius: 9999, whiteSpace: "nowrap", flexShrink: 0, opacity: item?.status === "active" ? .55 : 1 }}>반환 완료</button>
     </header>
-    {mapQuery && <div style={{ backgroundColor: "#F8FBFF", borderBottom: "1px solid #E8F3FF", padding: "10px 20px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-      <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0 }}><MapPin style={{ width: 17, height: 17, color: C.blue, flexShrink: 0 }} /><span style={{ fontSize: 12, fontWeight: 600, color: C.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>습득자가 발견 위치를 공유했어요</span></span>
-      <a href={mapUrl} target="_blank" rel="noreferrer" style={{ fontSize: 12, fontWeight: 700, color: C.blue, textDecoration: "none", whiteSpace: "nowrap", flexShrink: 0 }}>지도 보기 &gt;</a>
+    {mapQuery && <div style={{ backgroundColor: "#E8F3FF", padding: "12px 20px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+      <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0 }}><MapPin style={{ width: 17, height: 17, color: C.blue, flexShrink: 0 }} /><span style={{ fontSize: 13.5, fontWeight: 700, color: "#1B64DA", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>습득자가 발견 위치를 공유했어요</span></span>
+      <a href={mapUrl} target="_blank" rel="noreferrer" style={{ backgroundColor: C.white, color: C.blue, fontSize: 12, fontWeight: 700, padding: "5px 10px", borderRadius: 8, textDecoration: "none", whiteSpace: "nowrap", flexShrink: 0 }}>지도 열기 &gt;</a>
     </div>}
-    <main aria-label="메시지 대화 내용" style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "16px 16px 20px", backgroundColor: C.white, boxSizing: "border-box" }}>
+    <main aria-label="메시지 대화 내용" style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "0 16px 20px", backgroundColor: C.white, boxSizing: "border-box" }}>
+      <div style={{ display: "flex", justifyContent: "center" }}><span style={{ backgroundColor: C.page, color: C.muted, fontSize: 12, padding: "6px 14px", borderRadius: 9999, margin: "16px auto", textAlign: "center" }}>QR 스캔을 통해 습득자와의 익명 대화가 시작되었어요</span></div>
       {isLoading ? <div style={{ display: "flex", flexDirection: "column", gap: 14, paddingTop: 12 }}><span style={{ width: "72%", height: 54, borderRadius: 18, backgroundColor: C.page }} /><span style={{ width: "66%", height: 54, borderRadius: 18, backgroundColor: C.page, alignSelf: "flex-end" }} /><span style={{ width: "55%", height: 54, borderRadius: 18, backgroundColor: C.page }} /></div>
       : isError ? <p style={{ margin: 0, padding: 16, borderRadius: 14, backgroundColor: "#FFF0F1", color: C.red, fontSize: 13 }}>대화 내용을 불러오지 못했습니다. 다시 시도해주세요.</p>
       : messages.length === 0 ? <div style={{ height: "100%", minHeight: 220, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", gap: 8, color: C.subtle }}><MessageCircle style={{ width: 30, height: 30 }} /><strong style={{ fontSize: 14, color: C.ink }}>아직 메시지가 없습니다.</strong><span style={{ fontSize: 12 }}>습득자에게 첫 메시지를 보내보세요.</span></div>
-      : <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>{messages.map(message => <MessageBubble key={message.id} message={message} />)}</div>}
+      : <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>{messages.map((message,index) => <MessageBubble key={message.id} message={message} previousMessage={index>0 ? messages[index-1] : undefined} />)}</div>}
     </main>
     <div style={{ flexShrink: 0, backgroundColor: C.white, borderTop: "1px solid #F2F4F6" }}>
       <div aria-label="빠른 답변" style={{ overflowX: "auto", display: "flex", flexDirection: "row", gap: 6, padding: "8px 16px", scrollbarWidth: "none", whiteSpace: "nowrap" }}>
-        {QUICK_REPLIES.map(reply => <button key={reply} type="button" onClick={() => setDraft(reply)} style={{ ...S.reset, border: "1px solid #E5E8EB", borderRadius: 9999, backgroundColor: C.white, color: C.muted, padding: "8px 11px", fontSize: 12, flexShrink: 0, whiteSpace: "nowrap" }}>{reply}</button>)}
+        {QUICK_REPLIES.map(reply => <button key={reply} type="button" onClick={() => setDraft(reply)} style={{ ...S.reset, border: "none", borderRadius: 9999, backgroundColor: C.page, color: "#333D4B", padding: "8px 14px", fontSize: 13, fontWeight: 500, flexShrink: 0, whiteSpace: "nowrap" }}>{reply}</button>)}
       </div>
       <div style={{ padding: "8px 16px calc(10px + env(safe-area-inset-bottom))", backgroundColor: C.white, borderTop: "1px solid #F2F4F6", display: "flex", flexDirection: "row", alignItems: "center", gap: 8, boxSizing: "border-box" }}>
         <input value={draft} maxLength={MAX_MESSAGE_LENGTH} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if(event.key==="Enter" && !event.nativeEvent.isComposing) void handleSend() }} placeholder="메시지를 입력하세요" aria-label="메시지 입력" disabled={send.isPending || sending} style={{ flex: 1, minWidth: 0, height: 42, borderRadius: 9999, backgroundColor: C.page, padding: "0 16px", fontSize: 14, border: "none", outline: "none", color: C.ink, boxSizing: "border-box" }} />
