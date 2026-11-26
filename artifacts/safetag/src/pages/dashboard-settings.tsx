@@ -19,7 +19,18 @@ const providerLabels: Record<string, { name: string; mark: string }> = {
   google: { name: "Google", mark: "G" }, kakao: { name: "Kakao", mark: "K" },
   naver: { name: "Naver", mark: "N" }, "custom:naver": { name: "Naver", mark: "N" },
 };
-function readThemePreference(): "light" | "dark" | null {\n  try {\n    const value = window.localStorage.getItem("safetag_theme");\n    return value === "dark" || value === "light" ? value : null;\n  } catch {\n    return null;\n  }\n}\n\nfunction writeThemePreference(value: "light" | "dark") {\n  try { window.localStorage.setItem("safetag_theme", value); } catch { /* Theme still works for this session without storage. */ }\n}\n\nconst DELETE_PHRASE = "탈퇴하겠습니다";
+function readThemePreference(): "light" | "dark" | null {
+  try {
+    const value = window.localStorage.getItem("safetag_theme");
+    return value === "dark" || value === "light" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeThemePreference(value: "light" | "dark") {
+  try { window.localStorage.setItem("safetag_theme", value); } catch { /* Theme still works for this session without storage. */ }
+}\n\nconst DELETE_PHRASE = "탈퇴하겠습니다";
 const DELETE_ACKNOWLEDGEMENT = "이 내용을 충분히 숙지하였습니다";
 const C = { page: "#F2F4F6", white: "#FFFFFF", ink: "#191F28", muted: "#6B7684", subtle: "#8B95A1", blue: "#3182F6", green: "#00B06B", red: "#F04452", line: "#F2F4F6" };
 const contentStyle: CSSProperties = { width: "100%", maxWidth: 480, margin: "0 auto", boxSizing: "border-box", paddingBottom: "calc(116px + env(safe-area-inset-bottom))", fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", color: C.ink, WebkitFontSmoothing: "antialiased" };
@@ -43,8 +54,8 @@ export default function SettingsPage() {
   const { user, signOut, passwordStatus } = useAuth();
   const [, navigate] = useLocation();
   const { language, setLanguage } = useLanguage();
-  const { resolvedTheme, setTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
+  const { resolvedTheme, theme, setTheme } = useTheme();
+  const isDark = (resolvedTheme ?? theme) === "dark";
   const authName = getUserDisplayName(user);
   const authAvatarUrl = user?.user_metadata?.avatar_url as string | undefined;
   const linkedProviders = Array.from(new Set((user?.identities ?? []).map((i) => i.provider).filter((p): p is string => p in providerLabels)));
@@ -63,9 +74,9 @@ export default function SettingsPage() {
   const [appVersion, setAppVersion] = useState("");
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem("safetag_theme");
-    if (savedTheme === "dark" || savedTheme === "light") setTheme(savedTheme);
-    else localStorage.setItem("safetag_theme", resolvedTheme === "dark" ? "dark" : "light");
+    const savedTheme = readThemePreference();
+    if (savedTheme) setTheme(savedTheme);
+    else writeThemePreference(resolvedTheme === "dark" ? "dark" : "light");
   }, []);
 
   useEffect(() => {
