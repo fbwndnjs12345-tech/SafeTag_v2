@@ -40,7 +40,7 @@ function FinderMessageBubble({ message }: { message: Message }) {
   return (
     <div className={`flex ${isOwner ? "justify-start" : "justify-end"}`}>
       <div className={`flex max-w-[84%] flex-col gap-1 ${isOwner ? "items-start" : "items-end"}`}>
-        <div className="px-1 text-[11px] font-medium text-[#8B95A1]">
+        <div className="px-1 text-[11px] font-medium text-[#6B7684]">
           {isOwner ? "주인" : "나"} · {formatMessageDate(message.createdAt)}
         </div>
         <p
@@ -67,11 +67,8 @@ function PageFrame({
   qrToken?: string
 }) {
   return (
-    <div
-      className="flex min-h-[100dvh] flex-col bg-white text-[#191F28]"
-      style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
-    >
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#F2F4F6] px-4">
+    <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: "#FFFFFF", color: "#191F28", paddingTop: "env(safe-area-inset-top, 0px)" }}>
+      <header style={{ height: 56, flexShrink: 0, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #F2F4F6", padding: "0 16px", boxSizing: "border-box", maxWidth: "100%" }}>
         <div className="flex min-w-0 items-center gap-2.5">
           {qrToken ? (
             <Link
@@ -111,7 +108,7 @@ function InvalidQrState() {
       <h2 className="mt-5 text-[20px] font-bold leading-[1.4] tracking-[-0.04em]">
         이 QR 코드는 존재하지 않거나 비활성화되었습니다.
       </h2>
-      <p className="mt-2 text-[14px] leading-6 text-[#8B95A1]">
+      <p className="mt-2 text-[14px] leading-6 text-[#6B7684]">
         QR 코드를 다시 확인하거나 물건 주인에게 문의해 주세요.
       </p>
       <Link
@@ -269,11 +266,7 @@ export default function ScanContactPage() {
 
   return (
     <PageFrame itemName={item.name} qrToken={qrToken}>
-      <main
-        ref={messageListRef}
-        onScroll={handleMessageScroll}
-        className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-5 pb-4 pt-5 touch-pan-y"
-      >
+      <main ref={messageListRef} onScroll={handleMessageScroll} style={{ width: "100%", maxWidth: 448, minWidth: 0, margin: "0 auto", flex: "1 1 auto", display: "flex", flexDirection: "column", gap: 16, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", padding: "20px 20px 16px", boxSizing: "border-box", touchAction: "pan-y" }}>
         {conversation.isStarting || messagesLoading ? (
           <div className="space-y-3">
             <div className="h-24 animate-pulse rounded-2xl bg-[#F8FAFC]" />
@@ -310,8 +303,8 @@ export default function ScanContactPage() {
         )}
       </main>
 
-      <footer className="sticky bottom-0 z-20 shrink-0 border-t border-[#F2F4F6] bg-white px-4 pt-3" style={{ paddingBottom: "max(env(safe-area-inset-bottom), 12px)" }}>
-        <div className="mx-auto w-full max-w-md">
+      <footer style={{ position: "sticky", bottom: 0, zIndex: 20, flexShrink: 0, borderTop: "1px solid #F2F4F6", backgroundColor: "#FFFFFF", padding: "12px 16px max(env(safe-area-inset-bottom), 12px)", boxSizing: "border-box", width: "100%", maxWidth: "100%" }}>
+        <div style={{ width: "100%", maxWidth: 448, margin: "0 auto", boxSizing: "border-box" }}>
           <div className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {QUICK_MESSAGES.map((message) => (
               <button
@@ -363,7 +356,7 @@ export default function ScanContactPage() {
                 aria-label="주인에게 보낼 메시지"
                 disabled={sendMutation.isPending}
                 rows={1}
-                className="max-h-[120px] min-h-[30px] w-full resize-none border-0 bg-transparent py-1.5 text-[14px] leading-5 text-[#191F28] outline-none placeholder:text-[#8B95A1]"
+                style={{ width: "100%", maxWidth: "100%", minWidth: 0, minHeight: 30, maxHeight: 120, resize: "none", border: 0, background: "transparent", padding: "6px 0", fontSize: 14, lineHeight: "20px", color: "#191F28", outline: "none", boxSizing: "border-box" }}
               />
             </div>
 
@@ -406,7 +399,7 @@ export default function ScanContactPage() {
               메시지가 주인에게 전송되었습니다.
             </div>
           )}
-          <p className="mt-1 px-1 text-right text-[10px] tabular-nums text-[#8B95A1]">
+          <p className="mt-1 px-1 text-right text-[10px] tabular-nums text-[#6B7684]">
             {draft.length}/{MAX_MESSAGE_LENGTH}
           </p>
         </div>
