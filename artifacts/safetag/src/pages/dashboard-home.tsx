@@ -133,7 +133,7 @@ export default function DashboardHomePage() {
             </div>
             <div style={styles.card}>
               <div style={{ ...styles.row, justifyContent: "space-between", gap: 6 }}>
-                <span style={styles.label}>분실 · 새 알림</span><span style={{ width: 7, height: 7, borderRadius: 9999, backgroundColor: alertCount > 0 ? colors.red : "#B0B8C1", flexShrink: 0 }} />
+                <span style={styles.label}>분실 · 새 알림</span><span style={{ width: 7, height: 7, borderRadius: 9999, backgroundColor: alertCount > 0 ? colors.red : "#6B7684", flexShrink: 0 }} />
               </div>
               <div style={{ marginTop: 10, display: "flex", flexDirection: "row", alignItems: "baseline" }}>
                 <span style={{ ...styles.count, color: alertCount > 0 ? colors.red : colors.ink }}>{isLoading ? "—" : alertCount}</span><span style={styles.unit}>건</span>
