@@ -12,7 +12,7 @@ import DashboardItemScansPage from "@/pages/dashboard-item-scans"
 import DashboardEditScanPage from "@/pages/dashboard-edit-scan"
 
 type DisplayItem = Item & {isShared?:boolean;ownerName?:string;ownerEmail?:string}
-const colors={page:"#F2F4F6",white:"#FFFFFF",ink:"#191F28",blue:"#3182F6",muted:"#6B7684",subtle:"#8B95A1",line:"#E5E8EB",red:"#F04452",green:"#00B06B"}
+const colors={page:"#F2F4F6",white:"#FFFFFF",ink:"#191F28",blue:"#3182F6",muted:"#6B7684",subtle:"#6B7684",line:"#E5E8EB",red:"#F04452",green:"#00B06B"}
 const resetButton:CSSProperties={border:0,cursor:"pointer",fontFamily:"inherit"}
 const card:CSSProperties={backgroundColor:colors.white,borderRadius:22,boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
 const lostMarker="\n\n[SafeTag 분실 안내] "
