@@ -35,6 +35,15 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
+const withTimeout = <T,>(request: PromiseLike<T>, label: string, timeoutMs = 10000): Promise<T> =>
+  new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error(`${label} 시간 초과`)), timeoutMs)
+    Promise.resolve(request).then(
+      (value) => { window.clearTimeout(timer); resolve(value) },
+      (error) => { window.clearTimeout(timer); reject(error) }
+    )
+  })
+
 const SOCIAL_PROVIDERS = new Set(["google", "kakao", "custom:naver", "naver"])
 const getBasePath = () => import.meta.env.BASE_URL.replace(/\/$/, "")
 const getAuthRedirect = (path: string) => `${window.location.origin}${getBasePath()}${path}`
@@ -107,7 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         return
       }
-      const { error: ensureError } = await supabase.rpc("ensure_current_user_profile")
+      const { error: ensureError } = await withTimeout(supabase.rpc("ensure_current_user_profile"), "사용자 프로필 초기화")
       if (!mounted || loadVersion !== authLoadVersion.current) return
       if (ensureError) {
         console.error("Failed to ensure SafeTag profile", ensureError)
@@ -118,7 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         return
       }
-      const { data, error } = await supabase.from("users").select("onboarding_completed,is_active").eq("id", currentSession.user.id).maybeSingle()
+      const { data, error } = await withTimeout(supabase.from("users").select("onboarding_completed,is_active").eq("id", currentSession.user.id).maybeSingle(), "회원 정보 조회")
       if (!mounted || loadVersion !== authLoadVersion.current) return
       if (error) {
         console.error("Failed to load SafeTag signup status", error)
@@ -143,24 +152,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // app_metadata is updated server-side when the SafeTag password is set.
       // Fetch the user record fresh so a reload cannot send a completed signup
       // back through /signup a second time.
-      const { data: freshUserData } = await supabase.auth.getUser()
+      const { data: freshUserData } = await withTimeout(supabase.auth.getUser(), "계정 정보 확인")
       if (!mounted || loadVersion !== authLoadVersion.current) return
       setPasswordStatus(getVerifiedStatusFromSession(freshUserData.user ?? currentSession.user, currentSession))
       setLoading(false)
+      } catch (error) {
+        if (!mounted || loadVersion !== authLoadVersion.current) return
+        console.error("Failed to initialize SafeTag account", error)
+        setOnboardingCompleted(null)
+        setPasswordStatus({ isSocialAccount: false, configured: false, verified: false })
+        setLoading(false)
+      }
     }
-    void supabase.auth.getSession().then(({ data, error }) => {
-      if (!mounted) return
-      if (error) {
-        console.error("Failed to load Supabase session", error)
+    void withTimeout(supabase.auth.getSession(), "로그인 정보 확인")
+      .then(({ data, error }) => {
+        if (!mounted) return
+        if (error) {
+          console.error("Failed to load Supabase session", error)
+          setSession(null)
+          setOnboardingCompleted(null)
+          setPasswordStatus({ isSocialAccount: false, configured: false, verified: false })
+          setLoading(false)
+          return
+        }
+        setSession(data.session ?? null)
+        void loadOnboardingStatus(data.session ?? null)
+      })
+      .catch((error) => {
+        if (!mounted) return
+        console.error("Supabase session initialization failed", error)
         setSession(null)
         setOnboardingCompleted(null)
         setPasswordStatus({ isSocialAccount: false, configured: false, verified: false })
         setLoading(false)
-        return
-      }
-      setSession(data.session ?? null)
-      void loadOnboardingStatus(data.session ?? null)
-    })
+      })
     const { data: listener } = supabase.auth.onAuthStateChange((_, newSession) => {
       if (!mounted) return
       setSession(newSession)
@@ -176,31 +201,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const refreshSession = async () => {
-    const { data, error } = await supabase.auth.refreshSession()
-    if (error) {
-      console.error("Failed to refresh Supabase session", error)
-      return null
-    }
-    setSession(data.session ?? null)
-    if (data.session) {
-      const { data: profile, error: profileError } = await supabase.from("users").select("onboarding_completed,is_active").eq("id", data.session.user.id).maybeSingle()
-      if (!profileError) {
-        if (profile?.is_active === false) {
-          await supabase.auth.signOut()
-          window.location.assign(`${getBasePath()}/login?error=account_disabled`)
-          setSession(null)
-          setOnboardingCompleted(null)
-          setPasswordStatus({ isSocialAccount: false, configured: false, verified: false })
-          return null
-        }
-        setOnboardingCompleted(profile?.onboarding_completed ?? false)
+    setLoading(true)
+    try {
+      const { data, error } = await withTimeout(supabase.auth.refreshSession(), "로그인 세션 갱신")
+      if (error) throw error
+      const nextSession = data.session ?? null
+      setSession(nextSession)
+      if (!nextSession) {
+        setOnboardingCompleted(null)
+        setPasswordStatus({ isSocialAccount: false, configured: false, verified: false })
+        return null
       }
-      setPasswordStatus(getVerifiedStatusFromSession(data.session.user, data.session))
-    } else {
-      setOnboardingCompleted(null)
-      setPasswordStatus({ isSocialAccount: false, configured: false, verified: false })
+
+      const { error: ensureError } = await withTimeout(
+        supabase.rpc("ensure_current_user_profile"),
+        "사용자 프로필 초기화"
+      )
+      if (ensureError) throw ensureError
+
+      const { data: profile, error: profileError } = await withTimeout(
+        supabase.from("users").select("onboarding_completed,is_active").eq("id", nextSession.user.id).maybeSingle(),
+        "회원 정보 조회"
+      )
+      if (profileError) throw profileError
+      if (profile?.is_active === false) {
+        await supabase.auth.signOut()
+        window.location.assign(`${getBasePath()}/login?error=account_disabled`)
+        setSession(null)
+        setOnboardingCompleted(null)
+        setPasswordStatus({ isSocialAccount: false, configured: false, verified: false })
+        return null
+      }
+      setOnboardingCompleted(profile?.onboarding_completed ?? false)
+      setPasswordStatus(getVerifiedStatusFromSession(nextSession.user, nextSession))
+      return nextSession
+    } catch (error) {
+      console.error("Failed to recover SafeTag session/profile", error)
+      throw error
+    } finally {
+      setLoading(false)
     }
-    return data.session ?? null
   }
 
   const invokePasswordFunction = async (action: "set" | "verify" | "status", password?: string) => {
