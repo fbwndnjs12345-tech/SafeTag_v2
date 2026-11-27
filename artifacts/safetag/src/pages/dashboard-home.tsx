@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from "react"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import { Link } from "wouter"
 import {
-  Bell, BriefcaseBusiness, ChevronRight, Headphones, KeyRound, Laptop,
+  Bell, BriefcaseBusiness, ChevronRight, Headphones, KeyRound, Laptop, Wallet,
   MessageCircle, Package, Plus, QrCode, Smartphone, Watch,
 } from "lucide-react"
 import { useItems, useOwnerMessageConversations, useUpdateItemStatus } from "@/hooks/use-items"
