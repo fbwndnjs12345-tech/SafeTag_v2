@@ -16,7 +16,7 @@ export function MobileNav() {
     { href: "/dashboard/items", label: language === "en" ? "Items" : "소지품", Icon: Package },
     { href: "/dashboard/register", label: "", Icon: Plus, action: true },
     { href: "/dashboard/messages", label: language === "en" ? "Messages" : "메시지", Icon: MessageCircle },
-    { href: "/dashboard/settings", label: language === "en" ? "My" : "마이", Icon: UserRound },
+    { href: "/dashboard/settings", label: language === "en" ? "Settings" : "설정", Icon: UserRound },
   ]
   const activeFor = (href: string) => href === "/dashboard"
     ? pathname === "/dashboard"
