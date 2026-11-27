@@ -65,7 +65,7 @@ export default function LoginPage() {
             Apple로 로그인
           </button>
 
-          <button type="button" onClick={() => void startSignIn("kakao")} disabled={isSigningIn !== null} style={buttonStyle("#FEE500", "rgba(0,0,0,0.85")}>
+          <button type="button" onClick={() => void startSignIn("kakao")} disabled={isSigningIn !== null} style={buttonStyle("#FEE500", "rgba(0,0,0,0.85)")}>
             {isSigningIn === "kakao" ? <Loader2 size={20} className="animate-spin" /> : <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 3C6.48 3 2 6.55 2 10.93c0 2.82 1.85 5.28 4.65 6.68-.2.76-.72 2.75-.83 3.18-.13.53.2.52.41.38.17-.11 2.66-1.8 3.74-2.52.66.1 1.34.15 2.03.15 5.52 0 10-3.55 10-7.87S17.52 3 12 3Z" fill="#191919"/></svg>}
             카카오로 로그인
           </button>
