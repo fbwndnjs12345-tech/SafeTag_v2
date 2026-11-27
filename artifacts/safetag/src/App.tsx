@@ -35,6 +35,16 @@ function DashboardRoute({ page }: { page?: "home" | "messages" }) {
   const [checkingSession, setCheckingSession] = useState(false)
   const [sessionCheckComplete, setSessionCheckComplete] = useState(false)
   const [recoveryError, setRecoveryError] = useState<string | null>(null)
+  const [authLoadTimedOut, setAuthLoadTimedOut] = useState(false)
+
+  useEffect(() => {
+    if (!loading) {
+      setAuthLoadTimedOut(false)
+      return
+    }
+    const timeout = window.setTimeout(() => setAuthLoadTimedOut(true), 15000)
+    return () => window.clearTimeout(timeout)
+  }, [loading])
 
   useEffect(() => {
     let mounted = true
@@ -56,6 +66,9 @@ function DashboardRoute({ page }: { page?: "home" | "messages" }) {
     return () => { mounted = false }
   }, [loading, user, sessionCheckComplete])
 
+  if (loading && authLoadTimedOut) {
+    return <div role="alert" className="min-h-screen w-full flex items-center justify-center bg-[#F2F4F6] px-6"><div className="w-full max-w-md rounded-3xl bg-white p-7 text-center shadow-sm"><h1 className="text-lg font-bold text-[#191F28]">로그인 정보를 확인하지 못했습니다.</h1><p className="mt-2 text-sm leading-6 text-[#6B7684]">인증 서버 응답이 지연되고 있습니다. 네트워크를 확인한 뒤 다시 시도하거나 다시 로그인해 주세요.</p><button type="button" onClick={() => { setAuthLoadTimedOut(false); setCheckingSession(true); void refreshSession().catch((error) => setRecoveryError(error instanceof Error ? error.message : "세션 확인 실패")).finally(() => setCheckingSession(false)); }} className="mt-5 h-12 w-full rounded-xl bg-[#3182F6] px-4 text-sm font-semibold text-white">다시 시도</button>{recoveryError && <p className="mt-3 text-sm text-red-700">{recoveryError}</p>}<button type="button" onClick={() => void signOut()} className="mt-2 h-11 w-full rounded-xl text-sm font-semibold text-[#6B7684]">로그아웃</button></div></div>
+  }
   if (loading || checkingSession) return <FullScreenLoader />
 
   // A signed-in user with an unknown onboarding state must never be trapped
