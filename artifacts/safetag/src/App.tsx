@@ -111,7 +111,7 @@ function DashboardRoute({ page }: { page?: "home" | "messages" }) {
   if (!onboardingCompleted) return <Redirect to="/signup" />
   if (page === "home") return <DashboardPageErrorBoundary page="/dashboard"><DashboardHomePage /></DashboardPageErrorBoundary>
   if (page === "messages") return <DashboardPageErrorBoundary page="/dashboard/messages"><DashboardMessagesPage /></DashboardPageErrorBoundary>
-  return <DashboardPageErrorBoundary page={currentPath}><DashboardLayout><Switch>
+  return <DashboardPageErrorBoundary key={currentPath} page={currentPath}><DashboardLayout><Switch>
     <Route path="/dashboard/items/:id/qr" component={DashboardItemQrPage} />
     <Route path="/dashboard/items/:id/scans/:scanId/edit" component={DashboardEditScanPage} />
     <Route path="/dashboard/items/:id/scans" component={DashboardItemScansPage} />
@@ -147,5 +147,5 @@ html.dark [style*="#6B7684"], html.dark [style*="#8B95A1"], html.dark [style*="#
 html.dark [style*="#E5E8EB"], html.dark [style*="#F2F4F6"], html.dark [style*="rgb(229, 232, 235)"], html.dark [style*="rgb(242, 244, 246)"] { border-color: #2C2C35 !important; }
 html.dark [style*="#F8FAFC"], html.dark [style*="rgb(248, 250, 252)"] { background-color: #17171C !important; }
 html.dark input, html.dark textarea { color: #F4F4F6 !important; }
-`}</style><LanguageDomBridge /><LanguageCompleteBridge /><TooltipProvider><MaintenanceGate><ServiceFeatureGate><Router /></ServiceFeatureGate></MaintenanceGate><Toaster /></TooltipProvider></LanguageProvider></AuthProvider></ThemeProvider></QueryClientProvider></AppErrorBoundary>; }
+`}</style><LanguageDomBridge /><TooltipProvider><MaintenanceGate><ServiceFeatureGate><Router /></ServiceFeatureGate></MaintenanceGate><Toaster /></TooltipProvider></LanguageProvider></AuthProvider></ThemeProvider></QueryClientProvider></AppErrorBoundary>; }
 export default App;
