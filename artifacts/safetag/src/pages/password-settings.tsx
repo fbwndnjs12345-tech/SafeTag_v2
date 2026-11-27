@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Link, Redirect, useLocation } from "wouter"
+import { Redirect, useLocation } from "wouter"
 import { ArrowLeft, Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react"
 import { useAuth } from "@/hooks/use-auth"
 
