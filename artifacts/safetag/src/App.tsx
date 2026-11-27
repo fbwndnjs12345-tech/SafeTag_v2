@@ -10,14 +10,14 @@ import { getPendingAuthRedirect } from '@/lib/auth-redirect';
 const LoadingPreviewPage = lazy(() => import('@/pages/loading-preview'));
 const queryClient = new QueryClient();
 function FullScreenLoader() { return <SafeTagLoadingAnimation variant="overlay" size="lg" label="SafeTag를 준비하는 중" />; }
-class AppErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
-  state = { hasError: false }
-  static getDerivedStateFromError() { return { hasError: true } }
+class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state: { error: Error | null } = { error: null }
+  static getDerivedStateFromError(error: Error) { return { error } }
   componentDidCatch(error: Error, info: ErrorInfo) { console.error("SafeTag runtime error", error, info) }
   handleReload = () => { window.location.reload() }
   render() {
-    if (!this.state.hasError) return this.props.children
-    return <div className="min-h-screen w-full flex items-center justify-center bg-background px-6"><div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-center shadow-sm"><h1 className="text-xl font-bold">SafeTag를 불러오지 못했습니다.</h1><p className="mt-2 text-sm text-muted-foreground">일시적인 오류가 발생했습니다. 페이지를 새로고침해 주세요.</p><button type="button" onClick={this.handleReload} className="mt-5 inline-flex h-10 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground">새로고침</button></div></div>
+    if (!this.state.error) return this.props.children
+    return <div role="alert" className="min-h-screen w-full flex items-center justify-center bg-background px-6"><div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-center shadow-sm"><h1 className="text-xl font-bold">SafeTag를 불러오지 못했습니다.</h1><p className="mt-2 text-sm text-muted-foreground">오류 메시지</p><pre className="mt-2 whitespace-pre-wrap break-words text-left text-xs text-destructive">{this.state.error.message || String(this.state.error)}</pre><button type="button" onClick={this.handleReload} className="mt-5 inline-flex h-10 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground">새로고침</button></div></div>
   }
 }
 function isUnconfirmedEmailUser(user: { identities?: Array<{ provider?: string | null }> | null; email_confirmed_at?: string | null }) { return (user.identities ?? []).some((identity) => identity.provider === 'email') && !user.email_confirmed_at; }
