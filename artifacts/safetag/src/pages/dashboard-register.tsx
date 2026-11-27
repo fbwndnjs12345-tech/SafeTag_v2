@@ -9,11 +9,11 @@ import { validateImageFile } from "@/lib/image"
 import { useCreateItem } from "@/hooks/use-items"
 
 const formSchema = z.object({
-  name: z.string().min(1, "물건 이름을 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
-  description: z.string().max(300, "최대 300자 이내로 입력해주세요.").optional(),
-  brand: z.string().max(50, "최대 50자 이내로 입력해주세요.").optional(),
+  name: z.string().trim().min(1, "물건 이름을 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
+  description: z.string().trim().max(300, "최대 300자 이내로 입력해주세요.").optional(),
+  brand: z.string().trim().max(50, "최대 50자 이내로 입력해주세요.").optional(),
   category: z.enum(["electronics", "bag", "clothing", "accessories", "keys", "wallet", "bicycle", "pet", "sports", "other"], { errorMap: () => ({ message: "카테고리를 선택해주세요." }) }),
-  color: z.string().max(20).optional(),
+  color: z.string().trim().max(20).optional(),
 })
 type FormData = z.infer<typeof formSchema>
 const palette = { page:"#F2F4F6", white:"#FFFFFF", ink:"#191F28", blue:"#3182F6", muted:"#6B7684", subtle:"#8B95A1", line:"#E5E8EB", red:"#F04452" }
@@ -31,6 +31,7 @@ export default function RegisterPage() {
   const [stage,setStage] = useState<string|null>(null)
   const [submitError,setSubmitError] = useState<string|null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const submitLockRef = useRef(false)
   const createItem = useCreateItem()
   const {register,handleSubmit,watch,setValue,formState:{errors}} = useForm<FormData>({
     resolver:zodResolver(formSchema),
@@ -47,6 +48,8 @@ export default function RegisterPage() {
     reader.readAsDataURL(file)
   }
   const onSubmit = async (data:FormData) => {
+    if (submitLockRef.current) return
+    submitLockRef.current = true
     setSubmitError(null);setProgress(0);setStage(photoFile ? "compressing" : "saving")
     try {
       const item = await createItem.mutateAsync({
@@ -57,7 +60,7 @@ export default function RegisterPage() {
       navigate("/dashboard/items/"+encodeURIComponent(item.id)+"/qr")
     } catch(error) {
       setSubmitError(error instanceof Error ? error.message : "물건 등록에 실패했습니다. 잠시 후 다시 시도해주세요.")
-    } finally {setStage(null)}
+    } finally {submitLockRef.current = false;setStage(null)}
   }
   const cardStyle:CSSProperties = {backgroundColor:palette.white,borderRadius:22,boxSizing:"border-box",boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
   const inputStyle:CSSProperties = {width:"100%",height:48,border:0,outline:"none",borderRadius:14,backgroundColor:palette.page,padding:"0 16px",fontSize:15,color:palette.ink,boxSizing:"border-box",fontFamily:"inherit"}
