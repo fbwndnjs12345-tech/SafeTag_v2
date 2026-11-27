@@ -45,7 +45,7 @@ export default function MaintenanceGate({ children }: { children: ReactNode }) {
     }
     void load()
     return () => { mounted = false; if (timeoutId) clearTimeout(timeoutId) }
-  }, [location])
+  }, [])
   if (!checked || !state) return <SafeTagLoadingAnimation variant="overlay" size="lg" label="SafeTag를 불러오는 중" />
   if (!state.enabled) return <>{children}</>
   const allowed = state.admin_access || isMaintenancePath(location) || isAuthCallbackPath(location) || (state.allow_qr && isPublicQrPath(location))
