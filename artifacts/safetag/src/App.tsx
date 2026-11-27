@@ -20,6 +20,15 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error
     return <div role="alert" className="min-h-screen w-full flex items-center justify-center bg-background px-6"><div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-center shadow-sm"><h1 className="text-xl font-bold">SafeTag를 불러오지 못했습니다.</h1><p className="mt-2 text-sm text-muted-foreground">오류 메시지</p><pre className="mt-2 whitespace-pre-wrap break-words text-left text-xs text-destructive">{this.state.error.message || String(this.state.error)}</pre><button type="button" onClick={this.handleReload} className="mt-5 inline-flex h-10 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground">새로고침</button></div></div>
   }
 }
+class DashboardPageErrorBoundary extends Component<{ page: string; children: ReactNode }, { error: Error | null }> {
+  state: { error: Error | null } = { error: null }
+  static getDerivedStateFromError(error: Error) { return { error } }
+  componentDidCatch(error: Error, info: ErrorInfo) { console.error("SafeTag dashboard page error", this.props.page, error, info) }
+  render() {
+    if (!this.state.error) return this.props.children
+    return <div role="alert" className="min-h-screen w-full flex items-center justify-center bg-[#F2F4F6] px-6"><div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-sm"><h1 className="text-lg font-bold text-[#191F28]">페이지를 표시하지 못했습니다.</h1><p className="mt-2 text-sm text-[#6B7684]">페이지: {this.props.page}</p><pre className="mt-3 whitespace-pre-wrap break-words text-xs text-red-700">{this.state.error.message || String(this.state.error)}{"\\n"}{this.state.error.stack || ""}</pre><button type="button" onClick={() => window.location.reload()} className="mt-5 h-10 rounded-xl bg-[#3182F6] px-5 text-sm font-semibold text-white">새로고침</button></div></div>
+  }
+}
 function isUnconfirmedEmailUser(user: { identities?: Array<{ provider?: string | null }> | null; email_confirmed_at?: string | null }) { return (user.identities ?? []).some((identity) => identity.provider === 'email') && !user.email_confirmed_at; }
 function DashboardRoute({ page }: { page?: "home" | "messages" }) {
   const { user, session, loading, onboardingCompleted, passwordStatus, refreshSession, signOut } = useAuth()
@@ -86,17 +95,17 @@ function DashboardRoute({ page }: { page?: "home" | "messages" }) {
   if (passwordStatus.isSocialAccount && !passwordStatus.configured) return <Redirect to="/signup" />
   if (passwordStatus.isSocialAccount && !passwordStatus.verified) return <Redirect to="/password-verify" />
   if (!onboardingCompleted) return <Redirect to="/signup" />
-  if (page === "home") return <DashboardHomePage />
-  if (page === "messages") return <DashboardMessagesPage />
+  if (page === "home") return <DashboardPageErrorBoundary page="/dashboard"><DashboardHomePage /></DashboardPageErrorBoundary>
+  if (page === "messages") return <DashboardPageErrorBoundary page="/dashboard/messages"><DashboardMessagesPage /></DashboardPageErrorBoundary>
   return <DashboardLayout><Switch>
     <Route path="/dashboard/items/:id/qr" component={DashboardItemQrPage} />
     <Route path="/dashboard/items/:id/scans/:scanId/edit" component={DashboardEditScanPage} />
     <Route path="/dashboard/items/:id/scans" component={DashboardItemScansPage} />
     <Route path="/dashboard/activity" component={DashboardActivityPage} />
-    <Route path="/dashboard/items" component={DashboardItemsPage} />
-    <Route path="/dashboard/register" component={DashboardRegisterPage} />
+    <Route path="/dashboard/items" component={() => <DashboardPageErrorBoundary page="/dashboard/items"><DashboardItemsPage /></DashboardPageErrorBoundary>} />
+    <Route path="/dashboard/register" component={() => <DashboardPageErrorBoundary page="/dashboard/register"><DashboardRegisterPage /></DashboardPageErrorBoundary>} />
     <Route path="/dashboard/transfers" component={DashboardTransfersPage} />
-    <Route path="/dashboard/settings" component={DashboardSettingsPage} />
+    <Route path="/dashboard/settings" component={() => <DashboardPageErrorBoundary page="/dashboard/settings"><DashboardSettingsPage /></DashboardPageErrorBoundary>} />
     <Route component={NotFound} />
   </Switch></DashboardLayout>
 }
