@@ -75,7 +75,7 @@ export default function LoginPage() {
             Google로 로그인
           </button>
           {error && <div role="alert" style={{ marginTop: "8px", borderRadius: "12px", padding: "13px 15px", backgroundColor: "#FFF0F0", color: "#D64545", fontSize: "13px", lineHeight: 1.5 }}>{error}</div>}
-          <p style={{ margin: "12px 0 0", color: "#8B95A1", fontSize: "12px", lineHeight: 1.6, textAlign: "center" }}>
+          <p style={{ margin: "12px 0 0", color: "#6B7684", fontSize: "12px", lineHeight: 1.6, textAlign: "center" }}>
             계속 진행하면 <Link href="/terms" style={{ color: "#6B7684", textDecoration: "underline" }}>이용약관</Link> 및 <Link href="/privacy" style={{ color: "#6B7684", textDecoration: "underline" }}>개인정보 처리방침</Link>에 동의하는 것으로 간주되지 않으며, 최초 이용 시 별도 동의 절차가 진행됩니다.
           </p>
         </div>
