@@ -333,10 +333,10 @@ export default function DashboardMessagesPage() {
 
   return <div style={S.page}>
     <div style={S.frame}>
-      <header style={{ position: "sticky", top: 0, zIndex: 30, height: 52, minHeight: 52, padding: "0 20px", display: "flex", flexDirection: "row", alignItems: "center", backgroundColor: "rgba(242,244,246,.94)", backdropFilter: "blur(12px)", boxSizing: "border-box" }}>
+      <header style={{ position: "sticky", top: 0, zIndex: 30, minHeight: "64px", padding: "calc(12px + env(safe-area-inset-top)) 24px 10px", display: "flex", flexDirection: "row", alignItems: "center", backgroundColor: "rgba(242, 244, 246, 0.92)", backdropFilter: "blur(12px)", boxSizing: "border-box" }}>
         <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
           <div style={{ display: "flex", flexDirection: "row", alignItems: "baseline", minWidth: 0 }}>
-            <h1 style={{ margin: 0, fontSize: 21, fontWeight: 800, color: C.ink, letterSpacing: "-.03em" }}>메시지</h1>
+            <h1 style={{ margin: 0, fontSize: "21px", fontWeight: 800, color: "#191F28", letterSpacing: "-0.02em", lineHeight: 1.3 }}>메시지</h1>
             {unreadCount>0 && <span style={{ fontSize: 18, fontWeight: 800, color: C.blue, marginLeft: 6, fontVariantNumeric: "tabular-nums" }}>{unreadCount>99 ? "99+" : unreadCount}</span>}
           </div>
           <Segmented value={viewMode} onChange={setViewMode} options={[["grouped","물건별 묶음"],["timeline","전체 시간순"]]} />
