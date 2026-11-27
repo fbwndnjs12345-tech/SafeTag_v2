@@ -116,6 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         return
       }
+      setLoading(true)
       try {
       const { error: ensureError } = await withTimeout(supabase.rpc("ensure_current_user_profile"), "사용자 프로필 초기화")
       if (!mounted || loadVersion !== authLoadVersion.current) return
@@ -190,6 +191,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: listener } = supabase.auth.onAuthStateChange((_, newSession) => {
       if (!mounted) return
       setSession(newSession)
+      if (newSession) setLoading(true)
       window.setTimeout(() => {
         if (!mounted) return
         void loadOnboardingStatus(newSession)
