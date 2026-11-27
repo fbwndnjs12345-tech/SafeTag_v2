@@ -72,8 +72,8 @@ export default function ItemsPage(){
  const selectedCategory=selected?ITEM_CATEGORIES.find(c=>c.value===selected.category)?.label??selected.category:""
  return <div style={{minHeight:"100dvh",backgroundColor:colors.page,color:colors.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"calc(28px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
   <div style={{maxWidth:520,width:"100%",margin:"0 auto"}}>
-   <header style={{height:56,padding:"0 20px",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between"}}>
-    <div style={{display:"flex",alignItems:"center",gap:10}}><button type="button" onClick={()=>navigate("/dashboard")} aria-label="뒤로가기" style={{...resetButton,width:36,height:36,borderRadius:12,backgroundColor:colors.white,color:colors.ink,display:"flex",alignItems:"center",justifyContent:"center"}}><ArrowLeft size={19}/></button><h1 style={{fontSize:18,fontWeight:800,margin:0}}>내 소지품</h1></div>
+   <header style={{position:"sticky",top:0,zIndex:30,minHeight:"64px",padding:"calc(12px + env(safe-area-inset-top)) 24px 10px",backgroundColor:"rgba(242, 244, 246, 0.92)",backdropFilter:"blur(12px)",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",boxSizing:"border-box"}}>
+    <div style={{display:"flex",alignItems:"center",gap:10}}><button type="button" onClick={()=>navigate("/dashboard")} aria-label="뒤로가기" style={{...resetButton,width:36,height:36,borderRadius:12,backgroundColor:colors.white,color:colors.ink,display:"flex",alignItems:"center",justifyContent:"center"}}><ArrowLeft size={19}/></button><h1 style={{fontSize:"21px",fontWeight:800,color:"#191F28",letterSpacing:"-0.02em",lineHeight:1.3,margin:0}}>소지품</h1></div>
     <Link href="/dashboard/register" style={{height:36,padding:"0 13px",borderRadius:9999,backgroundColor:colors.ink,color:colors.white,textDecoration:"none",display:"flex",alignItems:"center",gap:5,fontSize:13,fontWeight:700}}><Plus size={16}/>등록</Link>
    </header>
    <main style={{padding:"10px 20px 30px"}}>
