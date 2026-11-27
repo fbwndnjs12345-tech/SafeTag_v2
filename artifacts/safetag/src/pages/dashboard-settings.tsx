@@ -42,7 +42,7 @@ const rowStyle: CSSProperties = { minHeight: 62, padding: "13px 18px", display: 
 const resetButton: CSSProperties = { border: "none", cursor: "pointer", font: "inherit" };
 
 function SettingLink({ href, title, description, last = false }: { href: string; title: string; description?: string; last?: boolean }) {
-  return <Link href={href} target="_blank" rel="noopener noreferrer" style={{ ...rowStyle, minHeight: 64, borderBottom: last ? "none" : rowStyle.borderBottom, color: C.ink, textDecoration: "none" }}>
+  return <Link href={href} style={{ ...rowStyle, minHeight: 64, borderBottom: last ? "none" : rowStyle.borderBottom, color: C.ink, textDecoration: "none" }}>
     <span style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
       <span style={{ fontSize: 14, fontWeight: 650 }}>{title}</span>
       {description && <span style={{ fontSize: 12, color: C.subtle }}>{description}</span>}
