@@ -26,7 +26,9 @@
 
 @layer base {
   * { @apply border-border; box-sizing: border-box; }
-  html, body, #root { min-width: 0; width: 100%; max-width: 100%; }
+  html, body, #root { min-width: 0; width: 100%; max-width: 100%; overflow-x: clip; box-sizing: border-box; }
+  #root { min-height: 100dvh; }
+  input, textarea, select { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
   body {
     @apply bg-background text-foreground antialiased;
     font-family: "Pretendard Variable", "Pretendard", "Inter", sans-serif;
