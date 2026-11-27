@@ -32,21 +32,31 @@ function withAdminAuthTimeout<T>(request: PromiseLike<T>, label: string): Promis
 }
 
 async function checkAdmin(): Promise<boolean> {
-  const { data, error } = await withAdminAuthTimeout(supabase.rpc("is_safetag_admin"), "관리자 권한 확인")
-  if (error) {
-    console.error("Failed to verify SafeTag admin authorization", error)
+  try {
+    const { data, error } = await withAdminAuthTimeout(supabase.rpc("is_safetag_admin"), "관리자 권한 확인")
+    if (error) {
+      console.error("Failed to verify SafeTag admin authorization", error)
+      return false
+    }
+    return data === true
+  } catch (error) {
+    console.error("SafeTag admin authorization check failed", error)
     return false
   }
-  return data === true
 }
 
 async function checkFinalAdmin(): Promise<boolean> {
-  const { data, error } = await withAdminAuthTimeout(supabase.rpc("is_safetag_final_admin"), "최종 관리자 권한 확인")
-  if (error) {
-    console.error("Failed to verify SafeTag final-admin authorization", error)
+  try {
+    const { data, error } = await withAdminAuthTimeout(supabase.rpc("is_safetag_final_admin"), "최종 관리자 권한 확인")
+    if (error) {
+      console.error("Failed to verify SafeTag final-admin authorization", error)
+      return false
+    }
+    return data === true
+  } catch (error) {
+    console.error("SafeTag final-admin authorization check failed", error)
     return false
   }
-  return data === true
 }
 
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
