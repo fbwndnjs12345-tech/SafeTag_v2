@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react"
 import type { Session, User as SupabaseUser } from "@supabase/supabase-js"
 import { supabase } from "@/lib/supabase"
 
@@ -20,8 +20,19 @@ interface AdminAuthContextValue {
 
 const AdminAuthContext = createContext<AdminAuthContextValue | undefined>(undefined)
 
+const ADMIN_AUTH_TIMEOUT_MS = 8000
+function withAdminAuthTimeout<T>(request: PromiseLike<T>, label: string): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error(`${label} 시간 초과`)), ADMIN_AUTH_TIMEOUT_MS)
+    Promise.resolve(request).then(
+      value => { window.clearTimeout(timer); resolve(value) },
+      error => { window.clearTimeout(timer); reject(error) },
+    )
+  })
+}
+
 async function checkAdmin(): Promise<boolean> {
-  const { data, error } = await supabase.rpc("is_safetag_admin")
+  const { data, error } = await withAdminAuthTimeout(supabase.rpc("is_safetag_admin"), "관리자 권한 확인")
   if (error) {
     console.error("Failed to verify SafeTag admin authorization", error)
     return false
@@ -30,7 +41,7 @@ async function checkAdmin(): Promise<boolean> {
 }
 
 async function checkFinalAdmin(): Promise<boolean> {
-  const { data, error } = await supabase.rpc("is_safetag_final_admin")
+  const { data, error } = await withAdminAuthTimeout(supabase.rpc("is_safetag_final_admin"), "최종 관리자 권한 확인")
   if (error) {
     console.error("Failed to verify SafeTag final-admin authorization", error)
     return false
@@ -43,9 +54,10 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false)
   const [isFinalAdmin, setIsFinalAdmin] = useState(false)
   const [loading, setLoading] = useState(true)
+  const authCheckVersion = useRef(0)
 
   const refresh = async () => {
-    const { data, error } = await supabase.auth.getSession()
+    const { data, error } = await withAdminAuthTimeout(supabase.auth.getSession(), "관리자 로그인 정보 확인")
     if (error || !data.session) {
       setSession(null)
       setIsAdmin(false)
@@ -64,48 +76,62 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     let mounted = true
 
     const initialize = async () => {
-      const { data, error } = await supabase.auth.getSession()
-      if (!mounted) return
+      try {
+        const { data, error } = await withAdminAuthTimeout(supabase.auth.getSession(), "관리자 로그인 정보 확인")
+        if (!mounted) return
+        if (error || !data.session) {
+          setSession(null)
+          setIsAdmin(false)
+          setIsFinalAdmin(false)
+          setLoading(false)
+          return
+        }
 
-      if (error || !data.session) {
+        setSession(data.session)
+        const [authorized, finalAdmin] = await Promise.all([checkAdmin(), checkFinalAdmin()])
+        if (!mounted) return
+        setIsAdmin(authorized)
+        setIsFinalAdmin(finalAdmin)
+        setLoading(false)
+      } catch (error) {
+        console.error("Failed to initialize SafeTag admin session", error)
+        if (!mounted) return
         setSession(null)
         setIsAdmin(false)
         setIsFinalAdmin(false)
         setLoading(false)
-        return
       }
-
-      setSession(data.session)
-      const [authorized, finalAdmin] = await Promise.all([checkAdmin(), checkFinalAdmin()])
-      if (!mounted) return
-      setIsAdmin(authorized)
-      setIsFinalAdmin(finalAdmin)
-      setLoading(false)
     }
 
     void initialize()
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_, newSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
       if (!mounted) return
       setSession(newSession)
+      // INITIAL_SESSION is handled by initialize(); token refresh does not
+      // change identity or admin grants, so neither event should re-block UI.
+      if (event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") return
       if (!newSession) {
+        authCheckVersion.current += 1
         setIsAdmin(false)
         setIsFinalAdmin(false)
         setLoading(false)
         return
       }
 
+      const version = ++authCheckVersion.current
       setLoading(true)
       window.setTimeout(() => {
         if (!mounted) return
-        void checkAdmin().then(async (authorized) => {
-          if (!mounted) return
+        void (async () => {
+          const authorized = await checkAdmin()
+          if (!mounted || version !== authCheckVersion.current) return
           setIsAdmin(authorized)
           const finalAdmin = authorized ? await checkFinalAdmin() : false
-          if (!mounted) return
+          if (!mounted || version !== authCheckVersion.current) return
           setIsFinalAdmin(finalAdmin)
           setLoading(false)
-        })
+        })()
       }, 0)
     })
 
