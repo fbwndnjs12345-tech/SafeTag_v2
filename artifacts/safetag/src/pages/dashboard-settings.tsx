@@ -210,7 +210,7 @@ export default function SettingsPage() {
           <div style={groupCard}>
             <button type="button" onClick={() => navigate("/password-settings")} style={{ ...rowStyle, width: "100%", textAlign: "left", backgroundColor: C.white, color: C.ink, ...resetButton }}>
               <span style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: 14, fontWeight: 650 }}>비밀번호 관리</span><span style={{ fontSize: 12, color: C.subtle }}>{passwordStatus.configured ? "SafeTag 로그인 비밀번호 관리" : "SafeTag 자체 비밀번호가 설정되어 있지 않습니다."}</span></span>
-              <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 7, flexShrink: 0 }}>{!passwordStatus.configured && <span style={{ padding: "3px 7px", borderRadius: 7, backgroundColor: "#FFF4DB", color: "#9A6700", fontSize: 10, fontWeight: 700 }}>미설정</span>}<ChevronRight size={18} color="#AAB2BC" /></span>
+              <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 7, flexShrink: 0 }}>{!passwordStatus.configured && <span style={{ padding: "3px 7px", borderRadius: 7, backgroundColor: "#FFF4DB", color: "#9A6700", fontSize: 10, fontWeight: 700 }}>미설정</span>}<ChevronRight size={18} color="#6B7684" /></span>
             </button>
             <SettingLink href="/support" title="1:1 고객센터" description="도움말, 문의, 신고" />
             <SettingLink href="/terms" title="이용약관" />
