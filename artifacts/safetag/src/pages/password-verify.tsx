@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Link, Redirect, useLocation } from "wouter"
 import { ArrowLeft, Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react"
 import { useAuth } from "@/hooks/use-auth"
@@ -12,6 +12,7 @@ export default function PasswordVerifyPage() {
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const submitLockRef = useRef(false)
   const [error, setError] = useState<string | null>(null)
 
   if (loading) return <div style={{ minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", background: "#FFFFFF" }}><Loader2 size={28} color="#3182F6" className="animate-spin" /></div>
@@ -22,7 +23,8 @@ export default function PasswordVerifyPage() {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (!password || submitting) return
+    if (!password || submitLockRef.current) return
+    submitLockRef.current = true
     setSubmitting(true)
     setError(null)
     try {
@@ -31,6 +33,7 @@ export default function PasswordVerifyPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "비밀번호 인증에 실패했습니다.")
     } finally {
+      submitLockRef.current = false
       setSubmitting(false)
     }
   }
