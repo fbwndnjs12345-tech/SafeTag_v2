@@ -6,7 +6,7 @@ import { useLanguage } from "@/lib/language"
  * dictionary. This intentionally contains exact UI phrases only so user data
  * (item names, descriptions, names, notes, etc.) is never translated.
  */
-const UI_TRANSLATIONS: Record<string, string> = {
+export const UI_TRANSLATIONS: Record<string, string> = {
   "홈": "Home",
   "메인": "Home",
   "대시보드": "Dashboard",
