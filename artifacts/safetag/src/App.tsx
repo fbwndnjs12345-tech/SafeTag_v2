@@ -45,7 +45,7 @@ function DashboardRoute({ page }: { page?: "home" | "messages" }) {
     }
     void recoverSession()
     return () => { mounted = false }
-  }, [loading, user, sessionCheckComplete, refreshSession])
+  }, [loading, user, sessionCheckComplete])
 
   if (loading || checkingSession) return <FullScreenLoader />
 
