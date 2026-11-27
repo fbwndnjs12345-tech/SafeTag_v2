@@ -43,10 +43,20 @@ export default function ServiceFeatureGate({ children, featureKey }: { children:
       return () => { mounted = false }
     }
     setChecked(false)
-    void getServiceFeaturesState()
+    let timeoutId: ReturnType<typeof setTimeout> | undefined
+    const timeout = new Promise<never>((_, reject) => {
+      timeoutId = window.setTimeout(() => reject(new Error("서비스 상태 확인 시간 초과")), 8000)
+    })
+    void Promise.race([getServiceFeaturesState(), timeout])
       .then(state => { if (mounted) setFeature(state[activeKey] ?? { ...DEFAULT_FEATURE, feature_key: activeKey }) })
-      .catch(() => { if (mounted) setFeature({ ...DEFAULT_FEATURE, feature_key: activeKey }) })
-      .finally(() => { if (mounted) setChecked(true) })
+      .catch((error) => {
+        console.error("Service feature check failed; using safe default", error)
+        if (mounted) setFeature({ ...DEFAULT_FEATURE, feature_key: activeKey })
+      })
+      .finally(() => {
+        if (timeoutId) window.clearTimeout(timeoutId)
+        if (mounted) setChecked(true)
+      })
     return () => { mounted = false }
   }, [activeKey, location])
 
