@@ -508,34 +508,61 @@ export default function LanguageDomBridge() {
 
   useEffect(() => {
     let restoring = false
+    let frame = 0
+    const pendingNodes = new Set<Node>()
+    const pendingAttributes = new Set<HTMLElement>()
 
-    const isTranslatable = (node: Node) => {
+    const isTranslatable = (node: Node): node is Text => {
       if (node.nodeType !== Node.TEXT_NODE) return false
       const parent = node.parentElement
-      if (!parent) return false
-      const tag = parent.tagName
-      if (parent.closest("[data-language-option], [data-no-translate]")) return false
-      return !["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "INPUT", "SELECT"].includes(tag)
+      if (!parent || parent.closest("[data-language-option], [data-no-translate]")) return false
+      return !["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "INPUT", "SELECT", "OPTION"].includes(parent.tagName)
     }
 
-    const walk = (root: Node) => {
+    const walk = (root: Node, visit: (node: Text) => void) => {
+      if (isTranslatable(root)) visit(root)
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-      const nodes: Text[] = []
-      let current: Node | null = walker.nextNode()
-      while (current) {
-        if (isTranslatable(current)) nodes.push(current as Text)
-        current = walker.nextNode()
+      let current: Node | null
+      while ((current = walker.nextNode())) {
+        if (isTranslatable(current)) visit(current)
       }
-      return nodes
     }
 
-    const restore = () => {
+    const translateNode = (node: Text) => {
+      const current = node.nodeValue ?? ""
+      if (!originals.has(node)) originals.set(node, current)
+      const original = originals.get(node) ?? current
+      const translated = translateText(original, t)
+      if (node.nodeValue !== translated) node.nodeValue = translated
+    }
+
+    const translateElementAttributes = (element: HTMLElement) => {
+      if (element.closest("[data-language-option], [data-no-translate]")) return
+      const attributes = [
+        { name: "placeholder", original: "languageOriginalPlaceholder", translated: "languageTranslatedPlaceholder" },
+        { name: "aria-label", original: "languageOriginalAriaLabel", translated: "languageTranslatedAriaLabel" },
+        { name: "title", original: "languageOriginalTitle", translated: "languageTranslatedTitle" },
+      ] as const
+      for (const attribute of attributes) {
+        const value = element.getAttribute(attribute.name)
+        if (!value) continue
+        const original = element.dataset[attribute.original] ?? value
+        if (!element.dataset[attribute.original]) element.dataset[attribute.original] = value
+        const translated = translateText(original, t)
+        if (translated !== value) {
+          element.setAttribute(attribute.name, translated)
+          element.dataset[attribute.translated] = "true"
+        }
+      }
+    }
+
+    const restoreAll = () => {
       restoring = true
-      walk(document.body).forEach((node) => {
+      walk(document.body, node => {
         const original = originals.get(node)
         if (original !== undefined && node.nodeValue !== original) node.nodeValue = original
       })
-      document.querySelectorAll<HTMLElement>("[data-language-translated-placeholder], [data-language-translated-aria-label], [data-language-translated-title]").forEach((element) => {
+      document.querySelectorAll<HTMLElement>("[data-language-translated-placeholder], [data-language-translated-aria-label], [data-language-translated-title]").forEach(element => {
         const placeholder = element.dataset.languageOriginalPlaceholder
         const ariaLabel = element.dataset.languageOriginalAriaLabel
         const title = element.dataset.languageOriginalTitle
@@ -549,55 +576,65 @@ export default function LanguageDomBridge() {
       restoring = false
     }
 
-    const translateAttributes = () => {
-      document.querySelectorAll<HTMLElement>("body *").forEach((element) => {
-        if (element.closest("[data-language-option], [data-no-translate]")) return
-        const attributes = [
-          { name: "placeholder", original: "languageOriginalPlaceholder", translated: "languageTranslatedPlaceholder" },
-          { name: "aria-label", original: "languageOriginalAriaLabel", translated: "languageTranslatedAriaLabel" },
-          { name: "title", original: "languageOriginalTitle", translated: "languageTranslatedTitle" },
-        ] as const
-        for (const attribute of attributes) {
-          const value = element.getAttribute(attribute.name)
-          if (!value) continue
-          const original = element.dataset[attribute.original] ?? value
-          if (!element.dataset[attribute.original]) element.dataset[attribute.original] = value
-          const translated = translateText(original, t)
-          if (translated !== value) {
-            element.setAttribute(attribute.name, translated)
-            element.dataset[attribute.translated] = "true"
-          }
-        }
-      })
-    }
-
-    const translate = () => {
-      if (!document.body) return
+    const flush = () => {
+      frame = 0
       if (language === "ko") {
-        restore()
+        if (pendingNodes.size || pendingAttributes.size) {
+          pendingNodes.clear()
+          pendingAttributes.clear()
+        }
         return
       }
-      walk(document.body).forEach((node) => {
-        const current = node.nodeValue ?? ""
-        if (!originals.has(node)) originals.set(node, current)
-        const original = originals.get(node) ?? current
-        const translated = translateText(original, t)
-        if (node.nodeValue !== translated) node.nodeValue = translated
-      })
-      translateAttributes()
+      const nodes = Array.from(pendingNodes)
+      const elements = Array.from(pendingAttributes)
+      pendingNodes.clear()
+      pendingAttributes.clear()
+      nodes.forEach(root => walk(root, translateNode))
+      elements.forEach(translateElementAttributes)
     }
 
-    translate()
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(flush)
+    }
 
-    const observer = new MutationObserver((mutations) => {
+    if (language === "ko") {
+      restoreAll()
+    } else {
+      // One initial full pass per language change. Subsequent React updates are
+      // translated incrementally, limited to the nodes that actually changed.
+      walk(document.body, translateNode)
+      document.querySelectorAll<HTMLElement>("body *").forEach(translateElementAttributes)
+    }
+
+    const observer = new MutationObserver(mutations => {
       if (restoring) return
-      if (mutations.some((mutation) => mutation.type === "childList" || mutation.type === "characterData")) {
-        requestAnimationFrame(translate)
+      for (const mutation of mutations) {
+        if (mutation.type === "characterData") {
+          if (isTranslatable(mutation.target)) pendingNodes.add(mutation.target)
+          continue
+        }
+        mutation.addedNodes.forEach(node => pendingNodes.add(node))
+        if (mutation.type === "attributes" && mutation.target instanceof HTMLElement) {
+          pendingAttributes.add(mutation.target)
+        }
       }
+      if (pendingNodes.size || pendingAttributes.size) schedule()
     })
-    observer.observe(document.body, { subtree: true, childList: true, characterData: true })
 
-    return () => observer.disconnect()
+    observer.observe(document.body, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ["placeholder", "aria-label", "title"],
+    })
+
+    return () => {
+      observer.disconnect()
+      if (frame) window.cancelAnimationFrame(frame)
+      pendingNodes.clear()
+      pendingAttributes.clear()
+    }
   }, [language, t])
 
   return null
