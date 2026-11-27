@@ -16,7 +16,7 @@ export function validateImageFile(file: File): string | null {
   }
 
   if (file.size > MAX_IMAGE_SIZE_BYTES) {
-    return "프로필 사진은 5MB 이하의 JPG, PNG, WEBP 파일만 업로드할 수 있습니다."
+    return "물건 사진은 5MB 이하의 JPG, PNG, WEBP 파일만 업로드할 수 있습니다."
   }
 
   return null
