@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Redirect, useLocation } from "wouter"
 import { ArrowLeft, Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react"
 import { useAuth } from "@/hooks/use-auth"
@@ -13,6 +13,7 @@ export default function PasswordSettingsPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const submitLockRef = useRef(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
 
@@ -23,7 +24,8 @@ export default function PasswordSettingsPage() {
   const valid = password.length >= 8 && password === confirmPassword
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (!valid || submitting) return
+    if (!valid || submitLockRef.current) return
+    submitLockRef.current = true
     setSubmitting(true)
     setError(null)
     setSuccess(false)
@@ -35,6 +37,7 @@ export default function PasswordSettingsPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "비밀번호를 변경하지 못했습니다.")
     } finally {
+      submitLockRef.current = false
       setSubmitting(false)
     }
   }
