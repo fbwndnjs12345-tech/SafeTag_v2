@@ -444,9 +444,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setOnboardingCompleted(true)
   }
 
+  const signOutLockRef = useRef(false)
   const signOut = async () => {
-    const { error } = await supabase.auth.signOut()
-    if (error) { console.error("Sign-out failed", error); toast({ title: "로그아웃에 실패했습니다.", description: error.message, variant: "destructive" }) }
+    if (signOutLockRef.current) return
+    signOutLockRef.current = true
+    try {
+      const { error } = await supabase.auth.signOut()
+      if (error) { console.error("Sign-out failed", error); toast({ title: "로그아웃에 실패했습니다.", description: error.message, variant: "destructive" }) }
+    } finally {
+      signOutLockRef.current = false
+    }
   }
 
   return <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, onboardingCompleted, passwordStatus, refreshSession, refreshPasswordStatus, setSafeTagPassword, verifySafeTagPassword, signInWithApple, signInWithGoogle, signInWithKakao, signInWithNaver, signInWithEmail, signUpWithEmail, verifySignupCode, resendSignupEmail, resetPasswordForEmail, updatePassword, completeSignup, signOut }}>{children}</AuthContext.Provider>
