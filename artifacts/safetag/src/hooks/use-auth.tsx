@@ -116,6 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         return
       }
+      try {
       const { error: ensureError } = await withTimeout(supabase.rpc("ensure_current_user_profile"), "사용자 프로필 초기화")
       if (!mounted || loadVersion !== authLoadVersion.current) return
       if (ensureError) {
