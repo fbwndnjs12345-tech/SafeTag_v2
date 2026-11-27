@@ -202,7 +202,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const refreshSession = async () => {
-    setLoading(true)
     try {
       const { data, error } = await withTimeout(supabase.auth.refreshSession(), "로그인 세션 갱신")
       if (error) throw error
@@ -239,8 +238,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error("Failed to recover SafeTag session/profile", error)
       throw error
-    } finally {
-      setLoading(false)
     }
   }
 
