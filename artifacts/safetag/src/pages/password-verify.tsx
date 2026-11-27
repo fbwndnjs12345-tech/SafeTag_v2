@@ -52,7 +52,7 @@ export default function PasswordVerifyPage() {
             <label htmlFor="safetag-password" style={{ display: "block", fontSize: "13px", fontWeight: 650, color: "#4E5968", marginBottom: "8px" }}>SafeTag 계정 비밀번호</label>
             <div style={{ position: "relative" }}>
               <input id="safetag-password" type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="비밀번호를 입력하세요" autoComplete="current-password" autoFocus style={inputStyle} />
-              <button type="button" aria-label={showPassword ? "비밀번호 숨기기" : "비밀번호 보기"} onClick={() => setShowPassword(v => !v)} style={{ position: "absolute", right: "3px", top: "3px", width: "46px", height: "46px", border: 0, background: "transparent", color: "#8B95A1" }}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+              <button type="button" aria-label={showPassword ? "비밀번호 숨기기" : "비밀번호 보기"} onClick={() => setShowPassword(v => !v)} style={{ position: "absolute", right: "3px", top: "3px", width: "46px", height: "46px", border: 0, background: "transparent", color: "#6B7684" }}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
             </div>
             {error && <div role="alert" style={{ marginTop: "12px", borderRadius: "12px", padding: "12px 14px", background: "#FFF0F0", color: "#D64545", fontSize: "13px" }}>{error}</div>}
             <button type="submit" disabled={!password || submitting} style={{ width: "100%", height: "54px", border: 0, borderRadius: "16px", background: "#3182F6", color: "#FFFFFF", fontSize: "15px", fontWeight: 700, marginTop: "18px", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", opacity: !password || submitting ? 0.45 : 1 }}>
@@ -60,10 +60,10 @@ export default function PasswordVerifyPage() {
             </button>
           </form>
           <div style={{ textAlign: "center", marginTop: "22px" }}>
-            <p style={{ fontSize: "12px", color: "#8B95A1", margin: "0 0 7px" }}>비밀번호를 잊으셨나요?</p>
+            <p style={{ fontSize: "12px", color: "#6B7684", margin: "0 0 7px" }}>비밀번호를 잊으셨나요?</p>
             <Link href="/forgot-password" style={{ color: "#3182F6", fontSize: "13px", fontWeight: 650, textDecoration: "none", padding: "10px" }}>비밀번호 재설정</Link>
           </div>
-          <p style={{ textAlign: "center", fontSize: "12px", lineHeight: 1.6, color: "#8B95A1", marginTop: "26px" }}>인증이 완료되면 다시 일정 시간 동안 SafeTag 서비스를 이용할 수 있습니다.</p>
+          <p style={{ textAlign: "center", fontSize: "12px", lineHeight: 1.6, color: "#6B7684", marginTop: "26px" }}>인증이 완료되면 다시 일정 시간 동안 SafeTag 서비스를 이용할 수 있습니다.</p>
         </div>
       </div>
     </div>
