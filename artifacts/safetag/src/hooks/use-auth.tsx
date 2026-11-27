@@ -130,8 +130,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         return
       }
-      const { data, error } = await withTimeout(supabase.from("users").select("onboarding_completed,is_active").eq("id", currentSession.user.id).maybeSingle(), "회원 정보 조회")
+      // Profile and fresh auth metadata are independent after profile creation;
+      // fetch them concurrently to remove one full network round-trip from startup.
+      const [profileResult, userResult] = await Promise.all([
+        withTimeout(supabase.from("users").select("onboarding_completed,is_active").eq("id", currentSession.user.id).maybeSingle(), "회원 정보 조회"),
+        withTimeout(supabase.auth.getUser(), "계정 정보 확인"),
+      ])
       if (!mounted || loadVersion !== authLoadVersion.current) return
+      const { data, error } = profileResult
       if (error) {
         console.error("Failed to load SafeTag signup status", error)
         setOnboardingCompleted(null)
@@ -153,11 +159,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       disabledRedirected.current = false
       setOnboardingCompleted(data?.onboarding_completed ?? false)
       // app_metadata is updated server-side when the SafeTag password is set.
-      // Fetch the user record fresh so a reload cannot send a completed signup
-      // back through /signup a second time.
-      const { data: freshUserData } = await withTimeout(supabase.auth.getUser(), "계정 정보 확인")
-      if (!mounted || loadVersion !== authLoadVersion.current) return
-      setPasswordStatus(getVerifiedStatusFromSession(freshUserData.user ?? currentSession.user, currentSession))
+      // Use the concurrently refreshed user record when available.
+      setPasswordStatus(getVerifiedStatusFromSession(userResult.data.user ?? currentSession.user, currentSession))
       setLoading(false)
       } catch (error) {
         if (!mounted || loadVersion !== authLoadVersion.current) return
