@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Link, Redirect, useLocation } from "wouter"
 import { Bell, Check, Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react"
 import { useAuth } from "@/hooks/use-auth"
@@ -25,6 +25,7 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const submitLockRef = useRef(false)
   const [error, setError] = useState<string | null>(null)
 
   if (loading) return <div style={{ minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", background: "#FFFFFF" }}><Loader2 size={28} color="#3182F6" className="animate-spin" /></div>
@@ -40,7 +41,8 @@ export default function SignupPage() {
   const valid = (isEmailAccount || (password.length >= 8 && password === confirmPassword)) && (!needsTerms || (termsAgreed && privacyAgreed))
 
   const handleComplete = async () => {
-    if (!valid || submitting) return
+    if (!valid || submitLockRef.current) return
+    submitLockRef.current = true
     setSubmitting(true)
     setError(null)
     try {
@@ -53,6 +55,7 @@ export default function SignupPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "회원가입을 완료하지 못했습니다.")
     } finally {
+      submitLockRef.current = false
       setSubmitting(false)
     }
   }
