@@ -12,7 +12,7 @@ const formSchema = z.object({
   name: z.string().min(1, "물건 이름을 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
   description: z.string().max(300, "최대 300자 이내로 입력해주세요.").optional(),
   brand: z.string().max(50, "최대 50자 이내로 입력해주세요.").optional(),
-  category: z.string().min(1, "카테고리를 선택해주세요."),
+  category: z.enum(["electronics", "bag", "clothing", "accessories", "keys", "wallet", "bicycle", "pet", "sports", "other"], { errorMap: () => ({ message: "카테고리를 선택해주세요." }) }),
   color: z.string().max(20).optional(),
 })
 type FormData = z.infer<typeof formSchema>
@@ -50,7 +50,7 @@ export default function RegisterPage() {
     setSubmitError(null);setProgress(0);setStage(photoFile ? "compressing" : "saving")
     try {
       const item = await createItem.mutateAsync({
-        name:data.name.trim(),description:data.description,brand:data.brand,category:data.category as ItemCategory,color:data.color,
+        name:data.name.trim(),description:data.description,brand:data.brand,category:data.category,color:data.color,
         photo:photoFile,
         onProgress:(nextStage,percent)=>{setStage(nextStage);setProgress(percent)},
       })
