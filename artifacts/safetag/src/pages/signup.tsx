@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Link, Redirect, useLocation } from "wouter"
 import { Bell, Check, Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react"
 import { useAuth } from "@/hooks/use-auth"
@@ -25,6 +25,7 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const submitLockRef = useRef(false)
   const [error, setError] = useState<string | null>(null)
 
   if (loading) return <div style={{ minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", background: "#FFFFFF" }}><Loader2 size={28} color="#3182F6" className="animate-spin" /></div>
@@ -40,7 +41,8 @@ export default function SignupPage() {
   const valid = (isEmailAccount || (password.length >= 8 && password === confirmPassword)) && (!needsTerms || (termsAgreed && privacyAgreed))
 
   const handleComplete = async () => {
-    if (!valid || submitting) return
+    if (!valid || submitLockRef.current) return
+    submitLockRef.current = true
     setSubmitting(true)
     setError(null)
     try {
@@ -53,6 +55,7 @@ export default function SignupPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "회원가입을 완료하지 못했습니다.")
     } finally {
+      submitLockRef.current = false
       setSubmitting(false)
     }
   }
@@ -74,17 +77,17 @@ export default function SignupPage() {
 
         <div style={{ ...cardStyle, display: "flex", alignItems: "center", gap: "13px", marginBottom: "20px" }}>
           {avatarUrl ? <img src={avatarUrl} alt="프로필" style={{ width: "48px", height: "48px", borderRadius: "50%", objectFit: "cover" }} /> : <div style={{ width: "48px", height: "48px", borderRadius: "50%", background: "#F2F4F6", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "18px" }}>{name.slice(0, 1)}</div>}
-          <div style={{ minWidth: 0 }}><div style={{ fontWeight: 700, fontSize: "15px" }}>{name}</div><div style={{ marginTop: "4px", color: "#8B95A1", fontSize: "13px", overflow: "hidden", textOverflow: "ellipsis" }}>{email}</div></div>
+          <div style={{ minWidth: 0 }}><div style={{ fontWeight: 700, fontSize: "15px" }}>{name}</div><div style={{ marginTop: "4px", color: "#6B7684", fontSize: "13px", overflow: "hidden", textOverflow: "ellipsis" }}>{email}</div></div>
         </div>
 
         {!isEmailAccount && <div style={{ display: "flex", flexDirection: "column", gap: "15px", marginBottom: "22px" }}>
-          <div><label htmlFor="safetag-signup-password" style={fieldLabel}>SafeTag 비밀번호</label><div style={{ position: "relative" }}><input id="safetag-signup-password" type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="8자 이상" autoComplete="new-password" style={{ ...inputStyle, paddingRight: "52px" }} /><button type="button" aria-label={showPassword ? "비밀번호 숨기기" : "비밀번호 보기"} onClick={() => setShowPassword(v => !v)} style={{ position: "absolute", right: "4px", top: "4px", width: "44px", height: "44px", border: 0, background: "transparent", color: "#8B95A1" }}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div><p style={{ margin: "7px 0 0", fontSize: "12px", color: "#8B95A1" }}>비밀번호는 8자 이상으로 설정해주세요.</p></div>
-          <div><label htmlFor="safetag-signup-password-confirm" style={fieldLabel}>비밀번호 확인</label><div style={{ position: "relative" }}><input id="safetag-signup-password-confirm" type={showConfirmPassword ? "text" : "password"} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="비밀번호를 다시 입력하세요" autoComplete="new-password" aria-invalid={passwordMismatch} style={{ ...inputStyle, paddingRight: "52px" }} /><button type="button" aria-label={showConfirmPassword ? "비밀번호 확인 숨기기" : "비밀번호 보기"} onClick={() => setShowConfirmPassword(v => !v)} style={{ position: "absolute", right: "4px", top: "4px", width: "44px", height: "44px", border: 0, background: "transparent", color: "#8B95A1" }}>{showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>{passwordMismatch && <p style={{ margin: "7px 0 0", fontSize: "12px", color: "#E5484D" }}>비밀번호가 일치하지 않습니다.</p>}</div>
+          <div><label htmlFor="safetag-signup-password" style={fieldLabel}>SafeTag 비밀번호</label><div style={{ position: "relative" }}><input id="safetag-signup-password" type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="8자 이상" autoComplete="new-password" style={{ ...inputStyle, paddingRight: "52px" }} /><button type="button" aria-label={showPassword ? "비밀번호 숨기기" : "비밀번호 보기"} onClick={() => setShowPassword(v => !v)} style={{ position: "absolute", right: "4px", top: "4px", width: "44px", height: "44px", border: 0, background: "transparent", color: "#6B7684" }}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div><p style={{ margin: "7px 0 0", fontSize: "12px", color: "#6B7684" }}>비밀번호는 8자 이상으로 설정해주세요.</p></div>
+          <div><label htmlFor="safetag-signup-password-confirm" style={fieldLabel}>비밀번호 확인</label><div style={{ position: "relative" }}><input id="safetag-signup-password-confirm" type={showConfirmPassword ? "text" : "password"} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="비밀번호를 다시 입력하세요" autoComplete="new-password" aria-invalid={passwordMismatch} style={{ ...inputStyle, paddingRight: "52px" }} /><button type="button" aria-label={showConfirmPassword ? "비밀번호 확인 숨기기" : "비밀번호 보기"} onClick={() => setShowConfirmPassword(v => !v)} style={{ position: "absolute", right: "4px", top: "4px", width: "44px", height: "44px", border: 0, background: "transparent", color: "#6B7684" }}>{showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>{passwordMismatch && <p style={{ margin: "7px 0 0", fontSize: "12px", color: "#E5484D" }}>비밀번호가 일치하지 않습니다.</p>}</div>
         </div>}
 
         {needsTerms && <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "16px" }}>
-          <label style={{ ...cardStyle, display: "flex", alignItems: "flex-start", gap: "10px", cursor: "pointer" }}><input type="checkbox" checked={termsAgreed} onChange={e => setTermsAgreed(e.target.checked)} style={{ width: "18px", height: "18px", marginTop: "2px", accentColor: "#3182F6" }} /><span style={{ fontSize: "13px", lineHeight: 1.6 }}><Link href="/terms" target="_blank" style={{ fontWeight: 700, textDecoration: "underline" }}>이용약관</Link>에 동의합니다. <span style={{ color: "#8B95A1" }}>(필수)</span></span></label>
-          <label style={{ ...cardStyle, display: "flex", alignItems: "flex-start", gap: "10px", cursor: "pointer" }}><input type="checkbox" checked={privacyAgreed} onChange={e => setPrivacyAgreed(e.target.checked)} style={{ width: "18px", height: "18px", marginTop: "2px", accentColor: "#3182F6" }} /><span style={{ fontSize: "13px", lineHeight: 1.6 }}><Link href="/privacy" target="_blank" style={{ fontWeight: 700, textDecoration: "underline" }}>개인정보 처리방침</Link>에 동의합니다. <span style={{ color: "#8B95A1" }}>(필수)</span></span></label>
+          <label style={{ ...cardStyle, display: "flex", alignItems: "flex-start", gap: "10px", cursor: "pointer" }}><input type="checkbox" checked={termsAgreed} onChange={e => setTermsAgreed(e.target.checked)} style={{ width: "18px", height: "18px", marginTop: "2px", accentColor: "#3182F6" }} /><span style={{ fontSize: "13px", lineHeight: 1.6 }}><Link href="/terms" target="_blank" style={{ fontWeight: 700, textDecoration: "underline" }}>이용약관</Link>에 동의합니다. <span style={{ color: "#6B7684" }}>(필수)</span></span></label>
+          <label style={{ ...cardStyle, display: "flex", alignItems: "flex-start", gap: "10px", cursor: "pointer" }}><input type="checkbox" checked={privacyAgreed} onChange={e => setPrivacyAgreed(e.target.checked)} style={{ width: "18px", height: "18px", marginTop: "2px", accentColor: "#3182F6" }} /><span style={{ fontSize: "13px", lineHeight: 1.6 }}><Link href="/privacy" target="_blank" style={{ fontWeight: 700, textDecoration: "underline" }}>개인정보 처리방침</Link>에 동의합니다. <span style={{ color: "#6B7684" }}>(필수)</span></span></label>
         </div>}
 
         {needsTerms && isWebPushSupported() && <label style={{ ...cardStyle, display: "flex", gap: "10px", alignItems: "flex-start", marginBottom: "16px", cursor: "pointer", background: "#F8FAFF" }}><input type="checkbox" checked={pushEnabled} onChange={e => setPushEnabled(e.target.checked)} style={{ width: "18px", height: "18px", marginTop: "2px", accentColor: "#3182F6" }} /><span style={{ fontSize: "13px", lineHeight: 1.55 }}><span style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 700 }}><Bell size={15} />휴대폰 푸시 알림 받기</span><span style={{ display: "block", marginTop: "4px", color: "#6B7684" }}>QR 스캔 등 중요한 알림을 받아보세요. 나중에 설정에서 변경할 수 있습니다.</span></span></label>}

@@ -2,6 +2,27 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 
+// Recover once when an old cached HTML document requests a chunk removed by a
+// newer deployment. The reload fetches the current index.html; the marker
+// prevents an infinite reload loop if the deployment itself is broken.
+const PRELOAD_RECOVERY_KEY = "safetag:vite-preload-recovery";
+if (typeof window !== "undefined") {
+  window.addEventListener("vite:preloadError", (event) => {
+    event.preventDefault();
+    try {
+      if (sessionStorage.getItem(PRELOAD_RECOVERY_KEY) === "1") {
+        sessionStorage.removeItem(PRELOAD_RECOVERY_KEY);
+        console.error("[SafeTag] Vite chunk recovery already attempted; stopping reload loop.");
+        return;
+      }
+      sessionStorage.setItem(PRELOAD_RECOVERY_KEY, "1");
+    } catch {
+      // Storage may be unavailable; still attempt a single recovery reload.
+    }
+    window.location.reload();
+  });
+}
+
 type BoundaryState = { error: Error | null };
 
 class BootstrapErrorBoundary extends Component<{ children: ReactNode }, BoundaryState> {
@@ -90,6 +111,7 @@ async function bootstrap() {
     // Load the application as a recoverable async boundary. A missing export,
     // broken import, or module-evaluation exception can no longer strand index.html.
     const { default: App } = await import("./App");
+    try { sessionStorage.removeItem(PRELOAD_RECOVERY_KEY); } catch { /* Storage is optional. */ }
     root.render(
       <BootstrapErrorBoundary>
         <App />

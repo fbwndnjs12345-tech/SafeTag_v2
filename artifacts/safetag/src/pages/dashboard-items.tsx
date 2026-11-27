@@ -12,7 +12,7 @@ import DashboardItemScansPage from "@/pages/dashboard-item-scans"
 import DashboardEditScanPage from "@/pages/dashboard-edit-scan"
 
 type DisplayItem = Item & {isShared?:boolean;ownerName?:string;ownerEmail?:string}
-const colors={page:"#F2F4F6",white:"#FFFFFF",ink:"#191F28",blue:"#3182F6",muted:"#6B7684",subtle:"#8B95A1",line:"#E5E8EB",red:"#F04452",green:"#00B06B"}
+const colors={page:"#F2F4F6",white:"#FFFFFF",ink:"#191F28",blue:"#3182F6",muted:"#6B7684",subtle:"#6B7684",line:"#E5E8EB",red:"#F04452",green:"#00B06B"}
 const resetButton:CSSProperties={border:0,cursor:"pointer",fontFamily:"inherit"}
 const card:CSSProperties={backgroundColor:colors.white,borderRadius:22,boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
 const lostMarker="\n\n[SafeTag 분실 안내] "
@@ -21,13 +21,13 @@ function ItemPhoto({item,size=54}:{item:DisplayItem;size?:number}){return <span 
 function ItemRow({item,onOpen}:{item:DisplayItem;onOpen:()=>void}){
  const lost=item.status==="lost";const category=ITEM_CATEGORIES.find(c=>c.value===item.category)?.label??item.category
  return <button type="button" onClick={onOpen} style={{...resetButton,width:"100%",padding:"15px 16px",display:"flex",flexDirection:"row",alignItems:"center",gap:13,backgroundColor:colors.white,textAlign:"left",borderBottom:"1px solid #F2F4F6",color:colors.ink}}>
-  <ItemPhoto item={item}/><span style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:15,fontWeight:700,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{item.name}</strong><span style={{display:"flex",alignItems:"center",gap:6,marginTop:5,fontSize:12,color:colors.subtle}}><span>{category}</span><span>·</span><span style={{color:lost?colors.red:colors.green,fontWeight:700}}>{lost?"분실 신고됨":item.status==="recovered"?"찾음":"보호 중"}</span>{item.isShared&&<span style={{color:colors.blue}}>공동 사용</span>}</span></span><ChevronRight size={19} color="#AAB2BC"/>
+  <ItemPhoto item={item}/><span style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:15,fontWeight:700,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{item.name}</strong><span style={{display:"flex",alignItems:"center",gap:6,marginTop:5,fontSize:12,color:colors.subtle}}><span>{category}</span><span>·</span><span style={{color:lost?colors.red:colors.green,fontWeight:700}}>{lost?"분실 신고됨":item.status==="recovered"?"찾음":"보호 중"}</span>{item.isShared&&<span style={{color:colors.blue}}>공동 사용</span>}</span></span><ChevronRight size={19} color="#6B7684"/>
  </button>
 }
 function DetailAction({icon:Icon,label,description,onClick,danger=false}:{icon:LucideIcon;label:string;description?:string;onClick:()=>void;danger?:boolean}){
  return <button type="button" onClick={onClick} style={{...resetButton,width:"100%",padding:"14px 2px",display:"flex",flexDirection:"row",alignItems:"center",gap:13,borderBottom:"1px solid #F2F4F6",backgroundColor:"transparent",textAlign:"left"}}>
   <span style={{width:38,height:38,borderRadius:12,backgroundColor:danger?"#FFF0F1":colors.page,color:danger?colors.red:colors.ink,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Icon size={18}/></span>
-  <span style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:14,color:danger?colors.red:colors.ink}}>{label}</strong>{description&&<span style={{display:"block",fontSize:11.5,color:colors.subtle,marginTop:3}}>{description}</span>}</span><ChevronRight size={17} color="#B0B8C1"/>
+  <span style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:14,color:danger?colors.red:colors.ink}}>{label}</strong>{description&&<span style={{display:"block",fontSize:11.5,color:colors.subtle,marginTop:3}}>{description}</span>}</span><ChevronRight size={17} color="#6B7684"/>
  </button>
 }
 export default function ItemsPage(){

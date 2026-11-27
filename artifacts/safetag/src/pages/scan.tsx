@@ -30,12 +30,12 @@ type LocationStatus = "idle" | "requesting" | "saved" | "denied" | "error"
 
 function ScanHeader() {
   return (
-    <header className="flex h-[52px] shrink-0 items-center justify-between border-b border-[#F2F4F6] px-5">
-      <div className="flex items-center gap-2">
+    <header style={{ height: 52, flexShrink: 0, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #F2F4F6", padding: "0 20px", boxSizing: "border-box", maxWidth: "100%" }}>
+      <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0 }}>
         <SafeTagLogo className="h-6 w-6" />
         <span className="text-[16px] font-bold tracking-[-0.04em] text-[#191F28]">SafeTag</span>
       </div>
-      <div className="inline-flex h-7 items-center gap-1.5 rounded-full bg-[#EFF6FF] px-2.5 text-[12px] font-semibold text-[#3182F6]">
+      <div style={{ display: "inline-flex", height: 28, alignItems: "center", gap: 6, borderRadius: 9999, backgroundColor: "#EFF6FF", padding: "0 10px", color: "#3182F6", fontSize: 12, fontWeight: 600, flexShrink: 0 }}>
         <ShieldCheck className="h-3.5 w-3.5" />
         보안 연결됨
       </div>
@@ -45,10 +45,7 @@ function ScanHeader() {
 
 function ScanShell({ children }: { children: React.ReactNode }) {
   return (
-    <div
-      className="flex min-h-[100dvh] flex-col justify-between bg-white text-[#191F28]"
-      style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
-    >
+    <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: "#FFFFFF", color: "#191F28", paddingTop: "env(safe-area-inset-top, 0px)" }}>
       <ScanHeader />
       {children}
     </div>
@@ -58,7 +55,7 @@ function ScanShell({ children }: { children: React.ReactNode }) {
 function LoadingState() {
   return (
     <ScanShell>
-      <main className="mx-auto w-full max-w-md px-5 pb-48 pt-5" aria-label="물건 정보 불러오는 중">
+      <main aria-label="물건 정보 불러오는 중" style={{ width: "100%", maxWidth: 448, margin: "0 auto", padding: "20px 20px 192px", boxSizing: "border-box" }}>
         <div className="h-[220px] animate-pulse rounded-2xl bg-[#F2F4F6]" />
         <div className="mt-6 h-4 w-24 animate-pulse rounded bg-[#F2F4F6]" />
         <div className="mt-3 h-8 w-2/3 animate-pulse rounded bg-[#F2F4F6]" />
@@ -85,10 +82,10 @@ function MessageState({
     <ScanShell>
       <main className="mx-auto flex min-h-[calc(100svh-52px)] w-full max-w-md flex-col items-center justify-center px-6 pb-12 text-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F2F4F6]">
-          <Package className="h-7 w-7 text-[#8B95A1]" />
+          <Package className="h-7 w-7 text-[#6B7684]" />
         </div>
         <h1 className="mt-6 text-[22px] font-bold leading-[1.35] tracking-[-0.04em]">{title}</h1>
-        <p className="mt-2 max-w-[280px] text-[15px] leading-6 text-[#8B95A1]">{description}</p>
+        <p className="mt-2 max-w-[280px] text-[15px] leading-6 text-[#6B7684]">{description}</p>
         {action && <div className="mt-7 w-full">{action}</div>}
       </main>
     </ScanShell>
@@ -128,7 +125,7 @@ function LocationOnlyAction({
             : "현재 발견 위치만 빠르게 공유하기"}
       </button>
       {message && (
-        <p className="px-2 pb-1 text-center text-[12px] leading-5 text-[#8B95A1]" role="status" aria-live="polite">
+        <p className="px-2 pb-1 text-center text-[12px] leading-5 text-[#6B7684]" role="status" aria-live="polite">
           {message}
         </p>
       )}
@@ -265,7 +262,7 @@ export default function ScanPage() {
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#3182F6]">
               <Package className="h-7 w-7" />
             </div>
-            <p className="mt-7 text-[12px] font-semibold tracking-[0.08em] text-[#8B95A1]">SAFETAG QR</p>
+            <p className="mt-7 text-[12px] font-semibold tracking-[0.08em] text-[#6B7684]">SAFETAG QR</p>
             <h1 className="mt-2 text-[24px] font-bold leading-[1.35] tracking-[-0.04em]">
               아직 물건에 연결되지 않은 QR입니다.
             </h1>
@@ -316,7 +313,7 @@ export default function ScanPage() {
 
   return (
     <ScanShell>
-      <main className="mx-auto w-full max-w-md px-5 pb-[230px] pt-5">
+      <main style={{ width: "100%", maxWidth: 448, margin: "0 auto", padding: "20px 20px 230px", boxSizing: "border-box", overflowX: "hidden" }}>
         <section aria-label="분실물 정보">
           {item.imageUrl && (
             <div className="h-[220px] w-full overflow-hidden rounded-2xl border border-[#F2F4F6] bg-[#F8FAFC] p-4">
@@ -332,7 +329,7 @@ export default function ScanPage() {
 
           <div className={item.imageUrl ? "mt-5" : "mt-1"}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[13px] font-semibold text-[#8B95A1]">
+              <span className="text-[13px] font-semibold text-[#6B7684]">
                 {categoryLabel(item.category)}
               </span>
               {isLost ? (
@@ -340,7 +337,7 @@ export default function ScanPage() {
                   주인이 애타게 찾고 있는 물건이에요
                 </span>
               ) : (
-                <span className="text-[13px] font-medium text-[#8B95A1]">
+                <span className="text-[13px] font-medium text-[#6B7684]">
                   · 소유자 보호 중
                 </span>
               )}
@@ -381,7 +378,7 @@ export default function ScanPage() {
               className="mt-3 rounded-2xl border border-[#F2F4F6] bg-white px-4 py-3.5"
               aria-label="주인의 메모"
             >
-              <p className="text-[12px] font-semibold text-[#8B95A1]">주인의 메모</p>
+              <p className="text-[12px] font-semibold text-[#6B7684]">주인의 메모</p>
               <p className="mt-1.5 whitespace-pre-line break-words text-[14px] leading-[1.6] text-[#4E5968]">
                 {item.description}
               </p>
@@ -396,11 +393,8 @@ export default function ScanPage() {
         )}
       </main>
 
-      <div
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#F2F4F6] bg-white/95 px-5 pt-3 backdrop-blur-md"
-        style={{ paddingBottom: "max(env(safe-area-inset-bottom), 12px)" }}
-      >
-        <div className="mx-auto w-full max-w-md">
+      <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 40, borderTop: "1px solid #F2F4F6", backgroundColor: "rgba(255,255,255,.95)", padding: "12px 20px max(env(safe-area-inset-bottom), 12px)", backdropFilter: "blur(12px)", boxSizing: "border-box", width: "100%", maxWidth: "100%" }}>
+        <div style={{ width: "100%", maxWidth: 448, margin: "0 auto", boxSizing: "border-box" }}>
           <Button
             type="button"
             onClick={() => navigate(`/scan/${qrToken}/contact`)}

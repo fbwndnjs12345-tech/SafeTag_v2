@@ -15,24 +15,34 @@ on:
       - "pnpm-workspace.yaml"
       - ".github/workflows/safetag-typecheck.yml"
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10.28.0
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
-      - name: Install dependencies
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+          run_install: false
+      - name: Verify toolchain
+        run: |
+          node --version
+          pnpm --version
+          test -f pnpm-lock.yaml
+          test -f pnpm-workspace.yaml
+      - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
-      - name: TypeScript typecheck
+      - name: SafeTag TypeScript typecheck
         run: pnpm --filter @workspace/safetag typecheck
-      - name: Production build
+      - name: SafeTag production build
         run: pnpm --filter @workspace/safetag build

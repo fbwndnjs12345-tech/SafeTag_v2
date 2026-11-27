@@ -11,7 +11,7 @@ import { supabase } from "@/lib/supabase"
 import { MAX_MESSAGE_LENGTH } from "@/lib/messages"
 import type { Item, Message, MessageConversation } from "@/types"
 
-const C = { page: "#F2F4F6", ink: "#191F28", muted: "#6B7684", subtle: "#8B95A1", blue: "#3182F6", red: "#F04452", green: "#00B06B", line: "#E5E8EB", white: "#FFFFFF" }
+const C = { page: "#F2F4F6", ink: "#191F28", muted: "#6B7684", subtle: "#6B7684", blue: "#3182F6", red: "#F04452", green: "#00B06B", line: "#E5E8EB", white: "#FFFFFF" }
 const S = {
   page: { minHeight: "100dvh", width: "100%", backgroundColor: C.page, color: C.ink, paddingBottom: "calc(76px + env(safe-area-inset-bottom))", boxSizing: "border-box" as const, fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased" as const },
   frame: { maxWidth: 480, margin: "0 auto", width: "100%", boxSizing: "border-box" as const },
@@ -179,21 +179,28 @@ function OwnerConversation({ conversation, item, onBack, onReturned }: { convers
     ? `${location.latitude},${location.longitude}`
     : location?.location?.trim() ?? ""
   const mapUrl = mapQuery ? `https://map.naver.com/p/search/${encodeURIComponent(mapQuery)}` : ""
+  const sendLockRef = useRef(false)
+  const returnLockRef = useRef(false)
   const handleSend = async () => {
-    if (!draft.trim() || send.isPending || sending) return
+    const message = draft.trim().slice(0, MAX_MESSAGE_LENGTH)
+    if (!message || sendLockRef.current || send.isPending || sending) return
+    sendLockRef.current = true
     setSending(true)
-    try { await send.mutateAsync(draft); setDraft("") }
+    try { await send.mutateAsync(message); setDraft("") }
     catch (error) { toast({ title: "메시지를 보내지 못했습니다.", description: error instanceof Error ? error.message : "잠시 후 다시 시도해주세요.", variant: "destructive" }) }
-    finally { setSending(false) }
+    finally { sendLockRef.current = false; setSending(false) }
   }
   const handleReturn = async () => {
+    if (returnLockRef.current || updateStatus.isPending) return
     if (!item) { toast({ title: "물품 정보를 찾을 수 없습니다.", variant: "destructive" }); return }
+    returnLockRef.current = true
     try {
       await updateStatus.mutateAsync({ id: item.id, status: "active" })
       toast({ title: "반환 완료", description: "물품 상태를 보호 중으로 변경했습니다." })
       setConfirmReturn(false)
       onReturned()
     } catch (error) { toast({ title: "반환 처리에 실패했습니다.", description: error instanceof Error ? error.message : "잠시 후 다시 시도해주세요.", variant: "destructive" }) }
+    finally { returnLockRef.current = false }
   }
   return <div style={{ width: "100%", height: "100dvh", minHeight: "100dvh", maxWidth: 480, margin: "0 auto", backgroundColor: C.white, display: "flex", flexDirection: "column", boxSizing: "border-box", overflow: "hidden", fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif" }}>
     <header style={{ height: 58, minHeight: 58, padding: "0 16px", backgroundColor: C.white, borderBottom: "1px solid #F2F4F6", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, boxSizing: "border-box" }}>
