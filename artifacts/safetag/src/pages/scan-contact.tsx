@@ -144,6 +144,7 @@ export default function ScanContactPage() {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const stickToBottomRef = useRef(true)
   const hasLoadedMessagesRef = useRef(false)
+  const sendLockRef = useRef(false)
 
   const handleMessageScroll = () => {
     const element = messageListRef.current
@@ -193,7 +194,8 @@ export default function ScanContactPage() {
 
   const handleSend = useCallback(async (message = draft) => {
     const trimmed = message.trim()
-    if (!trimmed || sendMutation.isPending || !conversation.conversationToken) return
+    if (!trimmed || sendLockRef.current || sendMutation.isPending || !conversation.conversationToken) return
+    sendLockRef.current = true
     try {
       await sendMutation.mutateAsync(trimmed)
       setDraft("")
@@ -202,6 +204,8 @@ export default function ScanContactPage() {
     } catch {
       // Keep even a quick-chip message in the input so retry always has a payload.
       setDraft(trimmed)
+    } finally {
+      sendLockRef.current = false
     }
   }, [draft, sendMutation, conversation.conversationToken])
 
