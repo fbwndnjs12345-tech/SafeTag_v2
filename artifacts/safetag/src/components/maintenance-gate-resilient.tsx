@@ -13,8 +13,10 @@ const isAuthCallbackPath = (pathname: string) => ["/auth/callback", "/verify-ema
 
 export default function MaintenanceGate({ children }: { children: ReactNode }) {
   const [location] = useLocation()
-  const [state, setState] = useState<MaintenanceState | null>(null)
-  const [checked, setChecked] = useState(false)
+  // Render the app immediately; maintenance mode is applied as soon as the
+  // authoritative server state arrives. Never hold every route behind a logo.
+  const [state, setState] = useState<MaintenanceState | null>(DEFAULT_STATE)
+  const [checked, setChecked] = useState(true)
   useEffect(() => {
     let mounted = true
     let timeoutId: ReturnType<typeof setTimeout> | undefined
