@@ -69,11 +69,23 @@ function showBootstrapError(error: unknown) {
   rootElement.replaceChildren(main);
 }
 
+async function clearStaleServiceWorkers() {
+  if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+  try {
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(registrations.map((registration) => registration.unregister()));
+  } catch (error) {
+    // A blocked Service Worker API must not prevent the application from starting.
+    console.warn("[SafeTag] Could not clear stale service workers", error);
+  }
+}
+
 async function bootstrap() {
   const rootElement = document.getElementById("root");
   if (!rootElement) throw new Error('Root element "#root" was not found.');
 
   const root = createRoot(rootElement);
+  await clearStaleServiceWorkers();
   try {
     // Load the application as a recoverable async boundary. A missing export,
     // broken import, or module-evaluation exception can no longer strand index.html.
