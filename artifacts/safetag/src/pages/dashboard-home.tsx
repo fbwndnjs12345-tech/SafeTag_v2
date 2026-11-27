@@ -50,7 +50,7 @@ function ItemThumbnail({ item }: { item: Item }) {
   )
 }
 
-function ItemRow({ item, isLast, onToggleLost, isUpdating }: { item: Item; isLast: boolean; onToggleLost: (item: Item) => void; isUpdating: boolean }) {
+function ItemRow({ item, isLast }: { item: Item; isLast: boolean }) {
   const lost = item.status === "lost"
   const category = ITEM_CATEGORIES.find((entry) => entry.value === item.category)?.label ?? item.category
   return (
@@ -185,7 +185,7 @@ export default function DashboardHomePage() {
             </div>
           ) : (
             <div style={{ backgroundColor: colors.white, borderRadius: 22, overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,.025)" }}>
-              {visibleItems.map((item, index) => <ItemRow key={item.id} item={item} isLast={index === visibleItems.length - 1} onToggleLost={toggleLost} isUpdating={updateStatus.isPending} />)}
+              {visibleItems.map((item, index) => <ItemRow key={item.id} item={item} isLast={index === visibleItems.length - 1} />)}
             </div>
           )}
         </section>
