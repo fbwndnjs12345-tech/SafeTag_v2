@@ -1,6 +1,5 @@
 import { useEffect } from "react"
 import { useLanguage } from "@/lib/language"
-import { UI_TRANSLATIONS, COMPLETE_UI_TRANSLATIONS } from "@/components/language-complete-bridge"
 
 // Strings that are rendered directly by pages/components and are not yet part of
 // the shared language dictionary. Keep this list UI-only; user-entered values
