@@ -468,7 +468,7 @@ const COMPLETE_UI_TRANSLATIONS: Record<string, string> = {
   "SafeTag 서비스 이용과 물건 관리는 무료입니다. 실물 QR 스티커는 제작·배송 비용이 포함된 유료 상품입니다.": "Using SafeTag and managing your items is free. Physical QR stickers are paid products that include production and shipping costs.",
 }
 
-const originals = new WeakMap<Text, string>()
+const originals = new WeakMap<Text, { original: string; translated: string }>()
 
 function translateText(value: string, t: (key: string) => string) {
   const leading = value.match(/^\s*/)?.[0] ?? ""
@@ -531,10 +531,14 @@ export default function LanguageDomBridge() {
 
     const translateNode = (node: Text) => {
       const current = node.nodeValue ?? ""
-      if (!originals.has(node)) originals.set(node, current)
-      const original = originals.get(node) ?? current
+      const previous = originals.get(node)
+      // React may reuse a Text node for a different label on a later render.
+      // If the DOM no longer contains our last translation, treat it as fresh
+      // React-owned content instead of translating stale text from the WeakMap.
+      const original = previous && current === previous.translated ? previous.original : current
       const translated = translateText(original, t)
-      if (node.nodeValue !== translated) node.nodeValue = translated
+      originals.set(node, { original, translated })
+      if (current !== translated) node.nodeValue = translated
     }
 
     const translateElementAttributes = (element: HTMLElement) => {
@@ -560,8 +564,11 @@ export default function LanguageDomBridge() {
     const restoreAll = () => {
       restoring = true
       walk(document.body, node => {
-        const original = originals.get(node)
-        if (original !== undefined && node.nodeValue !== original) node.nodeValue = original
+        const previous = originals.get(node)
+        if (previous && node.nodeValue === previous.translated && node.nodeValue !== previous.original) {
+          node.nodeValue = previous.original
+        }
+        if (previous) originals.set(node, { original: previous.original, translated: previous.original })
       })
       document.querySelectorAll<HTMLElement>("[data-language-translated-placeholder], [data-language-translated-aria-label], [data-language-translated-title]").forEach(element => {
         const placeholder = element.dataset.languageOriginalPlaceholder
