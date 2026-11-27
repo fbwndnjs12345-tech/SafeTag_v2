@@ -11,7 +11,7 @@ import type { Item } from "@/types"
 
 type ItemFilter = "all" | "safe" | "lost"
 const colors = {
-  page: "#F2F4F6", ink: "#191F28", muted: "#6B7684", subtle: "#8B95A1",
+  page: "#F2F4F6", ink: "#191F28", muted: "#6B7684", subtle: "#6B7684",
   blue: "#3182F6", red: "#F04452", green: "#00B06B", line: "#E5E8EB", white: "#FFFFFF",
 }
 const styles: { page: CSSProperties; content: CSSProperties; row: CSSProperties; card: CSSProperties; label: CSSProperties; count: CSSProperties; unit: CSSProperties; buttonReset: CSSProperties } = {
@@ -61,7 +61,7 @@ function ItemRow({ item, isLast, onToggleLost, isUpdating }: { item: Item; isLas
           <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: colors.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.name}</span>
           <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 6, marginTop: 3, fontSize: 12.5, minWidth: 0 }}>
             <span style={{ color: colors.subtle, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{category}</span>
-            <span style={{ color: "#B0B8C1", flexShrink: 0 }}>·</span>
+            <span style={{ color: "#6B7684", flexShrink: 0 }}>·</span>
             <span style={{ color: lost ? colors.red : colors.green, fontWeight: lost ? 700 : 600, whiteSpace: "nowrap", flexShrink: 0 }}>{lost ? "분실 중" : "보호 중"}</span>
           </span>
         </span>
@@ -73,7 +73,7 @@ function ItemRow({ item, isLast, onToggleLost, isUpdating }: { item: Item; isLas
         <Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=qr`} aria-label={`${item.name} QR 코드 보기`} style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: colors.page, color: colors.ink, display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none", flexShrink: 0 }}>
           <QrCode style={{ width: 18, height: 18, display: "block" }} strokeWidth={1.9} />
         </Link>
-        <Link href={`/dashboard/items?edit=${encodeURIComponent(item.id)}`} aria-label={`${item.name} 상세`} style={{ color: "#B0B8C1", display: "flex", alignItems: "center", justifyContent: "center", width: 12, height: 36 }}>
+        <Link href={`/dashboard/items?edit=${encodeURIComponent(item.id)}`} aria-label={`${item.name} 상세`} style={{ color: "#6B7684", display: "flex", alignItems: "center", justifyContent: "center", width: 12, height: 36 }}>
           <ChevronRight style={{ width: 17, height: 17, display: "block" }} />
         </Link>
       </div>
