@@ -20,6 +20,7 @@ interface AuthContextValue {
   refreshPasswordStatus: () => Promise<SafeTagPasswordStatus>
   setSafeTagPassword: (password: string) => Promise<void>
   verifySafeTagPassword: (password: string) => Promise<void>
+  signInWithApple: (redirectPath?: string) => Promise<void>
   signInWithGoogle: (redirectPath?: string) => Promise<void>
   signInWithKakao: (redirectPath?: string) => Promise<void>
   signInWithNaver: (redirectPath?: string) => Promise<void>
@@ -44,7 +45,7 @@ const withTimeout = <T,>(request: PromiseLike<T>, label: string, timeoutMs = 100
     )
   })
 
-const SOCIAL_PROVIDERS = new Set(["google", "kakao", "custom:naver", "naver"])
+const SOCIAL_PROVIDERS = new Set(["apple", "google", "kakao", "custom:naver", "naver"])
 const getBasePath = () => import.meta.env.BASE_URL.replace(/\/$/, "")
 const getAuthRedirect = (path: string) => `${window.location.origin}${getBasePath()}${path}`
 
@@ -299,16 +300,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setPasswordStatus({ isSocialAccount: true, configured: result.configured === true, verified: result.verified === true })
   }
 
+  const signInWithApple = async (redirectPath?: string) => {
+    const result = await supabase.auth.signInWithOAuth({
+      provider: "apple",
+      options: { redirectTo: getAuthRedirect(redirectPath ?? "/dashboard") },
+    })
+    if (result.error) {
+      console.error("Apple sign-in failed", result.error)
+      throw new Error("Apple 로그인을 시작하지 못했습니다. 잠시 후 다시 시도해주세요.")
+    }
+  }
+
   const signInWithGoogle = async (redirectPath?: string) => {
-    try { await assertServiceFeatureEnabled("login_google") } catch (error) { toast({ title: "Google 로그인 점검 중", description: error instanceof Error ? error.message : "잠시 후 다시 이용해주세요.", variant: "destructive" }); return }
+    try {
+      await assertServiceFeatureEnabled("login_google")
+    } catch (error) {
+      throw new Error(error instanceof Error ? error.message : "Google 로그인을 현재 사용할 수 없습니다.")
+    }
     const result = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: getAuthRedirect(redirectPath ?? "/dashboard") } })
-    if (result.error) { console.error("Google sign-in failed", result.error); toast({ title: "로그인에 실패했습니다.", description: "Google 로그인을 시작하지 못했습니다.", variant: "destructive" }) }
+    if (result.error) {
+      console.error("Google sign-in failed", result.error)
+      throw new Error("Google 로그인을 시작하지 못했습니다. 잠시 후 다시 시도해주세요.")
+    }
   }
 
   const signInWithKakao = async (redirectPath?: string) => {
-    try { await assertServiceFeatureEnabled("login_kakao") } catch (error) { toast({ title: "Kakao 로그인 점검 중", description: error instanceof Error ? error.message : "잠시 후 다시 이용해주세요.", variant: "destructive" }); return }
+    try {
+      await assertServiceFeatureEnabled("login_kakao")
+    } catch (error) {
+      throw new Error(error instanceof Error ? error.message : "카카오 로그인을 현재 사용할 수 없습니다.")
+    }
     const result = await supabase.auth.signInWithOAuth({ provider: "kakao", options: { redirectTo: getAuthRedirect(redirectPath ?? "/dashboard") } })
-    if (result.error) { console.error("Kakao sign-in failed", result.error); toast({ title: "로그인에 실패했습니다.", description: "카카오 로그인을 시작하지 못했습니다.", variant: "destructive" }) }
+    if (result.error) {
+      console.error("Kakao sign-in failed", result.error)
+      throw new Error("카카오 로그인을 시작하지 못했습니다. 잠시 후 다시 시도해주세요.")
+    }
   }
 
   const signInWithNaver = async (redirectPath?: string) => {
@@ -423,7 +449,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) { console.error("Sign-out failed", error); toast({ title: "로그아웃에 실패했습니다.", description: error.message, variant: "destructive" }) }
   }
 
-  return <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, onboardingCompleted, passwordStatus, refreshSession, refreshPasswordStatus, setSafeTagPassword, verifySafeTagPassword, signInWithGoogle, signInWithKakao, signInWithNaver, signInWithEmail, signUpWithEmail, verifySignupCode, resendSignupEmail, resetPasswordForEmail, updatePassword, completeSignup, signOut }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, onboardingCompleted, passwordStatus, refreshSession, refreshPasswordStatus, setSafeTagPassword, verifySafeTagPassword, signInWithApple, signInWithGoogle, signInWithKakao, signInWithNaver, signInWithEmail, signUpWithEmail, verifySignupCode, resendSignupEmail, resetPasswordForEmail, updatePassword, completeSignup, signOut }}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {

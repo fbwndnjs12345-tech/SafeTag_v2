@@ -1,111 +1,83 @@
 import { useEffect, useState } from "react"
 import { Link, Redirect, useLocation } from "wouter"
-import { ArrowLeft, Eye, EyeOff, ShieldCheck, Loader2 } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Separator } from "@/components/ui/separator"
-import { ThemeToggle } from "@/components/layout/theme-toggle"
+import { ArrowLeft, Loader2 } from "lucide-react"
 import { useAuth } from "@/hooks/use-auth"
-import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { getSafeAuthRedirect, savePendingAuthRedirect } from "@/lib/auth-redirect"
 
+type Provider = "apple" | "kakao" | "google"
+
 export default function LoginPage() {
-  const { user, loading, onboardingCompleted, signInWithGoogle, signInWithKakao, signInWithNaver, signInWithEmail } = useAuth()
+  const { user, loading, onboardingCompleted, signInWithApple, signInWithGoogle, signInWithKakao } = useAuth()
   const [, navigate] = useLocation()
   const redirectTarget = getSafeAuthRedirect(new URLSearchParams(window.location.search).get("redirect"))
-  const finishLogin = () => navigate(redirectTarget ?? "/dashboard")
-  const saveOAuthRedirect = () => savePendingAuthRedirect(redirectTarget)
-  useEffect(() => { if (redirectTarget) savePendingAuthRedirect(redirectTarget) }, [redirectTarget])
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [showPassword, setShowPassword] = useState(false)
-  const [isSigningIn, setIsSigningIn] = useState<"google" | "kakao" | "naver" | "email" | null>(null)
-  const [emailError, setEmailError] = useState<string | null>(null)
+  const [isSigningIn, setIsSigningIn] = useState<Provider | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (redirectTarget) savePendingAuthRedirect(redirectTarget)
+  }, [redirectTarget])
 
   if (!loading && user && onboardingCompleted === false) return <Redirect to="/signup" />
   if (!loading && user && onboardingCompleted === true) return <Redirect to={redirectTarget ?? "/dashboard"} />
 
-  const handleGoogleSignIn = async () => { saveOAuthRedirect(); setIsSigningIn("google"); try { await signInWithGoogle(redirectTarget ?? undefined) } finally { setIsSigningIn(null) } }
-  const handleKakaoSignIn = async () => { saveOAuthRedirect(); setIsSigningIn("kakao"); try { await signInWithKakao(redirectTarget ?? undefined) } finally { setIsSigningIn(null) } }
-  const handleNaverSignIn = async () => { saveOAuthRedirect(); setIsSigningIn("naver"); try { await signInWithNaver(redirectTarget ?? undefined) } finally { setIsSigningIn(null) } }
-
-  const handleEmailSignIn = async (event: React.FormEvent) => {
-    event.preventDefault()
-    if (!email.trim() || !password || isSigningIn) return
-    setIsSigningIn("email")
-    setEmailError(null)
+  const startSignIn = async (provider: Provider) => {
+    if (isSigningIn) return
+    savePendingAuthRedirect(redirectTarget)
+    setIsSigningIn(provider)
+    setError(null)
     try {
-      await signInWithEmail(email, password)
-      finishLogin()
-    } catch (error) {
-      setEmailError(error instanceof Error ? error.message : "이메일 로그인에 실패했습니다.")
-    } finally {
+      if (provider === "apple") await signInWithApple(redirectTarget ?? undefined)
+      if (provider === "kakao") await signInWithKakao(redirectTarget ?? undefined)
+      if (provider === "google") await signInWithGoogle(redirectTarget ?? undefined)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "로그인을 시작하지 못했습니다. 잠시 후 다시 시도해주세요.")
       setIsSigningIn(null)
     }
   }
 
+  const buttonStyle = (backgroundColor: string, color: string, border?: string): React.CSSProperties => ({
+    width: "100%", height: "54px", borderRadius: "16px", backgroundColor, color,
+    border: border ?? "none", display: "flex", alignItems: "center", justifyContent: "center",
+    gap: "12px", fontSize: "15.5px", fontWeight: 600, cursor: isSigningIn ? "wait" : "pointer",
+    opacity: isSigningIn ? 0.72 : 1, boxSizing: "border-box",
+  })
+
   return (
-    <div className="public-shell min-h-screen bg-background flex">
-      <div className="hidden lg:flex flex-col w-[480px] bg-primary p-10 relative overflow-hidden">
-        <div className="flex items-center gap-3 relative z-10">
-          <SafeTagLogo className="h-9 w-9 rounded-2xl bg-background p-1 shadow-sm" />
-          <span className="text-xl font-bold text-white">SafeTag</span>
+    <div style={{ minHeight: "100dvh", width: "100%", backgroundColor: "#FFFFFF", color: "#191F28", display: "flex", flexDirection: "column", padding: "calc(12px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom))", boxSizing: "border-box" }}>
+      <div style={{ maxWidth: "480px", width: "100%", margin: "0 auto", flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+        <div>
+          <button type="button" onClick={() => navigate("/")} aria-label="홈으로 돌아가기" style={{ width: "42px", height: "42px", display: "flex", alignItems: "center", justifyContent: "flex-start", border: 0, background: "transparent", color: "#4E5968", cursor: "pointer", padding: 0 }}>
+            <ArrowLeft size={23} />
+          </button>
         </div>
-        <div className="flex-1 flex flex-col justify-center relative z-10 space-y-8">
-          <div className="space-y-4">
-            <h1 className="text-4xl font-extrabold text-white leading-tight">소중한 물건을<br />안전하게 지키세요.</h1>
-            <p className="text-primary-foreground/80 text-lg leading-relaxed">SafeTag의 QR 태그 하나로<br />분실물을 빠르게 찾아올 수 있습니다.</p>
+
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "36px 0" }}>
+          <div style={{ width: "92px", height: "92px", borderRadius: "26px", backgroundColor: "#FFFFFF", border: "1px solid #F2F4F6", boxShadow: "0 12px 32px rgba(25, 31, 40, 0.07)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+            <img src="/safetag-logo.png" alt="SafeTag 로고" style={{ width: "54px", height: "54px", objectFit: "contain" }} />
           </div>
-          <div className="space-y-3">
-            {["개인정보 노출 없이 연락 가능", "QR 스캔 즉시 주인에게 알림", "안전한 물품 관리"].map((item) => (
-              <div key={item} className="flex items-center gap-3"><div className="h-5 w-5 rounded-full bg-white/20 flex items-center justify-center shrink-0"><ShieldCheck className="h-3 w-3 text-white" /></div><span className="text-white/90 text-sm">{item}</span></div>
-            ))}
-          </div>
+          <div style={{ fontSize: "30px", fontWeight: 800, letterSpacing: "-0.03em", marginTop: "20px" }}>SafeTag</div>
+          <div style={{ fontSize: "15.5px", fontWeight: 500, color: "#6B7684", marginTop: "8px", textAlign: "center" }}>내 물건을 지키는 가장 혁신적인 방법</div>
         </div>
-        <div className="absolute -bottom-20 -right-20 h-72 w-72 rounded-full bg-white/5" />
-        <div className="absolute -top-10 -right-10 h-48 w-48 rounded-full bg-white/5" />
-        <div className="absolute bottom-40 -left-12 h-32 w-32 rounded-full bg-white/5" />
-      </div>
 
-      <div className="flex-1 flex min-w-0 flex-col">
-        <div className="flex items-center justify-between p-4 md:p-6">
-          <Link href="/landing" className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors text-sm"><ArrowLeft className="h-4 w-4" />홈으로</Link>
-          <ThemeToggle />
-        </div>
-        <div className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-10">
-          <div className="w-full max-w-md space-y-7">
-            <div className="lg:hidden flex flex-col items-center gap-3"><SafeTagLogo className="h-14 w-14 rounded-3xl bg-background p-1 shadow-soft-lg" /><span className="text-2xl font-bold">SafeTag</span></div>
-            <div className="ui-readable space-y-2"><h2 className="text-2xl font-bold tracking-tight">환영합니다!</h2><p className="text-muted-foreground text-sm">계속하려면 로그인하거나 새 계정을 만드세요.</p></div>
+        <div style={{ display: "flex", flexDirection: "column", gap: "10px", width: "100%" }}>
+          <button type="button" onClick={() => void startSignIn("apple")} disabled={isSigningIn !== null} style={buttonStyle("#000000", "#FFFFFF")}>
+            {isSigningIn === "apple" ? <Loader2 size={20} className="animate-spin" /> : <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M16.37 12.26c.02 2.14 1.88 2.85 1.9 2.86-.02.05-.3 1.03-.98 2.04-.59.88-1.2 1.76-2.16 1.78-.94.02-1.25-.57-2.33-.57-1.08 0-1.42.55-2.31.59-.92.03-1.62-.95-2.22-1.82-1.21-1.76-2.13-4.97-.89-7.14.62-1.08 1.73-1.76 2.93-1.78.91-.02 1.77.62 2.33.62.56 0 1.61-.77 2.72-.66.47.02 1.79.19 2.64 1.43-.07.04-1.58.92-1.63 2.65ZM14.58 5.96c.49-.59.82-1.41.73-2.23-.71.03-1.57.47-2.08 1.06-.46.53-.86 1.37-.75 2.17.79.06 1.61-.4 2.1-1Z" /></svg>}
+            Apple로 로그인
+          </button>
 
-            <div className="space-y-3">
-              <Button variant="outline" className="w-full h-12 gap-3 rounded-xl text-sm font-semibold border-2 hover:border-primary/30 hover:bg-primary/5 transition-all" onClick={handleGoogleSignIn} disabled={isSigningIn !== null}>
-                {isSigningIn === "google" ? <Loader2 className="h-5 w-5 animate-spin" /> : <svg viewBox="0 0 24 24" className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92-3.28-4.74-3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>}
-                {isSigningIn === "google" ? "로그인 중..." : "Google로 계속하기"}
-              </Button>
-              <Button type="button" className="w-full h-12 gap-3 rounded-xl text-sm font-semibold border-2 border-[#FEE500] bg-[#FEE500] text-[#191919] hover:bg-[#FEE500]/90 hover:border-[#FEE500]/90 transition-all" onClick={handleKakaoSignIn} disabled={isSigningIn !== null}>
-                {isSigningIn === "kakao" ? <Loader2 className="h-5 w-5 animate-spin" /> : <svg viewBox="0 0 24 24" className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2.5c-5.523 0-10 3.478-10 7.77 0 2.758 1.837 5.183 4.61 6.566-.201.77-.728 2.792-.834 3.225-.13.536.196.529.411.384.168-.113 2.675-1.807 3.757-2.54.664.096 1.35.145 2.056.145 5.523 0 10-3.478 10-7.78S17.523 2.5 12 2.5z" fill="#191919"/></svg>}
-                {isSigningIn === "kakao" ? "로그인 중..." : "카카오로 계속하기"}
-              </Button>
-              <Button type="button" className="w-full h-12 gap-3 rounded-xl text-sm font-semibold border-2 border-[#03C75A] bg-[#03C75A] text-white hover:bg-[#03C75A]/90 hover:border-[#03C75A]/90 transition-all" onClick={handleNaverSignIn} disabled={isSigningIn !== null}>
-                {isSigningIn === "naver" ? <Loader2 className="h-5 w-5 animate-spin" /> : <svg viewBox="0 0 24 24" className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#fff"/><path d="M5.015 5.6h4.78l4.425 6.458V5.6h4.765v12.8h-4.78L9.78 11.943V18.4H5.015V5.6z" fill="#03C75A"/></svg>}
-                {isSigningIn === "naver" ? "로그인 중..." : "네이버로 계속하기"}
-              </Button>
-            </div>
+          <button type="button" onClick={() => void startSignIn("kakao")} disabled={isSigningIn !== null} style={buttonStyle("#FEE500", "rgba(0,0,0,0.85)")}>
+            {isSigningIn === "kakao" ? <Loader2 size={20} className="animate-spin" /> : <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 3C6.48 3 2 6.55 2 10.93c0 2.82 1.85 5.28 4.65 6.68-.2.76-.72 2.75-.83 3.18-.13.53.2.52.41.38.17-.11 2.66-1.8 3.74-2.52.66.1 1.34.15 2.03.15 5.52 0 10-3.55 10-7.87S17.52 3 12 3Z" fill="#191919"/></svg>}
+            카카오로 로그인
+          </button>
 
-            <div className="relative"><div className="absolute inset-0 flex items-center"><Separator /></div><div className="relative flex justify-center text-xs uppercase"><span className="bg-background px-3 text-muted-foreground">또는</span></div></div>
-
-            <form onSubmit={handleEmailSignIn} className="space-y-3">
-              <div className="space-y-2"><Label htmlFor="login-email">이메일</Label><Input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" inputMode="email" /></div>
-              <div className="space-y-2"><div className="flex items-center justify-between"><Label htmlFor="login-password">비밀번호</Label><Link href="/forgot-password" className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2">비밀번호를 잊으셨나요?</Link></div><div className="relative"><Input id="login-password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호를 입력하세요" autoComplete="current-password" className="pr-11" /><button type="button" className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground" aria-label={showPassword ? "비밀번호 숨기기" : "비밀번호 보기"} onClick={() => setShowPassword((value) => !value)}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div></div>
-              {emailError && <p className="rounded-xl border border-destructive/20 bg-destructive/5 px-3.5 py-3 text-sm text-destructive">{emailError}</p>}
-              <Button type="submit" className="w-full h-11 rounded-xl" disabled={!email.trim() || !password || isSigningIn !== null}>{isSigningIn === "email" ? <Loader2 className="h-4 w-4 animate-spin" /> : null}{isSigningIn === "email" ? "로그인 중..." : "이메일로 로그인"}</Button>
-            </form>
-
-            <div className="flex items-center justify-center gap-2 text-sm"><span className="text-muted-foreground">아직 계정이 없나요?</span><Link href="/email-signup" className="font-semibold text-primary hover:underline">이메일로 회원가입</Link></div>
-            <p className="text-xs text-muted-foreground text-center leading-relaxed">로그인 후 최초 이용 시 회원가입 완료 과정에서 SafeTag의{" "}<Link href="/terms" className="underline hover:text-foreground transition-colors">이용약관</Link>{" "}및{" "}<Link href="/privacy" className="underline hover:text-foreground transition-colors">개인정보처리방침</Link>에 별도로 동의해야 합니다.</p>
-            <div className="flex items-center justify-center gap-4 pt-1"><div className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5 text-success" /><span>보안 연결</span></div><div className="h-3 w-px bg-border" /><div className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5 text-success" /><span>개인정보 보호</span></div></div>
-          </div>
+          <button type="button" onClick={() => void startSignIn("google")} disabled={isSigningIn !== null} style={buttonStyle("#FFFFFF", "#191F28", "1px solid #E5E8EB")}>
+            {isSigningIn === "google" ? <Loader2 size={20} className="animate-spin" /> : <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.6-4.1 6v5h6.6c3.9-3.6 6.1-8.8 6.1-14.7Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2C9.2 39.5 16.1 44 24 44Z"/><path fill="#FBBC05" d="M12.6 27.8a12 12 0 0 1 0-7.6V15H5.8a20 20 0 0 0 0 18l6.8-5.2Z"/><path fill="#EA4335" d="M24 11.8c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4 16.1 4 9.2 8.5 5.8 15l6.8 5.2c1.6-4.8 6.1-8.4 11.4-8.4Z"/></svg>}
+            Google로 로그인
+          </button>
+          {error && <div role="alert" style={{ marginTop: "8px", borderRadius: "12px", padding: "13px 15px", backgroundColor: "#FFF0F0", color: "#D64545", fontSize: "13px", lineHeight: 1.5 }}>{error}</div>}
+          <p style={{ margin: "12px 0 0", color: "#8B95A1", fontSize: "12px", lineHeight: 1.6, textAlign: "center" }}>
+            계속 진행하면 <Link href="/terms" style={{ color: "#6B7684", textDecoration: "underline" }}>이용약관</Link> 및 <Link href="/privacy" style={{ color: "#6B7684", textDecoration: "underline" }}>개인정보 처리방침</Link>에 동의하는 것으로 간주되지 않으며, 최초 이용 시 별도 동의 절차가 진행됩니다.
+          </p>
         </div>
       </div>
     </div>
