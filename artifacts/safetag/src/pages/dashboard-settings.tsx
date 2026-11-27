@@ -145,8 +145,8 @@ export default function SettingsPage() {
   return (
     <div style={{ minHeight: "100dvh", width: "100%", backgroundColor: C.page, boxSizing: "border-box" }}>
       <div style={contentStyle}>
-        <header style={{ position: "sticky", top: 0, zIndex: 30, height: 56, padding: "0 20px", backgroundColor: "rgba(242,244,246,.96)", backdropFilter: "blur(12px)", display: "flex", flexDirection: "row", alignItems: "center", boxSizing: "border-box" }}>
-          <h1 style={{ margin: 0, fontSize: 21, lineHeight: 1, fontWeight: 800, color: C.ink, letterSpacing: "-.035em" }}>마이페이지</h1>
+        <header style={{ position: "sticky", top: 0, zIndex: 30, minHeight: "64px", padding: "calc(12px + env(safe-area-inset-top)) 24px 10px", backgroundColor: "rgba(242, 244, 246, 0.92)", backdropFilter: "blur(12px)", display: "flex", flexDirection: "row", alignItems: "center", boxSizing: "border-box" }}>
+          <h1 style={{ margin: 0, fontSize: "21px", lineHeight: 1.3, fontWeight: 800, color: "#191F28", letterSpacing: "-0.02em" }}>설정</h1>
         </header>
 
         <section aria-label="프로필" style={{ margin: "6px 20px 0", backgroundColor: C.white, borderRadius: 22, padding: 20, boxSizing: "border-box" }}>
