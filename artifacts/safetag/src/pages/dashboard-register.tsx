@@ -111,7 +111,7 @@ export default function RegisterPage() {
       <div style={{fontSize:11.5,color:palette.subtle,lineHeight:1.6,margin:"14px 2px 0"}}>등록과 동시에 전용 QR 코드가 자동 발급됩니다. 스캔한 사람은 이 메모를 확인하고 소유자에게 연락할 수 있습니다.</div>
     </form>
     <div style={{position:"fixed",bottom:0,left:0,right:0,padding:"12px 20px calc(16px + env(safe-area-inset-bottom))",backgroundColor:palette.white,borderTop:"1px solid "+palette.line,zIndex:60,boxSizing:"border-box"}}>
-      <button type="button" onClick={handleSubmit(onSubmit)} disabled={isSubmitting} style={{width:"100%",maxWidth:440,margin:"0 auto",display:"flex",alignItems:"center",justifyContent:"center",height:54,border:0,borderRadius:16,backgroundColor:isSubmitting?"#A9C9F5":palette.blue,color:palette.white,fontSize:16,fontWeight:700,cursor:isSubmitting?"wait":"pointer"}}>{isSubmitting?"등록 중...":"등록하고 QR 코드 받기"}</button>
+      <button type="button" onClick={handleSubmit(onSubmit)} disabled={isSubmitting} style={{width:"100%",maxWidth:440,margin:"0 auto",display:"flex",alignItems:"center",justifyContent:"center",height:52,border:0,borderRadius:14,backgroundColor:isSubmitting?"#A9C9F5":palette.blue,color:palette.white,fontSize:16,fontWeight:700,cursor:isSubmitting?"wait":"pointer"}}>{isSubmitting?"등록 중...":"등록하고 QR 코드 받기"}</button>
     </div>
   </div>
 }
