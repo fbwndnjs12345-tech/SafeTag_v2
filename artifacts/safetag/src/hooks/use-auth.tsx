@@ -89,6 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [passwordStatus, setPasswordStatus] = useState<SafeTagPasswordStatus>({ isSocialAccount: false, configured: false, verified: false })
   const disabledRedirected = useRef(false)
   const authLoadVersion = useRef(0)
+  const currentSessionRef = useRef<Session | null>(null)
   const { toast } = useToast()
 
   const refreshPasswordStatus = async () => {
@@ -106,7 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let mounted = true
-    const loadOnboardingStatus = async (currentSession: Session | null) => {
+    const loadOnboardingStatus = async (currentSession: Session | null, blockUI = true) => {
       const loadVersion = ++authLoadVersion.current
       if (!currentSession) {
         if (mounted) {
@@ -116,7 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         return
       }
-      setLoading(true)
+      if (blockUI) setLoading(true)
       try {
       const { error: ensureError } = await withTimeout(supabase.rpc("ensure_current_user_profile"), "사용자 프로필 초기화")
       if (!mounted || loadVersion !== authLoadVersion.current) return
@@ -177,6 +178,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setLoading(false)
           return
         }
+        currentSessionRef.current = data.session ?? null
         setSession(data.session ?? null)
         void loadOnboardingStatus(data.session ?? null)
       })
@@ -188,13 +190,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setPasswordStatus({ isSocialAccount: false, configured: false, verified: false })
         setLoading(false)
       })
-    const { data: listener } = supabase.auth.onAuthStateChange((_, newSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
       if (!mounted) return
+      const previousSession = currentSessionRef.current
+      currentSessionRef.current = newSession
       setSession(newSession)
-      if (newSession) setLoading(true)
+
+      // Initial session and token refresh events do not require a profile reload.
+      // Re-fetching the profile for every token rotation used to block the whole
+      // dashboard behind the global loader and issue several serial requests.
+      if (event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") return
+
+      const identityChanged = previousSession?.user.id !== newSession?.user.id
+      const blockUI = !previousSession || !newSession || identityChanged
       window.setTimeout(() => {
         if (!mounted) return
-        void loadOnboardingStatus(newSession)
+        void loadOnboardingStatus(newSession, blockUI)
       }, 0)
     })
     return () => {
