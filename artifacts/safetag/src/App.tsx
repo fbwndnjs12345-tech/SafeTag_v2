@@ -31,6 +31,7 @@ class DashboardPageErrorBoundary extends Component<{ page: string; children: Rea
 }
 function isUnconfirmedEmailUser(user: { identities?: Array<{ provider?: string | null }> | null; email_confirmed_at?: string | null }) { return (user.identities ?? []).some((identity) => identity.provider === 'email') && !user.email_confirmed_at; }
 function DashboardRoute({ page }: { page?: "home" | "messages" }) {
+  const [currentPath] = useLocation()
   const { user, session, loading, onboardingCompleted, passwordStatus, refreshSession, signOut } = useAuth()
   const [checkingSession, setCheckingSession] = useState(false)
   const [sessionCheckComplete, setSessionCheckComplete] = useState(false)
@@ -110,7 +111,7 @@ function DashboardRoute({ page }: { page?: "home" | "messages" }) {
   if (!onboardingCompleted) return <Redirect to="/signup" />
   if (page === "home") return <DashboardPageErrorBoundary page="/dashboard"><DashboardHomePage /></DashboardPageErrorBoundary>
   if (page === "messages") return <DashboardPageErrorBoundary page="/dashboard/messages"><DashboardMessagesPage /></DashboardPageErrorBoundary>
-  return <DashboardLayout><Switch>
+  return <DashboardPageErrorBoundary page={currentPath}><DashboardLayout><Switch>
     <Route path="/dashboard/items/:id/qr" component={DashboardItemQrPage} />
     <Route path="/dashboard/items/:id/scans/:scanId/edit" component={DashboardEditScanPage} />
     <Route path="/dashboard/items/:id/scans" component={DashboardItemScansPage} />
@@ -120,7 +121,7 @@ function DashboardRoute({ page }: { page?: "home" | "messages" }) {
     <Route path="/dashboard/transfers" component={DashboardTransfersPage} />
     <Route path="/dashboard/settings" component={() => <DashboardPageErrorBoundary page="/dashboard/settings"><DashboardSettingsPage /></DashboardPageErrorBoundary>} />
     <Route component={NotFound} />
-  </Switch></DashboardLayout>
+  </Switch></DashboardLayout></DashboardPageErrorBoundary>
 }
 function SignupRoute() { const { user, loading, onboardingCompleted, passwordStatus } = useAuth(); if (loading) return <FullScreenLoader />; if (!user) return <Redirect to="/login" />; if (isUnconfirmedEmailUser(user)) return <Redirect to={`/verify-email?email=${encodeURIComponent(user.email ?? '')}`} />; if (onboardingCompleted && passwordStatus.configured) return <Redirect to={passwordStatus.isSocialAccount && !passwordStatus.verified ? "/password-verify" : getPendingAuthRedirect()} />; return <SignupPage />; }
 function PasswordVerifyRoute() { const { user, loading, passwordStatus } = useAuth(); if (loading) return <FullScreenLoader />; if (!user) return <Redirect to="/login" />; if (!passwordStatus.isSocialAccount) return <Redirect to="/dashboard" />; if (!passwordStatus.configured) return <Redirect to="/signup" />; if (passwordStatus.verified) return <Redirect to={getPendingAuthRedirect()} />; return <PasswordVerifyPage />; }
