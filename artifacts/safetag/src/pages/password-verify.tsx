@@ -1,12 +1,10 @@
 import { useState } from "react"
-import { Redirect, useLocation } from "wouter"
-import { Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { SafeTagLogo } from "@/components/ui/safetag-logo"
+import { Link, Redirect, useLocation } from "wouter"
+import { ArrowLeft, Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react"
 import { useAuth } from "@/hooks/use-auth"
 import { consumePendingAuthRedirect, getPendingAuthRedirect } from "@/lib/auth-redirect"
+
+const inputStyle: React.CSSProperties = { width: "100%", height: "52px", border: 0, borderRadius: "14px", background: "#F2F4F6", padding: "0 48px 0 16px", color: "#191F28", fontSize: "15px", boxSizing: "border-box", outline: "none" }
 
 export default function PasswordVerifyPage() {
   const { user, loading, passwordStatus, verifySafeTagPassword } = useAuth()
@@ -16,7 +14,7 @@ export default function PasswordVerifyPage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>
+  if (loading) return <div style={{ minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", background: "#FFFFFF" }}><Loader2 size={28} color="#3182F6" className="animate-spin" /></div>
   if (!user) return <Redirect to="/login" />
   if (!passwordStatus.isSocialAccount) return <Redirect to="/dashboard" />
   if (!passwordStatus.configured) return <Redirect to="/signup" />
@@ -38,22 +36,32 @@ export default function PasswordVerifyPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-5 py-8">
-      <div className="w-full max-w-md space-y-7">
-        <div className="flex flex-col items-center gap-3"><SafeTagLogo className="h-14 w-14 rounded-3xl bg-background p-1 shadow-soft-lg" /><span className="text-2xl font-bold">SafeTag</span></div>
-        <div className="space-y-2 text-center"><h1 className="text-2xl font-bold">보안을 위해 비밀번호를 다시 확인해주세요.</h1><p className="text-sm text-muted-foreground">일정 시간이 지나 추가 인증이 필요합니다. SafeTag 비밀번호를 다시 입력해주세요.</p></div>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2"><Label htmlFor="safetag-password">SafeTag 계정 비밀번호</Label><div className="relative"><LockKeyhole className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input id="safetag-password" type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="비밀번호를 입력하세요" autoComplete="current-password" className="pl-10 pr-11" autoFocus /><button type="button" aria-label={showPassword ? "비밀번호 숨기기" : "비밀번호 보기"} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground" onClick={() => setShowPassword((value) => !value)}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div></div>
-          {error && <p className="rounded-xl border border-destructive/20 bg-destructive/5 px-3.5 py-3 text-sm text-destructive">{error}</p>}
-          <Button type="submit" className="w-full h-11 rounded-xl" disabled={!password || submitting}>{submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <LockKeyhole className="h-4 w-4" />}{submitting ? "인증 중..." : "다시 인증하기"}</Button>
-        </form>
-        <div className="space-y-2 text-center">
-          <p className="text-xs text-muted-foreground">비밀번호를 잊으셨나요?</p>
-          <button type="button" onClick={() => navigate("/forgot-password")} className="min-h-11 px-3 text-sm font-medium text-primary underline underline-offset-4 hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-md">
-            비밀번호 재설정
-          </button>
+    <div style={{ minHeight: "100dvh", background: "#FFFFFF", color: "#191F28", padding: "calc(18px + env(safe-area-inset-top)) 22px calc(30px + env(safe-area-inset-bottom))", boxSizing: "border-box", display: "flex", flexDirection: "column" }}>
+      <div style={{ maxWidth: "480px", width: "100%", margin: "0 auto", flex: 1, display: "flex", flexDirection: "column" }}>
+        <button type="button" onClick={() => navigate("/dashboard")} aria-label="뒤로가기" style={{ width: "42px", height: "42px", display: "flex", alignItems: "center", border: 0, background: "transparent", color: "#4E5968", padding: 0 }}><ArrowLeft size={22} /></button>
+        <div style={{ margin: "auto 0", width: "100%" }}>
+          <div style={{ textAlign: "center", marginBottom: "32px" }}>
+            <img src="/safetag-logo.png" alt="SafeTag" style={{ width: "58px", height: "58px", objectFit: "contain" }} />
+            <div style={{ fontSize: "23px", fontWeight: 800, marginTop: "13px", letterSpacing: "-0.03em" }}>보안 확인</div>
+            <p style={{ fontSize: "14px", lineHeight: 1.65, color: "#6B7684", margin: "10px 0 0" }}>일정 시간이 지나 추가 인증이 필요합니다.<br />SafeTag 비밀번호를 다시 입력해주세요.</p>
+          </div>
+          <form onSubmit={handleSubmit}>
+            <label htmlFor="safetag-password" style={{ display: "block", fontSize: "13px", fontWeight: 650, color: "#4E5968", marginBottom: "8px" }}>SafeTag 계정 비밀번호</label>
+            <div style={{ position: "relative" }}>
+              <input id="safetag-password" type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="비밀번호를 입력하세요" autoComplete="current-password" autoFocus style={inputStyle} />
+              <button type="button" aria-label={showPassword ? "비밀번호 숨기기" : "비밀번호 보기"} onClick={() => setShowPassword(v => !v)} style={{ position: "absolute", right: "3px", top: "3px", width: "46px", height: "46px", border: 0, background: "transparent", color: "#8B95A1" }}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+            </div>
+            {error && <div role="alert" style={{ marginTop: "12px", borderRadius: "12px", padding: "12px 14px", background: "#FFF0F0", color: "#D64545", fontSize: "13px" }}>{error}</div>}
+            <button type="submit" disabled={!password || submitting} style={{ width: "100%", height: "54px", border: 0, borderRadius: "16px", background: "#3182F6", color: "#FFFFFF", fontSize: "15px", fontWeight: 700, marginTop: "18px", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", opacity: !password || submitting ? 0.45 : 1 }}>
+              {submitting ? <Loader2 size={18} className="animate-spin" /> : <LockKeyhole size={17} />}{submitting ? "인증 중..." : "다시 인증하기"}
+            </button>
+          </form>
+          <div style={{ textAlign: "center", marginTop: "22px" }}>
+            <p style={{ fontSize: "12px", color: "#8B95A1", margin: "0 0 7px" }}>비밀번호를 잊으셨나요?</p>
+            <Link href="/forgot-password" style={{ color: "#3182F6", fontSize: "13px", fontWeight: 650, textDecoration: "none", padding: "10px" }}>비밀번호 재설정</Link>
+          </div>
+          <p style={{ textAlign: "center", fontSize: "12px", lineHeight: 1.6, color: "#8B95A1", marginTop: "26px" }}>인증이 완료되면 다시 일정 시간 동안 SafeTag 서비스를 이용할 수 있습니다.</p>
         </div>
-        <p className="text-xs leading-relaxed text-center text-muted-foreground">인증이 완료되면 다시 일정 시간 동안 SafeTag 서비스를 이용할 수 있습니다.</p>
       </div>
     </div>
   )
