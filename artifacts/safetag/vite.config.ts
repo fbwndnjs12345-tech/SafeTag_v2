@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  base: '/',
   // Secrets are provided through the deployment environment.
   // The anon key is safe to ship to the browser; never expose the service_role key this way.
   plugins: [react()],
