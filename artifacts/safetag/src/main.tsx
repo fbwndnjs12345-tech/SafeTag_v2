@@ -1,6 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import "vite/modulepreload-polyfill";
 import "./index.css";
 
 // Recover once when an old cached HTML document requests a chunk removed by a
