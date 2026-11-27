@@ -5,7 +5,7 @@ import { useItem,useSetQrActive } from "@/hooks/use-items"
 import { generateQrDataUrl,downloadQrPng,downloadQrPdf,qrTokenToUrl } from "@/lib/qr"
 import { ITEM_CATEGORIES } from "@/constants"
 
-const colors={page:"#F2F4F6",white:"#FFFFFF",ink:"#191F28",blue:"#3182F6",muted:"#6B7684",subtle:"#8B95A1",line:"#E5E8EB",red:"#F04452",green:"#00B06B"}
+const colors={page:"#F2F4F6",white:"#FFFFFF",ink:"#191F28",blue:"#3182F6",muted:"#6B7684",subtle:"#6B7684",line:"#E5E8EB",red:"#F04452",green:"#00B06B"}
 const reset:CSSProperties={border:0,cursor:"pointer",fontFamily:"inherit"}
 export default function ItemQrPage(){
  const {id:routeId}=useParams<{id:string}>();const search=useSearch();const id=routeId??new URLSearchParams(search).get("item")??undefined
