@@ -61,7 +61,7 @@ export default function PasswordVerifyPage() {
           </form>
           <div style={{ textAlign: "center", marginTop: "22px" }}>
             <p style={{ fontSize: "12px", color: "#6B7684", margin: "0 0 7px" }}>비밀번호를 잊으셨나요?</p>
-            <Link href="/forgot-password" style={{ color: "#3182F6", fontSize: "13px", fontWeight: 650, textDecoration: "none", padding: "10px" }}>비밀번호 재설정</Link>
+            <p style={{ margin: 0, color: "#6B7684", fontSize: "13px", fontWeight: 600 }}>SafeTag 2단계 보안 비밀번호</p>
           </div>
           <p style={{ textAlign: "center", fontSize: "12px", lineHeight: 1.6, color: "#6B7684", marginTop: "26px" }}>인증이 완료되면 다시 일정 시간 동안 SafeTag 서비스를 이용할 수 있습니다.</p>
         </div>
