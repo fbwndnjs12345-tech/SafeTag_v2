@@ -16,7 +16,7 @@ const formSchema = z.object({
   color: z.string().trim().max(20).optional(),
 })
 type FormData = z.infer<typeof formSchema>
-const palette = { page:"#F2F4F6", white:"#FFFFFF", ink:"#191F28", blue:"#3182F6", muted:"#6B7684", subtle:"#8B95A1", line:"#E5E8EB", red:"#F04452" }
+const palette = { page:"#F2F4F6", white:"#FFFFFF", ink:"#191F28", blue:"#3182F6", muted:"#6B7684", subtle:"#6B7684", line:"#E5E8EB", red:"#F04452" }
 const quickCategories: Array<{value:ItemCategory;label:string}> = [
   {value:"bag",label:"가방"},{value:"electronics",label:"전자기기"},{value:"wallet",label:"지갑·카드"},{value:"keys",label:"열쇠·차키"},{value:"sports",label:"스포츠 용품"},{value:"other",label:"기타"},
 ]
