@@ -5,7 +5,7 @@ import {
   Bell, BriefcaseBusiness, ChevronRight, Headphones, KeyRound, Laptop, Wallet,
   MessageCircle, Package, Plus, QrCode, Smartphone, Watch,
 } from "lucide-react"
-import { useItems, useOwnerMessageConversations, useUpdateItemStatus } from "@/hooks/use-items"
+import { useItems, useOwnerMessageConversations } from "@/hooks/use-items"
 import { ITEM_CATEGORIES } from "@/constants"
 import type { Item } from "@/types"
 
@@ -67,9 +67,6 @@ function ItemRow({ item, isLast }: { item: Item; isLast: boolean }) {
         </span>
       </Link>
       <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 7, marginLeft: 8, flexShrink: 0 }}>
-        <button type="button" disabled={isUpdating} onClick={() => onToggleLost(item)} aria-label={lost ? "분실 신고 해제" : "분실 신고"} title={lost ? "분실 신고 해제" : "분실 신고"} style={{ ...styles.buttonReset, width: 32, height: 32, borderRadius: 10, backgroundColor: lost ? "#FFF0F1" : "#F2F4F6", color: lost ? colors.red : "#6B7684", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, opacity: isUpdating ? .5 : 1 }}>
-          {lost ? "해제" : "분실"}
-        </button>
         <Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=qr`} aria-label={`${item.name} QR 코드 보기`} style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: colors.page, color: colors.ink, display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none", flexShrink: 0 }}>
           <QrCode style={{ width: 18, height: 18, display: "block" }} strokeWidth={1.9} />
         </Link>
@@ -84,7 +81,6 @@ function ItemRow({ item, isLast }: { item: Item; isLast: boolean }) {
 export default function DashboardHomePage() {
   const { data: items = [], isLoading, isError, refetch } = useItems()
   const { data: conversations = [] } = useOwnerMessageConversations()
-  const updateStatus = useUpdateItemStatus()
   const [filter, setFilter] = useState<ItemFilter>("all")
   const [permission, setPermission] = useState<NotificationPermission | "unsupported">(() => typeof window === "undefined" || !("Notification" in window) ? "unsupported" : window.Notification.permission)
   const [permissionBusy, setPermissionBusy] = useState(false)
@@ -99,7 +95,6 @@ export default function DashboardHomePage() {
     setPermissionBusy(true)
     try { setPermission(await window.Notification.requestPermission()) } finally { setPermissionBusy(false) }
   }
-  const toggleLost = (item: Item) => updateStatus.mutate({ id: item.id, status: item.status === "lost" ? "active" : "lost" })
 
   return (
     <div style={styles.page}>
