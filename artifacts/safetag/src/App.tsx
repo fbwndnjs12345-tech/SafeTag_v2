@@ -21,17 +21,85 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { hasError: bo
   }
 }
 function isUnconfirmedEmailUser(user: { identities?: Array<{ provider?: string | null }> | null; email_confirmed_at?: string | null }) { return (user.identities ?? []).some((identity) => identity.provider === 'email') && !user.email_confirmed_at; }
-function DashboardRoute({ page }: { page?: "home" | "messages" }) { const { user, session, loading, onboardingCompleted, passwordStatus, refreshSession } = useAuth(); const [checkingSession, setCheckingSession] = useState(false); const [sessionCheckComplete, setSessionCheckComplete] = useState(false); useEffect(() => { let mounted = true; if (loading || user || sessionCheckComplete) return; setCheckingSession(true); const recoverSession = async () => { try { await refreshSession(); } finally { if (mounted) { setCheckingSession(false); setSessionCheckComplete(true); } } }; void recoverSession(); return () => { mounted = false; }; }, [loading, user, sessionCheckComplete, refreshSession]); if (loading || checkingSession || (session && onboardingCompleted === null)) return <FullScreenLoader />; if (!user) { const returnPath = `${window.location.pathname}${window.location.search}${window.location.hash}`; return <Redirect to={`/login?redirect=${encodeURIComponent(returnPath)}`} />; } if (isUnconfirmedEmailUser(user)) return <Redirect to={`/verify-email?email=${encodeURIComponent(user.email ?? '')}`} />; if (passwordStatus.isSocialAccount && !passwordStatus.configured) return <Redirect to="/signup" />; if (passwordStatus.isSocialAccount && !passwordStatus.verified) return <Redirect to="/password-verify" />; if (!onboardingCompleted) return <Redirect to="/signup" />; if (page === "home") return <DashboardHomePage />; if (page === "messages") return <DashboardMessagesPage />; return <DashboardLayout><Switch>
-      <Route path="/dashboard/items/:id/qr" component={DashboardItemQrPage} />
-      <Route path="/dashboard/items/:id/scans/:scanId/edit" component={DashboardEditScanPage} />
-      <Route path="/dashboard/items/:id/scans" component={DashboardItemScansPage} />
-      <Route path="/dashboard/activity" component={DashboardActivityPage} />
-      <Route path="/dashboard/items" component={DashboardItemsPage} />
-      <Route path="/dashboard/register" component={DashboardRegisterPage} />
-      <Route path="/dashboard/transfers" component={DashboardTransfersPage} />
-      <Route path="/dashboard/settings" component={DashboardSettingsPage} />
-      <Route component={NotFound} />
-    </Switch></DashboardLayout>; }
+function DashboardRoute({ page }: { page?: "home" | "messages" }) {
+  const { user, session, loading, onboardingCompleted, passwordStatus, refreshSession, signOut } = useAuth()
+  const [checkingSession, setCheckingSession] = useState(false)
+  const [sessionCheckComplete, setSessionCheckComplete] = useState(false)
+  const [recoveryError, setRecoveryError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let mounted = true
+    if (loading || user || sessionCheckComplete) return
+    setCheckingSession(true)
+    const recoverSession = async () => {
+      try {
+        await refreshSession()
+      } catch (error) {
+        console.error("Dashboard session recovery failed", error)
+      } finally {
+        if (mounted) {
+          setCheckingSession(false)
+          setSessionCheckComplete(true)
+        }
+      }
+    }
+    void recoverSession()
+    return () => { mounted = false }
+  }, [loading, user, sessionCheckComplete, refreshSession])
+
+  if (loading || checkingSession) return <FullScreenLoader />
+
+  // A signed-in user with an unknown onboarding state must never be trapped
+  // behind an infinite logo-only loader. Give them an actionable recovery path.
+  if (session && onboardingCompleted === null) {
+    const retryProfile = async () => {
+      setCheckingSession(true)
+      setRecoveryError(null)
+      try {
+        const recovered = await refreshSession()
+        if (!recovered) setRecoveryError("로그인 세션을 확인하지 못했습니다. 다시 로그인해 주세요.")
+      } catch (error) {
+        setRecoveryError(error instanceof Error ? error.message : "회원 정보를 불러오지 못했습니다.")
+      } finally {
+        setCheckingSession(false)
+      }
+    }
+    return (
+      <div role="alert" className="min-h-screen w-full flex items-center justify-center bg-[#F2F4F6] px-6">
+        <div className="w-full max-w-md rounded-3xl bg-white p-7 text-center shadow-sm">
+          <img src="/safetag-logo.png" alt="SafeTag" className="mx-auto mb-5 h-12 w-12 object-contain" />
+          <h1 className="text-lg font-bold text-[#191F28]">회원 정보를 불러오지 못했습니다.</h1>
+          <p className="mt-2 text-sm leading-6 text-[#6B7684]">로그인은 확인됐지만 계정 설정을 불러오는 중 문제가 발생했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.</p>
+          {recoveryError && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{recoveryError}</p>}
+          <button type="button" onClick={() => void retryProfile()} disabled={checkingSession} className="mt-5 h-12 w-full rounded-xl bg-[#3182F6] px-4 text-sm font-semibold text-white disabled:opacity-50">다시 시도</button>
+          <button type="button" onClick={() => void signOut()} className="mt-2 h-11 w-full rounded-xl px-4 text-sm font-semibold text-[#6B7684]">로그아웃</button>
+        </div>
+      </div>
+    )
+  }
+
+  if (!user) {
+    const returnPath = `${window.location.pathname}${window.location.search}${window.location.hash}`
+    return <Redirect to={`/login?redirect=${encodeURIComponent(returnPath)}`} />
+  }
+  if (isUnconfirmedEmailUser(user)) return <Redirect to={`/verify-email?email=${encodeURIComponent(user.email ?? '')}`} />
+  if (passwordStatus.isSocialAccount && !passwordStatus.configured) return <Redirect to="/signup" />
+  if (passwordStatus.isSocialAccount && !passwordStatus.verified) return <Redirect to="/password-verify" />
+  if (!onboardingCompleted) return <Redirect to="/signup" />
+  if (page === "home") return <DashboardHomePage />
+  if (page === "messages") return <DashboardMessagesPage />
+  return <DashboardLayout><Switch>
+    <Route path="/dashboard/items/:id/qr" component={DashboardItemQrPage} />
+    <Route path="/dashboard/items/:id/scans/:scanId/edit" component={DashboardEditScanPage} />
+    <Route path="/dashboard/items/:id/scans" component={DashboardItemScansPage} />
+    <Route path="/dashboard/activity" component={DashboardActivityPage} />
+    <Route path="/dashboard/items" component={DashboardItemsPage} />
+    <Route path="/dashboard/register" component={DashboardRegisterPage} />
+    <Route path="/dashboard/transfers" component={DashboardTransfersPage} />
+    <Route path="/dashboard/settings" component={DashboardSettingsPage} />
+    <Route component={NotFound} />
+  </Switch></DashboardLayout>
+}
 function SignupRoute() { const { user, loading, onboardingCompleted, passwordStatus } = useAuth(); if (loading) return <FullScreenLoader />; if (!user) return <Redirect to="/login" />; if (isUnconfirmedEmailUser(user)) return <Redirect to={`/verify-email?email=${encodeURIComponent(user.email ?? '')}`} />; if (onboardingCompleted && passwordStatus.configured) return <Redirect to={passwordStatus.isSocialAccount && !passwordStatus.verified ? "/password-verify" : getPendingAuthRedirect()} />; return <SignupPage />; }
 function PasswordVerifyRoute() { const { user, loading, passwordStatus } = useAuth(); if (loading) return <FullScreenLoader />; if (!user) return <Redirect to="/login" />; if (!passwordStatus.isSocialAccount) return <Redirect to="/dashboard" />; if (!passwordStatus.configured) return <Redirect to="/signup" />; if (passwordStatus.verified) return <Redirect to={getPendingAuthRedirect()} />; return <PasswordVerifyPage />; }
 function PasswordSettingsRoute() { const { user, loading, passwordStatus } = useAuth(); if (loading) return <FullScreenLoader />; if (!user) return <Redirect to="/login" />; if (isUnconfirmedEmailUser(user)) return <Redirect to={`/verify-email?email=${encodeURIComponent(user.email ?? '')}`} />; if (passwordStatus.isSocialAccount && !passwordStatus.verified) return <Redirect to="/password-verify" />; return <PasswordSettingsPage />; }
