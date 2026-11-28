@@ -82,6 +82,7 @@ export default function DashboardHomePage() {
   const { data: items = [], isLoading, isError, refetch } = useItems()
   const { data: conversations = [] } = useOwnerMessageConversations()
   const [filter, setFilter] = useState<ItemFilter>("all")
+  const [logoSwingKey, setLogoSwingKey] = useState(0)
   const [permission, setPermission] = useState<NotificationPermission | "unsupported">(() => typeof window === "undefined" || !("Notification" in window) ? "unsupported" : window.Notification.permission)
   const [permissionBusy, setPermissionBusy] = useState(false)
   const unreadCount = conversations.reduce((sum, conversation) => sum + conversation.unreadCount, 0)
@@ -99,10 +100,16 @@ export default function DashboardHomePage() {
   return (
     <div style={styles.page}>
       <div style={styles.content}>
-        <header style={{ position: "sticky", top: 0, zIndex: 30, height: 56, padding: "0 20px", backgroundColor: "rgba(242,244,246,.94)", backdropFilter: "blur(12px)", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", boxSizing: "border-box" }}>
-          <div aria-label="SafeTag" style={{ width: 112, height: 36, padding: "3px 7px", borderRadius: 9, backgroundColor: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", flexShrink: 0 }}>
-            <img src="/safetag-logo.png" alt="SafeTag" style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
-          </div>
+        <header style={{ position: "sticky", top: 0, zIndex: 30, minHeight: 56, padding: "calc(10px + env(safe-area-inset-top)) 24px 8px", backgroundColor: "rgba(242,244,246,.94)", backdropFilter: "blur(12px)", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", boxSizing: "border-box" }}>
+          <style>{`@keyframes tagSwing { 0% { transform: rotate(0deg); } 20% { transform: rotate(-10deg); } 42% { transform: rotate(7deg); } 68% { transform: rotate(-3deg); } 100% { transform: rotate(0deg); } } @media (prefers-reduced-motion: reduce) { .safetag-logo-swing { animation: none !important; } }`}</style>
+          <button type="button" aria-label="SafeTag 홈" onClick={() => setLogoSwingKey((key) => key + 1)} style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "8px", cursor: "pointer", background: "none", border: "none", padding: 0, flexShrink: 0 }}>
+            <span key={logoSwingKey} className="safetag-logo-swing" style={{ width: 26, height: 26, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "8px", boxShadow: "0 2px 10px rgba(49, 130, 246, 0.18)", transformOrigin: "top right", animation: "tagSwing 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both" }}>
+              <img src="/safetag-logo.png" alt="" style={{ width: "26px", height: "26px", objectFit: "contain", display: "block" }} />
+            </span>
+            <span style={{ fontSize: "19px", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1, whiteSpace: "nowrap" }}>
+              <span style={{ color: "#191F28" }}>Safe</span><span style={{ color: "#3182F6" }}>Tag</span>
+            </span>
+          </button>
           <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8 }}>
             {permission !== "granted" && permission !== "unsupported" && (
               <button type="button" onClick={() => void requestPermission()} disabled={permissionBusy} aria-label="알림 권한 허용" style={{ ...styles.buttonReset, width: 36, height: 36, borderRadius: 9999, backgroundColor: colors.white, display: "flex", alignItems: "center", justifyContent: "center", position: "relative", cursor: "pointer", boxShadow: "0 1px 3px rgba(0,0,0,.06)", opacity: permissionBusy ? .6 : 1 }}>
