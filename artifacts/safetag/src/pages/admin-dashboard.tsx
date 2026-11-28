@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Activity, MessageSquare, Package, Users, QrCode, Flag, LifeBuoy, ShoppingCart, ArrowUpRight } from "lucide-react"
 import { Link } from "wouter"
+import { supabase } from "@/lib/supabase"
 import AdminLayout from "@/components/admin/admin-layout"
 import { getAdminCount, useAdminItems, useAdminMessages, useAdminScans, useAdminUsers } from "@/hooks/use-admin-data"
 import { useAdminOperationsSummary } from "@/hooks/use-admin-operations"
@@ -15,6 +16,7 @@ const cards = [
 export default function AdminDashboardPage() {
   const [counts, setCounts] = useState<Record<string, number>>({})
   const [error, setError] = useState<Error | null>(null)
+  const [daily, setDaily] = useState({ usersToday: 0, usersYesterday: 0, scansToday: 0 })
   const users = useAdminUsers(5)
   const items = useAdminItems(5)
   const scans = useAdminScans(5)
@@ -25,6 +27,22 @@ export default function AdminDashboardPage() {
     Promise.all(cards.map(async ({ key }) => [key, await getAdminCount(key)]))
       .then(values => setCounts(Object.fromEntries(values)))
       .catch(setError)
+  }, [])
+
+  useEffect(() => {
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    const yesterday = new Date(today)
+    yesterday.setDate(yesterday.getDate() - 1)
+    Promise.all([
+      supabase.from("users").select("id", { count: "exact", head: true }).gte("created_at", today.toISOString()),
+      supabase.from("users").select("id", { count: "exact", head: true }).gte("created_at", yesterday.toISOString()).lt("created_at", today.toISOString()),
+      supabase.from("scans").select("id", { count: "exact", head: true }).gte("created_at", today.toISOString()),
+    ]).then(([todayUsers, yesterdayUsers, todayScans]) => {
+      const failed = [todayUsers, yesterdayUsers, todayScans].find(result => result.error)
+      if (failed?.error) throw failed.error
+      setDaily({ usersToday: todayUsers.count ?? 0, usersYesterday: yesterdayUsers.count ?? 0, scansToday: todayScans.count ?? 0 })
+    }).catch(cause => setError(cause instanceof Error ? cause : new Error("일일 통계를 불러오지 못했습니다.")))
   }, [])
 
   const loading = users.loading || items.loading || scans.loading || messages.loading
@@ -46,12 +64,12 @@ export default function AdminDashboardPage() {
 
         <div className="flex flex-wrap gap-3">
           {cards.map(({ key, label, icon: Icon }) => (
-            <div key={key} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <div key={key} className="rounded-2xl border border-border bg-card p-5 shadow-sm" style={{flex:"1 1 220px",minWidth:0,backgroundColor:"#FFFFFF",border:"1px solid #E5E8EB",borderRadius:20,padding:20}}>
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">{label}</span>
                 <Icon className="h-5 w-5 text-muted-foreground" />
               </div>
-              <p className="mt-3 text-3xl font-bold" style={{color:"#191F28"}}>{loading ? "—" : key==="messages" ? (ops.data.support_open??0)+(ops.data.reports_open??0) : counts[key] ?? 0}</p>
+              <p className="mt-3 text-3xl font-bold" style={{color:"#191F28"}}>{loading ? "—" : key==="messages" ? (ops.data.support_open??0)+(ops.data.reports_open??0) : counts[key] ?? 0}</p>{key==="users" ? <p className="mt-2 text-xs" style={{color:"#6B7684"}}>오늘 신규 {daily.usersToday}명 · 전일 대비 {daily.usersToday-daily.usersYesterday>=0?"+":""}{daily.usersToday-daily.usersYesterday}명</p> : key==="scans" ? <p className="mt-2 text-xs" style={{color:"#6B7684"}}>오늘 스캔 {daily.scansToday}건</p> : key==="items" ? <p className="mt-2 text-xs" style={{color:"#6B7684"}}>현재 분실 신고 {ops.data.lost_items??0}건</p> : <p className="mt-2 text-xs" style={{color:"#6B7684"}}>미답변 문의 {ops.data.support_open??0}건 · 미처리 신고 {ops.data.reports_open??0}건</p> }
             </div>
           ))}
         </div>
