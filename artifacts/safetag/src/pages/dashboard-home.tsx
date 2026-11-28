@@ -89,19 +89,13 @@ export default function DashboardHomePage() {
   const { data: notifications = [] } = useNotifications()
   const notificationUnread = notifications.filter((notification) => !notification.read).length
 
-  const [permission, setPermission] = useState<NotificationPermission | "unsupported">(() => typeof window === "undefined" || !("Notification" in window) ? "unsupported" : window.Notification.permission)
-  const [permissionBusy, setPermissionBusy] = useState(false)
   const unreadCount = conversations.reduce((sum, conversation) => sum + conversation.unreadCount, 0)
   const lostCount = items.filter((item) => item.status === "lost").length
   const safeCount = items.length - lostCount
   const alertCount = lostCount + unreadCount
   const visibleItems = items.filter((item) => filter === "all" || (filter === "lost" ? item.status === "lost" : item.status !== "lost"))
 
-  const requestPermission = async () => {
-    if (typeof window === "undefined" || !("Notification" in window)) { setPermission("unsupported"); return }
-    setPermissionBusy(true)
-    try { setPermission(await window.Notification.requestPermission()) } finally { setPermissionBusy(false) }
-  }
+
 
   return (
     <div style={styles.page}>
@@ -112,12 +106,10 @@ export default function DashboardHomePage() {
             <span style={{ color: isDark ? "#F4F4F6" : "#191F28", fontSize: 19, fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1 }}>SafeTag</span>
           </div>
           <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8 }}>
-            {true && (
-              <Link href="/dashboard/activity" aria-label={`알림 모음${notificationUnread ? `, 읽지 않은 알림 ${notificationUnread}건` : ""}`} style={{ ...styles.buttonReset, width: 36, height: 36, borderRadius: 9999, backgroundColor: isDark ? "#1C1C22" : "#FFFFFF", color: isDark ? "#F4F4F6" : colors.ink, display: "flex", alignItems: "center", justifyContent: "center", position: "relative", cursor: "pointer", boxShadow: "0 1px 3px rgba(0,0,0,.06)", opacity: permissionBusy ? .6 : 1 }}>
-                <Bell style={{ width: 18, height: 18, display: "block" }} />
-                <span style={{ width: 8, height: 8, borderRadius: 9999, backgroundColor: colors.red, position: "absolute", top: 7, right: 8 }} />
-              </button>
-            )}
+            <Link href="/dashboard/activity" aria-label={`알림 모음${notificationUnread ? `, 읽지 않은 알림 ${notificationUnread}건` : ""}`} style={{ ...styles.buttonReset, width: 36, height: 36, borderRadius: 9999, backgroundColor: isDark ? "#1C1C22" : "#FFFFFF", color: isDark ? "#F4F4F6" : colors.ink, display: "flex", alignItems: "center", justifyContent: "center", position: "relative", cursor: "pointer", boxShadow: "0 1px 3px rgba(0,0,0,.06)" }}>
+              <Bell style={{ width: 18, height: 18, display: "block" }} />
+              {notificationUnread > 0 && <span style={{ minWidth: 16, height: 16, padding: "0 4px", borderRadius: 9999, backgroundColor: "#F04452", color: "#FFFFFF", position: "absolute", top: -2, right: -2, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 800 }}>{notificationUnread > 99 ? "99+" : notificationUnread}</span>}
+            </Link>
             <Link href="/dashboard/register" style={{ height: 36, padding: "0 14px", borderRadius: 9999, backgroundColor: colors.ink, color: colors.white, fontSize: 13, fontWeight: 600, display: "flex", flexDirection: "row", alignItems: "center", gap: 4, cursor: "pointer", textDecoration: "none", boxSizing: "border-box" }}>
               <Plus style={{ width: 16, height: 16, display: "block" }} strokeWidth={2.2} /> 등록
             </Link>
