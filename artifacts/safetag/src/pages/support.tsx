@@ -19,11 +19,11 @@ const fallbackFaqs = [
   ["회원탈퇴는 어떻게 하나요?","설정에서 계정 삭제를 진행할 수 있습니다.","account"],
   ["개인정보를 안전하게 보호할 수 있나요?","필요한 정보만 공개하고 연락은 SafeTag 메시지로 처리할 수 있습니다.","privacy"],
 ] as const
-type Ticket={id:string;category:string;subject:string;message:string;status:string;created_at:string}
+type Ticket={id:string;category:string;subject:string;message:string;status:string;created_at:string;lastMessageAt?:string;summary?:string}
 type Reply={id:string;admin_user_id:string|null;message:string;created_at:string}
 type Faq={id:string;category:string;question:string;answer:string;sort_order:number}
 const categoryLabel=(v:string)=>categories.find(([k])=>k===v)?.[1]??"기타"
-const statusLabel=(v:string)=>({open:"접수됨",in_progress:"처리 중",resolved:"해결됨",closed:"종료"}[v]??v)
+const statusLabel=(v:string)=>({open:"답변 대기",in_progress:"답변 대기",resolved:"답변 완료",closed:"답변 완료"}[v]??"답변 대기")
 
 export default function SupportPage(){
   const {user,loading}=useAuth()
@@ -83,6 +83,18 @@ export default function SupportPage(){
           </div>
         </div>
 
+        <section style={{marginTop:28,display:"flex",flexDirection:"column",gap:12}}>
+          <button type="button" onClick={()=>setLocation("/support/chat")} style={{width:"100%",display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"18px 20px",border:0,borderRadius:22,background:"#3182F6",color:"#FFFFFF",textAlign:"left",cursor:"pointer",boxSizing:"border-box"}}>
+            <span><strong style={{display:"block",fontSize:15,fontWeight:800}}>새 1:1 문의 시작하기</strong><span style={{display:"block",marginTop:4,fontSize:12.5,opacity:.9}}>고객센터에 문의하고 답변을 받아보세요.</span></span><MessageCircle size={22}/>
+          </button>
+          <div style={{borderRadius:22,overflow:"hidden",backgroundColor:"var(--card)",border:"1px solid var(--border)"}}>
+            <div style={{padding:"17px 18px 12px"}}><h2 style={{margin:0,fontSize:16,fontWeight:800}}>내 1:1 문의 내역</h2><p style={{margin:"4px 0 0",fontSize:12.5,color:"var(--muted-foreground)"}}>이전 대화를 확인하고 이어서 메시지를 보낼 수 있습니다.</p></div>
+            {tickets.length===0?<div style={{padding:"24px 18px 28px",fontSize:13,color:"var(--muted-foreground)",textAlign:"center"}}>아직 문의 내역이 없습니다.</div>:tickets.map((t,i)=><button key={t.id} type="button" onClick={()=>setLocation("/support/chat?threadId="+encodeURIComponent(t.id))} style={{width:"100%",display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"15px 18px",border:0,borderTop:"1px solid var(--border)",background:"transparent",color:"inherit",textAlign:"left",cursor:"pointer",boxSizing:"border-box"}}>
+              <span style={{minWidth:0,flex:1}}><strong style={{display:"block",fontSize:14,fontWeight:750,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{t.subject||categoryLabel(t.category)}</strong><span style={{display:"block",marginTop:4,fontSize:12.5,color:"var(--muted-foreground)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{(t.summary||t.message).slice(0,90)}</span><span style={{display:"block",marginTop:5,fontSize:11.5,color:"#8B95A1"}}>{new Date(t.lastMessageAt||t.created_at).toLocaleString("ko-KR",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}</span></span>
+              <span style={{flexShrink:0,padding:"5px 9px",borderRadius:9999,backgroundColor:t.status==="resolved"||t.status==="closed"?"#E6F9F0":"#F2F4F6",color:t.status==="resolved"||t.status==="closed"?"#00B06B":"#8B95A1",fontSize:11.5,fontWeight:750}}>{statusLabel(t.status)}</span>
+            </button>)}
+          </div>
+        </section>
         <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3">
           <button onClick={()=>nav("faq")} className="rounded-2xl border bg-card p-4 text-left hover:shadow-md"><HelpCircle className="h-5 w-5 text-primary"/><p className="mt-3 font-bold">자주 묻는 질문</p><p className="mt-1 text-xs text-muted-foreground">빠르게 해결하기</p></button>
           <button onClick={()=>setLocation("/support/chat")} className="rounded-2xl border bg-card p-4 text-left hover:shadow-md"><MessageCircle className="h-5 w-5 text-primary"/><p className="mt-3 font-bold">1:1 문의</p><p className="mt-1 text-xs text-muted-foreground">고객센터와 대화하기</p></button>
