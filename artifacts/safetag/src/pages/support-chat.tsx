@@ -29,7 +29,7 @@ export default function SupportChatPage(){
     const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
     if(sessionError||sessionData.session?.user.id!==user.id){setError("로그인 세션이 만료되었습니다. 다시 로그인해 주세요.");setSending(false);return;}
     if(!ticket){
-      const subject=text.replace(/\\s+/g," ").slice(0,120);
+      const subject=text.replace(/\s+/g," ").slice(0,120);
       const dbCategory=category==="report"?"other":category;
       const {data,error}=await supabase.from("support_tickets").insert({user_id:user.id,email:user.email??"",category:dbCategory,subject,message:text,status:"open"}).select("id,user_id,category,subject,message,status,created_at").single();
       if(error){console.error("[support-ticket-create]",{code:error.code,message:error.message,details:error.details,hint:error.hint});setError(error.code==="42501"?"문의 생성 권한이 없습니다. 다시 로그인한 뒤 시도해 주세요.":error.code==="23514"?"문의 유형 또는 입력 형식이 올바르지 않습니다.":"문의방을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.");setSending(false);return;}
