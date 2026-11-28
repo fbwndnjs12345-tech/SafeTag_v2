@@ -32,7 +32,7 @@ class DashboardPageErrorBoundary extends Component<{ page: string; children: Rea
 function isUnconfirmedEmailUser(user: { identities?: Array<{ provider?: string | null }> | null; email_confirmed_at?: string | null }) { return (user.identities ?? []).some((identity) => identity.provider === 'email') && !user.email_confirmed_at; }
 function DashboardRoute({ page }: { page?: "home" | "messages" }) {
   const [currentPath] = useLocation()
-  const { user, session, loading, onboardingCompleted, passwordStatus, refreshSession, signOut } = useAuth()
+  const { user, session, loading, onboardingCompleted, refreshSession, signOut } = useAuth()
   const [checkingSession, setCheckingSession] = useState(false)
   const [sessionCheckComplete, setSessionCheckComplete] = useState(false)
   const [recoveryError, setRecoveryError] = useState<string | null>(null)
