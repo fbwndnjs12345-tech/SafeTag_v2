@@ -40,27 +40,27 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <header className="flex items-center justify-between p-4 md:p-6">
+    <div className="min-h-screen flex flex-col" style={{backgroundColor:"#F2F4F6",color:"#191F28"}}>
+      <header className="flex items-center justify-between p-4 md:p-6" style={{backgroundColor:"#FFFFFF",borderBottom:"1px solid #E5E8EB"}}>
         <div className="flex items-center gap-2.5">
           <SafeTagLogo className="h-9 w-9 rounded-2xl bg-background p-1 shadow-sm" />
           <div>
             <p className="text-base font-bold leading-tight">SafeTag</p>
-            <p className="text-xs text-muted-foreground">Admin</p>
+            <span style={{display:"inline-flex",marginTop:3,padding:"2px 7px",borderRadius:6,backgroundColor:"#EAF2FF",color:"#3182F6",fontSize:10,fontWeight:700}}>SafeTag Admin</span>
           </div>
         </div>
         <ThemeToggle />
       </header>
 
       <main className="flex-1 flex items-center justify-center px-6 py-10">
-        <div className="w-full max-w-sm space-y-8">
+        <div className="w-full max-w-sm space-y-8 rounded-[28px] p-7 sm:p-9" style={{backgroundColor:"#FFFFFF",border:"1px solid #E5E8EB",boxShadow:"0 12px 36px rgba(25,31,40,.06)"}}>
           <div className="text-center space-y-4">
-            <div className="mx-auto h-16 w-16 rounded-3xl bg-primary/10 flex items-center justify-center">
-              <ShieldCheck className="h-8 w-8 text-primary" />
+            <div className="mx-auto h-16 w-16 rounded-3xl flex items-center justify-center" style={{backgroundColor:"#F2F4F6"}}>
+              <SafeTagLogo className="h-12 w-12 rounded-2xl bg-white p-1 shadow-sm" />
             </div>
             <div className="space-y-2">
-              <h1 className="text-2xl font-bold">SafeTag Admin</h1>
-              <p className="text-muted-foreground text-sm">관리자 로그인</p>
+              <h1 className="text-2xl font-bold" style={{color:"#191F28"}}>SafeTag Admin</h1>
+              <p className="text-sm" style={{color:"#6B7684"}}>관리자 로그인</p>
             </div>
           </div>
 
