@@ -14,7 +14,7 @@ export default function SupportChatPage(){
   const [category,setCategory]=useState(""); const [ticket,setTicket]=useState<Ticket|null>(null);
   const [replies,setReplies]=useState<Reply[]>([]); const [message,setMessage]=useState(""); const [sending,setSending]=useState(false); const [error,setError]=useState("");
   const bottom=useRef<HTMLDivElement>(null);
-  const params=new URLSearchParams(window.location.search); const ticketId=params.get("ticket");
+  const params=new URLSearchParams(window.location.search); const ticketId=params.get("threadId")??params.get("ticket");
   const loadTicket=async(id:string)=>{const {data}=await supabase.from("support_tickets").select("*").eq("id",id).eq("user_id",user?.id??"").maybeSingle();if(!data)return;setTicket(data);setCategory(data.category);const {data:rs,error:replyError}=await supabase.from("support_replies").select("id,admin_user_id,message,created_at").eq("ticket_id",id).order("created_at");if(replyError){setError("대화를 불러오지 못했습니다.");return;}setReplies(rs??[]);};
   useEffect(()=>{if(!user||!ticketId)return;void loadTicket(ticketId);const channel=supabase.channel(`support-ticket-${ticketId}`).on("postgres_changes",{event:"INSERT",schema:"public",table:"support_replies",filter:`ticket_id=eq.${ticketId}`},payload=>{setReplies(prev=>prev.some(x=>x.id===payload.new.id)?prev:[...prev,payload.new as Reply])}).subscribe();return()=>{void supabase.removeChannel(channel)}},[user?.id,ticketId]);
   useEffect(()=>{bottom.current?.scrollIntoView({behavior:"smooth"})},[replies.length,ticket]);
