@@ -81,7 +81,7 @@ export default function RegisterPage() {
         {photoError && <p role="alert" style={{fontSize:12,color:palette.red,margin:"10px 0 0"}}>{photoError}</p>}
       </section>
       <section style={{...cardStyle,padding:20,marginTop:14}}>
-        <h2 style={{fontSize:15,fontWeight:800,margin:"0 0 18px"}}>기본 정보</h2>
+        <h2 style={{fontSize:15,fontWeight:800,color:isDark?"#F4F4F6":"#191F28",margin:"0 0 18px"}}>기본 정보</h2>
         <label htmlFor="item-name" style={{display:"block",fontSize:13,fontWeight:700,marginBottom:8}}>물건 이름 <span style={{color:palette.red}}>*</span></label>
         <input id="item-name" maxLength={50} placeholder="예: 에어팟 프로, 검정 백팩" {...register("name")} aria-invalid={!!errors.name} style={{...inputStyle,border:errors.name?"1px solid "+palette.red:0}}/>
         {errors.name && <p style={{fontSize:12,color:palette.red,margin:"6px 0 0"}}>{errors.name.message}</p>}
