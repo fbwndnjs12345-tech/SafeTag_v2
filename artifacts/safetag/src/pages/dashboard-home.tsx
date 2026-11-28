@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react"
+import { useEffect, useState, type CSSProperties } from "react"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import { Link } from "wouter"
 import {
@@ -82,7 +82,34 @@ export default function DashboardHomePage() {
   const { data: items = [], isLoading, isError, refetch } = useItems()
   const { data: conversations = [] } = useOwnerMessageConversations()
   const [filter, setFilter] = useState<ItemFilter>("all")
-  const [logoSwingKey, setLogoSwingKey] = useState(0)
+  const [logoSymbolVisible, setLogoSymbolVisible] = useState(false)
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof document === "undefined") return
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
+    let timer: ReturnType<typeof window.setTimeout> | undefined
+    const clearLogoTimer = () => {
+      if (timer !== undefined) window.clearTimeout(timer)
+      timer = undefined
+    }
+    const scheduleLogoSwap = () => {
+      clearLogoTimer()
+      if (document.visibilityState !== "visible" || motionQuery.matches) return
+      timer = window.setTimeout(() => {
+        setLogoSymbolVisible((visible) => !visible)
+      }, logoSymbolVisible ? 2800 : 3200)
+    }
+    const handleVisibilityChange = () => scheduleLogoSwap()
+    const handleMotionChange = () => scheduleLogoSwap()
+    document.addEventListener("visibilitychange", handleVisibilityChange)
+    motionQuery.addEventListener?.("change", handleMotionChange)
+    scheduleLogoSwap()
+    return () => {
+      clearLogoTimer()
+      document.removeEventListener("visibilitychange", handleVisibilityChange)
+      motionQuery.removeEventListener?.("change", handleMotionChange)
+    }
+  }, [logoSymbolVisible])
   const [permission, setPermission] = useState<NotificationPermission | "unsupported">(() => typeof window === "undefined" || !("Notification" in window) ? "unsupported" : window.Notification.permission)
   const [permissionBusy, setPermissionBusy] = useState(false)
   const unreadCount = conversations.reduce((sum, conversation) => sum + conversation.unreadCount, 0)
@@ -101,13 +128,13 @@ export default function DashboardHomePage() {
     <div style={styles.page}>
       <div style={styles.content}>
         <header style={{ position: "sticky", top: 0, zIndex: 30, minHeight: 56, padding: "calc(10px + env(safe-area-inset-top)) 24px 8px", backgroundColor: "rgba(242,244,246,.94)", backdropFilter: "blur(12px)", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", boxSizing: "border-box" }}>
-          <style>{`@keyframes tagSwing { 0% { transform: rotate(0deg); } 20% { transform: rotate(-10deg); } 42% { transform: rotate(7deg); } 68% { transform: rotate(-3deg); } 100% { transform: rotate(0deg); } } @media (prefers-reduced-motion: reduce) { .safetag-logo-swing { animation: none !important; } }`}</style>
-          <button type="button" aria-label="SafeTag 홈" onClick={() => setLogoSwingKey((key) => key + 1)} style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "8px", cursor: "pointer", background: "none", border: "none", padding: 0, flexShrink: 0 }}>
-            <span key={logoSwingKey} className="safetag-logo-swing" style={{ width: 26, height: 26, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "8px", boxShadow: "0 2px 10px rgba(49, 130, 246, 0.18)", transformOrigin: "top right", animation: "tagSwing 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both" }}>
-              <img src="/safetag-logo.png" alt="" style={{ width: "26px", height: "26px", objectFit: "contain", display: "block" }} />
+          <style>{`.safetag-logo-layer { transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); } @media (prefers-color-scheme: dark) { .safetag-wordmark { color: #F4F4F6 !important; } } @media (prefers-reduced-motion: reduce) { .safetag-logo-layer { transition: none !important; } }`}</style>
+          <button type="button" aria-label={logoSymbolVisible ? "SafeTag 워드마크 표시" : "SafeTag 심볼 표시"} aria-pressed={logoSymbolVisible} onClick={() => setLogoSymbolVisible((visible) => !visible)} style={{ width: "84px", height: "32px", position: "relative", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", background: "none", border: "none", padding: 0, flexShrink: 0 }}>
+            <span className="safetag-logo-layer safetag-wordmark" style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#191F28", fontSize: "20px", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1, whiteSpace: "nowrap", opacity: logoSymbolVisible ? 0 : 1, transform: logoSymbolVisible ? "translateY(-6px) scale(0.92)" : "translateY(0) scale(1)", pointerEvents: "none" }}>
+              SafeTag
             </span>
-            <span style={{ fontSize: "19px", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1, whiteSpace: "nowrap" }}>
-              <span style={{ color: "#191F28" }}>Safe</span><span style={{ color: "#3182F6" }}>Tag</span>
+            <span className="safetag-logo-layer" style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", opacity: logoSymbolVisible ? 1 : 0, transform: logoSymbolVisible ? "translateY(0) scale(1)" : "translateY(6px) scale(0.92)", pointerEvents: "none" }}>
+              <img src="/safetag-logo.png" alt="" style={{ width: "26px", height: "26px", objectFit: "contain", display: "block" }} />
             </span>
           </button>
           <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8 }}>
