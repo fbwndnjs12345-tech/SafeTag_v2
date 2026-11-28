@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import {
-  ArrowLeft, BriefcaseBusiness, CheckCheck,
+  ArrowLeft, BriefcaseBusiness, CheckCheck, Trash2,
   Headphones, KeyRound, Laptop, MapPin, MessageCircle, Package, Send,
   Smartphone, Watch, Wallet,
 } from "lucide-react"
@@ -20,6 +20,8 @@ const S = {
 }
 type Filter = "all" | "unread" | "trash"
 const TRASH_STORAGE_KEY = "safetag_trashed_conversations"
+const TRASH_RETENTION_MS = 30 * 24 * 60 * 60 * 1000
+type TrashedConversation = { id: string; trashedAt: number }
 type ViewMode = "grouped" | "timeline"
 const QUICK_REPLIES = ["감사합니다! 지금 확인했어요", "어디에 맡겨주셨는지 알 수 있을까요?", "근처로 바로 찾으러 가겠습니다", "사례하고 싶은데 편하신 방법 알려주세요"]
 
@@ -77,7 +79,7 @@ function ConversationRow({ conversation, item, isLast, hasLocation, onClick, onH
       </span>
     </button>
     <UnreadBadge count={conversation.unreadCount}/>
-    <button type="button" aria-label="대화를 목록에서 숨기기" title="목록에서 숨기기" onClick={onHide} style={{ ...S.reset, width: 28, height: 32, borderRadius: 8, backgroundColor: "transparent", color: C.subtle, fontSize: 22, fontWeight: 400, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>×</button>
+    <button type="button" aria-label="대화를 목록에서 숨기기" title="목록에서 숨기기" onClick={onHide} style={{ ...S.reset, width: 28, height: 32, borderRadius: 8, backgroundColor: "transparent", color: C.subtle, fontSize: 22, fontWeight: 400, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Trash2 aria-hidden="true" style={{ width: 16, height: 16 }} /></button>
   </div>
 }
 function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen, onHide }: { group: MessageConversation[]; item?: Item; expanded: boolean; hasLocation: (id:string)=>boolean; onToggle:()=>void; onOpen:(id:string)=>void; onHide:(id:string)=>void }) {
@@ -253,9 +255,23 @@ export default function DashboardMessagesPage() {
   const [filter, setFilter] = useState<Filter>("all")
   const [viewMode, setViewMode] = useState<ViewMode>("grouped")
   const [expandedGroups, setExpandedGroups] = useState<Record<string,boolean>>({})
-  const [trashedConversationIds, setTrashedConversationIds] = useState<string[]>(() => {
-    try { if (typeof window === "undefined") return []; const raw = window.localStorage.getItem(TRASH_STORAGE_KEY); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [] } catch { return [] }
+  const [trashedRecords, setTrashedRecords] = useState<TrashedConversation[]>(() => {
+    try {
+      if (typeof window === "undefined") return []
+      const raw = window.localStorage.getItem(TRASH_STORAGE_KEY)
+      const parsed: unknown = raw ? JSON.parse(raw) : []
+      if (!Array.isArray(parsed)) return []
+      const now = Date.now()
+      return parsed.flatMap((entry): TrashedConversation[] => {
+        if (typeof entry === "string") return [{ id: entry, trashedAt: now }]
+        if (!entry || typeof entry !== "object") return []
+        const value = entry as { id?: unknown; trashedAt?: unknown }
+        if (typeof value.id !== "string" || typeof value.trashedAt !== "number") return []
+        return now - value.trashedAt < TRASH_RETENTION_MS ? [{ id: value.id, trashedAt: value.trashedAt }] : []
+      })
+    } catch { return [] }
   })
+  const trashedConversationIds = trashedRecords.map(record => record.id)
   const [toastMessage, setToastMessage] = useState<{ id:string; text:string } | null>(null)
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [locationIds, setLocationIds] = useState<Set<string>>(new Set())
@@ -270,8 +286,18 @@ export default function DashboardMessagesPage() {
   const itemById = useMemo(() => new Map(items.map(item => [item.id,item])), [items])
 
   useEffect(() => {
-    try { window.localStorage.setItem(TRASH_STORAGE_KEY, JSON.stringify(trashedConversationIds)) } catch { /* In-memory trash remains available when storage is blocked. */ }
-  }, [trashedConversationIds])
+    try { window.localStorage.setItem(TRASH_STORAGE_KEY, JSON.stringify(trashedRecords)) } catch { /* In-memory trash remains available when storage is blocked. */ }
+  }, [trashedRecords])
+
+  useEffect(() => {
+    if (!trashedRecords.length) return
+    const nextExpiry = Math.min(...trashedRecords.map(record => record.trashedAt + TRASH_RETENTION_MS))
+    const timer = window.setTimeout(() => {
+      const now = Date.now()
+      setTrashedRecords(current => current.filter(record => now - record.trashedAt < TRASH_RETENTION_MS))
+    }, Math.max(0, nextExpiry - Date.now()))
+    return () => window.clearTimeout(timer)
+  }, [trashedRecords])
 
   // Only a newly inserted finder message restores a trashed conversation.
   useEffect(() => {
@@ -279,7 +305,7 @@ export default function DashboardMessagesPage() {
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (payload) => {
         const row = payload.new as { scan_id?: string; sender_type?: string }
         if (row.sender_type !== "finder" || !row.scan_id) return
-        setTrashedConversationIds(current => current.includes(row.scan_id!) ? current.filter(id => id !== row.scan_id) : current)
+        setTrashedRecords(current => current.some(record => record.id === row.scan_id) ? current.filter(record => record.id !== row.scan_id) : current)
       })
       .subscribe()
     return () => { void supabase.removeChannel(channel) }
@@ -293,16 +319,16 @@ export default function DashboardMessagesPage() {
     toastTimerRef.current = setTimeout(() => setToastMessage(null), 3000)
   }
   const moveToTrash = (id:string) => {
-    setTrashedConversationIds(current => current.includes(id) ? current : [...current,id])
+    setTrashedRecords(current => current.some(record => record.id === id) ? current : [...current,{ id, trashedAt: Date.now() }])
     showTrashToast(id)
   }
   const restoreConversation = (id:string) => {
-    setTrashedConversationIds(current => current.filter(value => value !== id))
+    setTrashedRecords(current => current.filter(record => record.id !== id))
     setToastMessage(null)
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
   }
   const restoreAll = () => {
-    setTrashedConversationIds([])
+    setTrashedRecords([])
     setToastMessage(null)
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
   }
@@ -347,7 +373,7 @@ export default function DashboardMessagesPage() {
       </div>
       <section style={{ padding:"8px 20px 24px" }}>
         {filter === "trash" && <div style={{ marginBottom:12, padding:"12px 13px", borderRadius:14, backgroundColor:"#FFFFFF", display:"flex", flexDirection:"row", alignItems:"center", gap:10 }}>
-          <span style={{ flex:1, fontSize:12.5, lineHeight:1.5, color:"#6B7684" }}>휴지통에 보관된 대화는 새로고침 후에도 유지되며, 새 메시지가 오면 자동으로 복원돼요.</span>
+          <span style={{ flex:1, fontSize:12.5, lineHeight:1.5, color:"#6B7684" }}>휴지통으로 이동된 대화는 30일 후 자동으로 삭제돼요.</span>
           <button type="button" onClick={restoreAll} disabled={trashed.length===0} style={{ ...S.reset, padding:"7px 10px", borderRadius:8, backgroundColor:trashed.length ? "#E8F3FF" : "#F2F4F6", color:trashed.length ? C.blue : C.subtle, fontSize:12, fontWeight:700, whiteSpace:"nowrap" }}>전체 복원</button>
         </div>}
         {filter !== "trash" && isError ? <div style={{ backgroundColor:C.white, borderRadius:22, padding:28, textAlign:"center" }}>
