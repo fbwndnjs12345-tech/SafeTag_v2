@@ -28,10 +28,10 @@ export function MobileNav() {
   return <>
     
     <nav aria-label={language === "en" ? "Main navigation" : "주요 메뉴"} style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 50, backgroundColor: isDark ? "#17171C" : "#FFFFFF", borderTop: isDark ? "1px solid #2C2C35" : "1px solid #E5E8EB", paddingBottom: "env(safe-area-inset-bottom)", boxSizing: "border-box" }}>
-      <div style={{ maxWidth: 480, width: "100%", margin: "0 auto", height: 60, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: "0 4px", boxSizing: "border-box" }}>
+      <div style={{ maxWidth: 480, width: "100%", margin: "0 auto", height: 60, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center", padding: "0 4px", boxSizing: "border-box" }}>
         {tabs.map(({ href, label, Icon, action }) => {
           const active = activeFor(href)
-          if (action) return <Link key={href} href={href} aria-label={language === "en" ? "Register item" : "물건 등록"} style={{ flex: 1, height: "100%", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center", minWidth: 0, textDecoration: "none" }}>
+          if (action) return <Link key={href} href={href} aria-label={language === "en" ? "Register item" : "물건 등록"} style={{ flex: "1 1 0", height: "100%", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center", minWidth: 0, textDecoration: "none" }}>
             <span style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: "#3182F6", color: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 8px rgba(49,130,246,.3)" }}><Icon style={{ width: 20, height: 20 }} strokeWidth={2.4} /></span>
           </Link>
           return <Link key={href} href={href} aria-current={active ? "page" : undefined} style={{ flex: 1, height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, minWidth: 0, color: active ? (isDark ? "#F4F4F6" : "#191F28") : (isDark ? "#858590" : "#8B95A1"), textDecoration: "none" }}>
