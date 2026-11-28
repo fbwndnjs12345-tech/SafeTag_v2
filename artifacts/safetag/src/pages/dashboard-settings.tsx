@@ -188,7 +188,7 @@ export default function SettingsPage() {
         </section>
 
         <section aria-label="화면 및 언어" style={{ margin: "24px 20px 0" }}>
-          <h2 style={sectionTitle}>화면 및 언어</h2>
+          <h2 style={{ ...sectionTitle, color: isDark ? "#9E9EA8" : "#6B7684" }}>화면 및 언어</h2>
           <div style={groupCard}>
             <div style={rowStyle}>
               <span style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: 14, fontWeight: 650 }}>테마</span><span style={{ fontSize: 12, color: C.subtle }}>라이트 / 다크 모드</span></span>
@@ -206,7 +206,7 @@ export default function SettingsPage() {
         </section>
 
         <section aria-label="보안 및 지원" style={{ margin: "24px 20px 0" }}>
-          <h2 style={sectionTitle}>보안 및 지원</h2>
+          <h2 style={{ ...sectionTitle, color: isDark ? "#9E9EA8" : "#6B7684" }}>보안 및 지원</h2>
           <div style={groupCard}>
             <SettingLink href="/support" title="1:1 고객센터" description="도움말, 문의, 신고" />
             <SettingLink href="/terms" title="이용약관" />
