@@ -3,7 +3,6 @@ import { useLocation } from "wouter";
 import { ArrowLeft, Bot, Send, UserRound } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase";
-import { SafeTagLogo } from "@/components/ui/safetag-logo";
 
 const categories=[["account","계정 · 로그인"],["qr","QR · 물품"],["purchase","QR 스티커 구매"],["lost_found","분실물 · 습득"],["technical","오류 · 기술 문제"],["privacy","개인정보 · 보안"],["report","신고 · 부적절한 콘텐츠"],["other","기타"]] as const;
 type Ticket={id:string;category:string;subject:string;message:string;status:string;created_at:string};
