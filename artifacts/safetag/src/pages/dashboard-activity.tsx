@@ -1,137 +1,53 @@
-import { useQuery } from "@tanstack/react-query"
-import { Link } from "wouter"
-import { ArrowLeft, Bell, Clock, ExternalLink, MapPin, Scan } from "lucide-react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
-import { EmptyState } from "@/components/ui/feedback"
-import { PageHeader } from "@/components/ui/page-header"
+import { useMemo, useState } from "react"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { useLocation } from "wouter"
+import { useTheme } from "next-themes"
+import { ArrowLeft, Bell, CheckCheck, Clock3, Headphones, MapPin, MessageCircle, Package, ScanLine } from "lucide-react"
 import { useAuth } from "@/hooks/use-auth"
 import { fetchDashboardActivity } from "@/lib/items"
+import { supabase } from "@/lib/supabase"
 
-function getActivityIcon(type: string) {
-  return type === "scan"
-    ? { icon: Scan, color: "bg-primary/10 text-primary" }
-    : { icon: Bell, color: "bg-warning/10 text-warning" }
-}
+type Filter = "all" | "scan" | "messages"
+const dateLabel = (value:string) => { const date=new Date(value); return Number.isNaN(date.getTime()) ? "" : date.toLocaleString("ko-KR",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}) }
+const mapUrl = (lat:number,lng:number) => `https://www.google.com/maps?q=${lat},${lng}`
 
-function formatDate(dateStr: string) {
-  const date = new Date(dateStr)
-  return date.toLocaleString("ko-KR", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  })
-}
-
-function mapUrl(latitude: number, longitude: number) {
-  return `https://www.google.com/maps?q=${latitude},${longitude}`
-}
-
-export default function DashboardActivityPage() {
-  const { user } = useAuth()
-  const { data: activity = [], isLoading, isError } = useQuery({
-    queryKey: ["dashboard-activity-all", user?.id],
-    queryFn: () => fetchDashboardActivity(),
-    enabled: !!user,
-  })
-
-  return (
-    <div className="mx-auto max-w-4xl space-y-6 animate-fade-in">
-      <PageHeader
-        title="전체 활동"
-        description="내 물건과 관련된 전체 활동 내역입니다."
-        actions={
-          <Link href="/dashboard">
-            <Button variant="ghost" size="icon" aria-label="대시보드로 돌아가기">
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
-          </Link>
-        }
-      />
-
-      {isError && (
-        <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
-          활동 내역을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.
-        </div>
-      )}
-
-      {isLoading ? (
-        <Card>
-          <CardContent className="p-0">
-            {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className={`flex items-start gap-4 p-4 ${index < 5 ? "border-b border-border" : ""}`}>
-                <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
-                <div className="min-w-0 flex-1 space-y-2">
-                  <Skeleton className="h-4 w-2/3" />
-                  <Skeleton className="h-3 w-full" />
-                  <Skeleton className="h-3 w-32" />
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      ) : activity.length === 0 ? (
-        <Card>
-          <CardContent className="p-8">
-            <EmptyState
-              icon={<Bell className="h-8 w-8" />}
-              title="아직 활동 내역이 없습니다."
-              description="QR 스캔이나 알림 같은 실제 활동이 생기면 여기에 표시됩니다."
-            />
-          </CardContent>
-        </Card>
-      ) : (
-        <Card>
-          <CardContent className="p-0">
-            {activity.map((entry, index) => {
-              const { icon: Icon, color } = getActivityIcon(entry.type)
-              const hasLocation = entry.type === "scan" && entry.latitude !== null && entry.longitude !== null
-              return (
-                <div key={entry.id} className={`flex items-start gap-4 p-4 sm:p-5 ${index < activity.length - 1 ? "border-b border-border" : ""}`}>
-                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${color}`}>
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold">{entry.itemName}</p>
-                    <p className="mt-1 text-sm text-muted-foreground break-words">{entry.message}</p>
-                    <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-                      <Clock className="h-3 w-3" />
-                      <span>{formatDate(entry.createdAt)}</span>
-                    </div>
-                    {entry.type === "scan" && (
-                      hasLocation ? (
-                        <div className="mt-3 flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <MapPin className="h-3.5 w-3.5" />
-                            스캔 위치가 저장되었습니다{entry.accuracy !== null ? ` · 정확도 약 ${Math.round(entry.accuracy)}m` : ""}
-                          </span>
-                          <a
-                            href={mapUrl(entry.latitude as number, entry.longitude as number)}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-border bg-background px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-muted"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                            스캔 위치 보기
-                          </a>
-                        </div>
-                      ) : (
-                        <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                          <MapPin className="h-3.5 w-3.5" />
-                          위치 정보 없음
-                        </p>
-                      )
-                    )}
-                  </div>
-                </div>
-              )
-            })}
-          </CardContent>
-        </Card>
-      )}
-    </div>
-  )
+export default function DashboardActivityPage(){
+  const {user}=useAuth()
+  const {resolvedTheme,theme}=useTheme()
+  const dark=(resolvedTheme??theme)==="dark"
+  const [,setLocation]=useLocation()
+  const client=useQueryClient()
+  const [filter,setFilter]=useState<Filter>("all")
+  const {data:activity=[],isLoading,isError}=useQuery({queryKey:["dashboard-activity-all",user?.id],queryFn:()=>fetchDashboardActivity(),enabled:!!user})
+  const colors=useMemo(()=>({page:dark?"#101013":"#F2F4F6",card:dark?"#1C1C22":"#FFFFFF",ink:dark?"#F4F4F6":"#191F28",muted:dark?"#A1A1AA":"#6B7684",line:dark?"#2C2C35":"#F0F2F4"}),[dark])
+  const filtered=activity.filter(entry=>filter==="all"||(filter==="scan"?entry.type==="scan":entry.type==="notification"))
+  const markAllRead=async()=>{if(!user)return;const {error}=await supabase.from("notifications").update({read:true}).eq("user_id",user.id).eq("read",false);if(!error){await client.invalidateQueries({queryKey:["dashboard-activity-all",user.id]});await client.invalidateQueries({queryKey:["notifications"]})}}
+  const openEntry=(entry:typeof activity[number])=>{if(entry.type==="scan")setLocation(entry.itemId?`/dashboard/items/${entry.itemId}`:"/dashboard");else setLocation(/문의|고객센터|답변/.test(entry.message)?"/support":"/dashboard/messages")}
+  const iconFor=(entry:typeof activity[number])=>entry.type==="scan"?<ScanLine size={18}/>:/메시지/.test(entry.message)?<MessageCircle size={18}/>:/문의|답변|고객센터/.test(entry.message)?<Headphones size={18}/>:<Bell size={18}/>
+  const iconStyle=(entry:typeof activity[number])=>entry.type==="scan"?{backgroundColor:dark?"#18304A":"#E8F3FF",color:"#3182F6"}:/메시지/.test(entry.message)?{backgroundColor:dark?"#123629":"#E6F9F0",color:"#00B06B"}:{backgroundColor:dark?"#303039":"#EEF0F3",color:dark?"#C4C4CC":"#596579"}
+  return <div style={{minHeight:"100dvh",backgroundColor:colors.page,color:colors.ink,fontFamily:"Pretendard Variable, Pretendard, sans-serif",paddingBottom:"calc(88px + env(safe-area-inset-bottom))"}}>
+    <header style={{position:"sticky",top:0,zIndex:30,height:"56px",padding:"calc(10px + env(safe-area-inset-top)) 24px 8px",display:"flex",alignItems:"center",justifyContent:"space-between",backgroundColor:dark?"rgba(16,16,19,.94)":"rgba(242,244,246,.94)",backdropFilter:"blur(14px)",boxSizing:"content-box"}}>
+      <div style={{display:"flex",alignItems:"center",gap:10,minWidth:0}}><button type="button" onClick={()=>setLocation("/dashboard")} aria-label="뒤로가기" style={{width:32,height:36,display:"grid",placeItems:"center",border:0,borderRadius:10,background:"transparent",color:colors.ink,cursor:"pointer"}}><ArrowLeft size={21}/></button><h1 style={{margin:0,fontSize:21,fontWeight:800,color:colors.ink,letterSpacing:"-0.03em"}}>알림</h1></div>
+      <button type="button" onClick={()=>void markAllRead()} style={{border:0,background:"transparent",padding:"8px 0 8px 12px",fontSize:13,fontWeight:600,color:"#3182F6",cursor:"pointer",whiteSpace:"nowrap"}}>모두 읽음</button>
+    </header>
+    <main style={{width:"100%",maxWidth:720,margin:"0 auto",padding:"12px 20px 28px",boxSizing:"border-box"}}>
+      <div style={{display:"flex",gap:7,overflowX:"auto",paddingBottom:14}}>
+        {([["all","전체"],["scan","QR 스캔"],["messages","메시지 · 문의"]] as Array<[Filter,string]>).map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)} style={{border:0,borderRadius:9999,padding:"9px 15px",backgroundColor:filter===key?(dark?"#F4F4F6":"#191F28"):(dark?"#25252D":"#FFFFFF"),color:filter===key?(dark?"#191F28":"#FFFFFF"):colors.muted,fontSize:12.5,fontWeight:filter===key?750:600,whiteSpace:"nowrap",cursor:"pointer"}}>{label}</button>)}
+      </div>
+      {isError?<div style={{padding:24,borderRadius:22,backgroundColor:colors.card,color:colors.muted,textAlign:"center",fontSize:13}}>알림을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</div>:isLoading?<div style={{padding:24,borderRadius:22,backgroundColor:colors.card,color:colors.muted}}>알림을 불러오는 중...</div>:filtered.length===0?<div style={{padding:"56px 24px",borderRadius:22,backgroundColor:colors.card,textAlign:"center"}}><Bell size={28} color={colors.muted}/><p style={{margin:"12px 0 0",fontSize:14,fontWeight:700}}>표시할 알림이 없습니다.</p><p style={{margin:"6px 0 0",fontSize:12.5,color:colors.muted}}>새로운 활동이 생기면 여기에 표시됩니다.</p></div>:
+      <section style={{borderRadius:22,overflow:"hidden",backgroundColor:colors.card}}>
+        {filtered.map((entry,index)=>{const hasLocation=entry.type==="scan"&&entry.latitude!==null&&entry.longitude!==null;return <div key={entry.id} style={{display:"flex",gap:12,padding:"16px 18px",borderBottom:index===filtered.length-1?"none":`1px solid ${colors.line}`,alignItems:"flex-start"}}>
+          <div style={{width:40,height:40,flexShrink:0,borderRadius:20,display:"grid",placeItems:"center",...iconStyle(entry)}}>{iconFor(entry)}</div>
+          <div style={{minWidth:0,flex:1}}>
+            <button type="button" onClick={()=>openEntry(entry)} style={{display:"block",width:"100%",padding:0,border:0,background:"transparent",textAlign:"left",color:colors.ink,cursor:"pointer"}}>
+              <div style={{fontSize:14.5,fontWeight:750,lineHeight:1.4}}>{entry.itemName||(/메시지/.test(entry.message)?"새 메시지":"알림")}</div>
+              <div style={{marginTop:3,fontSize:13.5,lineHeight:1.5,color:colors.muted,overflowWrap:"anywhere"}}>{entry.message}</div>
+              <div style={{display:"flex",alignItems:"center",gap:5,marginTop:4,fontSize:12,color:"#8B95A1"}}><Clock3 size={12}/>{dateLabel(entry.createdAt)}</div>
+            </button>
+            {hasLocation&&<a href={mapUrl(entry.latitude!,entry.longitude!)} target="_blank" rel="noopener noreferrer" onClick={e=>e.stopPropagation()} style={{display:"inline-flex",alignItems:"center",gap:4,marginTop:8,fontSize:12.5,fontWeight:700,color:"#3182F6",textDecoration:"none"}}><MapPin size={13}/>스캔 위치 확인하기 &gt;</a>}
+          </div>
+        </div>})}
+      </section>}
+    </main>
+  </div>
 }
