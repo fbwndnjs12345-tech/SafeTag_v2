@@ -32,6 +32,7 @@ function DetailAction({icon:Icon,label,description,onClick,danger=false}:{icon:L
  </button>
 }
 export default function ItemsPage(){
+ const {resolvedTheme,theme}=useTheme();const isDark=(resolvedTheme??theme)==="dark";
  const searchQuery=useBrowserSearch();const [,navigate]=useLocation()
  const {data:items=[],isLoading,isError,refetch}=useItems()
  const {data:sharedItems=[],isLoading:sharedLoading,isError:sharedError}=useMySharedItems()
