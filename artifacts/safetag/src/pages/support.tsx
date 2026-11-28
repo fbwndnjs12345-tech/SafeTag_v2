@@ -41,8 +41,14 @@ export default function SupportPage(){
 
   const loadTickets=async()=>{
     if(!user)return
-    const {data,error}=await supabase.from("support_tickets").select("*").eq("user_id",user.id).order("created_at",{ascending:false})
-    if(error)setError("문의 내역을 불러오지 못했습니다."); else setTickets(data??[])
+    const {data,error}=await supabase.from("support_tickets").select("id,user_id,category,subject,message,status,created_at").eq("user_id",user.id).order("created_at",{ascending:false})
+    if(error){setError("문의 내역을 불러오지 못했습니다.");return}
+    const rows=(data??[]) as Ticket[]
+    if(!rows.length){setTickets([]);return}
+    const {data:replyRows}=await supabase.from("support_replies").select("ticket_id,message,created_at").in("ticket_id",rows.map(t=>t.id)).order("created_at",{ascending:false})
+    const latest=new Map<string,{message:string;created_at:string}>()
+    for(const row of replyRows??[])if(!latest.has(row.ticket_id))latest.set(row.ticket_id,{message:row.message,created_at:row.created_at})
+    setTickets(rows.map(t=>({...t,lastMessageAt:latest.get(t.id)?.created_at??t.created_at,summary:latest.get(t.id)?.message??t.message})))
   }
   const loadFaqs=async()=>{
     const {data}=await supabase.from("support_faqs").select("id,category,question,answer,sort_order").eq("is_published",true).order("sort_order")
