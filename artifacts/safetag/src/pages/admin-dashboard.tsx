@@ -39,7 +39,7 @@ export default function AdminDashboardPage() {
       supabase.from("users").select("id", { count: "exact", head: true }).gte("created_at", yesterday.toISOString()).lt("created_at", today.toISOString()),
       supabase.from("scans").select("id", { count: "exact", head: true }).gte("created_at", today.toISOString()),
       supabase.from("items").select("id", { count: "exact", head: true }).eq("status", "lost"),
-    ]).then(([todayUsers, yesterdayUsers, todayScans]) => {
+    ]).then(([todayUsers, yesterdayUsers, todayScans, lostItems]) => {
       const failed = [todayUsers, yesterdayUsers, todayScans, lostItems].find(result => result.error)
       if (failed?.error) throw failed.error
       setDaily({ usersToday: todayUsers.count ?? 0, usersYesterday: yesterdayUsers.count ?? 0, scansToday: todayScans.count ?? 0, lostItems: lostItems.count ?? 0 })
