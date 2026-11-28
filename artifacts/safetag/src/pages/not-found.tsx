@@ -1,11 +1,14 @@
 import { Home, Mail } from 'lucide-react';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function NotFound() {
+  const { user, loading } = useAuth();
+  const homeHref = loading ? "/" : user ? "/dashboard" : "/login";
   return (
     <main className="relative flex min-h-[100dvh] items-center justify-center overflow-hidden bg-white px-5 py-16 text-slate-900">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(37,99,235,0.08),transparent_38%)]" />
       <div className="relative z-10 w-full max-w-xl text-center">
-        <a href="/landing" className="mb-8 inline-flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-900">
+        <a href={homeHref} className="mb-8 inline-flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-900">
           <img src="/safetag-logo.png" alt="" className="h-9 w-9 rounded-xl object-contain" />
           <span>SafeTag</span>
         </a>
