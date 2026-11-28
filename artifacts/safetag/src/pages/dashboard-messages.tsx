@@ -151,7 +151,7 @@ function MessageBubble({ message, previousMessage }: { message: Message; previou
     </div>
   </div>
 }
-function OwnerConversation({ conversation, item, onBack, onReturned }: { conversation: MessageConversation; item?: Item; onBack: () => void; onReturned: () => void }) {
+function OwnerConversation({ conversation, item, onBack, onReturned, isDark }: { conversation: MessageConversation; item?: Item; onBack: () => void; onReturned: () => void; isDark: boolean }) {
   const { toast } = useToast()
   const { data: messages = [], isLoading, isError } = useOwnerMessages(conversation.conversationId)
   const send = useSendOwnerMessage(conversation.conversationId)
@@ -206,12 +206,12 @@ function OwnerConversation({ conversation, item, onBack, onReturned }: { convers
     finally { returnLockRef.current = false }
   }
   return <div style={{ width: "100%", height: "100dvh", minHeight: "100dvh", maxWidth: 480, margin: "0 auto", backgroundColor: C.white, display: "flex", flexDirection: "column", boxSizing: "border-box", overflow: "hidden", fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif" }}>
-    <header style={{ height: 58, minHeight: 58, padding: "0 16px", backgroundColor: C.white, borderBottom: "1px solid #F2F4F6", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, boxSizing: "border-box" }}>
+    <header style={{ height: 58, minHeight: 58, padding: "0 16px", backgroundColor: isDark ? "#101013" : C.white, borderBottom: "1px solid #F2F4F6", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, boxSizing: "border-box" }}>
       <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0, flex: 1 }}>
         <button type="button" onClick={onBack} aria-label="메시지 목록으로" style={{ ...S.reset, width: 32, height: 36, backgroundColor: "transparent", display: "flex", alignItems: "center", justifyContent: "center", color: C.ink, flexShrink: 0 }}><ArrowLeft style={{ width: 21, height: 21 }} /></button>
         <ItemImage item={item} size={32} round />
         <span style={{ display: "flex", flexDirection: "column", minWidth: 0, gap: 2 }}>
-          <span style={{ fontSize: 16, fontWeight: 700, color: C.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{conversation.itemName}</span>
+          <span style={{ fontSize: 16, fontWeight: 700, color: isDark ? "#F4F4F6" : C.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{conversation.itemName}</span>
           <span style={{ fontSize: 12, color: C.green }}>익명 보호 중</span>
         </span>
       </div>
@@ -358,7 +358,7 @@ export default function DashboardMessagesPage() {
   }, [visible])
 
   const hideConversation = moveToTrash
-  if (selected) return <OwnerConversation conversation={selected} item={selectedItem} onBack={() => setSelectedConversationId(null)} onReturned={() => setSelectedConversationId(null)} />
+  if (selected) return <OwnerConversation conversation={selected} item={selectedItem} onBack={() => setSelectedConversationId(null)} onReturned={() => setSelectedConversationId(null)} isDark={isDark} />
 
   return <div style={S.page}>
     <div style={S.frame}>
