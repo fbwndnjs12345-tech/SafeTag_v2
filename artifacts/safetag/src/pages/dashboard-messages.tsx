@@ -111,7 +111,7 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
         </span>
       </button>
       <UnreadBadge count={conversation.unreadCount}/>
-      <button type="button" aria-label="대화를 목록에서 숨기기" title="목록에서 숨기기" onClick={()=>onHide(conversation.conversationId)} style={{ ...S.reset, width: 26, height: 30, borderRadius: 8, backgroundColor: "transparent", color: C.subtle, fontSize: 21, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>×</button>
+      <button type="button" aria-label="대화를 목록에서 숨기기" title="목록에서 숨기기" onClick={()=>onHide(conversation.conversationId)} style={{ ...S.reset, width: 26, height: 30, borderRadius: 8, backgroundColor: "transparent", color: C.subtle, fontSize: 21, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Trash2 aria-hidden="true" style={{ width: 16, height: 16 }} /></button>
     </div>)}
   </div>
 }
