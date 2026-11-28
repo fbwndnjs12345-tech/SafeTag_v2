@@ -125,6 +125,8 @@ function InvalidQrState() {
 export default function ScanContactPage() {
   const { qrToken } = useParams<{ qrToken: string }>()
   const queryClient = useQueryClient()
+  const { resolvedTheme } = useTheme()
+  const isDark = resolvedTheme === "dark"
   const { data: item, isLoading: itemLoading, isError: itemError } = usePublicItem(qrToken)
   const conversation = useFinderConversationToken(qrToken, !!qrToken && !!item && !itemLoading && !itemError)
   const {
