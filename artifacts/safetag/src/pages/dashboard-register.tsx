@@ -1,4 +1,5 @@
 import { useRef, useState, type CSSProperties } from "react"
+import { useTheme } from "next-themes"
 import { useLocation } from "wouter"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -23,6 +24,8 @@ const quickCategories: Array<{value:ItemCategory;label:string}> = [
 const quickMemos = ["습득 시 연락 부탁드립니다. 사례하겠습니다.","안전하게 보관해 주시면 감사하겠습니다."]
 
 export default function RegisterPage() {
+  const { resolvedTheme, theme } = useTheme()
+  const isDark = (resolvedTheme ?? theme) === "dark"
   const [, navigate] = useLocation()
   const [photoFile,setPhotoFile] = useState<File|null>(null)
   const [photoPreview,setPhotoPreview] = useState<string|null>(null)
@@ -65,7 +68,7 @@ export default function RegisterPage() {
   const cardStyle:CSSProperties = {backgroundColor:palette.white,borderRadius:22,boxSizing:"border-box",boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
   const inputStyle:CSSProperties = {width:"100%",height:48,border:0,outline:"none",borderRadius:14,backgroundColor:palette.page,padding:"0 16px",fontSize:15,color:palette.ink,boxSizing:"border-box",fontFamily:"inherit"}
   return <div style={{minHeight:"100dvh",backgroundColor:palette.page,color:palette.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"calc(24px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
-    <header style={{position:"sticky",top:0,zIndex:30,minHeight:"64px",padding:"calc(12px + env(safe-area-inset-top)) 24px 10px",backgroundColor:"rgba(242, 244, 246, 0.92)",backdropFilter:"blur(12px)",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"flex-start",gap:12,boxSizing:"border-box"}}><button type="button" aria-label="뒤로가기" onClick={()=>navigate("/dashboard/items")} style={{width:36,height:36,border:0,borderRadius:12,backgroundColor:palette.white,color:palette.ink,display:"flex",alignItems:"center",justifyContent:"center"}}><ArrowLeft size={19}/></button><h1 style={{fontSize:"21px",fontWeight:800,color:"#191F28",letterSpacing:"-0.02em",lineHeight:1.3,margin:0}}>새 소지품 등록</h1></header>
+    <header style={{position:"sticky",top:0,zIndex:30,minHeight:"64px",padding:"calc(12px + env(safe-area-inset-top)) 24px 10px",backgroundColor:isDark?"rgba(16, 16, 19, 0.92)":"rgba(242, 244, 246, 0.92)",backdropFilter:"blur(12px)",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"flex-start",gap:12,boxSizing:"border-box"}}><button type="button" aria-label="뒤로가기" onClick={()=>navigate("/dashboard/items")} style={{width:36,height:36,border:0,borderRadius:12,backgroundColor:palette.white,color:palette.ink,display:"flex",alignItems:"center",justifyContent:"center"}}><ArrowLeft size={19}/></button><h1 style={{fontSize:"21px",fontWeight:800,color:isDark?"#F4F4F6":"#191F28",letterSpacing:"-0.02em",lineHeight:1.3,margin:0}}>새 소지품 등록</h1></header>
     <form onSubmit={handleSubmit(onSubmit)} style={{maxWidth:480,width:"100%",margin:"0 auto",padding:"12px 20px 24px",boxSizing:"border-box"}}>
       <section style={{...cardStyle,padding:24,textAlign:"center"}}>
         <input ref={fileInputRef} type="file" accept={ACCEPTED_IMAGE_TYPES.join(",")} onChange={e=>{const file=e.target.files?.[0];if(file)applyPhoto(file)}} style={{display:"none"}}/>
