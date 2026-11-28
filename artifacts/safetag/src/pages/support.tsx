@@ -48,7 +48,7 @@ export default function SupportPage(){
     const {data:replyRows}=await supabase.from("support_replies").select("ticket_id,message,created_at").in("ticket_id",rows.map(t=>t.id)).order("created_at",{ascending:false})
     const latest=new Map<string,{message:string;created_at:string}>()
     for(const row of replyRows??[])if(!latest.has(row.ticket_id))latest.set(row.ticket_id,{message:row.message,created_at:row.created_at})
-    setTickets(rows.map(t=>({...t,lastMessageAt:latest.get(t.id)?.created_at??t.created_at,summary:latest.get(t.id)?.message??t.message})))
+    setTickets(rows.map(t=>({...t,lastMessageAt:latest.get(t.id)?.created_at??t.created_at,summary:t.message})))
   }
   const loadFaqs=async()=>{
     const {data}=await supabase.from("support_faqs").select("id,category,question,answer,sort_order").eq("is_published",true).order("sort_order")
