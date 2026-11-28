@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/use-auth"
 import { getUserDisplayName } from "@/lib/user-display"
 import { enableWebPush, isWebPushSupported } from "@/lib/web-push"
 import { consumePendingAuthRedirect } from "@/lib/auth-redirect"
+import { updateCurrentProfile } from "@/lib/profile"
 
 const TERMS_VERSION = "v1.3"
 const PRIVACY_VERSION = "v1.05"
@@ -12,6 +13,7 @@ const PRIVACY_VERSION = "v1.05"
 export default function SignupPage() {
   const { user, loading, onboardingCompleted, completeSignup } = useAuth()
   const [, navigate] = useLocation()
+  const [displayName, setDisplayName] = useState("")
   const [termsAgreed, setTermsAgreed] = useState(false)
   const [privacyAgreed, setPrivacyAgreed] = useState(false)
   const [pushEnabled, setPushEnabled] = useState(false)
@@ -23,11 +25,11 @@ export default function SignupPage() {
   if (!user) return <Redirect to="/login" />
   if (onboardingCompleted) return <Redirect to="/dashboard" />
 
-  const name = getUserDisplayName(user)
+  const name = displayName || getUserDisplayName(user)
   const email = user.email ?? "이메일 정보 없음"
   const avatarUrl = typeof user.user_metadata?.avatar_url === "string" ? user.user_metadata.avatar_url : null
   const needsTerms = !onboardingCompleted
-  const valid = !needsTerms || (termsAgreed && privacyAgreed)
+  const valid = name.trim().length > 0 && (!needsTerms || (termsAgreed && privacyAgreed))
 
   const handleComplete = async () => {
     if (!valid || submitLockRef.current) return
@@ -35,6 +37,7 @@ export default function SignupPage() {
     setSubmitting(true)
     setError(null)
     try {
+      await updateCurrentProfile(name, null)
       if (needsTerms) await completeSignup(TERMS_VERSION, PRIVACY_VERSION)
       if (pushEnabled && isWebPushSupported()) {
         try { await enableWebPush(user.id) } catch (pushError) { console.warn("SafeTag push opt-in was skipped", pushError) }
@@ -64,7 +67,7 @@ export default function SignupPage() {
 
         <div style={{ ...cardStyle, display: "flex", alignItems: "center", gap: "13px", marginBottom: "20px" }}>
           {avatarUrl ? <img src={avatarUrl} alt="프로필" style={{ width: "48px", height: "48px", borderRadius: "50%", objectFit: "cover" }} /> : <div style={{ width: "48px", height: "48px", borderRadius: "50%", background: "#F2F4F6", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "18px" }}>{name.slice(0, 1)}</div>}
-          <div style={{ minWidth: 0 }}><div style={{ fontWeight: 700, fontSize: "15px" }}>{name}</div><div style={{ marginTop: "4px", color: "#6B7684", fontSize: "13px", overflow: "hidden", textOverflow: "ellipsis" }}>{email}</div></div>
+          <div style={{ minWidth: 0 }}><label htmlFor="safetag-signup-name" style={{ display: "block", marginBottom: 5, fontSize: 11, fontWeight: 650, color: "#6B7684" }}>이름</label><input id="safetag-signup-name" value={displayName} onChange={event => setDisplayName(event.target.value.slice(0, 50))} placeholder={getUserDisplayName(user)} maxLength={50} autoComplete="name" style={{ width: "100%", height: 40, border: "1px solid #E5E8EB", borderRadius: 10, padding: "0 10px", backgroundColor: "#FFFFFF", color: "#191F28", fontSize: 14, fontWeight: 650, boxSizing: "border-box" }} /><div style={{ marginTop: "4px", color: "#6B7684", fontSize: "13px", overflow: "hidden", textOverflow: "ellipsis" }}>{email}</div></div>
         </div>
 
         {needsTerms && <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "16px" }}>
