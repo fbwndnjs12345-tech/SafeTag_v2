@@ -158,7 +158,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, isDark }: {
   const markRead = useMarkOwnerConversationRead()
   const updateStatus = useUpdateItemStatus()
   const [draft, setDraft] = useState("")
-  const [location, setLocation] = useState<{ location: string | null; latitude: number | null; longitude: number | null } | null>(null)
+  const [location, setLocation] = useState<{ location: string | null; latitude: number | null; longitude: number | null; accuracy: number | null } | null>(null)
   const [confirmReturn, setConfirmReturn] = useState(false)
   const [sending, setSending] = useState(false)
   const messageScrollRef = useRef<HTMLMainElement | null>(null)
@@ -169,8 +169,8 @@ function OwnerConversation({ conversation, item, onBack, onReturned, isDark }: {
   }, [conversation.conversationId])
   useEffect(() => {
     let active = true
-    void supabase.from("scans").select("location,latitude,longitude").eq("id", conversation.conversationId).maybeSingle()
-      .then(({data,error}) => { if(active) { setLocation(error || !data ? null : { location: data.location, latitude: data.latitude, longitude: data.longitude }) } })
+    void supabase.from("scans").select("location,latitude,longitude,accuracy").eq("id", conversation.conversationId).maybeSingle()
+      .then(({data,error}) => { if(active) { setLocation(error || !data ? null : { location: data.location, latitude: data.latitude, longitude: data.longitude, accuracy: data.accuracy }) } })
     return () => { active = false }
   }, [conversation.conversationId])
 
