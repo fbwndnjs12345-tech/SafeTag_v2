@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useState } from "react"
 import { Link, useLocation } from "wouter"
-import { ArrowRight, ChevronDown, HelpCircle, MessageCircle, Search, Send, ShieldCheck } from "lucide-react"
+import { ArrowLeft, ArrowRight, ChevronDown, HelpCircle, MessageCircle, Search, Send, ShieldCheck } from "lucide-react"
 import { useAuth } from "@/hooks/use-auth"
 import { supabase } from "@/lib/supabase"
 import { Button } from "@/components/ui/button"
@@ -28,6 +28,7 @@ const statusLabel=(v:string)=>({open:"접수됨",in_progress:"처리 중",resolv
 
 export default function SupportPage(){
   const {user,loading}=useAuth()
+  const [,setLocation]=useLocation()
   const [tickets,setTickets]=useState<Ticket[]>([])
   const [faqs,setFaqs]=useState<Faq[]>([])
   const [selected,setSelected]=useState<Ticket|null>(null)
@@ -55,7 +56,6 @@ export default function SupportPage(){
 
   const faqItems=faqs.length?faqs.map(f=>[f.question,f.answer,f.category] as const):fallbackFaqs
   const filteredFaqs=faqItems.filter(([q,a,c])=>(faqCategory==="all"||c===faqCategory)&&(`${q} ${a}`).toLowerCase().includes(search.trim().toLowerCase()))
-  const [,setLocation]=useLocation()
   const nav=(next:typeof tab)=>{setError("");setTab(next)}
 
   const sendReply=async(e:FormEvent)=>{
@@ -68,11 +68,9 @@ export default function SupportPage(){
   }
 
   return <div className="min-h-screen bg-background">
-    <header className="border-b bg-background/95 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-        <Link href="/dashboard" className="flex items-center gap-2.5"><SafeTagLogo className="h-9 w-9 rounded-2xl p-1 shadow-sm"/><span className="text-xl font-bold">SafeTag</span></Link>
-        <Link href="/dashboard" className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">대시보드</Link>
-      </div>
+    <header style={{ height: "56px", padding: "0 20px", display: "flex", alignItems: "center", gap: 12, borderBottom: "1px solid #E5E8EB", backgroundColor: "var(--background)", boxSizing: "border-box" }}>
+      <button type="button" onClick={() => setLocation("/dashboard/settings")} aria-label="설정으로 돌아가기" style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", border: 0, borderRadius: 10, background: "transparent", color: "inherit", cursor: "pointer" }}><ArrowLeft size={20} /></button>
+      <strong style={{ fontSize: 16, fontWeight: 750 }}>고객센터</strong>
     </header>
     <main className="mx-auto max-w-6xl px-4 pb-16 pt-8">
       <div className="mx-auto max-w-4xl">
