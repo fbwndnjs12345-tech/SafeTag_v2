@@ -12,7 +12,7 @@ import { supabase } from "@/lib/supabase"
 import { MAX_MESSAGE_LENGTH } from "@/lib/messages"
 import type { Item, Message, MessageConversation } from "@/types"
 
-const C = { page: "#F2F4F6", ink: "#191F28", muted: "#6B7684", subtle: "#6B7684", blue: "#3182F6", red: "#F04452", green: "#00B06B", line: "#E5E8EB", white: "#FFFFFF" }
+const C = { page: "var(--background)", ink: "var(--foreground)", muted: "var(--muted-foreground)", subtle: "var(--muted-foreground)", blue: "#3182F6", red: "#F04452", green: "#00B06B", line: "var(--border)", white: "var(--card)" }
 const S = {
   page: { minHeight: "100dvh", width: "100%", backgroundColor: C.page, color: C.ink, paddingBottom: "calc(76px + env(safe-area-inset-bottom))", boxSizing: "border-box" as const, fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased" as const },
   frame: { maxWidth: 480, margin: "0 auto", width: "100%", boxSizing: "border-box" as const },
