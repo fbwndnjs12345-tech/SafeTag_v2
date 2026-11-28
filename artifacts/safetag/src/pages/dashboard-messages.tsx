@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
+import { useTheme } from "next-themes"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import {
   ArrowLeft, BriefcaseBusiness, CheckCheck, Trash2,
@@ -250,6 +251,8 @@ function OwnerConversation({ conversation, item, onBack, onReturned }: { convers
 }
 
 export default function DashboardMessagesPage() {
+  const { resolvedTheme, theme } = useTheme()
+  const isDark = (resolvedTheme ?? theme) === "dark"
   const { data: conversations = [], isLoading, isError, refetch } = useOwnerMessageConversations()
   const { data: items = [] } = useItems()
   const [filter, setFilter] = useState<Filter>("all")
@@ -359,10 +362,10 @@ export default function DashboardMessagesPage() {
 
   return <div style={S.page}>
     <div style={S.frame}>
-      <header style={{ position: "sticky", top: 0, zIndex: 30, minHeight: "64px", padding: "calc(12px + env(safe-area-inset-top)) 24px 10px", display: "flex", flexDirection: "row", alignItems: "center", backgroundColor: "rgba(242, 244, 246, 0.92)", backdropFilter: "blur(12px)", boxSizing: "border-box" }}>
+      <header style={{ position: "sticky", top: 0, zIndex: 30, minHeight: "64px", padding: "calc(12px + env(safe-area-inset-top)) 24px 10px", display: "flex", flexDirection: "row", alignItems: "center", backgroundColor: isDark ? "rgba(16, 16, 19, 0.92)" : "rgba(242, 244, 246, 0.92)", backdropFilter: "blur(12px)", boxSizing: "border-box" }}>
         <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
           <div style={{ display: "flex", flexDirection: "row", alignItems: "baseline", minWidth: 0 }}>
-            <h1 style={{ margin: 0, fontSize: "21px", fontWeight: 800, color: "#191F28", letterSpacing: "-0.02em", lineHeight: 1.3 }}>메시지</h1>
+            <h1 style={{ margin: 0, fontSize: "21px", fontWeight: 800, color: isDark ? "#F4F4F6" : "#191F28", letterSpacing: "-0.02em", lineHeight: 1.3 }}>메시지</h1>
             {unreadCount>0 && <span style={{ fontSize: 18, fontWeight: 800, color: C.blue, marginLeft: 6, fontVariantNumeric: "tabular-nums" }}>{unreadCount>99 ? "99+" : unreadCount}</span>}
           </div>
           <Segmented value={viewMode} onChange={setViewMode} options={[["grouped","물건별 묶음"],["timeline","전체 시간순"]]} />
