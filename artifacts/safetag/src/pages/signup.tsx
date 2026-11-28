@@ -9,11 +9,6 @@ import { consumePendingAuthRedirect } from "@/lib/auth-redirect"
 const TERMS_VERSION = "v1.3"
 const PRIVACY_VERSION = "v1.05"
 
-const inputStyle: React.CSSProperties = {
-  width: "100%", height: "52px", border: 0, borderRadius: "14px", backgroundColor: "#F2F4F6",
-  padding: "0 16px", color: "#191F28", fontSize: "15px", outline: "none", boxSizing: "border-box",
-}
-
 export default function SignupPage() {
   const { user, loading, onboardingCompleted, completeSignup } = useAuth()
   const [, navigate] = useLocation()
@@ -53,7 +48,6 @@ export default function SignupPage() {
     }
   }
 
-  const fieldLabel: React.CSSProperties = { display: "block", marginBottom: "8px", fontSize: "13px", fontWeight: 650, color: "#4E5968" }
   const cardStyle: React.CSSProperties = { border: "1px solid #E5E8EB", borderRadius: "16px", padding: "16px", background: "#FFFFFF" }
 
   return (
