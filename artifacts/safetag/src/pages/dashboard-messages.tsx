@@ -217,12 +217,16 @@ function OwnerConversation({ conversation, item, onBack, onReturned, isDark }: {
       </div>
       <button type="button" onClick={() => setConfirmReturn(true)} disabled={updateStatus.isPending || item?.status === "active"} style={{ ...S.reset, height: 32, padding: "7px 12px", borderRadius: 9999, backgroundColor: C.ink, color: C.white, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", flexShrink: 0, opacity: item?.status === "active" ? .55 : 1 }}>반환 완료</button>
     </header>
-    {mapQuery && <div style={{ backgroundColor: "#E8F3FF", padding: "12px 20px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-      <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0 }}><MapPin style={{ width: 17, height: 17, color: C.blue, flexShrink: 0 }} /><span style={{ fontSize: 13.5, fontWeight: 700, color: "#1B64DA", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>습득자가 발견 위치를 공유했어요</span></span>
-      <a href={mapUrl} target="_blank" rel="noreferrer" style={{ backgroundColor: C.white, color: C.blue, fontSize: 12, fontWeight: 700, padding: "5px 10px", borderRadius: 8, textDecoration: "none", whiteSpace: "nowrap", flexShrink: 0 }}>지도 열기 &gt;</a>
-    </div>}
+
     <main aria-label="메시지 대화 내용" ref={messageScrollRef} style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "0 16px 20px", backgroundColor: "#F4F6F8", boxSizing: "border-box" }}>
       <div style={{ display: "flex", justifyContent: "center" }}><span style={{ backgroundColor: C.page, color: C.muted, fontSize: 12, padding: "6px 14px", borderRadius: 9999, margin: "16px auto", textAlign: "center" }}>QR 스캔을 통해 습득자와의 익명 대화가 시작되었어요</span></div>
+      {mapQuery && <div style={{ width: 230, maxWidth: "85%", borderRadius: 16, overflow: "hidden", border: `1px solid ${isDark ? "#2C2C35" : "#E5E8EB"}`, backgroundColor: isDark ? "#1C1C22" : "#FFFFFF", alignSelf: "flex-start", marginTop: 8 }}>
+        <div style={{ minHeight: 112, padding: 14, display: "flex", flexDirection: "column", justifyContent: "space-between", background: isDark ? "linear-gradient(135deg,#26262E,#1C1C22)" : "linear-gradient(135deg,#EAF3FF,#F5F9FF)", color: isDark ? "#F4F4F6" : "#191F28" }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 750 }}><MapPin style={{ width: 16, height: 16, color: "#3182F6" }} /> 위치 공유</span>
+          <span style={{ fontSize: 12, lineHeight: 1.45, overflowWrap: "anywhere" }}>{location?.location?.trim() || "습득자가 현재 위치를 공유했습니다"}{location?.latitude != null && location?.longitude != null ? <span style={{ display: "block", marginTop: 5, fontSize: 10, opacity: .75 }}>{location.latitude.toFixed(5)}, {location.longitude.toFixed(5)}</span> : null}</span>
+        </div>
+        <a href={mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "block", width: "100%", padding: 10, boxSizing: "border-box", textAlign: "center", fontWeight: 700, fontSize: 13, color: "#3182F6", textDecoration: "none", borderTop: `1px solid ${isDark ? "#2C2C35" : "#E5E8EB"}` }}>지도에서 위치 확인하기 &gt;</a>
+      </div>}
       {isLoading ? <div style={{ display: "flex", flexDirection: "column", gap: 14, paddingTop: 12 }}><span style={{ width: "72%", height: 54, borderRadius: 18, backgroundColor: C.page }} /><span style={{ width: "66%", height: 54, borderRadius: 18, backgroundColor: C.page, alignSelf: "flex-end" }} /><span style={{ width: "55%", height: 54, borderRadius: 18, backgroundColor: C.page }} /></div>
       : isError ? <p style={{ margin: 0, padding: 16, borderRadius: 14, backgroundColor: "#FFF0F1", color: C.red, fontSize: 13 }}>대화 내용을 불러오지 못했습니다. 다시 시도해주세요.</p>
       : messages.length === 0 ? <div style={{ height: "100%", minHeight: 220, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", gap: 8, color: C.subtle }}><MessageCircle style={{ width: 30, height: 30 }} /><strong style={{ fontSize: 14, color: C.ink }}>아직 메시지가 없습니다.</strong><span style={{ fontSize: 12 }}>습득자에게 첫 메시지를 보내보세요.</span></div>
