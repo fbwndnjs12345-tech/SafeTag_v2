@@ -41,8 +41,8 @@ const groupCard: CSSProperties = { backgroundColor: C.white, borderRadius: 22, o
 const rowStyle: CSSProperties = { minHeight: 62, padding: "13px 18px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, boxSizing: "border-box", borderBottom: "1px solid #F2F4F6" };
 const resetButton: CSSProperties = { border: "none", cursor: "pointer", font: "inherit" };
 
-function SettingLink({ href, title, description, last = false }: { href: string; title: string; description?: string; last?: boolean }) {
-  return <Link href={href} style={{ ...rowStyle, minHeight: 64, borderBottom: last ? "none" : rowStyle.borderBottom, color: C.ink, textDecoration: "none" }}>
+function SettingLink({ href, title, description, last = false, isDark = false }: { href: string; title: string; description?: string; last?: boolean; isDark?: boolean }) {
+  return <Link href={href} style={{ ...rowStyle, minHeight: 64, borderBottom: last ? "none" : rowStyle.borderBottom, color: isDark ? "#F4F4F6" : C.ink, textDecoration: "none" }}>
     <span style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
       <span style={{ fontSize: 14, fontWeight: 650 }}>{title}</span>
       {description && <span style={{ fontSize: 12, color: C.subtle }}>{description}</span>}
@@ -208,9 +208,9 @@ export default function SettingsPage() {
         <section aria-label="보안 및 지원" style={{ margin: "24px 20px 0" }}>
           <h2 style={{ ...sectionTitle, color: isDark ? "#9E9EA8" : "#6B7684" }}>보안 및 지원</h2>
           <div style={groupCard}>
-            <SettingLink href="/support" title="1:1 고객센터" description="도움말, 문의, 신고" />
-            <SettingLink href="/terms" title="이용약관" />
-            <SettingLink href="/privacy" title="개인정보처리방침" last />
+            <SettingLink href="/support" title="1:1 고객센터" description="도움말, 문의, 신고" isDark={isDark} />
+            <SettingLink href="/terms" title="이용약관" isDark={isDark} />
+            <SettingLink href="/privacy" title="개인정보처리방침" last isDark={isDark} />
           </div>
         </section>
 
