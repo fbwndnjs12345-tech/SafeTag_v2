@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Bell, MessageCircle, Smartphone, Headphones, Share2, } from "lucide-react";
+import { Bell, MessageCircle, Smartphone, Headphones, Share2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { disableWebPush, enableWebPush, getWebPushPermission, getWebPushSupport, isWebPushSupported, setPushPreference, syncWebPushSubscription } from "@/lib/web-push";
@@ -24,7 +24,6 @@ export function PushNotificationSettings({ userId, variant = "default" }: Props)
     {key:"push_message_notifications_enabled" as const,label:"새 메시지 알림",description:"습득자 메시지 도착 알림",icon:MessageCircle,checked:messageEnabled,setter:setMessageEnabled,title:"새 메시지"},
     {key:"push_support_notifications_enabled" as const,label:"고객센터 답변 알림",description:"1:1 문의에 답변이 등록되면 알림",icon:Headphones,checked:supportEnabled,setter:setSupportEnabled,title:"고객센터 답변"},
     {key:"push_share_notifications_enabled" as const,label:"공유·공동 사용 알림",description:"물품 공유 요청과 처리 결과 알림",icon:Share2,checked:shareEnabled,setter:setShareEnabled,title:"공유·공동 사용"},
-    {key:"push_order_notifications_enabled" as const,label:"QR 스티커 주문 알림",description:"결제·배송·취소 등 주문 상태 알림",icon:ShoppingBag,checked:orderEnabled,setter:setOrderEnabled,title:"QR 스티커 주문"},
   ];
   const switchStyle=(checked:boolean,disabled:boolean)=>({width:46,height:26,borderRadius:9999,border:"none",padding:3,backgroundColor:checked?colors.blue:"#E5E8EB",display:"flex",alignItems:"center",justifyContent:checked?"flex-end":"flex-start",cursor:disabled?"not-allowed":"pointer",opacity:disabled ? .5 : 1,flexShrink:0,transition:"background-color .18s ease"});
   const knobStyle={width:20,height:20,borderRadius:9999,backgroundColor:"white",boxShadow:"0 1px 3px rgba(0,0,0,.18)"};
