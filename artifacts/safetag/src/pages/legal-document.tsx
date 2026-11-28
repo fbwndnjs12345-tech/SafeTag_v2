@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
-import { Link } from "wouter"
+import { Link, useLocation } from "wouter"
+import { ArrowLeft } from "lucide-react"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { supabase } from "@/lib/supabase"
 import { useLanguage } from "@/lib/language"
@@ -92,6 +93,7 @@ function withScanLocationSection(legalDocument: LegalDocument, language: "ko" | 
 }
 
 export function LegalDocumentPage({ documentType }: { documentType: "terms" | "privacy" }) {
+  const [, setLocation] = useLocation()
   const [document, setDocument] = useState<LegalDocument | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -143,7 +145,10 @@ export function LegalDocumentPage({ documentType }: { documentType: "terms" | "p
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border/60 bg-background/90 backdrop-blur-xl"><div className="container mx-auto flex h-16 items-center px-4 md:px-6 max-w-6xl"><Link href="/landing" className="flex items-center gap-2.5"><SafeTagLogo className="h-9 w-9 rounded-2xl bg-background p-1 shadow-sm" /><span className="text-xl font-bold tracking-tight">SafeTag</span></Link></div></header>
+      <header style={{ height: "56px", padding: "0 20px", display: "flex", alignItems: "center", gap: 12, borderBottom: "1px solid var(--border)", backgroundColor: "var(--background)", boxSizing: "border-box" }}>
+        <button type="button" onClick={() => setLocation("/dashboard/settings")} aria-label="설정으로 돌아가기" style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", border: 0, borderRadius: 10, background: "transparent", color: "inherit", cursor: "pointer" }}><ArrowLeft size={20} /></button>
+        <strong style={{ fontSize: 16, fontWeight: 750 }}>{documentType === "terms" ? "이용약관" : "개인정보처리방침"}</strong>
+      </header>
       <main className="container mx-auto max-w-5xl px-4 py-12 md:px-6 md:py-16"><div className="space-y-10">
         <section className="space-y-5"><div className="space-y-3"><p className="text-sm font-semibold text-primary">SafeTag</p><h1 className="break-words text-3xl font-bold tracking-tight md:text-4xl">{renderedDocument.title}</h1><p className="max-w-2xl break-words text-base leading-7 text-muted-foreground">{renderedDocument.description}</p></div><div className="grid gap-3 rounded-3xl border border-border bg-card p-5 shadow-soft sm:grid-cols-3"><div><p className="text-xs text-muted-foreground">버전</p><p className="mt-1 font-semibold">{renderedDocument.version}</p></div><div><p className="text-xs text-muted-foreground">시행일</p><p className="mt-1 font-semibold">{renderedDocument.effectiveDate}</p></div><div><p className="text-xs text-muted-foreground">최종 업데이트</p><p className="mt-1 font-semibold">{renderedDocument.updatedDate}</p></div></div></section>
         <nav aria-label="목차" className="rounded-3xl border border-border bg-muted/40 p-5 md:p-6"><h2 className="mb-4 text-lg font-bold">목차</h2><ol className="grid gap-x-8 gap-y-2 text-sm text-muted-foreground md:grid-cols-2">{renderedDocument.sections.map((s, i) => <li key={s.id}><a href={`#${s.id}`} className="break-words transition-colors hover:text-foreground">{i + 1}. {s.title}</a></li>)}</ol></nav>
