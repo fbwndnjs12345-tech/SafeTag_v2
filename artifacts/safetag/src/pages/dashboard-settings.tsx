@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation } from "wouter";
-import { Camera, ChevronRight, ShieldCheck, UserRound } from "lucide-react";
+import { Camera, ChevronRight, UserRound } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -53,7 +53,7 @@ function SettingLink({ href, title, description, last = false }: { href: string;
 
 export default function SettingsPage() {
   const { toast } = useToast();
-  const { user, signOut, passwordStatus } = useAuth();
+  const { user, signOut } = useAuth();
   const [, navigate] = useLocation();
   const { language, setLanguage } = useLanguage();
   const { resolvedTheme, theme, setTheme } = useTheme();
@@ -208,10 +208,6 @@ export default function SettingsPage() {
         <section aria-label="보안 및 지원" style={{ margin: "24px 20px 0" }}>
           <h2 style={sectionTitle}>보안 및 지원</h2>
           <div style={groupCard}>
-            <button type="button" onClick={() => navigate("/password-settings")} style={{ ...rowStyle, width: "100%", textAlign: "left", backgroundColor: C.white, color: C.ink, ...resetButton }}>
-              <span style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: 14, fontWeight: 650 }}>비밀번호 관리</span><span style={{ fontSize: 12, color: C.subtle }}>{passwordStatus.configured ? "SafeTag 로그인 비밀번호 관리" : "SafeTag 자체 비밀번호가 설정되어 있지 않습니다."}</span></span>
-              <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 7, flexShrink: 0 }}>{!passwordStatus.configured && <span style={{ padding: "3px 7px", borderRadius: 7, backgroundColor: "#FFF4DB", color: "#9A6700", fontSize: 10, fontWeight: 700 }}>미설정</span>}<ChevronRight size={18} color="#6B7684" /></span>
-            </button>
             <SettingLink href="/support" title="1:1 고객센터" description="도움말, 문의, 신고" />
             <SettingLink href="/terms" title="이용약관" />
             <SettingLink href="/privacy" title="개인정보처리방침" last />
