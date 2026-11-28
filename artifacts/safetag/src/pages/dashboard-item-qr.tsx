@@ -26,28 +26,26 @@ export default function ItemQrPage(){
    <header style={{height:56,display:"flex",alignItems:"center",gap:11}}><Link href={backHref} aria-label="뒤로가기" style={{width:36,height:36,borderRadius:12,backgroundColor:colors.white,color:colors.ink,display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}><ArrowLeft size={19}/></Link><h1 style={{fontSize:18,fontWeight:800,margin:0}}>QR 태그 관리</h1></header>
    {!item.qrActive&&<div role="status" style={{marginTop:8,padding:12,borderRadius:13,backgroundColor:"#FFF6E8",color:"#9A6700",fontSize:12.5,lineHeight:1.5}}>QR 코드가 비활성화되어 있습니다. 다시 활성화해야 스캔으로 연결할 수 있습니다.</div>}
    <main style={{paddingTop:14}}>
-    <section style={{backgroundColor:colors.white,borderRadius:28,padding:"28px 20px 24px",textAlign:"center",boxShadow:"0 8px 24px rgba(0,0,0,.04)",boxSizing:"border-box"}}>
-     <div style={{fontSize:19,fontWeight:900,letterSpacing:"-.04em",color:colors.ink}}>Safe<span style={{color:colors.blue}}>Tag</span></div>
-     <h2 style={{fontSize:20,fontWeight:850,letterSpacing:"-.03em",margin:"13px 0 8px",overflowWrap:"anywhere"}}>{item.name}</h2>
-     <span style={{display:"inline-flex",alignItems:"center",height:25,padding:"0 10px",borderRadius:9999,backgroundColor:lost?"#FFF0F1":"#E8F8F0",color:lost?colors.red:colors.green,fontSize:11.5,fontWeight:800}}>{lost?"분실 중":"보호 중"}</span>
-     <div style={{width:216,height:216,margin:"22px auto 13px",borderRadius:22,backgroundColor:colors.white,border:"1px solid #EEF0F2",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",opacity:item.qrActive?1:.32}}>
-      {qrDataUrl?<img src={qrDataUrl} alt={item.name+" QR 코드"} style={{width:200,height:200,objectFit:"contain",display:"block"}}/>:<span style={{fontSize:12,color:colors.subtle}}>QR 생성 중...</span>}
+    <section style={{backgroundColor:colors.white,borderRadius:24,padding:"22px 20px 20px",boxSizing:"border-box"}}>
+     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,marginBottom:18}}>
+      <h2 style={{fontSize:22,fontWeight:800,color:colors.ink,letterSpacing:"-.03em",lineHeight:1.25,margin:0,overflowWrap:"anywhere"}}>{item.name}</h2>
+      <span style={{display:"inline-flex",alignItems:"center",justifyContent:"center",flexShrink:0,height:28,padding:"0 11px",borderRadius:9999,backgroundColor:lost?"#FFF0F1":"#E8F8F0",color:lost?colors.red:colors.green,fontSize:12,fontWeight:800}}>{lost?"분실 중":"보호 중"}</span>
      </div>
-     <p style={{fontSize:12.5,color:colors.muted,lineHeight:1.6,margin:"0 auto",maxWidth:270}}>QR을 스캔하면 소유자에게 안전하게 연결됩니다</p>
-     <div style={{marginTop:16,padding:"10px 12px",borderRadius:12,backgroundColor:colors.page,display:"flex",alignItems:"center",justifyContent:"center",gap:7,fontSize:11.5,color:colors.subtle}}><Package size={14}/>{category}{item.color?" · "+item.color:""}</div>
+     <div style={{width:"100%",maxWidth:280,aspectRatio:"1 / 1",margin:"0 auto",padding:20,borderRadius:20,border:"1px solid #E5E8EB",backgroundColor:colors.white,display:"flex",alignItems:"center",justifyContent:"center",boxSizing:"border-box",overflow:"hidden",opacity:item.qrActive?1:.32}}>
+      {qrDataUrl?<img src={qrDataUrl} alt={item.name+" QR 코드"} style={{width:"100%",height:"100%",objectFit:"contain",display:"block"}}/>:<span style={{fontSize:12,color:colors.subtle}}>QR 생성 중...</span>}
+     </div>
+     <p style={{fontSize:13,color:colors.muted,lineHeight:1.5,textAlign:"center",margin:"16px 0 0"}}>QR 스캔 시 소유자에게 즉시 알림이 전송됩니다</p>
+     <div style={{marginTop:14,padding:"10px 12px",borderRadius:12,backgroundColor:colors.page,display:"flex",alignItems:"center",justifyContent:"center",gap:7,fontSize:11.5,color:colors.subtle}}><Package size={14}/>{category}{item.color?" · "+item.color:""}</div>
     </section>
-    <div style={{display:"flex",flexDirection:"row",gap:10,marginTop:20}}>
-     <button type="button" onClick={()=>void copyLink()} style={buttonStyle(false)}><Copy size={16}/>{copied?"복사 완료":"링크 복사"}</button>
+    <div style={{display:"flex",flexDirection:"row",gap:10,marginTop:16}}>
      <button type="button" disabled={!qrDataUrl||!!downloading} onClick={()=>void handleDownload("png-hd")} style={{...buttonStyle(true),opacity:!qrDataUrl||downloading ? .65 : 1}}><ImageDown size={16}/>{downloading==="png-hd"?"저장 중...":"QR 이미지 저장"}</button>
+     <button type="button" onClick={()=>void copyLink()} style={buttonStyle(false)}><Copy size={16}/>{copied?"복사 완료":"링크 복사"}</button>
     </div>
-    <button type="button" onClick={()=>void shareLink()} style={{...buttonStyle(false),width:"100%",marginTop:9,height:46}}><Share2 size={16}/>공유하기</button>
-    <section style={{...{backgroundColor:colors.white,borderRadius:20,padding:16,marginTop:18},boxSizing:"border-box"}}>
-     <div style={{fontSize:13,fontWeight:800,marginBottom:11}}>추가 저장 옵션</div>
-     <div style={{display:"flex",gap:8}}>
-      <button type="button" disabled={!!downloading} onClick={()=>void handleDownload("png")} style={{...buttonStyle(false),height:44,fontSize:12}}><Download size={15}/>일반 PNG</button>
-      <button type="button" disabled={!!downloading} onClick={()=>void handleDownload("pdf")} style={{...buttonStyle(false),height:44,fontSize:12}}><FileText size={15}/>인쇄용 PDF</button>
-     </div>
-    </section>
+    <div style={{display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"center",flexWrap:"wrap",gap:18,marginTop:14}}>
+     <button type="button" onClick={()=>void shareLink()} style={{...reset,backgroundColor:"transparent",color:colors.muted,fontSize:12,fontWeight:650,display:"inline-flex",alignItems:"center",gap:5}}><Share2 size={15}/>공유하기</button>
+     <button type="button" disabled={!!downloading} onClick={()=>void handleDownload("png")} style={{...reset,backgroundColor:"transparent",color:colors.muted,fontSize:12,fontWeight:650,display:"inline-flex",alignItems:"center",gap:5}}><Download size={15}/>일반 PNG</button>
+     <button type="button" disabled={!!downloading} onClick={()=>void handleDownload("pdf")} style={{...reset,backgroundColor:"transparent",color:colors.muted,fontSize:12,fontWeight:650,display:"inline-flex",alignItems:"center",gap:5}}><FileText size={15}/>인쇄용 PDF</button>
+    </div>
     <section style={{backgroundColor:colors.white,borderRadius:20,padding:16,marginTop:12,boxSizing:"border-box"}}>
      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}><div><strong style={{fontSize:14}}>QR 스티커 사용 상태</strong><p style={{fontSize:11.5,color:colors.subtle,margin:"4px 0 0"}}>{item.qrActive?"현재 스캔할 수 있습니다.":"현재 스캔할 수 없습니다."}</p></div><button type="button" role="switch" aria-checked={item.qrActive} disabled={setActive.isPending} onClick={()=>setActive.mutate({id:item.id,active:!item.qrActive})} style={{...reset,width:52,height:30,borderRadius:9999,padding:3,backgroundColor:item.qrActive?colors.blue:"#D8DDE3",display:"flex",alignItems:"center",justifyContent:item.qrActive?"flex-end":"flex-start"}}><span style={{width:24,height:24,borderRadius:9999,backgroundColor:colors.white,boxShadow:"0 1px 3px rgba(0,0,0,.18)"}}/></button></div>
     </section>
