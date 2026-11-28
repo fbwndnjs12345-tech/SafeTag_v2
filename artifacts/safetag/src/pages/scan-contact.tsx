@@ -140,6 +140,7 @@ export default function ScanContactPage() {
   const [sent, setSent] = useState(false)
   const [locationState, setLocationState] = useState<LocationState>("idle")
   const [locationMessage, setLocationMessage] = useState("")
+  const [sharedLocation, setSharedLocation] = useState<{latitude:number;longitude:number;accuracy:number|null}|null>(null)
   const messageListRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const stickToBottomRef = useRef(true)
@@ -226,6 +227,7 @@ export default function ScanContactPage() {
           longitude: position.coords.longitude,
           accuracy: Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : null,
         }).then(() => {
+          setSharedLocation({latitude:position.coords.latitude,longitude:position.coords.longitude,accuracy:Number.isFinite(position.coords.accuracy)?position.coords.accuracy:null})
           setLocationState("saved")
           setLocationMessage("현재 위치를 주인에게 전달했습니다.")
         }).catch(() => {
@@ -302,6 +304,16 @@ export default function ScanContactPage() {
             {messages.map((message) => (
               <FinderMessageBubble key={message.id} message={message} />
             ))}
+            {sharedLocation && <div style={{alignSelf:"flex-end",width:236,maxWidth:"85%",borderRadius:18,overflow:"hidden",border:"1px solid "+(isDark?"#2C2C35":"#E5E8EB"),backgroundColor:isDark?"#1C1C22":"#FFFFFF",boxSizing:"border-box"}}>
+              <div style={{height:96,position:"relative",display:"grid",placeItems:"center",overflow:"hidden",backgroundColor:isDark?"#202B32":"#EAF4F0",backgroundImage:"linear-gradient(90deg, transparent 47%, "+(isDark?"#34444A":"#D2E5DE")+" 48%, "+(isDark?"#34444A":"#D2E5DE")+" 51%, transparent 52%),linear-gradient(0deg, transparent 47%, "+(isDark?"#34444A":"#D2E5DE")+" 48%, "+(isDark?"#34444A":"#D2E5DE")+" 51%, transparent 52%)",backgroundSize:"32px 32px"}}>
+                <div style={{width:36,height:36,borderRadius:18,display:"grid",placeItems:"center",backgroundColor:"#3182F6",color:"#FFFFFF",boxShadow:"0 0 0 8px rgba(49,130,246,.16)"}}><MapPin size={20}/></div>
+              </div>
+              <div style={{padding:"12px 14px"}}>
+                <div style={{fontSize:14,fontWeight:700,color:isDark?"#F4F4F6":"#191F28"}}>발견 위치가 공유되었어요</div>
+                <div style={{marginTop:3,fontSize:12,color:"#8B95A1",lineHeight:1.45}}>위도 {sharedLocation.latitude.toFixed(4)}, 경도 {sharedLocation.longitude.toFixed(4)}{sharedLocation.accuracy!==null?" · 정확도 약 "+Math.round(sharedLocation.accuracy)+"m":""}</div>
+              </div>
+              <a href={"https://www.google.com/maps?q="+sharedLocation.latitude+","+sharedLocation.longitude} target="_blank" rel="noopener noreferrer" style={{display:"block",borderTop:"1px solid "+(isDark?"#2C2C35":"#F2F4F6"),padding:11,textAlign:"center",fontSize:13.5,fontWeight:700,color:"#3182F6",textDecoration:"none"}}>지도에서 위치 보기 &gt;</a>
+            </div>}
           </>
         )}
       </main>
