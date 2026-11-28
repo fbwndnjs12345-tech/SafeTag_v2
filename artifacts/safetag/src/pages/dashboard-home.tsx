@@ -20,7 +20,7 @@ const styles: { page: CSSProperties; content: CSSProperties; row: CSSProperties;
   page: { minHeight: "100dvh", width: "100%", backgroundColor: colors.page, color: colors.ink, paddingBottom: "calc(84px + env(safe-area-inset-bottom))", boxSizing: "border-box" as const, fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased" as const },
   content: { maxWidth: "480px", width: "100%", margin: "0 auto", boxSizing: "border-box" as const },
   row: { display: "flex", flexDirection: "row" as const, alignItems: "center", minWidth: 0 },
-  card: { flex: 1, minWidth: 0, backgroundColor: isDark ? "#1C1C22" : colors.white, borderRadius: "20px", padding: "18px", boxSizing: "border-box" as const, boxShadow: "0 1px 3px rgba(0,0,0,0.025)" },
+  card: { flex: 1, minWidth: 0, backgroundColor: colors.white, borderRadius: "20px", padding: "18px", boxSizing: "border-box" as const, boxShadow: "0 1px 3px rgba(0,0,0,0.025)" },
   label: { fontSize: "13px", fontWeight: 500, color: colors.muted },
   count: { fontSize: "28px", fontWeight: 800, lineHeight: 1, letterSpacing: "-0.04em", fontVariantNumeric: "tabular-nums" as const },
   unit: { fontSize: "15px", fontWeight: 600, color: colors.subtle, marginLeft: "3px" },
@@ -41,7 +41,7 @@ function CategoryIcon({ category, size = 21 }: { category: string; size?: number
   return <Icon aria-hidden="true" style={{ width: size, height: size, display: "block", flexShrink: 0 }} strokeWidth={1.8} />
 }
 
-function ItemThumbnail({ item }: { item: Item }) {
+function ItemThumbnail({ item, isDark }: { item: Item; isDark: boolean }) {
   const [failed, setFailed] = useState(false)
   return (
     <span style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: isDark ? "#26262E" : colors.page, border: "1px solid rgba(229,232,235,.65)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, overflow: "hidden", color: "#4E5968" }}>
@@ -52,13 +52,13 @@ function ItemThumbnail({ item }: { item: Item }) {
   )
 }
 
-function ItemRow({ item, isLast }: { item: Item; isLast: boolean }) {
+function ItemRow({ item, isLast, isDark }: { item: Item; isLast: boolean; isDark: boolean }) {
   const lost = item.status === "lost"
   const category = ITEM_CATEGORIES.find((entry) => entry.value === item.category)?.label ?? item.category
   return (
     <div style={{ padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottom: isLast ? "none" : "1px solid #F2F4F6", minWidth: 0, boxSizing: "border-box" }}>
       <Link href={`/dashboard/items?edit=${encodeURIComponent(item.id)}`} aria-label={`${item.name} 상세 보기`} style={{ ...styles.row, flex: 1, textDecoration: "none", color: "inherit", minWidth: 0 }}>
-        <ItemThumbnail item={item} />
+        <ItemThumbnail item={item} isDark={isDark} />
         <span style={{ flex: 1, marginLeft: 14, minWidth: 0, display: "block" }}>
           <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: isDark ? "#F4F4F6" : colors.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.name}</span>
           <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 6, marginTop: 3, fontSize: 12.5, minWidth: 0 }}>
@@ -98,7 +98,7 @@ export default function DashboardHomePage() {
 
 
   return (
-    <div style={styles.page}>
+    <div style={{ ...styles.page, backgroundColor: isDark ? "#101013" : colors.page, color: isDark ? "#F4F4F6" : colors.ink }}>
       <div style={styles.content}>
         <header style={{ position: "sticky", top: 0, zIndex: 30, minHeight: 56, padding: "calc(10px + env(safe-area-inset-top)) 24px 8px", backgroundColor: isDark ? "rgba(16,16,19,.9)" : "rgba(242,244,246,.94)", backdropFilter: "blur(12px)", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", boxSizing: "border-box" }}>
           <div aria-label="SafeTag" style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 7, minWidth: 0 }}>
@@ -118,7 +118,7 @@ export default function DashboardHomePage() {
 
         <section aria-label="소지품 상태 요약" style={{ padding: "6px 20px 0" }}>
           <div style={{ display: "flex", flexDirection: "row", gap: 12, width: "100%" }}>
-            <div style={styles.card}>
+            <div style={{ ...styles.card, backgroundColor: isDark ? "#1C1C22" : colors.white }}>
               <div style={{ ...styles.row, justifyContent: "space-between", gap: 6 }}>
                 <span style={styles.label}>보호 중인 소지품</span><span style={{ width: 7, height: 7, borderRadius: 9999, backgroundColor: "#00C471", flexShrink: 0 }} />
               </div>
@@ -158,12 +158,12 @@ export default function DashboardHomePage() {
           </div>
 
           {isError ? (
-            <div style={{ backgroundColor: colors.white, borderRadius: 22, padding: 24, textAlign: "center" }}>
+            <div style={{ backgroundColor: isDark ? "#1C1C22" : colors.white, borderRadius: 22, padding: 24, textAlign: "center" }}>
               <p style={{ margin: 0, color: "#4E5968", fontSize: 14 }}>소지품을 불러오지 못했습니다.</p>
               <button type="button" onClick={() => void refetch()} style={{ ...styles.buttonReset, marginTop: 12, padding: "10px 16px", borderRadius: 12, backgroundColor: colors.blue, color: colors.white, fontSize: 13, fontWeight: 600 }}>다시 시도</button>
             </div>
           ) : isLoading ? (
-            <div aria-label="소지품 불러오는 중" style={{ backgroundColor: colors.white, borderRadius: 22, overflow: "hidden" }}>
+            <div aria-label="소지품 불러오는 중" style={{ backgroundColor: isDark ? "#1C1C22" : colors.white, borderRadius: 22, overflow: "hidden" }}>
               {[0, 1, 2].map((n) => <div key={n} style={{ padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", gap: 14, borderBottom: n === 2 ? "none" : "1px solid #F2F4F6" }}>
                 <span style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: "#E9EDF1", flexShrink: 0 }} />
                 <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", width: "65%", height: 14, borderRadius: 7, backgroundColor: "#E9EDF1" }} /><span style={{ display: "block", width: "36%", height: 11, marginTop: 8, borderRadius: 6, backgroundColor: "#E9EDF1" }} /></span>
@@ -180,7 +180,7 @@ export default function DashboardHomePage() {
             </div>
           ) : (
             <div style={{ backgroundColor: colors.white, borderRadius: 22, overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,.025)" }}>
-              {visibleItems.map((item, index) => <ItemRow key={item.id} item={item} isLast={index === visibleItems.length - 1} />)}
+              {visibleItems.map((item, index) => <ItemRow key={item.id} item={item} isLast={index === visibleItems.length - 1} isDark={isDark} />)}
             </div>
           )}
         </section>
