@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useTheme } from "next-themes"
 import { useQueryClient } from "@tanstack/react-query"
 import {
   ArrowLeft,
@@ -36,6 +37,8 @@ function formatMessageDate(dateString: string) {
 
 function FinderMessageBubble({ message }: { message: Message }) {
   const isOwner = message.senderType === "owner"
+  const { resolvedTheme } = useTheme()
+  const isDark = resolvedTheme === "dark"
 
   return (
     <div className={`flex ${isOwner ? "justify-start" : "justify-end"}`}>
@@ -44,11 +47,7 @@ function FinderMessageBubble({ message }: { message: Message }) {
           {isOwner ? "주인" : "나"} · {formatMessageDate(message.createdAt)}
         </div>
         <p
-          className={`break-words whitespace-pre-wrap px-4 py-3 text-left text-[14px] leading-[1.55] ${
-            isOwner
-              ? "rounded-[18px_18px_18px_4px] bg-[#F2F4F6] text-[#191F28]"
-              : "rounded-[18px_18px_4px_18px] bg-[#3182F6] text-white"
-          }`}
+          style={{ maxWidth: "100%", borderRadius: isOwner ? "18px 18px 18px 4px" : "18px 18px 4px 18px", backgroundColor: isOwner ? (isDark ? "#26262E" : "#F2F4F6") : "#3182F6", color: isOwner ? (isDark ? "#F4F4F6" : "#191F28") : "#FFFFFF", padding: "12px 16px", fontSize: 14, lineHeight: 1.55, textAlign: "left", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
         >
           {message.message}
         </p>
@@ -66,9 +65,11 @@ function PageFrame({
   itemName?: string
   qrToken?: string
 }) {
+  const { resolvedTheme } = useTheme()
+  const isDark = resolvedTheme === "dark"
   return (
-    <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: "#FFFFFF", color: "#191F28", paddingTop: "env(safe-area-inset-top, 0px)" }}>
-      <header style={{ height: 56, flexShrink: 0, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #F2F4F6", padding: "0 16px", boxSizing: "border-box", maxWidth: "100%" }}>
+    <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: isDark ? "#101013" : "#FFFFFF", color: isDark ? "#F4F4F6" : "#191F28", paddingTop: "env(safe-area-inset-top, 0px)" }}>
+      <header style={{ height: 56, flexShrink: 0, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottom: `1px solid ${isDark ? "#2C2C35" : "#F2F4F6"}`, backgroundColor: isDark ? "#101013" : "#FFFFFF", padding: "0 16px", boxSizing: "border-box", maxWidth: "100%" }}>
         <div className="flex min-w-0 items-center gap-2.5">
           {qrToken ? (
             <Link
@@ -90,7 +91,7 @@ function PageFrame({
           익명 보안 채팅
         </span>
       </header>
-      <div className="flex min-h-9 shrink-0 items-center gap-2 bg-[#F8FAFC] px-5 py-2 text-[13px] leading-5 text-[#6B7684]">
+      <div className="flex min-h-9 shrink-0 items-center gap-2 bg-[#F8FAFC] px-5 py-2 text-[13px] leading-5 text-[#6B7684] dark:bg-[#1C1C22] dark:text-[#9E9EA8]">
         <ShieldCheck className="h-4 w-4 shrink-0 text-[#3182F6]" />
         내 전화번호와 프로필은 주인에게 공개되지 않아요.
       </div>
@@ -303,7 +304,7 @@ export default function ScanContactPage() {
         )}
       </main>
 
-      <footer style={{ position: "sticky", bottom: 0, zIndex: 20, flexShrink: 0, borderTop: "1px solid #F2F4F6", backgroundColor: "#FFFFFF", padding: "12px 16px max(env(safe-area-inset-bottom), 12px)", boxSizing: "border-box", width: "100%", maxWidth: "100%" }}>
+      <footer style={{ position: "sticky", bottom: 0, zIndex: 20, flexShrink: 0, borderTop: "1px solid #F2F4F6", backgroundColor: isDark ? "#101013" : "#FFFFFF", borderTopColor: isDark ? "#2C2C35" : "#F2F4F6", padding: "12px 16px max(env(safe-area-inset-bottom), 12px)", boxSizing: "border-box", width: "100%", maxWidth: "100%" }}>
         <div style={{ width: "100%", maxWidth: 448, margin: "0 auto", boxSizing: "border-box" }}>
           <div className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {QUICK_MESSAGES.map((message) => (
@@ -356,7 +357,7 @@ export default function ScanContactPage() {
                 aria-label="주인에게 보낼 메시지"
                 disabled={sendMutation.isPending}
                 rows={1}
-                style={{ width: "100%", maxWidth: "100%", minWidth: 0, minHeight: 30, maxHeight: 120, resize: "none", border: 0, background: "transparent", padding: "6px 0", fontSize: 14, lineHeight: "20px", color: "#191F28", outline: "none", boxSizing: "border-box" }}
+                style={{ width: "100%", maxWidth: "100%", minWidth: 0, minHeight: 30, maxHeight: 120, resize: "none", border: 0, background: "transparent", padding: "6px 0", fontSize: 14, lineHeight: "20px", color: isDark ? "#F4F4F6" : "#191F28", outline: "none", boxSizing: "border-box" }}
               />
             </div>
 
