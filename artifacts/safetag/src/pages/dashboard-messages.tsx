@@ -407,6 +407,7 @@ export default function DashboardMessagesPage() {
           <div style={{ width:54, height:54, borderRadius:18, backgroundColor:C.page, display:"flex", alignItems:"center", justifyContent:"center", color:C.subtle, marginBottom:16 }}><MessageCircle style={{ width:26, height:26 }}/></div>
           <strong style={{ fontSize:16, fontWeight:700, color:C.ink }}>{filter==="trash" ? "휴지통이 비어 있어요" : filter==="unread" ? "읽지 않은 메시지가 없어요" : "아직 도착한 습득 메시지가 없어요"}</strong>
           {filter!=="trash" && <p style={{ margin:"6px 0 0", fontSize:13, lineHeight:1.55, color:C.subtle }}>{filter==="unread" ? "모든 대화를 확인했습니다." : "누군가 내 소지품의 QR을 스캔해 연락을 남기면 이곳에서 바로 대화할 수 있어요"}</p>}
+          {filter!=="trash" && <button type="button" onClick={()=>setFilter("all")} style={{...S.reset,marginTop:12,padding:"8px 16px",minHeight:36,borderRadius:10,backgroundColor:"#EDF4FF",color:"#3182F6",fontSize:"13.5px",fontWeight:700}}>필터 초기화</button>}
         </div> : filter==="trash" ? (() => {
           const map = new Map<string,MessageConversation[]>()
           trashed.forEach(conversation => { const key=conversation.itemId || conversation.itemName; map.set(key,[...(map.get(key) ?? []),conversation]) })
