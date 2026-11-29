@@ -5,7 +5,7 @@ import { MobileNav } from "@/components/layout/mobile-nav"
 import { Link } from "wouter"
 import {
   Bell, BriefcaseBusiness, ChevronRight, Headphones, KeyRound, Laptop, Wallet,
-  MessageCircle, Package, Plus, QrCode, ShieldCheck, Smartphone, Watch,
+  MessageCircle, Package, QrCode, ShieldCheck, Smartphone, Watch,
 } from "lucide-react"
 import { useItems, useOwnerMessageConversations } from "@/hooks/use-items"
 import { ITEM_CATEGORIES } from "@/constants"
@@ -110,9 +110,6 @@ export default function DashboardHomePage() {
               <Bell style={{ width: 18, height: 18, display: "block" }} />
               {notificationUnread > 0 && <span style={{ minWidth: 16, height: 16, padding: "0 4px", borderRadius: 9999, backgroundColor: "#F04452", color: "#FFFFFF", position: "absolute", top: -2, right: -2, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 800 }}>{notificationUnread > 99 ? "99+" : notificationUnread}</span>}
             </Link>
-            <Link href="/register" style={{ height: 36, padding: "0 14px", borderRadius: 9999, backgroundColor: colors.ink, color: colors.white, fontSize: 13, fontWeight: 600, display: "flex", flexDirection: "row", alignItems: "center", gap: 4, cursor: "pointer", textDecoration: "none", boxSizing: "border-box" }}>
-              <Plus style={{ width: 16, height: 16, display: "block" }} strokeWidth={2.2} /> 등록
-            </Link>
           </div>
         </header>
 
@@ -176,7 +173,8 @@ export default function DashboardHomePage() {
                 <Package style={{ width: 24, height: 24, display: "block" }} />
               </div>
               <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: colors.ink }}>{items.length === 0 ? "등록된 소지품이 없어요" : "해당하는 소지품이 없어요"}</h2>
-              <p style={{ margin: "4px 0 0", fontSize: 13, color: colors.subtle }}>{items.length === 0 ? "우측 상단 + 등록 버튼을 눌러 첫 소지품을 연결해 보세요" : "다른 필터를 선택해 보세요"}</p>
+              <p style={{ margin: "4px 0 0", fontSize: 13, color: colors.subtle }}>{items.length === 0 ? "하단 중앙 + 버튼으로 첫 소지품을 등록해 보세요" : "선택한 조건에 맞는 소지품이 없습니다."}</p>
+              {items.length > 0 && <button type="button" onClick={() => setFilter("all")} style={{ ...styles.buttonReset, marginTop: 12, padding: "8px 16px", minHeight: 36, borderRadius: 10, backgroundColor: "#EDF4FF", color: "#3182F6", fontSize: 13.5, fontWeight: 700 }}>필터 초기화</button>}
             </div>
           ) : (
             <div style={{ backgroundColor: colors.white, borderRadius: 22, overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,.025)" }}>
