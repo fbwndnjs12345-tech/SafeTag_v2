@@ -15,7 +15,7 @@ import DashboardEditScanPage from "@/pages/dashboard-edit-scan"
 type DisplayItem = Item & {isShared?:boolean;ownerName?:string;ownerEmail?:string}
 const colors={page:"#F2F4F6",white:"#FFFFFF",ink:"#191F28",blue:"#3182F6",muted:"#6B7684",subtle:"#6B7684",line:"#E5E8EB",red:"#F04452",green:"#00B06B"}
 const resetButton:CSSProperties={border:0,cursor:"pointer",fontFamily:"inherit"}
-const card:CSSProperties={backgroundColor:isDark?"#1C1C22":colors.white,borderRadius:22,border:isDark?"1px solid #26262E":"none",boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
+const card:CSSProperties={backgroundColor:colors.white,borderRadius:22,boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
 const lostMarker="\n\n[SafeTag 분실 안내] "
 function readLostNote(description:string){const index=description.lastIndexOf(lostMarker);return index<0?{base:description,note:""}:{base:description.slice(0,index),note:description.slice(index+lostMarker.length)}}
 function ItemPhoto({item,size=44,isDark=false}:{item:DisplayItem;size?:number;isDark?:boolean}){return <span style={{width:44,height:44,borderRadius:12,backgroundColor:isDark?"#25252D":colors.page,border:isDark?"1px solid #2C2C35":"1px solid #F2F4F6",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",flexShrink:0,color:colors.muted}}>{item.imageUrl?<img src={item.imageUrl} alt="" loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<Package size={size*.42}/>}</span>}
