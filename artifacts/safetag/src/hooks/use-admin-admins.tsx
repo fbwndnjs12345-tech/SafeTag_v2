@@ -3,7 +3,7 @@ import { supabase } from "@/lib/supabase"
 
 export const ADMIN_ADMINS_PAGE_SIZE = 20
 
-type AdminRow = {
+export type AdminRow = {
   user_id: string
   email: string
   full_name: string | null
