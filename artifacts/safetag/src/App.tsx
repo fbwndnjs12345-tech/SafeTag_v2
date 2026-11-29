@@ -8,7 +8,7 @@ const NotFound = lazy(() => import('@/pages/not-found')); import LandingPage fro
 import { SafeTagLoadingAnimation } from '@/components/ui/safetag-loading-animation';
 import { getPendingAuthRedirect } from '@/lib/auth-redirect';
 const LoadingPreviewPage = lazy(() => import('@/pages/loading-preview'));
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 2, retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000), refetchOnReconnect: true } } });
 function FullScreenLoader() { return <SafeTagLoadingAnimation variant="overlay" size="lg" label="SafeTag를 준비하는 중" />; }
 class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state: { error: Error | null } = { error: null }
