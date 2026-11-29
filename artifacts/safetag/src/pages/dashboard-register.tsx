@@ -38,7 +38,7 @@ export default function RegisterPage() {
   const createItem = useCreateItem()
   const {register,handleSubmit,watch,setValue,formState:{errors}} = useForm<FormData>({
     resolver:zodResolver(formSchema),
-    defaultValues:{name:"",description:"",brand:"",category:"",color:""},
+    defaultValues:{name:"",description:"",brand:"",category:undefined,color:""},
   })
   const selectedCategory = watch("category")
   const itemName = watch("name") ?? ""
