@@ -5,7 +5,7 @@ import { MobileNav } from "@/components/layout/mobile-nav"
 import { Link } from "wouter"
 import {
   Bell, BriefcaseBusiness, ChevronRight, Headphones, KeyRound, Laptop, Wallet,
-  MessageCircle, Package, Plus, QrCode, Smartphone, Watch,
+  MessageCircle, Package, Plus, QrCode, ShieldCheck, Smartphone, Watch,
 } from "lucide-react"
 import { useItems, useOwnerMessageConversations } from "@/hooks/use-items"
 import { ITEM_CATEGORIES } from "@/constants"
@@ -117,22 +117,17 @@ export default function DashboardHomePage() {
         </header>
 
         <section aria-label="소지품 상태 요약" style={{ padding: "6px 20px 0" }}>
-          <div style={{ display: "flex", flexDirection: "row", gap: 12, width: "100%" }}>
-            <div style={{ ...styles.card, backgroundColor: isDark ? "#1C1C22" : colors.white }}>
-              <div style={{ ...styles.row, justifyContent: "space-between", gap: 6 }}>
-                <span style={styles.label}>보호 중인 소지품</span><span style={{ width: 7, height: 7, borderRadius: 9999, backgroundColor: "#00C471", flexShrink: 0 }} />
-              </div>
-              <div style={{ marginTop: 10, display: "flex", flexDirection: "row", alignItems: "baseline" }}>
-                <span style={styles.count}>{isLoading ? "—" : safeCount}</span><span style={styles.unit}>개</span>
+          <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, width: "100%", minHeight: 0, padding: "20px 22px", borderRadius: "22px", boxSizing: "border-box", background: isDark ? "#1A2234" : "linear-gradient(135deg, #F0F6FF 0%, #E6F0FF 100%)" }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", color: "#3182F6", marginBottom: 8 }}>SAFETAG PROTECTION</div>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, lineHeight: 1.38, letterSpacing: "-0.025em", color: isDark ? "#F4F4F6" : "#191F28" }}>{isLoading ? "소지품 상태를 확인하고 있어요" : safeCount + "개의 소지품이 안전하게 보호되고 있어요"}</h2>
+              <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, marginTop: 13, flexWrap: "wrap" }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 9px", borderRadius: 9999, backgroundColor: isDark ? "rgba(0,176,107,.16)" : "#E8F8F0", color: "#00A968", fontSize: 11.5, fontWeight: 700 }}><span style={{ width: 6, height: 6, borderRadius: 9999, backgroundColor: "#00B06B" }} />정상 {isLoading ? "—" : safeCount}</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 9px", borderRadius: 9999, backgroundColor: isDark ? "rgba(240,68,82,.16)" : "#FFF0F1", color: "#E34B59", fontSize: 11.5, fontWeight: 700 }}><span style={{ width: 6, height: 6, borderRadius: 9999, backgroundColor: "#F04452" }} />분실 {isLoading ? "—" : lostCount}</span>
               </div>
             </div>
-            <div style={styles.card}>
-              <div style={{ ...styles.row, justifyContent: "space-between", gap: 6 }}>
-                <span style={styles.label}>분실 · 새 알림</span><span style={{ width: 7, height: 7, borderRadius: 9999, backgroundColor: alertCount > 0 ? colors.red : "#6B7684", flexShrink: 0 }} />
-              </div>
-              <div style={{ marginTop: 10, display: "flex", flexDirection: "row", alignItems: "baseline" }}>
-                <span style={{ ...styles.count, color: alertCount > 0 ? colors.red : colors.ink }}>{isLoading ? "—" : alertCount}</span><span style={styles.unit}>건</span>
-              </div>
+            <div aria-hidden="true" style={{ width: 48, height: 48, borderRadius: 9999, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, backgroundColor: isDark ? "#263B5A" : "#DCEBFF", color: "#3182F6" }}>
+              <ShieldCheck size={26} strokeWidth={2} />
             </div>
           </div>
           {unreadCount > 0 && (
