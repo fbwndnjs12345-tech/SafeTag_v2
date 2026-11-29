@@ -26,9 +26,9 @@ export type ItemStatus = keyof typeof ITEM_STATUSES
 // Navigation items
 export const NAV_ITEMS = [
   { href: "/dashboard", label: "대시보드", icon: "LayoutDashboard" },
-  { href: "/dashboard/items", label: "내 물건", icon: "Package" },
-  { href: "/dashboard/register", label: "물건 등록", icon: "PlusCircle" },
-  { href: "/dashboard/settings", label: "설정", icon: "Settings" },
+  { href: "/items", label: "내 물건", icon: "Package" },
+  { href: "/register", label: "물건 등록", icon: "PlusCircle" },
+  { href: "/settings", label: "설정", icon: "Settings" },
 ] as const
 
 // App constants
