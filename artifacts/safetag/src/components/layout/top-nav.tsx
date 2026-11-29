@@ -93,9 +93,9 @@ export function TopNav({ title }: TopNavProps) {
     if (notification.actionUrl) {
       navigate(notification.actionUrl)
     } else if (notification.type === "scan") {
-      navigate("/dashboard/activity")
+      navigate("/activity")
     } else if (notification.type === "message") {
-      navigate("/dashboard/messages")
+      navigate("/messages")
     } else if (
       ["share_request", "share_accepted", "share_rejected"].includes(
         notification.type,
@@ -278,7 +278,7 @@ export function TopNav({ title }: TopNavProps) {
               <DropdownMenuItem onClick={() => navigate("/dashboard")}>
                 대시보드
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate("/dashboard/settings")}>
+              <DropdownMenuItem onClick={() => navigate("/settings")}>
                 설정
               </DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -347,7 +347,7 @@ export function TopNav({ title }: TopNavProps) {
               <DropdownMenuItem onClick={() => navigate("/dashboard")}>
                 대시보드
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate("/dashboard/settings")}>
+              <DropdownMenuItem onClick={() => navigate("/settings")}>
                 설정
               </DropdownMenuItem>
               <DropdownMenuSeparator />
