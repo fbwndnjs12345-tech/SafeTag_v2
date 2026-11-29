@@ -79,7 +79,7 @@ export default function DashboardEditScanPage() {
     try {
       await updateOwnedScanDetails(scan.id, note.trim() || null, parsedDate.toISOString())
       toast({ title: "스캔 기록이 저장되었습니다." })
-      navigate(`/dashboard/items?item=${encodeURIComponent(id)}&view=scans`)
+      navigate(`/items?item=${encodeURIComponent(id)}&view=scans`)
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : "스캔 기록 저장에 실패했습니다.")
     } finally {
@@ -89,8 +89,8 @@ export default function DashboardEditScanPage() {
 
   if (itemLoading || loading) return <div className="max-w-3xl mx-auto space-y-6 animate-fade-in"><Skeleton className="h-8 w-48" /><Skeleton className="h-80 w-full rounded-2xl" /></div>
   if (itemError || !item) return <div className="max-w-2xl mx-auto"><StatusAlert variant="error" title="물건을 찾을 수 없습니다">삭제되었거나 접근 권한이 없는 물건입니다.</StatusAlert></div>
-  if (error && !scan) return <div className="max-w-2xl mx-auto space-y-4"><StatusAlert variant="error" title="스캔 기록을 불러올 수 없습니다">{error}</StatusAlert><Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=scans`}><Button variant="outline" className="gap-2"><ArrowLeft className="h-4 w-4" />스캔 위치로 돌아가기</Button></Link></div>
-  if (!scan) return <div className="max-w-2xl mx-auto space-y-4"><StatusAlert variant="error" title="스캔 기록을 찾을 수 없습니다">삭제되었거나 접근 권한이 없는 스캔 기록입니다.</StatusAlert><Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=scans`}><Button variant="outline" className="gap-2"><ArrowLeft className="h-4 w-4" />스캔 위치로 돌아가기</Button></Link></div>
+  if (error && !scan) return <div className="max-w-2xl mx-auto space-y-4"><StatusAlert variant="error" title="스캔 기록을 불러올 수 없습니다">{error}</StatusAlert><Link href={`/items?item=${encodeURIComponent(item.id)}&view=scans`}><Button variant="outline" className="gap-2"><ArrowLeft className="h-4 w-4" />스캔 위치로 돌아가기</Button></Link></div>
+  if (!scan) return <div className="max-w-2xl mx-auto space-y-4"><StatusAlert variant="error" title="스캔 기록을 찾을 수 없습니다">삭제되었거나 접근 권한이 없는 스캔 기록입니다.</StatusAlert><Link href={`/items?item=${encodeURIComponent(item.id)}&view=scans`}><Button variant="outline" className="gap-2"><ArrowLeft className="h-4 w-4" />스캔 위치로 돌아가기</Button></Link></div>
 
   const locationText = scan.location ?? "주소 정보 없음"
   const coordinates = scan.latitude != null && scan.longitude != null ? `${scan.latitude.toFixed(6)}, ${scan.longitude.toFixed(6)}` : "좌표 정보 없음"
@@ -128,7 +128,7 @@ export default function DashboardEditScanPage() {
       </Card>
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=scans`} className="sm:w-28"><Button variant="outline" className="h-11 w-full" disabled={saving}>취소</Button></Link>
+        <Link href={`/items?item=${encodeURIComponent(item.id)}&view=scans`} className="sm:w-28"><Button variant="outline" className="h-11 w-full" disabled={saving}>취소</Button></Link>
         <Button className="h-11 sm:w-32" onClick={() => void handleSave()} disabled={saving}>{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "저장"}</Button>
       </div>
     </div>
