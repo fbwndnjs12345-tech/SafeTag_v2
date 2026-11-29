@@ -15,7 +15,7 @@ import DashboardEditScanPage from "@/pages/dashboard-edit-scan"
 type DisplayItem = Item & {isShared?:boolean;ownerName?:string;ownerEmail?:string}
 const colors={page:"#F2F4F6",white:"#FFFFFF",ink:"#191F28",blue:"#3182F6",muted:"#6B7684",subtle:"#6B7684",line:"#E5E8EB",red:"#F04452",green:"#00B06B"}
 const resetButton:CSSProperties={border:0,cursor:"pointer",fontFamily:"inherit"}
-const card:CSSProperties={backgroundColor:colors.white,borderRadius:22,boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
+const card:CSSProperties={backgroundColor:isDark?"#1C1C22":colors.white,borderRadius:22,border:isDark?"1px solid #26262E":"none",boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
 const lostMarker="\n\n[SafeTag 분실 안내] "
 function readLostNote(description:string){const index=description.lastIndexOf(lostMarker);return index<0?{base:description,note:""}:{base:description.slice(0,index),note:description.slice(index+lostMarker.length)}}
 function ItemPhoto({item,size=44,isDark=false}:{item:DisplayItem;size?:number;isDark?:boolean}){return <span style={{width:44,height:44,borderRadius:12,backgroundColor:isDark?"#25252D":colors.page,border:isDark?"1px solid #2C2C35":"1px solid #F2F4F6",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",flexShrink:0,color:colors.muted}}>{item.imageUrl?<img src={item.imageUrl} alt="" loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<Package size={size*.42}/>}</span>}
@@ -77,7 +77,7 @@ export default function ItemsPage(){
  if(itemId&&view==="scans")return <DashboardItemScansPage/>
  if(itemId&&view==="scan-edit"&&params.get("scan"))return <DashboardEditScanPage/>
  const selectedCategory=selected?ITEM_CATEGORIES.find(c=>c.value===selected.category)?.label??selected.category:""
- return <div style={{minHeight:"100dvh",backgroundColor:colors.page,color:colors.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"calc(28px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
+ return <div style={{minHeight:"100dvh",backgroundColor:isDark?"#101013":colors.page,color:isDark?"#F4F4F6":colors.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"calc(28px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
   <div style={{maxWidth:520,width:"100%",margin:"0 auto"}}>
    <header style={{position:"sticky",top:0,zIndex:30,minHeight:"64px",padding:"calc(12px + env(safe-area-inset-top)) 24px 10px",backgroundColor:isDark?"rgba(16, 16, 19, 0.92)":"rgba(242, 244, 246, 0.92)",backdropFilter:"blur(12px)",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",boxSizing:"border-box"}}>
     <h1 style={{fontSize:"21px",fontWeight:800,color:isDark?"#F4F4F6":"#191F28",letterSpacing:"-0.02em",lineHeight:1.3,margin:0}}>소지품</h1>
@@ -103,8 +103,8 @@ export default function ItemsPage(){
    </main>
   </div>
   {selected&&<div role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setSelectedId(null)}} style={{position:"fixed",inset:0,zIndex:80,backgroundColor:"rgba(25,31,40,.38)",display:"flex",alignItems:"flex-end",justifyContent:"center",padding:"16px 12px calc(12px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
-   <section role="dialog" aria-modal="true" aria-label={selected.name+" 관리"} style={{width:"100%",maxWidth:500,maxHeight:"88dvh",overflowY:"auto",backgroundColor:colors.page,borderRadius:26,padding:"18px 18px 20px",boxSizing:"border-box"}}>
-    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:15}}><strong style={{fontSize:16}}>소지품 관리</strong><button type="button" aria-label="닫기" onClick={()=>setSelectedId(null)} style={{...resetButton,width:34,height:34,borderRadius:11,backgroundColor:colors.white,color:colors.ink,display:"flex",alignItems:"center",justifyContent:"center"}}><X size={18}/></button></div>
+   <section role="dialog" aria-modal="true" aria-label={selected.name+" 관리"} style={{width:"100%",maxWidth:500,maxHeight:"88dvh",overflowY:"auto",backgroundColor:isDark?"#101013":colors.page,borderRadius:26,padding:"18px 18px 20px",boxSizing:"border-box"}}>
+    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:15}}><strong style={{fontSize:16}}>소지품 관리</strong><button type="button" aria-label="닫기" onClick={()=>setSelectedId(null)} style={{...resetButton,width:34,height:34,borderRadius:11,backgroundColor:isDark?"#25252D":colors.white,color:isDark?"#F4F4F6":colors.ink,display:"flex",alignItems:"center",justifyContent:"center"}}><X size={18}/></button></div>
     <div style={{...card,padding:16,display:"flex",alignItems:"center",gap:13}}>
      <ItemPhoto item={selected} size={64} isDark={isDark}/><div style={{minWidth:0,flex:1}}><strong style={{fontSize:17,display:"block",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{selected.name}</strong><span style={{fontSize:12,color:colors.subtle,display:"block",marginTop:4}}>{selectedCategory}</span><span style={{fontSize:12,fontWeight:700,color:selected.status==="lost"?colors.red:colors.green,display:"block",marginTop:5}}>{selected.status==="lost"?"분실 신고됨":selected.status==="recovered"?"찾음":"보호 중"}</span></div>
     </div>
