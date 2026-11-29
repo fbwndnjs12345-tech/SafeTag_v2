@@ -33,9 +33,9 @@ export function PushNotificationSettings({ userId, variant = "default" }: Props)
   const toggle=(checked:boolean,disabled:boolean,onChange:()=>void,label:string)=><button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={onChange} style={switchStyle(checked,disabled)}><span style={knobStyle(checked)}/></button>;
   if (!compact) return <div style={{display:"flex",flexDirection:"column",gap:12}}>
     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:16,padding:16,borderRadius:16,border:isDark?"1px solid #26262E":"1px solid #E5E8EB",backgroundColor:isDark?"#1C1C22":colors.white}}>
-      <div style={{minWidth:0}}><p style={{margin:0,fontSize:14,fontWeight:700,color:colors.ink}}>휴대폰 푸시 알림</p><p style={{margin:"5px 0 0",fontSize:12,color:colors.muted}}>{permissionText}</p></div>{toggle(enabled,!isWebPushSupported()||busy,()=>void handleEnabled(!enabled),"휴대폰 푸시 알림")}
+      <div style={{minWidth:0}}><p style={{margin:0,fontSize:14,fontWeight:700,color:colors.ink}}>휴대폰 푸시 알림</p><p style={{margin:"5px 0 0",fontSize:12,color:colors.muted}}>{permissionText}</p></div>{toggle(enabled&&permission==="granted",!isWebPushSupported()||busy,()=>void handleEnabled(permission==="granted"?!enabled:true),"휴대폰 푸시 알림")}
     </div>
-    {rows.map(row=><div key={row.key} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:16,padding:16,borderRadius:16,border:"1px solid #E5E8EB",backgroundColor:colors.white}}><div style={{minWidth:0}}><p style={{margin:0,fontSize:14,fontWeight:600,color:colors.ink}}>{row.label}</p><p style={{margin:"4px 0 0",fontSize:12,color:colors.muted}}>{row.description}</p></div>{toggle(row.checked&&enabled,permission!=="granted"||!enabled||busy,()=>void setPreference(row.key,!row.checked,row.setter,row.checked,row.title),row.label)}</div>)}
+    {rows.map(row=><div key={row.key} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:16,padding:16,borderRadius:16,border:"1px solid #E5E8EB",backgroundColor:colors.white}}><div style={{minWidth:0}}><p style={{margin:0,fontSize:14,fontWeight:600,color:colors.ink}}>{row.label}</p><p style={{margin:"4px 0 0",fontSize:12,color:colors.muted}}>{row.description}</p></div>{toggle(row.checked&&enabled&&permission==="granted",permission!=="granted"||!enabled||busy,()=>void setPreference(row.key,!row.checked,row.setter,row.checked,row.title),row.label)}</div>)}
     {!support.supported&&<p style={{margin:0,fontSize:12,color:"#B7791F"}}>{support.reason}</p>}
   </div>;
   return <div style={{overflow:"hidden",borderRadius:22,backgroundColor:colors.white}}>
@@ -45,7 +45,7 @@ export function PushNotificationSettings({ userId, variant = "default" }: Props)
     </div>
     {rows.map((row,index)=><div key={row.key} style={{padding:"15px 18px",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12,borderBottom:index===rows.length-1?"none":"1px solid #F2F4F6",boxSizing:"border-box",opacity:1,transition:"opacity .18s ease"}}>
       <div style={{minWidth:0}}><p style={{margin:0,fontSize:14,fontWeight:600,color:colors.ink}}>{row.label}</p><p style={{margin:"4px 0 0",fontSize:12,color:colors.subtle}}>{row.description}</p></div>
-      {toggle(row.checked&&enabled,!enabled||busy,()=>void setPreference(row.key,!row.checked,row.setter,row.checked,row.title),row.label)}
+      {toggle(row.checked&&enabled&&permission==="granted",permission!=="granted"||!enabled||busy,()=>void setPreference(row.key,!row.checked,row.setter,row.checked,row.title),row.label)}
     </div>)}
   </div>;
 }
