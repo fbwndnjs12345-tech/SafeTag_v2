@@ -272,14 +272,14 @@ export default function ScanPage() {
           </div>
           {user ? (
             <Link
-              href={`/dashboard/register?qr=${encodeURIComponent(qrToken)}`}
+              href={`/register?qr=${encodeURIComponent(qrToken)}`}
               className="flex min-h-[56px] w-full items-center justify-center rounded-[14px] bg-[#3182F6] px-5 text-[15px] font-semibold text-white"
             >
               이 QR을 내 물건에 등록하기
             </Link>
           ) : (
             <Link
-              href={`/login?redirect=${encodeURIComponent("/dashboard/register?qr=" + qrToken)}`}
+              href={`/login?redirect=${encodeURIComponent("/register?qr=" + qrToken)}`}
               className="flex min-h-[56px] w-full items-center justify-center rounded-[14px] bg-[#3182F6] px-5 text-[15px] font-semibold text-white"
             >
               로그인하고 QR 등록하기
