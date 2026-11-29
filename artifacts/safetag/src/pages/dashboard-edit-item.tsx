@@ -41,8 +41,9 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
 
   useEffect(() => {
     if (!item) return
-    const normalizedCategory = ITEM_CATEGORIES.find((entry) => entry.value === item.category)?.value
-      ?? ITEM_CATEGORIES.find((entry) => entry.label === item.category)?.value ?? "other"
+    const itemCategory = item.category as string
+    const normalizedCategory = ITEM_CATEGORIES.find((entry) => entry.value === itemCategory)?.value
+      ?? ITEM_CATEGORIES.find((entry) => entry.label === itemCategory)?.value ?? "other"
     reset({ name: item.name, brand: item.brand ?? "", color: item.color ?? "", description: item.description ?? "", category: normalizedCategory, status: item.status })
     setPreview(item.imageUrl ?? null)
     setPhoto(null)
