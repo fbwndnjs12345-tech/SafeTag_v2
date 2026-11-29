@@ -357,7 +357,7 @@ export default function ScanContactPage() {
 
             <div className="flex min-h-11 min-w-0 flex-1 items-end rounded-full border border-[#E5E8EB] bg-[#F8FAFC] px-4 py-1.5 transition-colors focus-within:border-[#3182F6]">
               <textarea
-                ref={textareaRef}
+                onFocus={event=>event.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})} ref={textareaRef}
                 value={draft}
                 maxLength={MAX_MESSAGE_LENGTH}
                 onChange={(event) => {
