@@ -284,12 +284,12 @@ export default function DashboardItemScansPage() {
   }
 
   if (itemLoading || loading) return <div className="max-w-6xl mx-auto space-y-5 animate-fade-in"><Skeleton className="h-9 w-64" /><div className="grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.85fr)]"><Skeleton className="h-[430px] rounded-3xl" /><Skeleton className="h-[430px] rounded-3xl" /></div></div>
-  if (itemError || !item) return <div className="max-w-2xl mx-auto"><StatusAlert variant="error" title="물건을 찾을 수 없습니다">삭제되었거나 접근 권한이 없는 물건입니다.</StatusAlert><Link href="/dashboard/items" className="inline-block mt-4"><Button variant="outline" className="gap-2"><ArrowLeft className="h-4 w-4" />내 물건으로 돌아가기</Button></Link></div>
+  if (itemError || !item) return <div className="max-w-2xl mx-auto"><StatusAlert variant="error" title="물건을 찾을 수 없습니다">삭제되었거나 접근 권한이 없는 물건입니다.</StatusAlert><Link href="/items" className="inline-block mt-4"><Button variant="outline" className="gap-2"><ArrowLeft className="h-4 w-4" />내 물건으로 돌아가기</Button></Link></div>
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5 px-1 animate-fade-in sm:px-0">
       <div className="flex items-center gap-3">
-        <Link href="/dashboard/items"><Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-xl"><ArrowLeft className="h-5 w-5" /></Button></Link>
+        <Link href="/items"><Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-xl"><ArrowLeft className="h-5 w-5" /></Button></Link>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="truncate text-xl font-extrabold tracking-tight sm:text-2xl">{item.name}</h1>
@@ -375,7 +375,7 @@ export default function DashboardItemScansPage() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" sideOffset={6} className="w-32">
-                            <DropdownMenuItem asChild><Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&scan=${encodeURIComponent(scan.id)}&view=scan-edit`} className="cursor-pointer"><Pencil className="mr-2 h-4 w-4" />편집</Link></DropdownMenuItem>
+                            <DropdownMenuItem asChild><Link href={`/items?item=${encodeURIComponent(item.id)}&scan=${encodeURIComponent(scan.id)}&view=scan-edit`} className="cursor-pointer"><Pencil className="mr-2 h-4 w-4" />편집</Link></DropdownMenuItem>
                             <DropdownMenuItem onSelect={() => setDeleteId(scan.id)} className="cursor-pointer text-destructive focus:text-destructive"><Trash2 className="mr-2 h-4 w-4" />삭제</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
