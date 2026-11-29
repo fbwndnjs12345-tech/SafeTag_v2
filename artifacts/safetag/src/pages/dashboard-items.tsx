@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react"
 import { useTheme } from "next-themes"
 import { Link, useLocation } from "wouter"
 import { useSearch as useBrowserSearch } from "wouter/use-browser-location"
-import { ChevronRight, Package, Plus, QrCode, Trash2, Pencil, MapPin, UsersRound, X, type LucideIcon } from "lucide-react"
+import { ChevronRight, Package, QrCode, Trash2, Pencil, MapPin, UsersRound, X, type LucideIcon } from "lucide-react"
 import { ITEM_CATEGORIES, type ItemStatus } from "@/constants"
 import { useItems, useDeleteItem, useUpdateItemStatus, useUpdateItem } from "@/hooks/use-items"
 import { useMySharedItems } from "@/hooks/use-item-sharing"
@@ -18,7 +18,7 @@ const resetButton:CSSProperties={border:0,cursor:"pointer",fontFamily:"inherit"}
 const card:CSSProperties={backgroundColor:colors.white,borderRadius:22,boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
 const lostMarker="\n\n[SafeTag 분실 안내] "
 function readLostNote(description:string){const index=description.lastIndexOf(lostMarker);return index<0?{base:description,note:""}:{base:description.slice(0,index),note:description.slice(index+lostMarker.length)}}
-function ItemPhoto({item,size=54}:{item:DisplayItem;size?:number}){return <span style={{width:size,height:size,borderRadius:16,backgroundColor:colors.page,display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",flexShrink:0,color:colors.muted}}>{item.imageUrl?<img src={item.imageUrl} alt="" loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<Package size={size*.42}/>}</span>}
+function ItemPhoto({item,size=44}:{item:DisplayItem;size?:number}){return <span style={{width:44,height:44,borderRadius:12,backgroundColor:colors.page,border:"1px solid #F2F4F6",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",flexShrink:0,color:colors.muted}}>{item.imageUrl?<img src={item.imageUrl} alt="" loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<Package size={size*.42}/>}</span>}
 function ItemRow({item,onOpen}:{item:DisplayItem;onOpen:()=>void}){
  const lost=item.status==="lost";const category=ITEM_CATEGORIES.find(c=>c.value===item.category)?.label??item.category
  return <button type="button" onClick={onOpen} style={{...resetButton,width:"100%",padding:"15px 16px",display:"flex",flexDirection:"row",alignItems:"center",gap:13,backgroundColor:colors.white,textAlign:"left",borderBottom:"1px solid #F2F4F6",color:colors.ink}}>
@@ -37,7 +37,7 @@ export default function ItemsPage(){
  const {data:items=[],isLoading,isError,refetch}=useItems()
  const {data:sharedItems=[],isLoading:sharedLoading,isError:sharedError}=useMySharedItems()
  const deleteItem=useDeleteItem();const updateStatus=useUpdateItemStatus();const updateItem=useUpdateItem()
- const [statusFilter,setStatusFilter]=useState("all")
+ const [statusFilter,setStatusFilter]=useState("all");const [categoryFilter,setCategoryFilter]=useState("all");const [searchText,setSearchText]=useState("")
  const [selectedId,setSelectedId]=useState<string|null>(null);const [deleteId,setDeleteId]=useState<string|null>(null);const [memoDraft,setMemoDraft]=useState("")
  const params=new URLSearchParams(searchQuery);const editId=params.get("edit");const itemId=params.get("item");const view=params.get("view")
  const ownItems:DisplayItem[]=items.map(item=>({...item,isShared:false}))
@@ -46,9 +46,14 @@ export default function ItemsPage(){
  const selected=displayItems.find(item=>item.id===selectedId)??null
  const selectedNote=selected?readLostNote(selected.description??""):{base:"",note:""}
  useEffect(()=>{setMemoDraft(selectedNote.note)},[selectedId,selected?.description])
+ const categoryOptions=[["all","전체"],["bag","가방"],["electronics","전자기기"],["wallet","지갑·카드"],["keys","열쇠·차키"],["sports","스포츠 용품"],["other","기타"]] as const
  const filtered=displayItems.filter(item=>{
   const statusMatch=statusFilter==="all"||(statusFilter==="lost"?item.status==="lost":statusFilter==="safe"?item.status!=="lost":item.status===statusFilter)
-  return statusMatch
+  const categoryMatch=categoryFilter==="all"||(categoryFilter==="other"?!["bag","electronics","wallet","keys","sports"].includes(item.category):item.category===categoryFilter)
+  const query=searchText.trim().toLocaleLowerCase()
+  const categoryName=ITEM_CATEGORIES.find(c=>c.value===item.category)?.label??item.category
+  const searchMatch=!query||item.name.toLocaleLowerCase().includes(query)||categoryName.toLocaleLowerCase().includes(query)
+  return statusMatch&&categoryMatch&&searchMatch
  })
  const confirmDelete=()=>{if(deleteId){deleteItem.mutate(deleteId);if(selectedId===deleteId)setSelectedId(null);setDeleteId(null)}}
  const saveLostMemo=async()=>{
@@ -76,21 +81,24 @@ export default function ItemsPage(){
   <div style={{maxWidth:520,width:"100%",margin:"0 auto"}}>
    <header style={{position:"sticky",top:0,zIndex:30,minHeight:"64px",padding:"calc(12px + env(safe-area-inset-top)) 24px 10px",backgroundColor:isDark?"rgba(16, 16, 19, 0.92)":"rgba(242, 244, 246, 0.92)",backdropFilter:"blur(12px)",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",boxSizing:"border-box"}}>
     <h1 style={{fontSize:"21px",fontWeight:800,color:isDark?"#F4F4F6":"#191F28",letterSpacing:"-0.02em",lineHeight:1.3,margin:0}}>소지품</h1>
-    <Link href="/register" style={{height:36,padding:"0 13px",borderRadius:9999,backgroundColor:colors.ink,color:colors.white,textDecoration:"none",display:"flex",alignItems:"center",gap:5,fontSize:13,fontWeight:700}}><Plus size={16}/>등록</Link>
    </header>
    <main style={{padding:"10px 20px 30px"}}>
     <div style={{...card,padding:15,marginBottom:12}}>
-     <div style={{display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10}}>
-      <div role="group" aria-label="소지품 상태 필터" style={{display:"flex",flexDirection:"row",backgroundColor:colors.page,padding:3,borderRadius:10,gap:2}}>
-       {[[ "all","전체"],["safe","보호 중"],["lost","분실"]].map(([key,label])=><button key={key} type="button" onClick={()=>setStatusFilter(key)} aria-pressed={statusFilter===key} style={{...resetButton,padding:"7px 11px",borderRadius:8,backgroundColor:statusFilter===key?colors.white:"transparent",color:statusFilter===key?colors.ink:colors.muted,fontSize:12,fontWeight:700}}>{label}</button>)}
+     <input type="search" value={searchText} onChange={e=>setSearchText(e.target.value)} onFocus={e=>{e.currentTarget.style.border="1.5px solid #3182F6";e.currentTarget.style.backgroundColor=isDark?"#1C1C22":"#FFFFFF";e.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})}} onBlur={e=>{e.currentTarget.style.border="none";e.currentTarget.style.backgroundColor=isDark?"#25252D":"#F4F5F7"}} placeholder="물건 이름이나 카테고리 검색" aria-label="소지품 검색" style={{width:"100%",boxSizing:"border-box",height:44,borderRadius:12,backgroundColor:isDark?"#25252D":"#F4F5F7",border:"none",padding:"0 14px",fontSize:14.5,color:isDark?"#F4F4F6":"#191F28",marginBottom:12,outline:"none"}}/>
+     <div style={{display:"flex",flexDirection:"row",gap:6,overflowX:"auto",paddingBottom:4,WebkitOverflowScrolling:"touch"}}>
+      {categoryOptions.map(([key,label])=><button key={key} type="button" aria-pressed={categoryFilter===key} onClick={()=>setCategoryFilter(key)} style={categoryFilter===key?{padding:"7px 14px",minHeight:36,borderRadius:"9999px",backgroundColor:"#3182F6",color:"#FFFFFF",fontSize:13,fontWeight:700,border:"none",whiteSpace:"nowrap",cursor:"pointer",flexShrink:0}:{padding:"7px 14px",minHeight:36,borderRadius:"9999px",backgroundColor:isDark?"#25252D":"#F2F4F6",color:isDark?"#B0B8C1":"#4E5968",fontSize:13,fontWeight:500,border:"none",whiteSpace:"nowrap",cursor:"pointer",flexShrink:0}}>{label}</button>)}
+     </div>
+     <div style={{display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10,marginTop:10}}>
+      <div role="group" aria-label="소지품 상태 필터" style={{display:"flex",flexDirection:"row",backgroundColor:isDark?"#25252D":colors.page,padding:3,borderRadius:10,gap:2}}>
+       {[[ "all","전체"],["safe","보호 중"],["lost","분실"]].map(([key,label])=><button key={key} type="button" onClick={()=>setStatusFilter(key)} aria-pressed={statusFilter===key} style={{...resetButton,minHeight:36,padding:"6px 11px",borderRadius:8,backgroundColor:statusFilter===key?(isDark?"#3A3A46":colors.white):"transparent",color:statusFilter===key?(isDark?"#FFFFFF":colors.ink):(isDark?"#8E8E98":colors.muted),fontSize:12,fontWeight:700}}>{label}</button>)}
       </div>
-      <span style={{fontSize:12,color:colors.subtle}}>총 <strong style={{color:colors.ink}}>{filtered.length}개</strong></span>
+      <span style={{fontSize:12,color:colors.subtle,fontVariantNumeric:"tabular-nums"}}>총 <strong style={{color:colors.ink}}>{filtered.length}개</strong></span>
      </div>
     </div>
     {sharedError&&<div role="alert" style={{...card,padding:13,marginBottom:12,color:colors.red,fontSize:12}}>공유된 소지품을 불러오지 못했습니다.</div>}
     {isError?<div style={{...card,padding:24,textAlign:"center"}}><p style={{fontSize:13,color:colors.muted}}>소지품을 불러오지 못했습니다.</p><button onClick={()=>void refetch()} type="button" style={{...resetButton,padding:"9px 15px",borderRadius:10,backgroundColor:colors.blue,color:colors.white}}>다시 시도</button></div>
     :isLoading||sharedLoading?<div style={{...card,padding:18,color:colors.subtle,fontSize:13}}>소지품을 불러오는 중...</div>
-    :filtered.length===0?<div style={{...card,padding:"48px 20px",textAlign:"center"}}><span style={{width:52,height:52,borderRadius:18,backgroundColor:colors.page,display:"inline-flex",alignItems:"center",justifyContent:"center",color:colors.subtle}}><Package size={25}/></span><h2 style={{fontSize:16,color:isDark?"#F4F4F6":"#191F28",margin:"14px 0 5px"}}>{displayItems.length?"검색 결과가 없어요":"등록된 소지품이 없어요"}</h2><p style={{fontSize:12.5,color:colors.subtle,margin:"0 0 15px"}}>{displayItems.length?"검색어나 필터를 변경해 보세요":"첫 번째 SafeTag QR 태그를 연결해 보세요."}</p>{!displayItems.length&&<Link href="/register" style={{display:"inline-flex",alignItems:"center",height:40,padding:"0 15px",borderRadius:12,backgroundColor:colors.blue,color:colors.white,textDecoration:"none",fontSize:13,fontWeight:700}}>소지품 등록하기</Link>}</div>
+    :filtered.length===0?<div style={{...card,padding:"48px 20px",textAlign:"center"}}><span style={{width:52,height:52,borderRadius:18,backgroundColor:colors.page,display:"inline-flex",alignItems:"center",justifyContent:"center",color:colors.subtle}}><Package size={25}/></span><h2 style={{fontSize:16,color:isDark?"#F4F4F6":"#191F28",margin:"14px 0 5px"}}>{displayItems.length?"검색 결과가 없어요":"등록된 소지품이 없어요"}</h2><p style={{fontSize:12.5,color:colors.subtle,margin:"0 0 15px"}}>{displayItems.length?"검색어나 필터를 변경해 보세요":"첫 번째 SafeTag QR 태그를 연결해 보세요."}</p>{displayItems.length>0&&<button type="button" onClick={()=>{setSearchText("");setCategoryFilter("all");setStatusFilter("all")}} style={{...resetButton,padding:"8px 16px",minHeight:36,borderRadius:10,backgroundColor:"#EDF4FF",color:"#3182F6",fontSize:13.5,fontWeight:700}}>필터 초기화</button>}{!displayItems.length&&<Link href="/register" style={{display:"inline-flex",alignItems:"center",height:40,padding:"0 15px",borderRadius:12,backgroundColor:colors.blue,color:colors.white,textDecoration:"none",fontSize:13,fontWeight:700}}>소지품 등록하기</Link>}</div>
     :<div style={{...card,overflow:"hidden"}}>{filtered.map(item=><ItemRow key={(item.isShared?"shared-":"owned-")+item.id} item={item} onOpen={()=>setSelectedId(item.id)}/>)}</div>}
    </main>
   </div>
