@@ -1,4 +1,4 @@
-import { useState,useEffect,type CSSProperties } from "react"
+import { useState,useEffect,useRef,type CSSProperties } from "react"
 import { useParams,useSearch,Link } from "wouter"
 import { ArrowLeft,Copy,Download,Eye,EyeOff,FileText,ImageDown,Package,Share2 } from "lucide-react"
 import { useItem,useSetQrActive } from "@/hooks/use-items"
@@ -10,12 +10,14 @@ const reset:CSSProperties={border:0,cursor:"pointer",fontFamily:"inherit"}
 export default function ItemQrPage(){
  const {id:routeId}=useParams<{id:string}>();const search=useSearch();const id=routeId??new URLSearchParams(search).get("item")??undefined
  const {data:item,isLoading,isError}=useItem(id);const setActive=useSetQrActive()
- const [qrDataUrl,setQrDataUrl]=useState<string|null>(null);const [downloading,setDownloading]=useState<string|null>(null);const [revealToken,setRevealToken]=useState(false);const [copied,setCopied]=useState(false);const [shareMessage,setShareMessage]=useState("")
+ const [qrDataUrl,setQrDataUrl]=useState<string|null>(null);const [downloading,setDownloading]=useState<string|null>(null);const [revealToken,setRevealToken]=useState(false);const [copied,setCopied]=useState(false);const [shareMessage,setShareMessage]=useState("");const toastTimerRef=useRef<ReturnType<typeof setTimeout>|null>(null)
+ useEffect(()=>()=>{if(toastTimerRef.current)clearTimeout(toastTimerRef.current)},[])
+ const showToast=(message:string)=>{setShareMessage(message);if(toastTimerRef.current)clearTimeout(toastTimerRef.current);toastTimerRef.current=setTimeout(()=>setShareMessage(""),1800)}
  useEffect(()=>{if(!item)return;let cancelled=false;generateQrDataUrl(item.qrToken,720,item.qrDesign).then(url=>{if(!cancelled)setQrDataUrl(url)}).catch(()=>{if(!cancelled)setQrDataUrl(null)});return()=>{cancelled=true}},[item?.qrToken,item?.qrDesign])
  const backHref="/items"
- const handleDownload=async(kind:"png"|"png-hd"|"pdf")=>{if(!item)return;setDownloading(kind);try{if(kind==="png")await downloadQrPng(item.qrToken,item.name,false,item.qrDesign);else if(kind==="png-hd")await downloadQrPng(item.qrToken,item.name,true,item.qrDesign);else await downloadQrPdf(item.qrToken,item.name,item.qrDesign)}catch(error){console.error("QR download failed",error);setShareMessage("QR 파일을 저장하지 못했습니다. 다시 시도해주세요.")}finally{setDownloading(null)}}
- const copyLink=async()=>{if(!item)return;const url=qrTokenToUrl(item.qrToken);try{await navigator.clipboard.writeText(url);setCopied(true);setShareMessage("QR 링크를 복사했어요.");window.setTimeout(()=>setCopied(false),2200)}catch{setShareMessage("링크 복사에 실패했습니다. 브라우저 권한을 확인해주세요.")}}
- const shareLink=async()=>{if(!item)return;const url=qrTokenToUrl(item.qrToken);if(navigator.share){try{await navigator.share({title:"SafeTag · "+item.name,text:"이 QR을 스캔하면 SafeTag에서 소유자에게 연락할 수 있습니다.",url})}catch(error){if(error instanceof Error&&error.name!=="AbortError")setShareMessage("공유를 완료하지 못했습니다.")}}else await copyLink()}
+ const handleDownload=async(kind:"png"|"png-hd"|"pdf")=>{if(!item)return;setDownloading(kind);try{if(kind==="png")await downloadQrPng(item.qrToken,item.name,false,item.qrDesign);else if(kind==="png-hd")await downloadQrPng(item.qrToken,item.name,true,item.qrDesign);else await downloadQrPdf(item.qrToken,item.name,item.qrDesign);showToast("QR 파일을 저장했습니다.")}catch(error){console.error("QR download failed",error);showToast("QR 파일을 저장하지 못했습니다. 다시 시도해주세요.")}finally{setDownloading(null)}}
+ const copyLink=async()=>{if(!item)return;const url=qrTokenToUrl(item.qrToken);try{await navigator.clipboard.writeText(url);setCopied(true);showToast("QR 링크를 복사했어요.");window.setTimeout(()=>setCopied(false),1800)}catch{showToast("링크 복사에 실패했습니다. 브라우저 권한을 확인해주세요.")}}
+ const shareLink=async()=>{if(!item)return;const url=qrTokenToUrl(item.qrToken);if(navigator.share){try{await navigator.share({title:"SafeTag · "+item.name,text:"이 QR을 스캔하면 SafeTag에서 소유자에게 연락할 수 있습니다.",url})}catch(error){if(error instanceof Error&&error.name!=="AbortError")showToast("공유를 완료하지 못했습니다.")}}else await copyLink()}
  const buttonStyle=(primary:boolean):CSSProperties=>({...reset,flex:1,minWidth:0,height:52,borderRadius:16,backgroundColor:primary?colors.blue:colors.white,color:primary?colors.white:colors.ink,fontSize:13.5,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",gap:7,border:primary?0:"1px solid "+colors.line,boxShadow:primary?"none":"0 1px 2px rgba(0,0,0,.025)"})
  if(isLoading)return <main style={{minHeight:"100dvh",backgroundColor:colors.page,padding:20,color:colors.muted,fontFamily:"Pretendard Variable, Pretendard, sans-serif"}}>QR 태그 정보를 불러오는 중...</main>
  if(isError||!item)return <main style={{minHeight:"100dvh",backgroundColor:colors.page,padding:20,fontFamily:"Pretendard Variable, Pretendard, sans-serif"}}><p style={{fontSize:14,color:colors.red}}>물건을 찾을 수 없거나 접근 권한이 없습니다.</p><Link href={backHref} style={{color:colors.blue,fontSize:13}}>내 소지품으로 돌아가기</Link></main>
@@ -53,7 +55,7 @@ export default function ItemQrPage(){
      <button type="button" onClick={()=>setRevealToken(value=>!value)} style={{...reset,width:"100%",display:"flex",alignItems:"center",justifyContent:"space-between",backgroundColor:"transparent",fontSize:12,fontWeight:700,color:colors.muted}}>{revealToken?"QR 링크 숨기기":"QR 링크 확인"}{revealToken?<EyeOff size={16}/>:<Eye size={16}/>}</button>
      {revealToken&&<p style={{fontSize:11.5,lineHeight:1.5,overflowWrap:"anywhere",color:colors.ink,margin:"10px 0 0"}}>{qrTokenToUrl(item.qrToken)}</p>}
     </section>
-    {shareMessage&&<p role="status" aria-live="polite" style={{fontSize:12,textAlign:"center",color:copied?colors.green:colors.muted,margin:"12px 0 0"}}>{shareMessage}</p>}
+    {shareMessage&&<div role="status" aria-live="polite" style={{position:"fixed",bottom:"84px",left:"50%",transform:"translateX(-50%)",zIndex:9999,backgroundColor:"rgba(25, 31, 40, 0.92)",color:"#FFFFFF",padding:"10px 18px",borderRadius:"9999px",fontSize:"13.5px",fontWeight:600,boxShadow:"0 4px 16px rgba(0,0,0,0.18)",whiteSpace:"nowrap"}}>{shareMessage}</div>}
    </main>
   </div>
  </div>
