@@ -25,6 +25,9 @@ const TRASH_RETENTION_MS = 30 * 24 * 60 * 60 * 1000
 type TrashedConversation = { id: string; trashedAt: number }
 type ViewMode = "grouped" | "timeline"
 const QUICK_REPLIES = ["감사합니다! 지금 확인했어요", "어디에 맡겨주셨는지 알 수 있을까요?", "근처로 바로 찾으러 가겠습니다", "사례하고 싶은데 편하신 방법 알려주세요"]
+type LocationScanEvent = { id:string; createdAt:string; latitude:number; longitude:number; accuracy:number|null; location:string|null; eventType:"location" }
+type TimelineEntry = Message | LocationScanEvent
+function isLocationEvent(entry:TimelineEntry):entry is LocationScanEvent { return "eventType" in entry && entry.eventType==="location" }
 
 function timeAgo(value: string) {
   const diff = Math.max(0, Date.now() - new Date(value).getTime())
@@ -137,9 +140,19 @@ function TrashGroupedCard({ group, item, onOpen, onRestore }: { group: MessageCo
   </div>
 }
 
-function MessageBubble({ message, previousMessage }: { message: Message; previousMessage?: Message }) {
+function MessageBubble({ message, previousMessage, isDark }: { message: TimelineEntry; previousMessage?: TimelineEntry; isDark:boolean }) {
+  if(isLocationEvent(message)) return <div style={{width:236,maxWidth:"85%",borderRadius:18,overflow:"hidden",border:"1px solid "+(isDark?"#2C2C35":"#E5E8EB"),backgroundColor:isDark?"#1C1C22":"#FFFFFF",alignSelf:"flex-start",marginTop:8,boxSizing:"border-box"}}>
+    <div style={{height:96,position:"relative",display:"grid",placeItems:"center",overflow:"hidden",backgroundColor:isDark?"#202B32":"#EAF4F0",backgroundImage:"linear-gradient(90deg, transparent 47%, "+(isDark?"#34444A":"#D2E5DE")+" 48%, "+(isDark?"#34444A":"#D2E5DE")+" 51%, transparent 52%),linear-gradient(0deg, transparent 47%, "+(isDark?"#34444A":"#D2E5DE")+" 48%, "+(isDark?"#34444A":"#D2E5DE")+" 51%, transparent 52%)",backgroundSize:"32px 32px"}}>
+      <div style={{width:36,height:36,borderRadius:18,display:"grid",placeItems:"center",backgroundColor:"#3182F6",color:"#FFFFFF",boxShadow:"0 0 0 8px rgba(49,130,246,.16)"}}><MapPin style={{width:20,height:20}}/></div>
+    </div>
+    <div style={{padding:"12px 14px"}}>
+      <div style={{fontSize:14,fontWeight:700,color:isDark?"#F4F4F6":"#191F28"}}>발견 위치가 공유되었어요</div>
+      <div style={{marginTop:3,fontSize:12,color:"#8B95A1",lineHeight:1.45}}>{message.location?.trim() || "위도 "+message.latitude.toFixed(4)+", 경도 "+message.longitude.toFixed(4)}{message.accuracy!==null?" · 정확도 약 "+Math.round(message.accuracy)+"m":""}</div>
+    </div>
+    <a href={"https://www.google.com/maps?q="+message.latitude+","+message.longitude} target="_blank" rel="noopener noreferrer" style={{display:"block",borderTop:"1px solid "+(isDark?"#2C2C35":"#F2F4F6"),padding:11,textAlign:"center",fontSize:13.5,fontWeight:700,color:"#3182F6",textDecoration:"none"}}>지도에서 위치 보기 &gt;</a>
+  </div>
   const mine = message.senderType === "owner"
-  const sameSender = previousMessage?.senderType === message.senderType
+  const sameSender = previousMessage && !isLocationEvent(previousMessage) && previousMessage.senderType === message.senderType
   return <div style={{ width: "100%", display: "flex", flexDirection: "row", justifyContent: mine ? "flex-end" : "flex-start", marginTop: sameSender ? 4 : 14 }}>
     <div style={{ maxWidth: "88%", display: "flex", flexDirection: "row", alignItems: "flex-end", gap: 6 }}>
       {mine && <span style={{ fontSize: 11, color: C.subtle, marginBottom: 2, flexShrink: 0, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 3 }}>{new Date(message.createdAt).toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}<CheckCheck style={{ width: 13, height: 13, display: "block" }} /></span>}
@@ -158,30 +171,36 @@ function OwnerConversation({ conversation, item, onBack, onReturned, isDark }: {
   const markRead = useMarkOwnerConversationRead()
   const updateStatus = useUpdateItemStatus()
   const [draft, setDraft] = useState("")
-  const [location, setLocation] = useState<{ location: string | null; latitude: number | null; longitude: number | null; accuracy: number | null } | null>(null)
+  const [locationEvents,setLocationEvents]=useState<LocationScanEvent[]>([])
   const [confirmReturn, setConfirmReturn] = useState(false)
   const [sending, setSending] = useState(false)
   const messageScrollRef = useRef<HTMLMainElement | null>(null)
-  const latestMessageId = messages[messages.length-1]?.id
+  const timeline=useMemo<TimelineEntry[]>(()=>[...messages,...locationEvents].sort((a,b)=>new Date(a.createdAt).getTime()-new Date(b.createdAt).getTime()),[messages,locationEvents])
+  const latestMessageId = timeline[timeline.length-1]?.id
 
   useEffect(() => {
     void markRead.mutate(conversation.conversationId)
   }, [conversation.conversationId])
   useEffect(() => {
-    let active = true
-    void supabase.from("scans").select("location,latitude,longitude,accuracy").eq("id", conversation.conversationId).maybeSingle()
-      .then(({data,error}) => { if(active) { setLocation(error || !data ? null : { location: data.location, latitude: data.latitude, longitude: data.longitude, accuracy: data.accuracy }) } })
-    return () => { active = false }
-  }, [conversation.conversationId])
+    let active=true
+    setLocationEvents([])
+    const loadScanLocations=async()=>{
+      const {data,error}=await supabase.from("scans").select("id,location,latitude,longitude,accuracy,created_at").eq("item_id",conversation.itemId).not("latitude","is",null).not("longitude","is",null).order("created_at",{ascending:true})
+      if(!active)return
+      if(error){console.error("[SafeTag] Failed to load item location scan events",error);return}
+      setLocationEvents((data??[]).map(row=>({id:"scan-location-"+row.id,createdAt:row.created_at,latitude:Number(row.latitude),longitude:Number(row.longitude),accuracy:row.accuracy==null?null:Number(row.accuracy),location:row.location??null,eventType:"location" as const})).filter(row=>Number.isFinite(row.latitude)&&Number.isFinite(row.longitude)))
+    }
+    void loadScanLocations()
+    const channel=supabase.channel("owner-scan-locations-"+conversation.itemId)
+      .on("postgres_changes",{event:"*",schema:"public",table:"scans",filter:"item_id=eq."+conversation.itemId},()=>{void loadScanLocations()})
+      .subscribe()
+    return()=>{active=false;void supabase.removeChannel(channel)}
+  },[conversation.itemId])
 
   useEffect(() => {
     if (!isLoading) messageScrollRef.current?.scrollTo({ top: messageScrollRef.current.scrollHeight, behavior: "smooth" })
   }, [conversation.conversationId, latestMessageId, isLoading])
 
-  const mapQuery = location?.latitude != null && location?.longitude != null
-    ? `${location.latitude},${location.longitude}`
-    : location?.location?.trim() ?? ""
-  const mapUrl = mapQuery ? `https://map.naver.com/p/search/${encodeURIComponent(mapQuery)}` : ""
   const sendLockRef = useRef(false)
   const returnLockRef = useRef(false)
   const handleSend = async () => {
@@ -220,20 +239,10 @@ function OwnerConversation({ conversation, item, onBack, onReturned, isDark }: {
 
     <main aria-label="메시지 대화 내용" ref={messageScrollRef} style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "0 16px 20px", backgroundColor: "#F4F6F8", boxSizing: "border-box" }}>
       <div style={{ display: "flex", justifyContent: "center" }}><span style={{ backgroundColor: C.page, color: C.muted, fontSize: 12, padding: "6px 14px", borderRadius: 9999, margin: "16px auto", textAlign: "center" }}>QR 스캔을 통해 습득자와의 익명 대화가 시작되었어요</span></div>
-      {mapQuery && <div style={{width:236,maxWidth:"85%",borderRadius:18,overflow:"hidden",border:"1px solid "+(isDark?"#2C2C35":"#E5E8EB"),backgroundColor:isDark?"#1C1C22":"#FFFFFF",alignSelf:"flex-start",marginTop:8,boxSizing:"border-box"}}>
-        <div style={{height:96,position:"relative",display:"grid",placeItems:"center",overflow:"hidden",backgroundColor:isDark?"#202B32":"#EAF4F0",backgroundImage:"linear-gradient(90deg, transparent 47%, "+(isDark?"#34444A":"#D2E5DE")+" 48%, "+(isDark?"#34444A":"#D2E5DE")+" 51%, transparent 52%),linear-gradient(0deg, transparent 47%, "+(isDark?"#34444A":"#D2E5DE")+" 48%, "+(isDark?"#34444A":"#D2E5DE")+" 51%, transparent 52%)",backgroundSize:"32px 32px"}}>
-          <div style={{width:36,height:36,borderRadius:18,display:"grid",placeItems:"center",backgroundColor:"#3182F6",color:"#FFFFFF",boxShadow:"0 0 0 8px rgba(49,130,246,.16)"}}><MapPin style={{width:20,height:20}}/></div>
-        </div>
-        <div style={{padding:"12px 14px"}}>
-          <div style={{fontSize:14,fontWeight:700,color:isDark?"#F4F4F6":"#191F28"}}>발견 위치가 공유되었어요</div>
-          <div style={{marginTop:3,fontSize:12,color:"#8B95A1",lineHeight:1.45}}>{location?.location?.trim() || (location?.latitude!=null&&location?.longitude!=null?"위도 "+location.latitude.toFixed(4)+", 경도 "+location.longitude.toFixed(4):"공유된 위치")}{location?.latitude!=null&&location?.longitude!=null&&location?.accuracy!=null?" · 정확도 약 "+Math.round(location.accuracy)+"m":""}</div>
-        </div>
-        <a href={location?.latitude!=null&&location?.longitude!=null?"https://www.google.com/maps?q="+location.latitude+","+location.longitude:mapUrl} target="_blank" rel="noopener noreferrer" style={{display:"block",borderTop:"1px solid "+(isDark?"#2C2C35":"#F2F4F6"),padding:11,textAlign:"center",fontSize:13.5,fontWeight:700,color:"#3182F6",textDecoration:"none"}}>지도에서 위치 보기 &gt;</a>
-      </div>}
       {isLoading ? <div style={{ display: "flex", flexDirection: "column", gap: 14, paddingTop: 12 }}><span style={{ width: "72%", height: 54, borderRadius: 18, backgroundColor: C.page }} /><span style={{ width: "66%", height: 54, borderRadius: 18, backgroundColor: C.page, alignSelf: "flex-end" }} /><span style={{ width: "55%", height: 54, borderRadius: 18, backgroundColor: C.page }} /></div>
-      : isError ? <p style={{ margin: 0, padding: 16, borderRadius: 14, backgroundColor: "#FFF0F1", color: C.red, fontSize: 13 }}>대화 내용을 불러오지 못했습니다. 다시 시도해주세요.</p>
-      : messages.length === 0 ? <div style={{ height: "100%", minHeight: 220, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", gap: 8, color: C.subtle }}><MessageCircle style={{ width: 30, height: 30 }} /><strong style={{ fontSize: 14, color: C.ink }}>아직 메시지가 없습니다.</strong><span style={{ fontSize: 12 }}>습득자에게 첫 메시지를 보내보세요.</span></div>
-      : <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>{messages.map((message,index) => <MessageBubble key={message.id} message={message} previousMessage={index>0 ? messages[index-1] : undefined} />)}</div>}
+      : isError && timeline.length === 0 ? <p style={{ margin: 0, padding: 16, borderRadius: 14, backgroundColor: "#FFF0F1", color: C.red, fontSize: 13 }}>대화 내용을 불러오지 못했습니다. 다시 시도해주세요.</p>
+      : timeline.length === 0 ? <div style={{ height: "100%", minHeight: 220, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", gap: 8, color: C.subtle }}><MessageCircle style={{ width: 30, height: 30 }} /><strong style={{ fontSize: 14, color: C.ink }}>아직 메시지가 없습니다.</strong><span style={{ fontSize: 12 }}>습득자에게 첫 메시지를 보내보세요.</span></div>
+      : <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>{timeline.map((entry,index) => <MessageBubble key={entry.id} message={entry} previousMessage={index>0 ? timeline[index-1] : undefined} isDark={isDark} />)}</div>}
     </main>
     <div style={{ flexShrink: 0, backgroundColor: C.white, borderTop: "1px solid #F2F4F6" }}>
       <div aria-label="빠른 답변" style={{ overflowX: "auto", display: "flex", flexDirection: "row", gap: 6, padding: "8px 16px", scrollbarWidth: "none", whiteSpace: "nowrap" }}>
