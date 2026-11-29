@@ -164,8 +164,8 @@
         </div>
       </main>
       <style>@keyframes safetag-loading{from{transform:translateX(0)}to{transform:translateX(165%)}}</style>
-    </div>
-    <noscript>
+      <noscript>
+        <style>#root > main[aria-label="SafeTag 시작 중"] { display: none; }</style>
       <main lang="ko" aria-label="SafeTag 공식 서비스 안내">
         <h1>SafeTag (세이프태그) — 전화번호 노출 없는 스마트 분실물 QR 태그 보호 서비스</h1>
         <p>SafeTag(세이프태그)는 소지품별 QR 태그를 통해 분실물 발견자와 소유자가 직접 연락처를 공개하지 않고 소통하도록 돕는 서비스입니다. 발견자는 스마트폰 카메라로 QR을 스캔해 앱 설치나 회원가입 없이 브라우저에서 제보할 수 있습니다.</p>
@@ -205,7 +205,9 @@
           <a href="/support">고객센터</a>
         </nav>
       </main>
-    </noscript>
+      </noscript>
+    </div>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
