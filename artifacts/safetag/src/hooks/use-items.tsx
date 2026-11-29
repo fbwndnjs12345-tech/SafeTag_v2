@@ -24,7 +24,7 @@ export function useItem(id: string | undefined) {
     enabled: !!user && !!id,
   })
 }
-export function usePublicItem(qrToken: string | undefined) { return useQuery({ queryKey: ["public-item", qrToken], queryFn: () => fetchPublicItemByQrToken(qrToken as string), enabled: !!qrToken, retry: false }) }
+export function usePublicItem(qrToken: string | undefined) { return useQuery({ queryKey: ["public-item", qrToken], queryFn: () => fetchPublicItemByQrToken(qrToken as string), enabled: !!qrToken }) }
 export function useQrStickerStatus(qrToken: string | undefined) { return useQuery({ queryKey: ["qr-sticker-status", qrToken], queryFn: () => fetchQrStickerStatus(qrToken as string), enabled: !!qrToken, retry: false }) }
 
 export function useFinderConversationToken(qrToken: string | undefined, enabled: boolean) {
@@ -32,7 +32,7 @@ export function useFinderConversationToken(qrToken: string | undefined, enabled:
   useEffect(() => { let cancelled = false; setConversationToken(null); setStartError(null); if (!enabled || !qrToken) return; const storedToken = getStoredFinderConversationToken(qrToken); if (storedToken) { setConversationToken(storedToken); return }; setIsStarting(true); startFinderConversation(qrToken).then((token) => { if (cancelled) return; storeFinderConversationToken(qrToken, token); setConversationToken(token) }).catch((error: unknown) => { if (!cancelled) setStartError(error instanceof Error ? error : new Error("대화를 시작하지 못했습니다.")) }).finally(() => { if (!cancelled) setIsStarting(false) }); return () => { cancelled = true } }, [enabled, qrToken])
   return { conversationToken, isStarting, startError }
 }
-export function usePublicMessages(qrToken: string | undefined, conversationToken: string | null | undefined) { return useMessageQuery({ queryKey: ["public-messages", qrToken, conversationToken], queryFn: () => fetchPublicMessagesByConversation(qrToken as string, conversationToken as string), enabled: !!qrToken && !!conversationToken, retry: false, refetchOnWindowFocus: true, refetchInterval: 10000 }) }
+export function usePublicMessages(qrToken: string | undefined, conversationToken: string | null | undefined) { return useMessageQuery({ queryKey: ["public-messages", qrToken, conversationToken], queryFn: () => fetchPublicMessagesByConversation(qrToken as string, conversationToken as string), enabled: !!qrToken && !!conversationToken, refetchOnWindowFocus: true, refetchOnReconnect: true, refetchInterval: 10000 }) }
 export function useSendFinderMessage(qrToken: string | undefined, conversationToken: string | null | undefined) { const queryClient = useQueryClient(); return useMessageMutation({ mutationFn: (message: string) => { if (!qrToken || !conversationToken) throw new Error("대화를 준비하지 못했습니다."); return sendFinderMessage(qrToken, conversationToken, message) }, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["public-messages", qrToken, conversationToken] }) } }) }
 export function useOwnerMessageConversations() {
   const { user } = useAuth()
