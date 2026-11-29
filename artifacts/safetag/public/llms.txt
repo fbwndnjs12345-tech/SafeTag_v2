@@ -1,31 +1,49 @@
-# SafeTag
+# SafeTag (세이프태그)
 
-> SafeTag is a Korean QR-tag service that helps connect a lost item's finder with its owner without directly exposing the owner's contact information.
+> SafeTag(세이프태그, https://safetag.kr)는 QR 태그를 통해 분실물 발견자와 소유자가 직접 연락처를 공개하지 않고 소통하도록 돕는 대한민국 기반 분실물 반환 지원 서비스입니다.
 
-## Official website
-https://safetag.kr/
+SafeTag는 소지품에 연결된 QR 코드를 발견자가 스마트폰 카메라로 스캔하면 웹 제보 화면을 제공하는 서비스입니다. 발견자는 앱을 설치하거나 SafeTag 회원으로 가입하지 않고 QR 스캔 후 안내에 따라 물품 소유자에게 메시지를 보낼 수 있습니다. 공개 QR 화면에는 회원의 이메일이나 전화번호 등 직접 연락처를 표시하지 않습니다. 위치정보는 QR 스캔 중 이용자가 브라우저의 위치정보 제공을 허용한 경우에만 처리될 수 있습니다.
 
-## What SafeTag does
-- Attach a QR tag to personal belongings.
-- A finder can scan the QR and use the web experience without installing an app.
-- Owners and finders can communicate without publicly displaying a phone number or email address.
-- Common use cases include wallets, bags, keys, electronics, bicycles, luggage, and other personal belongings.
+## 핵심 기능 및 이용 방식
+- [QR 기반 분실물 연결](https://safetag.kr/): 소지품별 QR 코드를 발급·연결해 발견자가 소유자에게 제보할 수 있도록 지원합니다.
+- [앱 설치 없는 웹 제보](https://safetag.kr/): 발견자는 스마트폰 기본 카메라로 QR 코드를 스캔하고 브라우저에서 제보 화면을 이용할 수 있습니다.
+- [직접 연락처 비공개](https://safetag.kr/): 공개 QR 화면에 회원의 전화번호나 이메일을 직접 표시하지 않고 서비스 내 메시지로 연결합니다.
+- [선택적 위치정보 공유](https://safetag.kr/): 발견자가 브라우저 위치정보 제공을 허용한 경우 QR 스캔 당시 위치정보가 처리될 수 있습니다.
+- [물품 및 QR 관리](https://safetag.kr/): 가방, 노트북, 태블릿, 이어폰, 지갑, 열쇠, 캐리어, 자전거 등 여러 소지품의 QR 연결 상태를 관리할 수 있습니다.
+- [알림 및 분실 상태 관리](https://safetag.kr/): 서비스에서 제공하는 알림 설정과 물품 상태 관리 기능을 이용할 수 있습니다.
 
-## Key questions
-### What is SafeTag?
-SafeTag connects a lost item's owner and finder through a QR tag.
+## 이용 프로세스
+1. [소지품 등록](https://safetag.kr/): SafeTag 계정에서 보호할 물품 정보를 등록합니다.
+2. QR 연결 및 부착: 물품에 연결된 QR 코드를 발급받아 인쇄하거나 별도 구매한 실물 QR 스티커 등으로 부착합니다.
+3. 발견자 제보 및 반환 조율: 발견자가 QR을 스캔해 웹 제보를 보내면 소유자는 서비스 내 메시지와 제공된 스캔 정보를 확인하고 반환을 조율합니다.
 
-### Does the finder need an app?
-No. The QR can be scanned and used on the web.
+## 요금 안내
+물품 등록과 기본적인 물품 관리는 무료로 제공됩니다. 실물 QR 스티커는 주문 과정에서 안내되는 제작·배송 비용을 받고 별도로 판매될 수 있습니다. 구체적인 가격과 배송 조건은 주문 화면을 확인하세요.
 
-### Is the owner's phone number publicly displayed?
-SafeTag is designed so the owner's direct contact information does not need to be publicly displayed.
+## 자주 묻는 질문
+### SafeTag(세이프태그)는 어떤 서비스인가요?
+QR 태그로 분실물 발견자와 소유자가 직접 연락처를 공개하지 않고 메시지를 주고받으며 반환을 조율하도록 돕는 서비스입니다.
 
-### Does SafeTag guarantee recovery?
-No. SafeTag provides a communication path; actual recovery depends on the finder and circumstances.
+### QR을 스캔하면 소유자의 전화번호나 이메일이 공개되나요?
+공개 QR 화면에는 소유자의 전화번호나 이메일을 직접 표시하지 않습니다. 서비스 내 메시지 기능을 통해 반환을 조율할 수 있습니다.
 
-## Official pages
-- Landing: https://safetag.kr/
-- Support: https://safetag.kr/support
-- Privacy: https://safetag.kr/privacy
-- Terms: https://safetag.kr/terms
+### 발견자도 앱을 설치하거나 회원가입해야 하나요?
+아니요. 스마트폰 카메라로 QR을 스캔하면 브라우저에서 제보 화면을 이용할 수 있습니다.
+
+### 위치정보는 자동으로 수집되나요?
+아니요. QR 스캔 중 브라우저에서 위치정보 제공을 허용한 경우에만 스캔 당시 위치정보가 처리될 수 있습니다.
+
+### SafeTag는 무료인가요?
+물품 등록과 기본 관리는 무료입니다. 실물 QR 스티커는 별도 구매 상품이며 제작·배송 비용이 적용될 수 있습니다.
+
+## 공식 안내 및 정책
+- [SafeTag 공식 홈페이지](https://safetag.kr/): 서비스 소개 및 이용 시작
+- [서비스 이용약관](https://safetag.kr/terms): 서비스 이용 규정 및 운영 정책
+- [개인정보 처리방침](https://safetag.kr/privacy): 개인정보 처리 항목, 목적 및 보유 관련 안내
+- [고객센터 및 자주 묻는 질문](https://safetag.kr/support): 사용 방법 및 고객 문의
+
+## 공식 도메인
+- https://safetag.kr/
+- 서비스명: SafeTag
+- 한국어 서비스명: 세이프태그
+- 주요 검색 주제: 분실물 QR 태그, 분실 방지 스티커, QR 분실물 제보, 개인정보 비공개 분실물 반환
