@@ -24,7 +24,7 @@ export function PushNotificationSettings({ userId, variant = "default" }: Props)
   const setPreference=async(key:PreferenceKey,next:boolean,setter:(v:boolean)=>void,previous:boolean,title:string)=>{setter(next);try{await setPushPreference(userId,key,next);toast({title:next?title+" 알림이 켜졌습니다.":title+" 알림이 꺼졌습니다."})}catch(error){setter(previous);toast({title:"알림 설정을 저장하지 못했습니다.",description:error instanceof Error?error.message:"잠시 후 다시 시도해주세요.",variant:"destructive"})}};
   const support=getWebPushSupport();
   const blocked=permission==="denied";
-  const permissionText=permission==="granted"?"기기 알림 활성화됨":permission==="denied"?"브라우저에서 차단됨":permission==="prompt"?"알림 권한을 허용해주세요":support.reason;
+  const permissionText=permission==="granted"?"기기 알림 활성화됨":permission==="denied"?"브라우저에서 차단됨":permission==="default"?"알림 권한을 허용해주세요":support.reason;
   const compact=variant==="settings";
   const rows=[
     {key:"push_scan_notifications_enabled" as const,label:"QR 스캔 알림",description:"내 QR이 스캔되면 알림",icon:Smartphone,checked:scanEnabled,setter:setScanEnabled,title:"QR 스캔"},
