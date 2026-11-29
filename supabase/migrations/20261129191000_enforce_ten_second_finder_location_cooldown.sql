@@ -2,7 +2,7 @@
 -- The first location save and exact-coordinate retries remain idempotent.
 -- Fix false-positive QR scan location throttling.
 -- The original throttle rejected the first location write because the scan row
--- itself had just been created and updated_at was therefore less than 10 seconds old.
+-- itself had just been created and updated_at was therefore less than 5 seconds old.
 -- Allow the initial save and idempotent retries; throttle only rapid changes to
 -- an already-saved location.
 
