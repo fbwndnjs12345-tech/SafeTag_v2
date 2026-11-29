@@ -13,16 +13,16 @@ export function MobileNav() {
   const unreadCount = conversations.reduce((total, conversation) => total + conversation.unreadCount, 0)
   const tabs = [
     { href: "/dashboard", label: language === "en" ? "Home" : "홈", Icon: House },
-    { href: "/dashboard/items", label: language === "en" ? "Items" : "소지품", Icon: Package },
-    { href: "/dashboard/register", label: "", Icon: Plus, action: true },
-    { href: "/dashboard/messages", label: language === "en" ? "Messages" : "메시지", Icon: MessageCircle },
-    { href: "/dashboard/settings", label: language === "en" ? "Settings" : "설정", Icon: UserRound },
+    { href: "/items", label: language === "en" ? "Items" : "소지품", Icon: Package },
+    { href: "/register", label: "", Icon: Plus, action: true },
+    { href: "/messages", label: language === "en" ? "Messages" : "메시지", Icon: MessageCircle },
+    { href: "/settings", label: language === "en" ? "Settings" : "설정", Icon: UserRound },
   ]
   const activeFor = (href: string) => href === "/dashboard"
-    ? pathname === "/dashboard"
-    : href === "/dashboard/items"
-      ? pathname.startsWith("/dashboard/items")
-      : href === "/dashboard/register"
+    ? pathname === "/dashboard" || pathname === "/home"
+    : href === "/items"
+      ? pathname.startsWith("/items")
+      : href === "/register"
         ? pathname === href
         : pathname.startsWith(href)
   return <>
@@ -37,7 +37,7 @@ export function MobileNav() {
           return <Link key={href} href={href} aria-current={active ? "page" : undefined} style={{ flex: 1, height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, minWidth: 0, color: active ? (isDark ? "#F4F4F6" : "#191F28") : (isDark ? "#858590" : "#8B95A1"), textDecoration: "none" }}>
             <span style={{ width: 20, height: 20, display: "block", position: "relative" }}>
               <Icon style={{ width: 20, height: 20, display: "block" }} strokeWidth={active ? 2.2 : 1.7} />
-              {href === "/dashboard/messages" && unreadCount > 0 && <span style={{ position: "absolute", top: -5, right: -9, minWidth: 15, height: 15, padding: "0 4px", borderRadius: 9999, backgroundColor: "#F04452", color: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 700, boxSizing: "border-box" }}>{unreadCount > 99 ? "99+" : unreadCount}</span>}
+              {href === "/messages" && unreadCount > 0 && <span style={{ position: "absolute", top: -5, right: -9, minWidth: 15, height: 15, padding: "0 4px", borderRadius: 9999, backgroundColor: "#F04452", color: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 700, boxSizing: "border-box" }}>{unreadCount > 99 ? "99+" : unreadCount}</span>}
             </span>
             <span style={{ fontSize: 10, lineHeight: 1, fontWeight: active ? 700 : 500 }}>{label}</span>
           </Link>
