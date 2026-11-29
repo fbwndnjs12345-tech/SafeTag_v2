@@ -99,7 +99,7 @@ export function LegalDocumentPage({ documentType }: { documentType: "terms" | "p
   const [error, setError] = useState(false)
   const { language } = useLanguage()
   const backHeader = <header style={{ height: "56px", padding: "0 20px", display: "flex", alignItems: "center", gap: 12, borderBottom: "1px solid var(--border)", backgroundColor: "var(--background)", boxSizing: "border-box" }}>
-    <button type="button" onClick={() => setLocation("/dashboard/settings")} aria-label="설정으로 돌아가기" style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", border: 0, borderRadius: 10, background: "transparent", color: "inherit", cursor: "pointer" }}><ArrowLeft size={20} /></button>
+    <button type="button" onClick={() => setLocation("/settings")} aria-label="설정으로 돌아가기" style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", border: 0, borderRadius: 10, background: "transparent", color: "inherit", cursor: "pointer" }}><ArrowLeft size={20} /></button>
     <strong style={{ fontSize: 16, fontWeight: 750 }}>{documentType === "terms" ? "이용약관" : "개인정보처리방침"}</strong>
   </header>
 
