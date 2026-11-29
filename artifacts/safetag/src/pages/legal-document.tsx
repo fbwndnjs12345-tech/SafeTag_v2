@@ -93,8 +93,8 @@ function formatDate(value: string) {
   return new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric" }).format(date)
 }
 
-function withScanLocationSection(legalDocument: LegalDocument, language: "ko" | "en"): LegalDocument {
-  const isPrivacy = legalDocument.title.toLowerCase().includes("privacy")
+function withScanLocationSection(legalDocument: LegalDocument, language: "ko" | "en", documentType: "terms" | "privacy"): LegalDocument {
+  const isPrivacy = documentType === "privacy"
   const locationSection: LegalSection = language === "en"
     ? isPrivacy
       ? section("qr-scan-location", "Processing QR Scan Location Information", [
@@ -202,8 +202,8 @@ export function LegalDocumentPage({ documentType }: { documentType: "terms" | "p
 
   const renderedDocument = useMemo(
     () => isEnglish
-      ? withScanLocationSection(documentType === "terms" ? termsDocumentEn : privacyDocumentEn, "en")
-      : document ? withScanLocationSection(document, "ko") : null,
+      ? withScanLocationSection(documentType === "terms" ? termsDocumentEn : privacyDocumentEn, "en", documentType)
+      : document ? withScanLocationSection(document, "ko", documentType) : null,
     [document, documentType, isEnglish],
   )
 
