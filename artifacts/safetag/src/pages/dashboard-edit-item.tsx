@@ -64,7 +64,7 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
     setSubmitError("")
     try {
       await updateItem.mutateAsync({ id: item.id, name: data.name.trim(), brand: data.brand, color: data.color, description: data.description, category: data.category as ItemCategory, status: data.status as ItemStatus, photo })
-      navigate("/dashboard/items")
+      navigate("/items")
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : "변경사항을 저장하지 못했습니다.")
     }
@@ -76,7 +76,7 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
   return (
     <div style={{ minHeight: "100dvh", backgroundColor: C.page, color: C.ink, fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased", paddingBottom: "110px", boxSizing: "border-box" }}>
       <header style={{ height: 56, padding: "0 20px", display: "flex", flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.page, boxSizing: "border-box" }}>
-        <button type="button" onClick={() => navigate("/dashboard/items")} aria-label="뒤로가기" style={{ width: 36, height: 36, border: 0, borderRadius: 12, backgroundColor: C.white, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><ArrowLeft size={19}/></button>
+        <button type="button" onClick={() => navigate("/items")} aria-label="뒤로가기" style={{ width: 36, height: 36, border: 0, borderRadius: 12, backgroundColor: C.white, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><ArrowLeft size={19}/></button>
         <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>소지품 수정</h1>
       </header>
       <form onSubmit={handleSubmit(submit)} style={{ maxWidth: 480, width: "100%", margin: "0 auto", padding: "12px 20px 28px", boxSizing: "border-box" }}>
