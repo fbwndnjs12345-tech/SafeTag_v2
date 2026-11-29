@@ -57,9 +57,9 @@ function ItemImage({ item, size = 48, round = false }: { item?: Item; size?: num
     {item?.imageUrl && !failed ? <img src={item.imageUrl} alt="" onError={() => setFailed(true)} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /> : <CategoryIcon category={item?.category ?? "other"} size={round ? 17 : 21} />}
   </span>
 }
-function Segmented({ value, onChange, options }: { value: string; onChange: (value: any) => void; options: Array<[string,string]> }) {
-  return <div role="group" style={{ display: "flex", flexDirection: "row", backgroundColor: "#E5E8EB", padding: 3, borderRadius: 10, gap: 2, flexShrink: 0 }}>
-    {options.map(([key,label]) => <button key={key} type="button" aria-pressed={value===key} onClick={() => onChange(key)} style={{ ...S.reset, padding: "7px 11px", borderRadius: 8, backgroundColor: value===key ? C.white : "transparent", color: value===key ? C.ink : C.muted, fontSize: 12, fontWeight: value===key ? 700 : 500, whiteSpace: "nowrap" }}>{label}</button>)}
+function Segmented({ value, onChange, options, isDark }: { value: string; onChange: (value: any) => void; options: Array<[string,string]>; isDark: boolean }) {
+  return <div role="group" style={{ display: "inline-flex", flexDirection: "row", backgroundColor: isDark ? "#25252D" : "#E2E5E9", padding: "3px", borderRadius: "10px", gap: "2px" }}>
+    {options.map(([key,label]) => <button key={key} type="button" aria-pressed={value===key} onClick={() => onChange(key)} style={value===key?{backgroundColor:isDark?"#3A3A46":"#FFFFFF",color:isDark?"#FFFFFF":"#191F28",fontWeight:700,fontSize:"13px",padding:"6px 12px",borderRadius:"8px",border:"none",boxShadow:"0 1px 3px rgba(0, 0, 0, 0.16)",cursor:"pointer",transition:"all 0.18s ease"}:{backgroundColor:"transparent",color:isDark?"#8E8E98":"#6B7684",fontWeight:500,fontSize:"13px",padding:"6px 12px",borderRadius:"8px",border:"none",cursor:"pointer"}}>{label}</button>)}
   </div>
 }
 function UnreadBadge({ count }: { count: number }) {
@@ -87,6 +87,8 @@ function ConversationRow({ conversation, item, isLast, hasLocation, onClick, onH
   </div>
 }
 function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen, onHide }: { group: MessageConversation[]; item?: Item; expanded: boolean; hasLocation: (id:string)=>boolean; onToggle:()=>void; onOpen:(id:string)=>void; onHide:(id:string)=>void }) {
+  const [showAllReports,setShowAllReports] = useState(false)
+  const visibleGroup = showAllReports ? group : group.slice(0,4)
   const unreadSum = group.reduce((sum,c)=>sum+c.unreadCount,0)
   const latest = group[0]
   return <div style={{ backgroundColor: C.white, borderRadius: 18, marginBottom: 8, overflow: "hidden" }}>
@@ -103,7 +105,7 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
         <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1, color: C.subtle, width: 18, textAlign: "center" }}>{expanded ? "▾" : "▸"}</span>
       </span>
     </button>
-    {expanded && group.map((conversation,index)=><div key={conversation.conversationId} style={{ padding: "14px 18px 14px 28px", backgroundColor: "#F8FAFC", borderTop: "1px solid #F2F4F6", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, boxSizing: "border-box" }}>
+    {expanded && <>{visibleGroup.map((conversation,index)=><div key={conversation.conversationId} style={{ padding: "14px 18px 14px 28px", backgroundColor: "#F8FAFC", borderTop: "1px solid #F2F4F6", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, boxSizing: "border-box" }}>
       <button type="button" onClick={()=>onOpen(conversation.conversationId)} style={{ ...S.reset, flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 5, textAlign: "left", backgroundColor: "transparent" }}>
         <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 7, minWidth: 0 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: "#333D4B", whiteSpace: "nowrap" }}>{"습득 제보 #" + (index+1)}</span>
@@ -117,6 +119,8 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
       <UnreadBadge count={conversation.unreadCount}/>
       <button type="button" aria-label="대화를 목록에서 숨기기" title="목록에서 숨기기" onClick={()=>onHide(conversation.conversationId)} style={{ ...S.reset, width: 26, height: 30, borderRadius: 8, backgroundColor: "transparent", color: C.subtle, fontSize: 21, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Trash2 aria-hidden="true" style={{ width: 16, height: 16 }} /></button>
     </div>)}
+    {group.length>4 && <button type="button" onClick={()=>setShowAllReports(value=>!value)} style={{...S.reset,width:"100%",padding:"12px",minHeight:36,fontSize:"13px",fontWeight:600,color:"#3182F6",backgroundColor:"transparent"}}>{showAllReports?"이전 제보 접기":`이전 제보 ${group.length-4}건 더보기`}</button>}
+    </>}
   </div>
 }
 
@@ -335,7 +339,7 @@ export default function DashboardMessagesPage() {
   const showTrashToast = (id:string) => {
     setToastMessage({ id, text:"대화를 휴지통으로 옮겼어요" })
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
-    toastTimerRef.current = setTimeout(() => setToastMessage(null), 3000)
+    toastTimerRef.current = setTimeout(() => setToastMessage(null), 1800)
   }
   const moveToTrash = (id:string) => {
     setTrashedRecords(current => current.some(record => record.id === id) ? current : [...current,{ id, trashedAt: Date.now() }])
@@ -384,7 +388,7 @@ export default function DashboardMessagesPage() {
             <h1 style={{ margin: 0, fontSize: "21px", fontWeight: 800, color: isDark ? "#F4F4F6" : "#191F28", letterSpacing: "-0.02em", lineHeight: 1.3 }}>메시지</h1>
             {unreadCount>0 && <span style={{ fontSize: 18, fontWeight: 800, color: C.blue, marginLeft: 6, fontVariantNumeric: "tabular-nums" }}>{unreadCount>99 ? "99+" : unreadCount}</span>}
           </div>
-          <Segmented value={viewMode} onChange={setViewMode} options={[["grouped","물건별 묶음"],["timeline","전체 시간순"]]} />
+          <Segmented isDark={isDark} value={viewMode} onChange={setViewMode} options={[["grouped","물건별 묶음"],["timeline","전체 시간순"]]} />
         </div>
       </header>
       <div style={{ padding:"6px 20px 0", display:"flex", flexDirection:"row", alignItems:"center", gap:7, boxSizing:"border-box" }}>
@@ -413,7 +417,7 @@ export default function DashboardMessagesPage() {
         </div>}
       </section>
     </div>
-    {toastMessage && <div role="status" aria-live="polite" style={{ position:"fixed", left:"50%", bottom:"calc(76px + env(safe-area-inset-bottom))", transform:"translateX(-50%)", zIndex:80, width:"calc(100% - 32px)", maxWidth:440, padding:"13px 15px", borderRadius:14, backgroundColor:"#191F28", color:"#FFFFFF", boxShadow:"0 8px 28px rgba(25,31,40,.2)", display:"flex", flexDirection:"row", alignItems:"center", gap:12, boxSizing:"border-box" }}><span style={{ flex:1, fontSize:13.5, fontWeight:600 }}>{toastMessage.text}</span><button type="button" onClick={()=>restoreConversation(toastMessage.id)} style={{ ...S.reset, color:"#8FC2FF", backgroundColor:"transparent", fontSize:13, fontWeight:700, whiteSpace:"nowrap" }}>실행 취소</button></div>}
+    {toastMessage && <div role="status" aria-live="polite" style={{ position:"fixed", bottom:"84px", left:"50%", transform:"translateX(-50%)", zIndex:9999, backgroundColor:"rgba(25, 31, 40, 0.92)", color:"#FFFFFF", padding:"10px 18px", borderRadius:"9999px", fontSize:"13.5px", fontWeight:600, boxShadow:"0 4px 16px rgba(0,0,0,0.18)", whiteSpace:"nowrap" }}><span>{toastMessage.text}</span></div>}
 
     <MobileNav />
   </div>
