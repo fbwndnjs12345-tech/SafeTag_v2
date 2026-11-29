@@ -12,7 +12,7 @@ export function qrTokenToUrl(qrToken: string) {
 /** Builds the owner-registration URL on the same canonical origin encoded in the QR. */
 export function qrTokenToRegistrationUrl(qrToken: string) {
   const origin = new URL(qrTokenToUrl(qrToken)).origin
-  const target = `/dashboard/register?qr=${encodeURIComponent(qrToken)}`
+  const target = `/register?qr=${encodeURIComponent(qrToken)}`
   return `${origin}/login?redirect=${encodeURIComponent(target)}`
 }
 
