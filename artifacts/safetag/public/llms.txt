@@ -1,31 +1,26 @@
 # SafeTag
 
-> SafeTag is a Korean QR-tag service that helps connect a lost item's finder with its owner without directly exposing the owner's contact information.
+> SafeTag is a QR-based lost-item return support service. Owners register belongings and connect them to QR codes. A finder can scan a code in a web browser, view public item information, and send the owner a message without creating an account.
 
 ## Official website
 https://safetag.kr/
 
-## What SafeTag does
-- Attach a QR tag to personal belongings.
-- A finder can scan the QR and use the web experience without installing an app.
-- Owners and finders can communicate without publicly displaying a phone number or email address.
-- Common use cases include wallets, bags, keys, electronics, bicycles, luggage, and other personal belongings.
+## Service overview
+- Register and manage personal belongings in a SafeTag account.
+- Connect registered items with QR codes and physical QR stickers.
+- A finder can scan a QR code without installing an app or signing in.
+- The public QR page displays the item information selected for public viewing.
+- A finder can message the owner as a non-member.
+- The public QR page does not directly display the owner's email address, name, profile photo, or phone number.
+- Signed-in users can manage items and review related scan and message activity.
+- Users may enable web push notifications and configure notification preferences.
+- Physical QR stickers can be ordered separately; item registration and basic management are free.
 
-## Key questions
-### What is SafeTag?
-SafeTag connects a lost item's owner and finder through a QR tag.
-
-### Does the finder need an app?
-No. The QR can be scanned and used on the web.
-
-### Is the owner's phone number publicly displayed?
-SafeTag is designed so the owner's direct contact information does not need to be publicly displayed.
-
-### Does SafeTag guarantee recovery?
-No. SafeTag provides a communication path; actual recovery depends on the finder and circumstances.
+## Privacy and limitations
+SafeTag provides a communication channel to support the return of lost belongings. It does not guarantee that an item will be found or returned. Location information may be stored for a QR scan only when the user expressly grants location permission on the scan page; this permission is optional. The Privacy Policy explains data categories, purposes, retention, external service providers, and user rights.
 
 ## Official pages
 - Landing: https://safetag.kr/
 - Support: https://safetag.kr/support
-- Privacy: https://safetag.kr/privacy
-- Terms: https://safetag.kr/terms
+- Terms of Service: https://safetag.kr/terms
+- Privacy Policy: https://safetag.kr/privacy
