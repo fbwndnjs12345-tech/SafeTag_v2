@@ -148,6 +148,7 @@ export default function ScanPage() {
   const [locationStatus, setLocationStatus] = useState<LocationStatus>("idle")
   const [locationMessage, setLocationMessage] = useState("")
   const locationAttemptedForToken = useRef<string | null>(null)
+  const lastLocationShareAtRef = useRef(0)
 
   // Keep the existing server-side QR scan/conversation RPC. Location permission
   // is deliberately not requested until the finder chooses the location action.
@@ -193,6 +194,9 @@ export default function ScanPage() {
 
   const requestLocation = useCallback(() => {
     if (!qrToken || !scanToken || locationStatus === "requesting" || locationStatus === "saved") return
+    const cooldownRemaining = 10000 - (Date.now() - lastLocationShareAtRef.current)
+    if (cooldownRemaining > 0) { setLocationMessage("위치 공유는 10초 간격으로 다시 시도할 수 있습니다."); return }
+    lastLocationShareAtRef.current = Date.now()
 
     if (!window.isSecureContext || !navigator.geolocation) {
       setLocationStatus("error")
