@@ -47,7 +47,7 @@ export default function PasswordSettingsPage() {
   return (
     <div style={{ minHeight: "100dvh", background: "#FFFFFF", color: "#191F28", padding: "calc(18px + env(safe-area-inset-top)) 22px calc(30px + env(safe-area-inset-bottom))", boxSizing: "border-box", display: "flex", flexDirection: "column" }}>
       <div style={{ maxWidth: "480px", width: "100%", margin: "0 auto", flex: 1 }}>
-        <button type="button" onClick={() => navigate("/dashboard/settings")} style={{ height: "42px", display: "flex", alignItems: "center", gap: "7px", border: 0, background: "transparent", color: "#4E5968", padding: 0, fontSize: "14px" }}><ArrowLeft size={19} />설정으로</button>
+        <button type="button" onClick={() => navigate("/settings")} style={{ height: "42px", display: "flex", alignItems: "center", gap: "7px", border: 0, background: "transparent", color: "#4E5968", padding: 0, fontSize: "14px" }}><ArrowLeft size={19} />설정으로</button>
         <div style={{ marginTop: "42px", textAlign: "center", marginBottom: "34px" }}>
           <img src="/safetag-logo.png" alt="SafeTag" style={{ width: "58px", height: "58px", objectFit: "contain" }} />
           <h1 style={{ margin: "14px 0 0", fontSize: "23px", fontWeight: 800, letterSpacing: "-0.03em" }}>비밀번호 변경</h1>
