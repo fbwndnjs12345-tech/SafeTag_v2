@@ -178,7 +178,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, isDark }: {
   const [locationEvents,setLocationEvents]=useState<LocationScanEvent[]>([])
   const [confirmReturn, setConfirmReturn] = useState(false)
   const [sending, setSending] = useState(false)
-  const messageScrollRef = useRef<HTMLMainElement | null>(null)
+  const messageScrollRef = useRef<HTMLElement | null>(null)
   const timeline=useMemo<TimelineEntry[]>(()=>[...messages,...locationEvents].sort((a,b)=>new Date(a.createdAt).getTime()-new Date(b.createdAt).getTime()),[messages,locationEvents])
   const latestMessageId = timeline[timeline.length-1]?.id
 
