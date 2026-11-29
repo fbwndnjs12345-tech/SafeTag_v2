@@ -117,8 +117,9 @@ export default function DashboardHomePage() {
         </header>
 
         <section aria-label="소지품 상태 요약" style={{ padding: "6px 20px 0" }}>
-          <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, width: "100%", minHeight: 0, padding: "20px 22px", borderRadius: "22px", boxSizing: "border-box", background: isDark ? "#1A2234" : "linear-gradient(135deg, #F0F6FF 0%, #E6F0FF 100%)" }}>
-            <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ position: "relative", overflow: "hidden", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, width: "100%", minHeight: 0, padding: "20px 20px", border: isDark ? "1px solid rgba(104,153,225,.12)" : "1px solid #E6F0FF", borderRadius: "22px", boxSizing: "border-box", background: isDark ? "#1A2234" : "linear-gradient(135deg, #FFFFFF 0%, #F4F8FF 58%, #EAF3FF 100%)", boxShadow: isDark ? "0 8px 24px rgba(0,0,0,.12)" : "0 8px 24px rgba(49,130,246,.08)" }}>
+            <div aria-hidden="true" style={{ position: "absolute", width: 150, height: 150, borderRadius: 9999, right: -46, top: -88, background: isDark ? "rgba(49,130,246,.10)" : "rgba(49,130,246,.055)" }} />
+            <div style={{ position: "relative", zIndex: 1, flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", color: "#3182F6", marginBottom: 8 }}>SAFETAG PROTECTION</div>
               <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, lineHeight: 1.38, letterSpacing: "-0.025em", color: isDark ? "#F4F4F6" : "#191F28" }}>{isLoading ? "소지품 상태를 확인하고 있어요" : safeCount + "개의 소지품이 안전하게 보호되고 있어요"}</h2>
               <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, marginTop: 13, flexWrap: "wrap" }}>
@@ -126,8 +127,12 @@ export default function DashboardHomePage() {
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 9px", borderRadius: 9999, backgroundColor: isDark ? "rgba(240,68,82,.16)" : "#FFF0F1", color: "#E34B59", fontSize: 11.5, fontWeight: 700 }}><span style={{ width: 6, height: 6, borderRadius: 9999, backgroundColor: "#F04452" }} />분실 {isLoading ? "—" : lostCount}</span>
               </div>
             </div>
-            <div aria-hidden="true" style={{ width: 48, height: 48, borderRadius: 9999, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, backgroundColor: isDark ? "#263B5A" : "#DCEBFF", color: "#3182F6" }}>
-              <ShieldCheck size={26} strokeWidth={2} />
+            <div aria-hidden="true" style={{ position: "relative", zIndex: 1, width: 88, height: 88, borderRadius: 9999, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, backgroundColor: isDark ? "rgba(49,130,246,.10)" : "rgba(49,130,246,.055)" }}>
+              <div style={{ width: 68, height: 68, borderRadius: 9999, display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: isDark ? "rgba(49,130,246,.16)" : "rgba(49,130,246,.08)" }}>
+                <div style={{ width: 48, height: 48, borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: isDark ? "#243B5B" : "#FFFFFF", color: "#3182F6", boxShadow: "0 4px 12px rgba(49,130,246,.10)" }}>
+                  <ShieldCheck size={26} strokeWidth={2} />
+                </div>
+              </div>
             </div>
           </div>
           {unreadCount > 0 && (
