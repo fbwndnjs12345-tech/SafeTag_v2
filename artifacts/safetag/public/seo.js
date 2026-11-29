@@ -1,8 +1,8 @@
 (() => {
   const publicPages = {
     "/": {
-      title: "분실물 QR 태그·분실 방지 스티커 | SafeTag",
-      description: "SafeTag 분실물 QR 태그로 잃어버린 물건과 주인을 안전하게 연결하세요. QR 스티커를 스캔하면 전화번호 공개나 앱 설치 없이 습득자가 메시지를 보낼 수 있습니다.",
+      title: "SafeTag (세이프태그) | 개인정보 노출 없는 분실물 QR 태그 보호 서비스",
+      description: "SafeTag(세이프태그)는 전화번호·이메일을 공개하지 않고 QR 태그 스캔으로 분실물 발견자와 소유자의 소통을 돕는 서비스입니다. 발견자는 앱 설치나 회원가입 없이 브라우저에서 제보할 수 있으며, 위치정보는 권한을 허용한 경우에만 처리됩니다.",
       index: true
     },
     "/landing": {
@@ -61,6 +61,7 @@
     canonical.setAttribute("href", "https://safetag.kr" + canonicalPath);
 
     setMeta('meta[property="og:title"]', "content", title, { property: "og:title" });
+    if (path === "/") setMeta('meta[name="keywords"]', "content", "SafeTag, 세이프태그, 분실물 QR 태그, 분실 방지 스티커, 개인정보 보호 QR, 스마트 네임택, 분실물 찾기 앱, QR 분실물 신고, safetag.kr", { name: "keywords" });
     setMeta('meta[property="og:description"]', "content", description, { property: "og:description" });
     setMeta('meta[property="og:url"]', "content", "https://safetag.kr" + canonicalPath, { property: "og:url" });
   }
