@@ -57,7 +57,7 @@ function ItemRow({ item, isLast, isDark }: { item: Item; isLast: boolean; isDark
   const category = ITEM_CATEGORIES.find((entry) => entry.value === item.category)?.label ?? item.category
   return (
     <div style={{ padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottom: isLast ? "none" : "1px solid #F2F4F6", minWidth: 0, boxSizing: "border-box" }}>
-      <Link href={`/dashboard/items?edit=${encodeURIComponent(item.id)}`} aria-label={`${item.name} 상세 보기`} style={{ ...styles.row, flex: 1, textDecoration: "none", color: "inherit", minWidth: 0 }}>
+      <Link href={`/items?edit=${encodeURIComponent(item.id)}`} aria-label={`${item.name} 상세 보기`} style={{ ...styles.row, flex: 1, textDecoration: "none", color: "inherit", minWidth: 0 }}>
         <ItemThumbnail item={item} isDark={isDark} />
         <span style={{ flex: 1, marginLeft: 14, minWidth: 0, display: "block" }}>
           <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: isDark ? "#F4F4F6" : colors.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.name}</span>
@@ -69,10 +69,10 @@ function ItemRow({ item, isLast, isDark }: { item: Item; isLast: boolean; isDark
         </span>
       </Link>
       <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 7, marginLeft: 8, flexShrink: 0 }}>
-        <Link href={`/dashboard/items?item=${encodeURIComponent(item.id)}&view=qr`} aria-label={`${item.name} QR 코드 보기`} style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: colors.page, color: colors.ink, display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none", flexShrink: 0 }}>
+        <Link href={`/items?item=${encodeURIComponent(item.id)}&view=qr`} aria-label={`${item.name} QR 코드 보기`} style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: colors.page, color: colors.ink, display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none", flexShrink: 0 }}>
           <QrCode style={{ width: 18, height: 18, display: "block" }} strokeWidth={1.9} />
         </Link>
-        <Link href={`/dashboard/items?edit=${encodeURIComponent(item.id)}`} aria-label={`${item.name} 상세`} style={{ color: "#6B7684", display: "flex", alignItems: "center", justifyContent: "center", width: 12, height: 36 }}>
+        <Link href={`/items?edit=${encodeURIComponent(item.id)}`} aria-label={`${item.name} 상세`} style={{ color: "#6B7684", display: "flex", alignItems: "center", justifyContent: "center", width: 12, height: 36 }}>
           <ChevronRight style={{ width: 17, height: 17, display: "block" }} />
         </Link>
       </div>
@@ -106,11 +106,11 @@ export default function DashboardHomePage() {
             <span style={{ color: isDark ? "#F4F4F6" : "#191F28", fontSize: 19, fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1 }}>SafeTag</span>
           </div>
           <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <Link href="/dashboard/activity" aria-label={`알림 모음${notificationUnread ? `, 읽지 않은 알림 ${notificationUnread}건` : ""}`} style={{ ...styles.buttonReset, width: 36, height: 36, borderRadius: 9999, backgroundColor: isDark ? "#1C1C22" : "#FFFFFF", color: isDark ? "#F4F4F6" : colors.ink, display: "flex", alignItems: "center", justifyContent: "center", position: "relative", cursor: "pointer", boxShadow: "0 1px 3px rgba(0,0,0,.06)" }}>
+            <Link href="/activity" aria-label={`알림 모음${notificationUnread ? `, 읽지 않은 알림 ${notificationUnread}건` : ""}`} style={{ ...styles.buttonReset, width: 36, height: 36, borderRadius: 9999, backgroundColor: isDark ? "#1C1C22" : "#FFFFFF", color: isDark ? "#F4F4F6" : colors.ink, display: "flex", alignItems: "center", justifyContent: "center", position: "relative", cursor: "pointer", boxShadow: "0 1px 3px rgba(0,0,0,.06)" }}>
               <Bell style={{ width: 18, height: 18, display: "block" }} />
               {notificationUnread > 0 && <span style={{ minWidth: 16, height: 16, padding: "0 4px", borderRadius: 9999, backgroundColor: "#F04452", color: "#FFFFFF", position: "absolute", top: -2, right: -2, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 800 }}>{notificationUnread > 99 ? "99+" : notificationUnread}</span>}
             </Link>
-            <Link href="/dashboard/register" style={{ height: 36, padding: "0 14px", borderRadius: 9999, backgroundColor: colors.ink, color: colors.white, fontSize: 13, fontWeight: 600, display: "flex", flexDirection: "row", alignItems: "center", gap: 4, cursor: "pointer", textDecoration: "none", boxSizing: "border-box" }}>
+            <Link href="/register" style={{ height: 36, padding: "0 14px", borderRadius: 9999, backgroundColor: colors.ink, color: colors.white, fontSize: 13, fontWeight: 600, display: "flex", flexDirection: "row", alignItems: "center", gap: 4, cursor: "pointer", textDecoration: "none", boxSizing: "border-box" }}>
               <Plus style={{ width: 16, height: 16, display: "block" }} strokeWidth={2.2} /> 등록
             </Link>
           </div>
@@ -136,7 +136,7 @@ export default function DashboardHomePage() {
             </div>
           </div>
           {unreadCount > 0 && (
-            <Link href="/dashboard/messages" style={{ marginTop: 12, backgroundColor: colors.ink, color: colors.white, borderRadius: 16, padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, cursor: "pointer", textDecoration: "none", boxShadow: "0 4px 12px rgba(25,31,40,.12)" }}>
+            <Link href="/messages" style={{ marginTop: 12, backgroundColor: colors.ink, color: colors.white, borderRadius: 16, padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, cursor: "pointer", textDecoration: "none", boxShadow: "0 4px 12px rgba(25,31,40,.12)" }}>
               <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 10, minWidth: 0 }}>
                 <span style={{ width: 8, height: 8, borderRadius: 9999, backgroundColor: colors.red, flexShrink: 0 }} />
                 <span style={{ fontSize: 14, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>새 습득 메시지 {unreadCount}건 도착</span>
@@ -148,7 +148,7 @@ export default function DashboardHomePage() {
 
         <section aria-label="내 소지품 목록" style={{ padding: "26px 20px 24px" }}>
           <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12, gap: 8 }}>
-            <Link href="/dashboard/items" aria-label="내 소지품 전체보기" style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 4, cursor: "pointer", textDecoration: "none", color: colors.ink }}><h1 style={{ fontSize: 18, fontWeight: 700, color: colors.ink, letterSpacing: "-.025em", margin: 0, whiteSpace: "nowrap" }}>내 소지품</h1><ChevronRight style={{ width: 18, height: 18, color: colors.subtle }} /></Link>
+            <Link href="/items" aria-label="내 소지품 전체보기" style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 4, cursor: "pointer", textDecoration: "none", color: colors.ink }}><h1 style={{ fontSize: 18, fontWeight: 700, color: colors.ink, letterSpacing: "-.025em", margin: 0, whiteSpace: "nowrap" }}>내 소지품</h1><ChevronRight style={{ width: 18, height: 18, color: colors.subtle }} /></Link>
             <div role="group" aria-label="소지품 필터" style={{ display: "flex", flexDirection: "row", backgroundColor: isDark ? "#26262E" : "#E5E8EB", padding: 3, borderRadius: 10, gap: 2, flexShrink: 0 }}>
               {([["all", "전체"], ["safe", "보호 중"], ["lost", "분실"]] as const).map(([value, label]) => {
                 const active = filter === value
