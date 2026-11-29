@@ -4,7 +4,7 @@ import { useLocation } from "wouter"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { ArrowLeft, Camera } from "lucide-react"
+import { Camera, X } from "lucide-react"
 import { ACCEPTED_IMAGE_TYPES, type ItemCategory } from "@/constants"
 import { validateImageFile } from "@/lib/image"
 import { useCreateItem } from "@/hooks/use-items"
@@ -41,6 +41,8 @@ export default function RegisterPage() {
     defaultValues:{name:"",description:"",brand:"",category:"",color:""},
   })
   const selectedCategory = watch("category")
+  const itemName = watch("name") ?? ""
+  const canSubmit = itemName.trim().length > 0 && !!selectedCategory
   const isSubmitting = createItem.isPending
   const applyPhoto = (file:File) => {
     const error = validateImageFile(file)
@@ -67,9 +69,9 @@ export default function RegisterPage() {
   }
   const cardStyle:CSSProperties = {backgroundColor:palette.white,borderRadius:22,boxSizing:"border-box",boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
   const inputStyle:CSSProperties = {width:"100%",height:48,border:0,outline:"none",borderRadius:14,backgroundColor:palette.page,padding:"0 16px",fontSize:15,color:palette.ink,boxSizing:"border-box",fontFamily:"inherit"}
-  return <div style={{minHeight:"100dvh",backgroundColor:palette.page,color:palette.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"calc(24px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
-    <header style={{position:"sticky",top:0,zIndex:30,minHeight:"64px",padding:"calc(12px + env(safe-area-inset-top)) 24px 10px",backgroundColor:isDark?"rgba(16, 16, 19, 0.92)":"rgba(242, 244, 246, 0.92)",backdropFilter:"blur(12px)",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"flex-start",gap:12,boxSizing:"border-box"}}><button type="button" aria-label="뒤로가기" onClick={()=>navigate("/items")} style={{width:36,height:36,border:0,borderRadius:12,backgroundColor:palette.white,color:palette.ink,display:"flex",alignItems:"center",justifyContent:"center"}}><ArrowLeft size={19}/></button><h1 style={{fontSize:"21px",fontWeight:800,color:isDark?"#F4F4F6":"#191F28",letterSpacing:"-0.02em",lineHeight:1.3,margin:0}}>새 소지품 등록</h1></header>
-    <form onSubmit={handleSubmit(onSubmit)} style={{maxWidth:480,width:"100%",margin:"0 auto",padding:"12px 20px 24px",boxSizing:"border-box"}}>
+  return <div style={{minHeight:"100dvh",backgroundColor:palette.page,color:palette.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"calc(120px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
+    <header style={{position:"sticky",top:0,zIndex:30,minHeight:"64px",padding:"calc(12px + env(safe-area-inset-top)) 20px 10px",backgroundColor:isDark?"rgba(16, 16, 19, 0.92)":"rgba(242, 244, 246, 0.92)",backdropFilter:"blur(12px)",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",boxSizing:"border-box"}}><h1 style={{fontSize:"21px",fontWeight:800,color:isDark?"#F4F4F6":"#191F28",letterSpacing:"-0.02em",lineHeight:1.3,margin:0}}>새 소지품 등록</h1><button type="button" aria-label="닫기" onClick={()=>window.history.length>1?window.history.back():navigate("/dashboard")} style={{width:"36px",height:"36px",borderRadius:"9999px",backgroundColor:isDark?"#25252D":"#F2F4F6",color:isDark?"#F4F4F6":"#191F28",border:"none",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}><X size={18}/></button></header>
+    <form onSubmit={handleSubmit(onSubmit)} style={{maxWidth:480,width:"100%",margin:"0 auto",padding:"12px 20px 120px",boxSizing:"border-box"}}>
       <section style={{...cardStyle,padding:24,textAlign:"center"}}>
         <input ref={fileInputRef} type="file" accept={ACCEPTED_IMAGE_TYPES.join(",")} onChange={e=>{const file=e.target.files?.[0];if(file)applyPhoto(file)}} style={{display:"none"}}/>
         <button type="button" onClick={()=>fileInputRef.current?.click()} aria-label="물건 사진 선택" style={{width:96,height:96,borderRadius:24,backgroundColor:palette.page,border:"1px dashed #D5DAE0",padding:0,overflow:"hidden",display:"inline-flex",alignItems:"center",justifyContent:"center",position:"relative",color:palette.muted}}>
@@ -83,11 +85,11 @@ export default function RegisterPage() {
       <section style={{...cardStyle,padding:20,marginTop:14}}>
         <h2 style={{fontSize:15,fontWeight:800,color:isDark?"#F4F4F6":"#191F28",margin:"0 0 18px"}}>기본 정보</h2>
         <label htmlFor="item-name" style={{display:"block",fontSize:13,fontWeight:700,marginBottom:8}}>물건 이름 <span style={{color:palette.red}}>*</span></label>
-        <input id="item-name" maxLength={50} placeholder="예: 에어팟 프로, 검정 백팩" {...register("name")} aria-invalid={!!errors.name} style={{...inputStyle,border:errors.name?"1px solid "+palette.red:0}}/>
+        <input id="item-name" maxLength={50} placeholder="예: 에어팟 프로, 검정 백팩" {...register("name")} aria-invalid={!!errors.name} onFocus={e=>{e.currentTarget.style.border="1.5px solid #3182F6";e.currentTarget.style.backgroundColor=isDark?"#1C1C22":"#FFFFFF";e.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})}} onBlur={e=>{e.currentTarget.style.border=errors.name?"1px solid "+palette.red:"none";e.currentTarget.style.backgroundColor=isDark?"#25252D":palette.page}} style={{...inputStyle,backgroundColor:isDark?"#25252D":palette.page,border:errors.name?"1px solid "+palette.red:"none"}}/>
         {errors.name && <p style={{fontSize:12,color:palette.red,margin:"6px 0 0"}}>{errors.name.message}</p>}
         <div style={{marginTop:20}}>
           <label htmlFor="item-brand" style={{display:"block",fontSize:13,fontWeight:700,marginBottom:8}}>브랜드 <span style={{fontSize:11,fontWeight:500,color:palette.subtle}}>(선택)</span></label>
-          <input id="item-brand" maxLength={50} placeholder="예: Apple, Samsung" {...register("brand")} style={inputStyle}/>
+          <input id="item-brand" maxLength={50} placeholder="예: Apple, Samsung" {...register("brand")} onFocus={e=>{e.currentTarget.style.border="1.5px solid #3182F6";e.currentTarget.style.backgroundColor=isDark?"#1C1C22":"#FFFFFF";e.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})}} onBlur={e=>{e.currentTarget.style.border="none";e.currentTarget.style.backgroundColor=isDark?"#25252D":palette.page}} style={{...inputStyle,backgroundColor:isDark?"#25252D":palette.page}}/>
         </div>
         <div style={{marginTop:20}}>
           <div style={{fontSize:13,fontWeight:700,marginBottom:9}}>카테고리 <span style={{color:palette.red}}>*</span></div>
@@ -102,7 +104,7 @@ export default function RegisterPage() {
         </div>
         <div style={{marginTop:20}}>
           <label htmlFor="item-description" style={{display:"block",fontSize:13,fontWeight:700,marginBottom:8}}>습득자에게 보여줄 반환 메모 <span style={{fontSize:11,fontWeight:500,color:palette.subtle}}>(선택)</span></label>
-          <textarea id="item-description" rows={3} maxLength={300} placeholder="물건의 특징이나 반환 방법을 적어주세요." {...register("description")} style={{...inputStyle,height:"auto",minHeight:88,padding:"13px 16px",resize:"vertical",lineHeight:1.55}}/>
+          <textarea id="item-description" rows={3} maxLength={300} placeholder="물건의 특징이나 반환 방법을 적어주세요." {...register("description")} onFocus={e=>{e.currentTarget.style.border="1.5px solid #3182F6";e.currentTarget.style.backgroundColor=isDark?"#1C1C22":"#FFFFFF";e.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})}} onBlur={e=>{e.currentTarget.style.border="none";e.currentTarget.style.backgroundColor=isDark?"#25252D":palette.page}} style={{...inputStyle,backgroundColor:isDark?"#25252D":palette.page,height:"auto",minHeight:88,padding:"13px 16px",resize:"vertical",lineHeight:1.55}}/>
           <div style={{display:"flex",flexDirection:"row",flexWrap:"wrap",gap:7,marginTop:9}}>
             {quickMemos.map(memo=><button key={memo} type="button" onClick={()=>setValue("description",memo,{shouldDirty:true,shouldValidate:true})} style={{border:"1px solid #DCEBFF",backgroundColor:"#F4F8FF",color:palette.blue,borderRadius:10,padding:"7px 9px",fontSize:11.5,fontWeight:600,textAlign:"left"}}>{memo}</button>)}
           </div>
@@ -113,8 +115,6 @@ export default function RegisterPage() {
       {isSubmitting && <div style={{marginTop:14,padding:14,borderRadius:14,backgroundColor:palette.white}}><div style={{display:"flex",justifyContent:"space-between",fontSize:12,color:palette.muted,marginBottom:8}}><span>{stage==="compressing"?"사진 최적화 중...":stage==="uploading"?"사진 업로드 중...":"물건 정보 저장 중..."}</span><strong>{progress}%</strong></div><div style={{height:6,borderRadius:99,backgroundColor:palette.page,overflow:"hidden"}}><div style={{width:progress+"%",height:"100%",backgroundColor:palette.blue,transition:"width .2s"}}/></div></div>}
       <div style={{fontSize:11.5,color:palette.subtle,lineHeight:1.6,margin:"14px 2px 0"}}>등록과 동시에 전용 QR 코드가 자동 발급됩니다. 스캔한 사람은 이 메모를 확인하고 소유자에게 연락할 수 있습니다.</div>
     </form>
-    <div style={{position:"fixed",bottom:0,left:0,right:0,padding:"12px 20px calc(16px + env(safe-area-inset-bottom))",backgroundColor:palette.white,borderTop:"1px solid "+palette.line,zIndex:60,boxSizing:"border-box"}}>
-      <button type="button" onClick={handleSubmit(onSubmit)} disabled={isSubmitting} style={{width:"100%",maxWidth:440,margin:"0 auto",display:"flex",alignItems:"center",justifyContent:"center",height:52,border:0,borderRadius:14,backgroundColor:isSubmitting?"#A9C9F5":palette.blue,color:palette.white,fontSize:16,fontWeight:700,cursor:isSubmitting?"wait":"pointer"}}>{isSubmitting?"등록 중...":"등록하고 QR 코드 받기"}</button>
-    </div>
+    <div style={{position:"fixed",bottom:0,left:0,right:0,zIndex:40,backgroundColor:isDark?"#101013":"#FFFFFF",borderTop:isDark?"1px solid #26262E":"1px solid #F2F4F6",padding:"12px 20px calc(16px + env(safe-area-inset-bottom))"}}><div style={{maxWidth:"480px",margin:"0 auto"}}><button type="button" onClick={handleSubmit(onSubmit)} disabled={!canSubmit||isSubmitting} style={{width:"100%",height:52,border:0,borderRadius:14,backgroundColor:!canSubmit||isSubmitting?(isDark?"#2C2C35":"#D1D6DB"):"#3182F6",color:"#FFFFFF",fontSize:16,fontWeight:700,cursor:!canSubmit||isSubmitting?"not-allowed":"pointer"}}>{isSubmitting?"등록 중...":"등록하고 QR 코드 받기"}</button></div></div>
   </div>
 }
