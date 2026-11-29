@@ -146,6 +146,7 @@ export default function ScanContactPage() {
   const stickToBottomRef = useRef(true)
   const hasLoadedMessagesRef = useRef(false)
   const sendLockRef = useRef(false)
+  const lastLocationShareAtRef = useRef(0)
 
   const handleMessageScroll = () => {
     const element = messageListRef.current
@@ -212,6 +213,9 @@ export default function ScanContactPage() {
 
   const shareLocation = useCallback(() => {
     if (!qrToken || !conversation.conversationToken || locationState === "requesting") return
+    const cooldownRemaining = 10000 - (Date.now() - lastLocationShareAtRef.current)
+    if (cooldownRemaining > 0) { setLocationMessage("위치 공유는 10초 간격으로 다시 시도할 수 있습니다."); return }
+    lastLocationShareAtRef.current = Date.now()
     if (!window.isSecureContext || !navigator.geolocation) {
       setLocationState("error")
       setLocationMessage("이 기기에서는 위치 공유를 사용할 수 없습니다.")
