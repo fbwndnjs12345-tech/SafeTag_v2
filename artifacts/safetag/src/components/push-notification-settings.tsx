@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
 import { Bell, MessageCircle, Smartphone, Headphones, Share2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
@@ -10,6 +11,8 @@ const colors = { ink: "#191F28", muted: "#6B7684", subtle: "#8B95A1", blue: "#31
 
 export function PushNotificationSettings({ userId, variant = "default" }: Props) {
   const { toast } = useToast();
+  const { resolvedTheme, theme } = useTheme();
+  const isDark = (resolvedTheme ?? theme) === "dark";
   const [enabled,setEnabled]=useState(true),[scanEnabled,setScanEnabled]=useState(true),[messageEnabled,setMessageEnabled]=useState(true),[supportEnabled,setSupportEnabled]=useState(true),[shareEnabled,setShareEnabled]=useState(true);
   const [permission,setPermission]=useState(getWebPushPermission()),[busy,setBusy]=useState(false);
   useEffect(()=>{let mounted=true;supabase.from("users").select("push_notifications_enabled,push_scan_notifications_enabled,push_message_notifications_enabled,push_support_notifications_enabled,push_share_notifications_enabled").eq("id",userId).maybeSingle().then(({data})=>{if(!mounted||!data)return;setEnabled(data.push_notifications_enabled!==false);setScanEnabled(data.push_scan_notifications_enabled!==false);setMessageEnabled(data.push_message_notifications_enabled!==false);setSupportEnabled(data.push_support_notifications_enabled!==false);setShareEnabled(data.push_share_notifications_enabled!==false);setPermission(getWebPushPermission());if(data.push_notifications_enabled!==false&&getWebPushPermission()==="granted")void syncWebPushSubscription(userId).catch(()=>undefined)});return()=>{mounted=false}},[userId]);
@@ -25,22 +28,22 @@ export function PushNotificationSettings({ userId, variant = "default" }: Props)
     {key:"push_support_notifications_enabled" as const,label:"고객센터 답변 알림",description:"1:1 문의에 답변이 등록되면 알림",icon:Headphones,checked:supportEnabled,setter:setSupportEnabled,title:"고객센터 답변"},
     {key:"push_share_notifications_enabled" as const,label:"공유·공동 사용 알림",description:"물품 공유 요청과 처리 결과 알림",icon:Share2,checked:shareEnabled,setter:setShareEnabled,title:"공유·공동 사용"},
   ];
-  const switchStyle=(checked:boolean,disabled:boolean)=>({width:46,height:26,borderRadius:9999,border:"none",padding:3,backgroundColor:checked?colors.blue:"#E5E8EB",display:"flex",alignItems:"center",justifyContent:checked?"flex-end":"flex-start",cursor:disabled?"not-allowed":"pointer",opacity:disabled ? .5 : 1,flexShrink:0,transition:"background-color .18s ease"});
-  const knobStyle={width:20,height:20,borderRadius:9999,backgroundColor:"white",boxShadow:"0 1px 3px rgba(0,0,0,.18)"};
-  const toggle=(checked:boolean,disabled:boolean,onChange:()=>void,label:string)=><button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={onChange} style={switchStyle(checked,disabled)}><span style={knobStyle}/></button>;
+  const switchStyle=(isOn:boolean,disabled:boolean)=>({width:"51px",height:"31px",borderRadius:"9999px",padding:"2px",border:"none",backgroundColor:isOn?"#3182F6":(isDark?"#3A3A44":"#CED4DA"),display:"flex",alignItems:"center",cursor:disabled?"not-allowed":"pointer",transition:"background-color 0.2s cubic-bezier(0.2, 0, 0, 1)",flexShrink:0});
+  const knobStyle=(isOn:boolean)=>({width:"27px",height:"27px",borderRadius:"9999px",backgroundColor:"#FFFFFF",boxShadow:"0 2px 5px rgba(0, 0, 0, 0.2)",transform:isOn?"translateX(20px)":"translateX(0px)",transition:"transform 0.2s cubic-bezier(0.2, 0, 0, 1)"});
+  const toggle=(checked:boolean,disabled:boolean,onChange:()=>void,label:string)=><button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={onChange} style={switchStyle(checked,disabled)}><span style={knobStyle(checked)}/></button>;
   if (!compact) return <div style={{display:"flex",flexDirection:"column",gap:12}}>
-    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:16,padding:16,borderRadius:16,border:"1px solid #E5E8EB",backgroundColor:colors.white}}>
+    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:16,padding:16,borderRadius:16,border:isDark?"1px solid #26262E":"1px solid #E5E8EB",backgroundColor:isDark?"#1C1C22":colors.white}}>
       <div style={{minWidth:0}}><p style={{margin:0,fontSize:14,fontWeight:700,color:colors.ink}}>휴대폰 푸시 알림</p><p style={{margin:"5px 0 0",fontSize:12,color:colors.muted}}>{permissionText}</p></div>{toggle(enabled,!isWebPushSupported()||busy,()=>void handleEnabled(!enabled),"휴대폰 푸시 알림")}
     </div>
     {rows.map(row=><div key={row.key} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:16,padding:16,borderRadius:16,border:"1px solid #E5E8EB",backgroundColor:colors.white}}><div style={{minWidth:0}}><p style={{margin:0,fontSize:14,fontWeight:600,color:colors.ink}}>{row.label}</p><p style={{margin:"4px 0 0",fontSize:12,color:colors.muted}}>{row.description}</p></div>{toggle(row.checked&&enabled,permission!=="granted"||!enabled||busy,()=>void setPreference(row.key,!row.checked,row.setter,row.checked,row.title),row.label)}</div>)}
     {!support.supported&&<p style={{margin:0,fontSize:12,color:"#B7791F"}}>{support.reason}</p>}
   </div>;
   return <div style={{overflow:"hidden",borderRadius:22,backgroundColor:colors.white}}>
-    <div style={{padding:"16px 18px",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12,backgroundColor:blocked?colors.amber:colors.white,borderBottom:"1px solid #F2F4F6",boxSizing:"border-box"}}>
+    <div style={{padding:"16px 18px",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12,backgroundColor:isDark?"#1C1C22":blocked?colors.amber:colors.white,borderBottom:isDark?"1px solid #26262E":"1px solid #F2F4F6",boxSizing:"border-box"}}>
       <div style={{minWidth:0}}><p style={{margin:0,fontSize:15,fontWeight:700,color:colors.ink}}>휴대폰 푸시 알림</p><p style={{margin:"4px 0 0",fontSize:12,color:colors.muted}}>{permissionText}</p>{!support.supported&&<p style={{margin:"4px 0 0",fontSize:11,color:"#B7791F"}}>{support.reason}</p>}</div>
       {blocked?<button type="button" onClick={()=>void handleEnabled(true)} disabled={!isWebPushSupported()||busy} style={{border:0,borderRadius:10,padding:"8px 11px",backgroundColor:colors.blue,color:colors.white,fontSize:12,fontWeight:700,whiteSpace:"nowrap",cursor:"pointer",opacity:busy ? .5 : 1}}>알림 허용</button>:toggle(enabled,!isWebPushSupported()||busy,()=>void handleEnabled(!enabled),"휴대폰 푸시 알림")}
     </div>
-    {rows.map((row,index)=><div key={row.key} style={{padding:"15px 18px",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12,borderBottom:index===rows.length-1?"none":"1px solid #F2F4F6",boxSizing:"border-box",opacity:permission==="granted"&&enabled?1:0.45,transition:"opacity .18s ease"}}>
+    {rows.map((row,index)=><div key={row.key} style={{padding:"15px 18px",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12,borderBottom:index===rows.length-1?"none":"1px solid #F2F4F6",boxSizing:"border-box",opacity:1,transition:"opacity .18s ease"}}>
       <div style={{minWidth:0}}><p style={{margin:0,fontSize:14,fontWeight:600,color:colors.ink}}>{row.label}</p><p style={{margin:"4px 0 0",fontSize:12,color:colors.subtle}}>{row.description}</p></div>
       {toggle(row.checked&&enabled,!enabled||busy,()=>void setPreference(row.key,!row.checked,row.setter,row.checked,row.title),row.label)}
     </div>)}
