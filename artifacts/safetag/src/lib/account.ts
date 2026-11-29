@@ -39,5 +39,5 @@ export async function deleteCurrentAccount(): Promise<void> {
   const { error } = await supabase.rpc("delete_current_user_account")
   if (error) throw new Error(error.message)
 
-  await supabase.auth.signOut()
+  await supabase.auth.signOut({ scope: "local" })
 }
