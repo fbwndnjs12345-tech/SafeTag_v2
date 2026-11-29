@@ -7,8 +7,8 @@ import { enableWebPush, isWebPushSupported } from "@/lib/web-push"
 import { consumePendingAuthRedirect } from "@/lib/auth-redirect"
 import { updateCurrentProfile } from "@/lib/profile"
 
-const TERMS_VERSION = "v1.3"
-const PRIVACY_VERSION = "v1.05"
+const TERMS_VERSION = "v1.4"
+const PRIVACY_VERSION = "v1.06"
 
 export default function SignupPage() {
   const { user, loading, onboardingCompleted, completeSignup } = useAuth()
