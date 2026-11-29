@@ -12,7 +12,7 @@ export default function ItemQrPage(){
  const {data:item,isLoading,isError}=useItem(id);const setActive=useSetQrActive()
  const [qrDataUrl,setQrDataUrl]=useState<string|null>(null);const [downloading,setDownloading]=useState<string|null>(null);const [revealToken,setRevealToken]=useState(false);const [copied,setCopied]=useState(false);const [shareMessage,setShareMessage]=useState("")
  useEffect(()=>{if(!item)return;let cancelled=false;generateQrDataUrl(item.qrToken,720,item.qrDesign).then(url=>{if(!cancelled)setQrDataUrl(url)}).catch(()=>{if(!cancelled)setQrDataUrl(null)});return()=>{cancelled=true}},[item?.qrToken,item?.qrDesign])
- const backHref="/dashboard/items"
+ const backHref="/items"
  const handleDownload=async(kind:"png"|"png-hd"|"pdf")=>{if(!item)return;setDownloading(kind);try{if(kind==="png")await downloadQrPng(item.qrToken,item.name,false,item.qrDesign);else if(kind==="png-hd")await downloadQrPng(item.qrToken,item.name,true,item.qrDesign);else await downloadQrPdf(item.qrToken,item.name,item.qrDesign)}catch(error){console.error("QR download failed",error);setShareMessage("QR 파일을 저장하지 못했습니다. 다시 시도해주세요.")}finally{setDownloading(null)}}
  const copyLink=async()=>{if(!item)return;const url=qrTokenToUrl(item.qrToken);try{await navigator.clipboard.writeText(url);setCopied(true);setShareMessage("QR 링크를 복사했어요.");window.setTimeout(()=>setCopied(false),2200)}catch{setShareMessage("링크 복사에 실패했습니다. 브라우저 권한을 확인해주세요.")}}
  const shareLink=async()=>{if(!item)return;const url=qrTokenToUrl(item.qrToken);if(navigator.share){try{await navigator.share({title:"SafeTag · "+item.name,text:"이 QR을 스캔하면 SafeTag에서 소유자에게 연락할 수 있습니다.",url})}catch(error){if(error instanceof Error&&error.name!=="AbortError")setShareMessage("공유를 완료하지 못했습니다.")}}else await copyLink()}
