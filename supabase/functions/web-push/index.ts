@@ -43,7 +43,7 @@ Deno.serve(async req=>{
     const body=JSON.stringify({
       title:record.title||"SafeTag",
       body:record.body||"새로운 알림이 있습니다.",
-      url:typeof record.action_url==="string"&&record.action_url.startsWith("/")&&!record.action_url.startsWith("//")?record.action_url:type==="support_reply"?"/support":type==="message"?"/dashboard/messages":["share_request","share_accepted","share_rejected","item_transfer"].includes(type)?"/dashboard/transfers":"/dashboard",
+      url:typeof record.action_url==="string"&&record.action_url.startsWith("/")&&!record.action_url.startsWith("//")?record.action_url:type==="support_reply"?"/support":type==="message"?"/messages":["share_request","share_accepted","share_rejected","item_transfer"].includes(type)?"/dashboard/transfers":"/dashboard",
       tag:`safetag-${type}-${record.scan_id||record.message_id||Date.now()}`,
       renotify:true,
     });
