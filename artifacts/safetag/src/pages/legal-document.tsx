@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState, type CSSProperties } from "react"
 import { Link, useLocation } from "wouter"
 import { ArrowLeft, ArrowUp } from "lucide-react"
 import { useTheme } from "next-themes"
@@ -228,7 +228,7 @@ export function LegalDocumentPage({ documentType }: { documentType: "terms" | "p
     }
   }
 
-  const segmentButtonStyle = (active: boolean): React.CSSProperties => ({
+  const segmentButtonStyle = (active: boolean): CSSProperties => ({
     border: 0,
     borderRadius: 9,
     minHeight: 34,
