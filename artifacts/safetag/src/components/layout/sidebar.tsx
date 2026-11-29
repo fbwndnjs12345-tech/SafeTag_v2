@@ -12,10 +12,10 @@ import { getUserDisplayName } from "@/lib/user-display"
 
 const navItems = [
   { href: "/dashboard", label: "대시보드", icon: LayoutDashboard, exact: true },
-  { href: "/dashboard/items", label: "내 물건", icon: Package },
-  { href: "/dashboard/messages", label: "메시지", icon: MessageCircle },
+  { href: "/items", label: "내 물건", icon: Package },
+  { href: "/messages", label: "메시지", icon: MessageCircle },
   { href: "/qr-order", label: "QR 스티커 구매", icon: ShoppingBag },
-  { href: "/dashboard/settings", label: "설정", icon: Settings }
+  { href: "/settings", label: "설정", icon: Settings }
 ]
 
 export function Sidebar() {
@@ -58,7 +58,7 @@ export function Sidebar() {
       </nav>
 
       <div className="shrink-0 space-y-1.5 border-t border-border/70 bg-background/30 p-2.5">
-        <Link href="/dashboard/settings" className={cn("flex min-w-0 items-center gap-2.5 rounded-[10px] p-2 hover:bg-accent transition-colors", collapsed && "justify-center")}>
+        <Link href="/settings" className={cn("flex min-w-0 items-center gap-2.5 rounded-[10px] p-2 hover:bg-accent transition-colors", collapsed && "justify-center")}>
           <Avatar className="h-8 w-8 shrink-0"><AvatarImage src={avatarUrl} /><AvatarFallback>{displayName.slice(0, 2)}</AvatarFallback></Avatar>
           {!collapsed && <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{displayName}</p><p className="truncate text-[11px] text-muted-foreground">{user?.email}</p></div>}
         </Link>
