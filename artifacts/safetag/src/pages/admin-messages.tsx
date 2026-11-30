@@ -16,6 +16,7 @@ type SenderMessage = {
   scan_id: string
   is_blocked: boolean
   has_report: boolean
+  has_location: boolean
   item_name: string
   content: string
   created_at: string
