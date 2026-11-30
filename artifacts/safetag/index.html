@@ -97,7 +97,7 @@
       </style>
     </div>
     <script>
-      (function(){var splash=document.getElementById("safetag-native-splash");var root=document.getElementById("root");if(!splash||!root)return;var observer=new MutationObserver(function(){if(root.querySelector("#app")||root.children.length>1){splash.style.opacity="0";splash.style.transition="opacity 180ms ease";window.setTimeout(function(){splash.remove();observer.disconnect()},200)}});observer.observe(root,{childList:true,subtree:true});window.setTimeout(function(){if(splash.isConnected){splash.style.opacity="0";window.setTimeout(function(){splash.remove();observer.disconnect()},200)}},12000)})();
+      (function(){var splash=document.getElementById("safetag-native-splash");var root=document.getElementById("root");if(!splash||!root)return;var observer=new MutationObserver(function(){if(!splash.isConnected||root.querySelector("[data-reactroot]")||root.children.length>2){splash.style.opacity="0";splash.style.transition="opacity 180ms ease";window.setTimeout(function(){splash.remove();observer.disconnect()},200)}});observer.observe(root,{childList:true,subtree:true});window.setTimeout(function(){if(splash.isConnected){splash.style.opacity="0";window.setTimeout(function(){splash.remove();observer.disconnect()},200)}},12000)})();
     </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
