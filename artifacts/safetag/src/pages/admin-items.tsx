@@ -4,6 +4,7 @@ import AdminLayout from "@/components/admin/admin-layout"
 import { supabase } from "@/lib/supabase"
 import { CATEGORY_KO, ITEM_STATUS_KO, formatAdminEmail, exportToCsv } from "@/lib/admin-utils"
 import { openAdminInspector } from "@/components/admin/admin-inspector-events"
+import { showAdminUndo } from "@/components/admin/admin-undo-events"
 import { ADMIN_ITEMS_PAGE_SIZE, useAdminItemDetail, useAdminItemFilters, useAdminItemsPage } from "@/hooks/use-admin-data"
 
 export default function AdminItemsPage() {
@@ -14,7 +15,7 @@ export default function AdminItemsPage() {
 
 function AdminItemsList() {
   const [, navigate] = useLocation(); const [revealEmails,setRevealEmails]=useState(false); const [searchInput, setSearchInput] = useState(""); const [search, setSearch] = useState(""); const [status, setStatus] = useState(""); const [category, setCategory] = useState(""); const [page, setPage] = useState(0)
-  const { statuses, categories } = useAdminItemFilters(); const { data, total, loading, error, reload } = useAdminItemsPage(page, search, status, category); const pageCount = Math.max(1, Math.ceil(total / ADMIN_ITEMS_PAGE_SIZE)); const resetFilters=()=>{setSearchInput("");setSearch("");setStatus("");setCategory("");setPage(0)}; const moderate=async(id:string,action:"hide"|"delete")=>{if(!window.confirm(action==="hide"?"이 물건을 비활성화(숨김)하시겠습니까?":"이 물건을 영구 삭제하시겠습니까?"))return;const result=action==="hide"?await supabase.from("items").update({qr_active:false,status:"inactive"}).eq("id",id):await supabase.from("items").delete().eq("id",id);if(result.error)window.alert("처리 실패: "+result.error.message);else await reload()}
+  const { statuses, categories } = useAdminItemFilters(); const { data, total, loading, error, reload } = useAdminItemsPage(page, search, status, category); const pageCount = Math.max(1, Math.ceil(total / ADMIN_ITEMS_PAGE_SIZE)); const resetFilters=()=>{setSearchInput("");setSearch("");setStatus("");setCategory("");setPage(0)}; const moderate=async(id:string,action:"hide"|"delete")=>{const target=data.find(x=>x.id===id);if(!window.confirm(action==="hide"?"이 물건을 비활성화(숨김)하시겠습니까?":"이 물건을 영구 삭제하시겠습니까?"))return;if(action==="delete"&&!window.confirm("삭제 후 복구할 수 없습니다. 최종 삭제하시겠습니까?"))return;const result=action==="hide"?await supabase.from("items").update({qr_active:false,status:"inactive"}).eq("id",id):await supabase.from("items").delete().eq("id",id);if(result.error)window.alert("처리 실패: "+result.error.message);else{await reload();if(action==="hide"&&target)showAdminUndo({message:"물건을 숨김 처리했습니다.",undo:async()=>{const {error}=await supabase.from("items").update({qr_active:target.qr_active,status:target.status}).eq("id",id);if(error)throw error;await reload()}})}}
   useEffect(() => { setPage(0) }, [search, status, category])
   const submitSearch = (event: React.FormEvent) => { event.preventDefault(); setSearch(searchInput.trim()) }
   return <AdminLayout><div className="space-y-5" style={{display:"flex",flexDirection:"column",gap:"20px",color:"#191F28"}}>
