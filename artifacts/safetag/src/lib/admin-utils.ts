@@ -1,4 +1,4 @@
-export const CATEGORY_KO: Record<string, string> = { bag: "가방", electronics: "전자기기", wallet: "지갑·카드", keys: "열쇠·차키", sports: "스포츠 용품", pet: "반려용품", etc: "기타" }
+export const CATEGORY_KO: Record<string, string> = new Proxy({ bag: "가방", electronics: "전자기기", wallet: "지갑·카드", keys: "열쇠·차키", sports: "스포츠 용품", pet: "반려용품", etc: "기타" }, { get: (target, key: string | symbol) => typeof key === "string" ? target[key as keyof typeof target] ?? key : Reflect.get(target, key) })
 export const ITEM_STATUS_KO: Record<string, string> = { active: "보호 중", lost: "분실 중", inactive: "비활성" }
 export const TICKET_STATUS_KO: Record<string, string> = { open: "답변 대기", closed: "답변 완료", pending: "답변 대기" }
 export function formatAdminEmail(email: string, reveal: boolean): string {
