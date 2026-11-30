@@ -171,15 +171,50 @@ function triggerDownload(href: string, filename: string) {
   document.body.removeChild(link)
 }
 
-/** Downloads the QR as a PNG. `highRes` renders at 2048px instead of 512px. */
+/** Downloads a QR PNG inside a print-ready SafeTag brand frame. */
 export async function downloadQrPng(
   qrToken: string,
   itemName: string,
   highRes = false,
   design: QrDesign = "basic",
 ) {
-  const dataUrl = await generateQrDataUrl(qrToken, highRes ? 2048 : 512, design)
-  triggerDownload(dataUrl, `safetag-qr-${itemName}-${design}${highRes ? "-hd" : ""}.png`)
+  const qrDataUrl = await generateQrDataUrl(qrToken, highRes ? 2048 : 1024, design)
+  const qrImage = new Image()
+  qrImage.src = qrDataUrl
+  await qrImage.decode()
+  const canvas = document.createElement("canvas")
+  canvas.width = 1200
+  canvas.height = 1440
+  const context = canvas.getContext("2d")
+  if (!context) throw new Error("Unable to create SafeTag frame")
+  context.fillStyle = "#FFFFFF"
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.strokeStyle = "#E5E8EB"
+  context.lineWidth = 4
+  context.beginPath()
+  context.roundRect(28, 28, 1144, 1384, 48)
+  context.stroke()
+  context.fillStyle = "#191F28"
+  context.textAlign = "center"
+  context.textBaseline = "middle"
+  context.font = "800 66px sans-serif"
+  context.fillText("SafeTag", 600, 132)
+  context.fillStyle = "#6B7684"
+  context.font = "600 24px sans-serif"
+  context.fillText("LOST & FOUND TAG", 600, 190)
+  context.drawImage(qrImage, 150, 260, 900, 900)
+  context.fillStyle = "#191F28"
+  let fontSize = 48
+  do {
+    context.font = `700 ${fontSize}px sans-serif`
+    fontSize -= 2
+  } while (context.measureText(itemName).width > 1020 && fontSize >= 24)
+  context.font = `700 ${Math.max(fontSize, 24)}px sans-serif`
+  context.fillText(itemName, 600, 1240, 1020)
+  context.fillStyle = "#6B7684"
+  context.font = "500 22px sans-serif"
+  context.fillText("safetag.kr", 600, 1320)
+  triggerDownload(canvas.toDataURL("image/png"), `safetag-qr-${itemName}-${design}${highRes ? "-hd" : ""}.png`)
 }
 
 function renderItemNameDataUrl(itemName: string): string {
