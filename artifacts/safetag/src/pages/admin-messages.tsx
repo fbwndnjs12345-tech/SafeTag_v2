@@ -67,22 +67,22 @@ function AdminMessagesList() {
 
     <div>
       {loading ? <div className="overflow-hidden rounded-2xl border border-border bg-card" style={{borderRadius:"20px",backgroundColor:"#FFFFFF",border:"1px solid #E5E8EB"}}><State text="발신자별 메시지를 불러오는 중..." /></div> : error ? <div className="rounded-2xl border border-border bg-card p-5" style={{borderRadius:"20px",backgroundColor:"#FFFFFF",border:"1px solid #E5E8EB",padding:"20px"}}><State text="메시지를 불러오지 못했습니다. 잠시 후 다시 시도해주세요." /><p className="mt-2 break-words text-xs text-destructive/80">{error.message}</p><button onClick={() => void reload()} className="mt-4 rounded-xl border border-border px-4 py-2 text-sm">다시 시도</button></div> : !data.length ? <div className="rounded-2xl border border-border bg-card" style={{borderRadius:"20px",backgroundColor:"#FFFFFF",border:"1px solid #E5E8EB"}}><State text={search ? "검색 결과가 없습니다." : dateRange !== "all" ? "조건에 맞는 메시지가 없습니다." : "등록된 메시지가 없습니다."} /></div> : <div className="space-y-4" style={{display:"flex",flexDirection:"column",gap:"20px",color:"#191F28"}}>
-        {data.map(group => <SenderGroup key={group.sender_id ?? "guest"} senderName={group.sender_name} senderEmail={group.sender_email} messageCount={group.message_count} latestMessageAt={group.latest_message_at} messages={group.messages} canBlock={canBlock} selected={selected} setSelected={setSelected} onBlock={block} />)}
+        {data.map(group => <SenderGroup key={group.sender_id ?? "guest"} senderId={group.sender_id} senderName={group.sender_name} senderEmail={group.sender_email} messageCount={group.message_count} latestMessageAt={group.latest_message_at} messages={group.messages} canBlock={canBlock} selected={selected} setSelected={setSelected} onBlock={block} />)}
         <Pagination page={page} pageCount={pageCount} total={total} onPageChange={setPage} />
       </div>}
     </div>
   </div>{canBlock&&selected.length>0&&<div style={{position:"fixed",left:"50%",bottom:24,transform:"translateX(-50%)",zIndex:60,display:"flex",alignItems:"center",gap:12,padding:"11px 14px",borderRadius:14,background:"#172B4D",color:"#FFFFFF",boxShadow:"0 12px 32px rgba(15,23,42,.28)",whiteSpace:"nowrap"}}><b style={{fontSize:12}}>{selected.length}개 선택됨</b><button type="button" onClick={()=>void block(selected)} style={{fontSize:12,fontWeight:750,color:"#FFFFFF",background:"#D92D20",borderRadius:8,padding:"7px 10px"}}>일괄 차단</button><button type="button" onClick={()=>setSelected([])} style={{fontSize:11,color:"#D0D5DD"}}>선택 해제</button></div>}</AdminLayout>
 }
 
-function SenderGroup({ senderName, senderEmail, messageCount, latestMessageAt, messages,canBlock,selected,setSelected,onBlock }: { senderName: string | null; senderEmail: string | null; messageCount: number; latestMessageAt: string; messages: SenderMessage[];canBlock:boolean;selected:string[];setSelected:(fn:(v:string[])=>string[])=>void;onBlock:(ids:string[])=>Promise<void> }) {
+function SenderGroup({ senderId,senderName, senderEmail, messageCount, latestMessageAt, messages,canBlock,selected,setSelected,onBlock }: { senderId:string|null;senderName: string | null; senderEmail: string | null; messageCount: number; latestMessageAt: string; messages: SenderMessage[];canBlock:boolean;selected:string[];setSelected:(fn:(v:string[])=>string[])=>void;onBlock:(ids:string[])=>Promise<void> }) {
   const displayName = senderName || senderEmail || "비회원"
   const [expanded,setExpanded]=useState(false)
   return <section className="overflow-hidden rounded-2xl border border-border bg-card" style={{borderRadius:"20px",backgroundColor:"#FFFFFF",border:"1px solid #E5E8EB"}}>
     <div className="border-b border-border bg-muted/20 px-4 py-4 sm:px-5" style={{border:"1px solid #E5E8EB",paddingLeft:"20px",paddingRight:"20px",paddingTop:"16px",paddingBottom:"16px"}}>
       <div className="flex min-w-0 items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-base font-semibold">{displayName}</p>
-          {senderEmail && senderName && <p className="mt-1 break-all text-sm text-muted-foreground">{senderEmail}</p>}
+          <button type="button" onClick={()=>{if(senderId)openAdminInspector({kind:"user",id:senderId})}} className="truncate text-left text-base font-semibold">{displayName}</button>
+          {senderEmail && senderName && <button type="button" onClick={()=>{if(senderId)openAdminInspector({kind:"user",id:senderId})}} className="mt-1 break-all text-left text-sm text-muted-foreground">{senderEmail}</button>}
         </div>
         <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-medium">메시지 {messageCount.toLocaleString("ko-KR")}개</span>
       </div>
