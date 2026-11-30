@@ -10,6 +10,7 @@ import { useItems, useOwnerMessageConversations, useOwnerMessages, useSendOwnerM
 import { useToast } from "@/hooks/use-toast"
 import { supabase } from "@/lib/supabase"
 import { MAX_MESSAGE_LENGTH } from "@/lib/messages"
+import { ErrorDiagnosticView } from "@/components/error-diagnostic-view"
 import { formatRelativeTime } from "@/lib/format-utils"
 import type { Item, Message, MessageConversation } from "@/types"
 
@@ -96,7 +97,7 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
       </span>
       <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 10, flexShrink: 0 }}>
         <UnreadBadge count={unreadSum}/>
-        <ChevronRight aria-hidden="true" size={18} color="#B0B8C1" style={{ transform: expanded ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s cubic-bezier(0.2, 0, 0, 1)", flexShrink: 0 }} />
+        <ChevronRight aria-hidden="true" size={18} color="#B0B8C1" style={{ transform: expanded ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)", flexShrink: 0 }} />
       </span>
     </button>
     {expanded && <>{visibleGroup.map((conversation,index)=><div key={conversation.conversationId} style={{padding:"13px 16px",backgroundColor:isDark?"#1C1C22":"#FFFFFF",borderTop:"1px solid "+(isDark?"#30303A":"#F2F4F6"),display:"flex",flexDirection:"row",alignItems:"center",gap:11,boxSizing:"border-box"}}>
@@ -169,7 +170,7 @@ function MessageBubble({ message, previousMessage, isDark }: { message: Timeline
 }
 function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, isDark }: { conversation: MessageConversation; item?: Item; onBack: () => void; onReturned: () => void; onBlocked: () => void; isDark: boolean }) {
   const { toast } = useToast()
-  const { data: messages = [], isLoading, isError } = useOwnerMessages(conversation.conversationId)
+  const { data: messages = [], isLoading, isError, error: messagesError } = useOwnerMessages(conversation.conversationId)
   const send = useSendOwnerMessage(conversation.conversationId)
   const markRead = useMarkOwnerConversationRead()
   const updateStatus = useUpdateItemStatus()
@@ -284,7 +285,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
     <main aria-label="메시지 대화 내용" ref={messageScrollRef} style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "0 16px 20px", backgroundColor: "#F4F6F8", boxSizing: "border-box" }}>
       <div style={{ display: "flex", justifyContent: "center" }}><span style={{ backgroundColor: C.page, color: C.muted, fontSize: 12, padding: "6px 14px", borderRadius: 9999, margin: "16px auto", textAlign: "center" }}>QR 스캔을 통해 습득자와의 익명 대화가 시작되었어요</span></div>
       {isLoading ? <div style={{ display: "flex", flexDirection: "column", gap: 14, paddingTop: 12 }}><span style={{ width: "72%", height: 54, borderRadius: 18, backgroundColor: C.page }} /><span style={{ width: "66%", height: 54, borderRadius: 18, backgroundColor: C.page, alignSelf: "flex-end" }} /><span style={{ width: "55%", height: 54, borderRadius: 18, backgroundColor: C.page }} /></div>
-      : isError && timeline.length === 0 ? <p style={{ margin: 0, padding: 16, borderRadius: 14, backgroundColor: "#FFF0F1", color: C.red, fontSize: 13 }}>대화 내용을 불러오지 못했습니다. 다시 시도해주세요.</p>
+      : isError && timeline.length === 0 ? <ErrorDiagnosticView error={messagesError} onRetry={() => window.location.reload()} />
       : timeline.length === 0 ? <div style={{ height: "100%", minHeight: 220, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", gap: 8, color: C.subtle }}><MessageCircle style={{ width: 30, height: 30 }} /><strong style={{ fontSize: 14, color: C.ink }}>아직 메시지가 없습니다.</strong><span style={{ fontSize: 12 }}>습득자에게 첫 메시지를 보내보세요.</span></div>
       : <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>{timeline.map((entry,index) => { const date = new Date(entry.createdAt); const prev = index ? new Date(timeline[index-1].createdAt) : null; const key = date.toLocaleDateString("ko-KR"); return <div key={entry.id}>{key !== prev?.toLocaleDateString("ko-KR") && <div style={{display:"flex",justifyContent:"center",padding:"16px 0 4px"}}><span style={{padding:"6px 12px",borderRadius:999,backgroundColor:isDark?"#25252D":"#E8EBEF",color:isDark?"#B7B7C0":"#6B7684",fontSize:11.5,fontWeight:650}}>{date.toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"})}</span></div>}<MessageBubble message={entry} previousMessage={index>0 ? timeline[index-1] : undefined} isDark={isDark}/></div>})}</div>}
     </main>
@@ -331,7 +332,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
 export default function DashboardMessagesPage() {
   const { resolvedTheme, theme } = useTheme()
   const isDark = (resolvedTheme ?? theme) === "dark"
-  const { data: conversations = [], isLoading, isError, refetch } = useOwnerMessageConversations()
+  const { data: conversations = [], isLoading, isError, error: conversationsError, refetch } = useOwnerMessageConversations()
   const [showSkeleton, setShowSkeleton] = useState(false)
   useEffect(() => { if (!isLoading) { setShowSkeleton(false); return }; const timer = window.setTimeout(() => setShowSkeleton(true), 150); return () => window.clearTimeout(timer) }, [isLoading])
   const { data: items = [] } = useItems()
@@ -500,10 +501,7 @@ export default function DashboardMessagesPage() {
             {trashed.length>0 && <button type="button" onClick={()=>void permanentlyDeleteAll()} style={{ ...S.reset, padding:0, background:"transparent", color:"#F04452", fontSize:"13px", fontWeight:600, whiteSpace:"nowrap" }}>휴지통 비우기</button>}
           </div>
         </div>}
-        {filter !== "trash" && isError ? <div style={{ backgroundColor:C.white, borderRadius:22, padding:28, textAlign:"center" }}>
-          <p style={{ margin:0, fontSize:13, color:C.muted }}>메시지를 불러오지 못했습니다.</p>
-          <button type="button" onClick={()=>void refetch()} style={{ ...S.reset, marginTop:12, padding:"9px 15px", borderRadius:10, backgroundColor:C.ink, color:C.white, fontSize:13 }}>다시 시도</button>
-        </div> : filter !== "trash" && isLoading && showSkeleton ? <div aria-label="메시지 불러오는 중" style={{ backgroundColor:isDark?"#1C1C22":C.white, borderRadius:22, overflow:"hidden" }}><style>{`@keyframes safetagShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}`}</style>{[0,1,2,3].map(i=><div key={i} style={{padding:"14px 16px",display:"flex",flexDirection:"row",alignItems:"center",gap:14,borderBottom:i===3?"none":isDark?"1px solid #26262E":"1px solid #F2F4F6"}}><span style={{width:48,height:48,borderRadius:16,background:isDark?"linear-gradient(90deg,#1C1C22,#26262E,#1C1C22)":"linear-gradient(90deg,#EAECEF,#F4F5F7,#EAECEF)",backgroundSize:"200% 100%",animation:"safetagShimmer 1.35s ease-in-out infinite"}}/><span style={{flex:1,display:"flex",flexDirection:"column",gap:9}}><span style={{display:"block",width:"55%",height:13,borderRadius:6,background:isDark?"linear-gradient(90deg,#1C1C22,#26262E,#1C1C22)":"linear-gradient(90deg,#EAECEF,#F4F5F7,#EAECEF)",backgroundSize:"200% 100%",animation:"safetagShimmer 1.35s ease-in-out infinite"}}/><span style={{display:"block",width:"82%",height:11,borderRadius:6,background:isDark?"linear-gradient(90deg,#1C1C22,#26262E,#1C1C22)":"linear-gradient(90deg,#EAECEF,#F4F5F7,#EAECEF)",backgroundSize:"200% 100%",animation:"safetagShimmer 1.35s ease-in-out infinite"}}/></span></div>)}</div> : filter !== "trash" && isLoading ? <div style={{height:0}} aria-hidden="true"/>
+        {filter !== "trash" && isError ? <ErrorDiagnosticView error={conversationsError} onRetry={() => void refetch()} /> : filter !== "trash" && isLoading && showSkeleton ? <div aria-label="메시지 불러오는 중" style={{ backgroundColor:isDark?"#1C1C22":C.white, borderRadius:22, overflow:"hidden" }}><style>{`@keyframes safetagShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}`}</style>{[0,1,2,3].map(i=><div key={i} style={{padding:"14px 16px",display:"flex",flexDirection:"row",alignItems:"center",gap:14,borderBottom:i===3?"none":isDark?"1px solid #26262E":"1px solid #F2F4F6"}}><span style={{width:48,height:48,borderRadius:16,background:isDark?"linear-gradient(90deg,#1C1C22,#26262E,#1C1C22)":"linear-gradient(90deg,#EAECEF,#F4F5F7,#EAECEF)",backgroundSize:"200% 100%",animation:"safetagShimmer 1.35s ease-in-out infinite"}}/><span style={{flex:1,display:"flex",flexDirection:"column",gap:9}}><span style={{display:"block",width:"55%",height:13,borderRadius:6,background:isDark?"linear-gradient(90deg,#1C1C22,#26262E,#1C1C22)":"linear-gradient(90deg,#EAECEF,#F4F5F7,#EAECEF)",backgroundSize:"200% 100%",animation:"safetagShimmer 1.35s ease-in-out infinite"}}/><span style={{display:"block",width:"82%",height:11,borderRadius:6,background:isDark?"linear-gradient(90deg,#1C1C22,#26262E,#1C1C22)":"linear-gradient(90deg,#EAECEF,#F4F5F7,#EAECEF)",backgroundSize:"200% 100%",animation:"safetagShimmer 1.35s ease-in-out infinite"}}/></span></div>)}</div> : filter !== "trash" && isLoading ? <div style={{height:0}} aria-hidden="true"/>
         : listed.length===0 ? <div style={{ backgroundColor:C.white, borderRadius:22, padding:"56px 24px", textAlign:"center", display:"flex", flexDirection:"column", alignItems:"center", boxSizing:"border-box" }}>
           <div style={{ width:54, height:54, borderRadius:18, backgroundColor:C.page, display:"flex", alignItems:"center", justifyContent:"center", color:C.subtle, marginBottom:16 }}><MessageCircle style={{ width:26, height:26 }}/></div>
           <strong style={{ fontSize:16, fontWeight:700, color:C.ink }}>{filter==="trash" ? "휴지통이 비어 있어요" : filter==="unread" ? "읽지 않은 메시지가 없어요" : "아직 도착한 습득 메시지가 없어요"}</strong>
