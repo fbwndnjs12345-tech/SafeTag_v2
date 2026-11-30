@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter"
 import { ArrowLeft, ChevronDown, MessageCircle } from "lucide-react"
 import { useAuth } from "@/hooks/use-auth"
 import { supabase } from "@/lib/supabase"
+import { ErrorDiagnosticView } from "@/components/error-diagnostic-view"
 
 const categories = [
   ["account","계정 · 로그인"],["qr","QR · 물품"],["purchase","QR 스티커 구매"],["lost_found","분실물 · 습득"],
@@ -41,6 +42,7 @@ export default function SupportPage() {
   const [showTicketsSkeleton, setShowTicketsSkeleton] = useState(false)
   const [faqs, setFaqs] = useState<Faq[]>([])
   const [error, setError] = useState("")
+  const [errorDetail, setErrorDetail] = useState<unknown>(null)
   const [search, setSearch] = useState("")
   const [expandedFaq, setExpandedFaq] = useState<string | null>(null)
   const [showAllTickets, setShowAllTickets] = useState(false)
@@ -65,10 +67,13 @@ export default function SupportPage() {
 
     if (error) {
       setError("문의 내역을 불러오지 못했습니다.")
+      setErrorDetail(error)
       setTicketsLoading(false)
       return
     }
 
+    setError("")
+    setErrorDetail(null)
     const rows = (data ?? []) as Ticket[]
     if (!rows.length) {
       setTickets([])
@@ -326,11 +331,7 @@ export default function SupportPage() {
           </div>
         </section>
 
-        {error && (
-          <p role="alert" style={{ margin: "12px 20px 0", fontSize: 12.5, color: "#E34B59" }}>
-            {error}
-          </p>
-        )}
+        {error && <div style={{ margin: "12px 20px 0" }}><ErrorDiagnosticView error={errorDetail ?? error} onRetry={() => void loadTickets()} /></div>}
       </main>
     </div>
   )
