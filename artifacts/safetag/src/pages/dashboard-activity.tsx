@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/use-auth"
 import { fetchDashboardActivity } from "@/lib/items"
 import { formatRelativeTime } from "@/lib/format-utils"
 import { supabase } from "@/lib/supabase"
+import { ErrorDiagnosticView } from "@/components/error-diagnostic-view"
 
 type Filter = "all" | "scan" | "messages"
 const ACTIVITY_VISITED_KEY = "safetag_activity_visited_user"
@@ -26,7 +27,7 @@ export default function DashboardActivityPage(){
   })
   const [hasVisitedBefore,setHasVisitedBefore]=useState(false)
   const entryHandledRef=useRef(false)
-  const {data:activity=[],isLoading,isError}=useQuery({queryKey:["dashboard-activity-all",user?.id],queryFn:()=>fetchDashboardActivity(),enabled:!!user})
+  const {data:activity=[],isLoading,isError,error:activityError,refetch}=useQuery({queryKey:["dashboard-activity-all",user?.id],queryFn:()=>fetchDashboardActivity(),enabled:!!user})
   const colors=useMemo(()=>({page:dark?"#101013":"#F2F4F6",card:dark?"#1C1C22":"#FFFFFF",ink:dark?"#F4F4F6":"#191F28",muted:dark?"#A1A1AA":"#6B7684",line:dark?"#2C2C35":"#F0F2F4"}),[dark])
   const deduplicatedActivity = useMemo(() => {
     const seen = new Map<string, typeof activity[number]>()
@@ -87,7 +88,7 @@ export default function DashboardActivityPage(){
       <div style={{display:"flex",gap:7,overflowX:"auto",paddingBottom:14}}>
         {([["all","전체"],["scan","QR 스캔"],["messages","메시지 · 문의"]] as Array<[Filter,string]>).map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)} style={{border:0,borderRadius:9999,padding:"9px 15px",backgroundColor:filter===key?(dark?"#F4F4F6":"#191F28"):(dark?"#25252D":"#FFFFFF"),color:filter===key?(dark?"#191F28":"#FFFFFF"):colors.muted,fontSize:12.5,fontWeight:filter===key?750:600,whiteSpace:"nowrap",cursor:"pointer"}}>{label}</button>)}
       </div>
-      {isError?<div style={{padding:24,borderRadius:22,backgroundColor:colors.card,color:colors.muted,textAlign:"center",fontSize:13}}>알림을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</div>:isLoading?<div style={{padding:24,borderRadius:22,backgroundColor:colors.card,color:colors.muted}}>알림을 불러오는 중...</div>:filtered.length===0?<div style={{padding:"56px 24px",borderRadius:22,backgroundColor:colors.card,textAlign:"center"}}><Bell size={28} color={colors.muted}/><p style={{margin:"12px 0 0",fontSize:14,fontWeight:700}}>표시할 알림이 없습니다.</p><p style={{margin:"6px 0 0",fontSize:12.5,color:colors.muted}}>새로운 활동이 생기면 여기에 표시됩니다.</p></div>:
+      {isError?<ErrorDiagnosticView error={activityError} onRetry={()=>void refetch()} />:isLoading?<div aria-label="알림 불러오는 중" style={{display:"flex",flexDirection:"column",gap:10}}><style>{`@keyframes safetagActivityShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}`}</style>{[0,1,2].map(i=><div key={i} style={{height:88,borderRadius:20,background:dark?"linear-gradient(90deg,#1C1C22 25%,#26262E 50%,#1C1C22 75%)":"linear-gradient(90deg,#EAECEF 25%,#F5F6F8 50%,#EAECEF 75%)",backgroundSize:"200% 100%",animation:"safetagActivityShimmer 1.35s ease-in-out infinite"}} />)}</div>:filtered.length===0?<div style={{padding:"56px 24px",borderRadius:22,backgroundColor:colors.card,textAlign:"center"}}><Bell size={28} color={colors.muted}/><p style={{margin:"12px 0 0",fontSize:14,fontWeight:700}}>표시할 알림이 없습니다.</p><p style={{margin:"6px 0 0",fontSize:12.5,color:colors.muted}}>새로운 활동이 생기면 여기에 표시됩니다.</p></div>:
       <section style={{borderRadius:22,overflow:"hidden",backgroundColor:colors.card}}>
         {filtered.map((entry,index)=>{const hasLocation=entry.type==="scan"&&entry.latitude!==null&&entry.longitude!==null;return <div key={entry.id} style={{display:"flex",gap:12,padding:"16px 18px",borderBottom:index===filtered.length-1?"none":`1px solid ${colors.line}`,alignItems:"flex-start"}}>
           <div style={{width:40,height:40,flexShrink:0,borderRadius:20,display:"grid",placeItems:"center",...iconStyle(entry)}}>{iconFor(entry)}</div>
