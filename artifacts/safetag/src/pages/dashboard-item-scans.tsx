@@ -87,10 +87,10 @@ export default function DashboardItemScansPage() {
 
   useEffect(() => { void loadScans() }, [loadScans])
 
-  const chronological = useMemo(() => [...scans].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id)), [scans])
-  const sequenceById = useMemo(() => new Map(chronological.map((scan, index) => [scan.id, index + 1])), [chronological])
-  const visibleScans = useMemo(() => sort === "latest" ? [...chronological].reverse() : chronological, [chronological, sort])
-  const locatedScans = useMemo(() => chronological.filter((scan): scan is ScanRecord & { latitude: number; longitude: number } => scan.latitude != null && scan.longitude != null), [chronological])
+  const allScans = useMemo(() => [...scans].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id)), [scans])
+  const sequenceById = useMemo(() => new Map(allScans.map((scan, index) => [scan.id, index + 1])), [allScans])
+  const visibleScans = useMemo(() => sort === "latest" ? [...allScans].reverse() : allScans, [allScans, sort])
+  const locatedScans = useMemo(() => allScans.filter((scan): scan is ScanRecord & { latitude: number; longitude: number } => scan.latitude != null && scan.longitude != null), [allScans])
   const selectedScan = scans.find((scan) => scan.id === selectedId) ?? null
 
   const reverseGeocode = useCallback(async (position: { lat: number; lng: number }) => {
@@ -259,10 +259,15 @@ export default function DashboardItemScansPage() {
     const map = mapInstance.current
     if (!map || !window.kakao?.maps || !selectedScan || selectedScan.latitude == null || selectedScan.longitude == null) return
     map.panTo(new window.kakao.maps.LatLng(selectedScan.latitude, selectedScan.longitude))
+    map.setLevel(3, { animate: true })
   }, [selectedScan])
 
   const handleSelect = async (scan: ScanRecord) => {
     setSelectedId(scan.id)
+    if (scan.latitude != null && scan.longitude != null && mapInstance.current && window.kakao?.maps) {
+      mapInstance.current.panTo(new window.kakao.maps.LatLng(scan.latitude, scan.longitude))
+      mapInstance.current.setLevel(3, { animate: true })
+    }
     if (!scan.location && !addresses[scan.id] && scan.latitude != null && scan.longitude != null) {
       const address = await reverseGeocode({ lat: scan.latitude, lng: scan.longitude })
       if (address) setAddresses((current) => ({ ...current, [scan.id]: address }))
@@ -307,7 +312,7 @@ export default function DashboardItemScansPage() {
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <CardTitle className="flex items-center gap-2 text-base sm:text-lg"><MapPin className="h-4 w-4 text-primary" />QR 스캔 위치</CardTitle>
-                <CardDescription className="mt-1 truncate">위치 {locatedScans.length}회 · 전체 스캔 {scans.length}회</CardDescription>
+                <CardDescription className="mt-1 truncate">위치 {locatedScans.length}회 · 전체 스캔 {allScans.length}회</CardDescription>
               </div>
               <div className="shrink-0 rounded-full border border-border/70 bg-background/80 px-3 py-1.5 text-xs font-medium text-muted-foreground">{locatedScans.length ? `최근 ${formatDateTime(locatedScans[locatedScans.length - 1].created_at)}` : "위치 기록 없음"}</div>
             </div>
