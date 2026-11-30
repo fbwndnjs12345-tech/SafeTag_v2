@@ -69,11 +69,12 @@ function AdminMessagesList() {
         <Pagination page={page} pageCount={pageCount} total={total} onPageChange={setPage} />
       </div>}
     </div>
-  </div></AdminLayout>
+  </div>{canBlock&&selected.length>0&&<div style={{position:"fixed",left:"50%",bottom:24,transform:"translateX(-50%)",zIndex:60,display:"flex",alignItems:"center",gap:12,padding:"11px 14px",borderRadius:14,background:"#172B4D",color:"#FFFFFF",boxShadow:"0 12px 32px rgba(15,23,42,.28)",whiteSpace:"nowrap"}}><b style={{fontSize:12}}>{selected.length}개 선택됨</b><button type="button" onClick={()=>void block(selected)} style={{fontSize:12,fontWeight:750,color:"#FFFFFF",background:"#D92D20",borderRadius:8,padding:"7px 10px"}}>일괄 차단</button><button type="button" onClick={()=>setSelected([])} style={{fontSize:11,color:"#D0D5DD"}}>선택 해제</button></div>}</AdminLayout>
 }
 
 function SenderGroup({ senderName, senderEmail, messageCount, latestMessageAt, messages,canBlock,selected,setSelected,onBlock }: { senderName: string | null; senderEmail: string | null; messageCount: number; latestMessageAt: string; messages: SenderMessage[];canBlock:boolean;selected:string[];setSelected:(fn:(v:string[])=>string[])=>void;onBlock:(ids:string[])=>Promise<void> }) {
   const displayName = senderName || senderEmail || "비회원"
+  const [expanded,setExpanded]=useState(false)
   return <section className="overflow-hidden rounded-2xl border border-border bg-card" style={{borderRadius:"20px",backgroundColor:"#FFFFFF",border:"1px solid #E5E8EB"}}>
     <div className="border-b border-border bg-muted/20 px-4 py-4 sm:px-5" style={{border:"1px solid #E5E8EB",paddingLeft:"20px",paddingRight:"20px",paddingTop:"16px",paddingBottom:"16px"}}>
       <div className="flex min-w-0 items-start justify-between gap-3">
