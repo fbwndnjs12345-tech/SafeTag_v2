@@ -48,7 +48,7 @@ function SettingLink({ href, title, description, last = false, isDark = false }:
       <span style={{ fontSize: 14, fontWeight: 650 }}>{title}</span>
       {description && <span style={{ fontSize: 12, color: C.subtle }}>{description}</span>}
     </span>
-    <ChevronRight aria-hidden="true" style={{ width: 18, height: 18, color: "#6B7684", flexShrink: 0 }} />
+    <ChevronRight aria-hidden="true" style={{ width: 18, height: 18, color: "#B0B8C1", flexShrink: 0 }} />
   </Link>;
 }
 
@@ -164,8 +164,8 @@ export default function SettingsPage() {
   return (
     <div style={{ minHeight: "100dvh", width: "100%", backgroundColor: C.page, boxSizing: "border-box" }}>
       <div style={contentStyle}>
-        <header style={{ position: "sticky", top: 0, zIndex: 30, minHeight: "64px", padding: "calc(12px + env(safe-area-inset-top)) 24px 10px", backgroundColor: isDark ? "rgba(16, 16, 19, 0.92)" : "rgba(242, 244, 246, 0.92)", backdropFilter: "blur(12px)", display: "flex", flexDirection: "row", alignItems: "center", boxSizing: "border-box" }}>
-          <h1 style={{ margin: 0, fontSize: "21px", lineHeight: 1.3, fontWeight: 800, color: isDark ? "#F4F4F6" : "#191F28", letterSpacing: "-0.02em" }}>설정</h1>
+        <header style={{ display:"flex", flexDirection:"row", alignItems:"center", justifyContent:"space-between", height:"56px", padding:"12px 20px 0", width:"100%", boxSizing:"border-box" }}>
+          <h1 style={{ fontSize:"24px", fontWeight:800, color:isDark?"#F4F4F6":"#191F28", letterSpacing:"-0.02em", lineHeight:1.2, margin:0 }}>설정</h1>
         </header>
 
         <section aria-label="프로필" style={{ margin: "6px 20px 0", backgroundColor: C.white, borderRadius: 22, padding: 20, boxSizing: "border-box" }}>
