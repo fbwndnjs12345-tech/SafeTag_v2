@@ -5,13 +5,13 @@ import { useTheme } from "next-themes"
 import { ArrowLeft, Bell, CheckCheck, Clock3, Headphones, MapPin, MessageCircle, Package, ScanLine } from "lucide-react"
 import { useAuth } from "@/hooks/use-auth"
 import { fetchDashboardActivity } from "@/lib/items"
+import { formatRelativeTime } from "@/lib/format-utils"
 import { supabase } from "@/lib/supabase"
 
 type Filter = "all" | "scan" | "messages"
 const ACTIVITY_VISITED_KEY = "safetag_activity_visited_user"
 const ACTIVITY_CLEARED_KEY = "safetag_activity_cleared_notifications"
 const ACTIVITY_SEEN_AT_KEY = "safetag_activity_seen_at"
-const dateLabel = (value:string) => { const date=new Date(value); return Number.isNaN(date.getTime()) ? "" : date.toLocaleString("ko-KR",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}) }
 const mapUrl = (lat:number,lng:number) => `https://www.google.com/maps?q=${lat},${lng}`
 
 export default function DashboardActivityPage(){
@@ -28,7 +28,28 @@ export default function DashboardActivityPage(){
   const entryHandledRef=useRef(false)
   const {data:activity=[],isLoading,isError}=useQuery({queryKey:["dashboard-activity-all",user?.id],queryFn:()=>fetchDashboardActivity(),enabled:!!user})
   const colors=useMemo(()=>({page:dark?"#101013":"#F2F4F6",card:dark?"#1C1C22":"#FFFFFF",ink:dark?"#F4F4F6":"#191F28",muted:dark?"#A1A1AA":"#6B7684",line:dark?"#2C2C35":"#F0F2F4"}),[dark])
-  const visibleActivity=activity.filter(entry=>!(entry.type==="notification"&&clearedIds.includes(entry.id)))
+  const deduplicatedActivity = useMemo(() => {
+    const seen = new Map<string, typeof activity[number]>()
+    const result: typeof activity = []
+    for (const entry of activity) {
+      const message = entry.message ?? ""
+      const normalizedType = String(entry.type ?? "").toLowerCase()
+      const isAdminSignup = normalizedType === "signup" || normalizedType === "user_registered" ||
+        /님이\\s*SafeTag에\\s*가입했습니다/.test(message)
+      if (isAdminSignup) continue
+      if (entry.type === "scan") {
+        const date = new Date(entry.createdAt)
+        const minute = Number.isNaN(date.getTime()) ? "" :
+          `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")} ${String(date.getHours()).padStart(2,"0")}:${String(date.getMinutes()).padStart(2,"0")}`
+        const key = `${entry.itemId ?? "unknown"}|${normalizedType}|${minute}`
+        if (seen.has(key)) continue
+        seen.set(key, entry)
+      }
+      result.push(entry)
+    }
+    return result
+  }, [activity])
+  const visibleActivity=deduplicatedActivity.filter(entry=>!(entry.type==="notification"&&clearedIds.includes(entry.id)))
   const filtered=visibleActivity.filter(entry=>filter==="all"||(filter==="scan"?entry.type==="scan":entry.type==="notification"))
   const persistClearedIds=(ids:string[])=>{setClearedIds(ids);try{window.localStorage.setItem(ACTIVITY_CLEARED_KEY,JSON.stringify(ids))}catch{/* Keep current-session clearing when storage is unavailable. */}}
   const clearReadNotifications=()=>{const ids=activity.filter(entry=>entry.type==="notification"&&entry.read===true).map(entry=>entry.id);persistClearedIds(Array.from(new Set([...clearedIds,...ids])))}
@@ -74,7 +95,7 @@ export default function DashboardActivityPage(){
             <button type="button" onClick={()=>openEntry(entry)} style={{display:"block",width:"100%",padding:0,border:0,background:"transparent",textAlign:"left",color:colors.ink,cursor:"pointer"}}>
               <div style={{fontSize:14.5,fontWeight:750,lineHeight:1.4}}>{entry.itemName||(/메시지/.test(entry.message)?"새 메시지":"알림")}</div>
               <div style={{marginTop:3,fontSize:13.5,lineHeight:1.5,color:colors.muted,overflowWrap:"anywhere"}}>{entry.message}</div>
-              <div style={{display:"flex",alignItems:"center",gap:5,marginTop:4,fontSize:12,color:"#8B95A1"}}><Clock3 size={12}/>{dateLabel(entry.createdAt)}</div>
+              <div style={{display:"flex",alignItems:"center",gap:5,marginTop:4,fontSize:12,color:"#8B95A1",fontVariantNumeric:"tabular-nums"}}><Clock3 size={12}/>{formatRelativeTime(entry.createdAt)}</div>
             </button>
             {hasLocation&&<a href={mapUrl(entry.latitude!,entry.longitude!)} target="_blank" rel="noopener noreferrer" onClick={e=>e.stopPropagation()} style={{display:"inline-flex",alignItems:"center",gap:4,marginTop:8,fontSize:12.5,fontWeight:700,color:"#3182F6",textDecoration:"none"}}><MapPin size={13}/>스캔 위치 확인하기 &gt;</a>}
           </div>
