@@ -55,7 +55,8 @@ export default function SupportPage() {
   }, [])
 
   const loadTickets = async () => {
-    if (!user) return
+    if (!user) { setTicketsLoading(false); return }
+    setTicketsLoading(true)
     const { data, error } = await supabase
       .from("support_tickets")
       .select("id,user_id,category,subject,message,status,created_at")
@@ -64,12 +65,14 @@ export default function SupportPage() {
 
     if (error) {
       setError("문의 내역을 불러오지 못했습니다.")
+      setTicketsLoading(false)
       return
     }
 
     const rows = (data ?? []) as Ticket[]
     if (!rows.length) {
       setTickets([])
+      setTicketsLoading(false)
       return
     }
 
@@ -88,6 +91,7 @@ export default function SupportPage() {
       lastMessageAt: latest.get(ticket.id)?.created_at ?? ticket.created_at,
       summary: latest.get(ticket.id)?.message ?? ticket.message,
     })))
+    setTicketsLoading(false)
   }
 
   const loadFaqs = async () => {
@@ -100,14 +104,18 @@ export default function SupportPage() {
   }
 
   useEffect(() => {
+    if (!ticketsLoading) { setShowTicketsSkeleton(false); return }
+    const timer = window.setTimeout(() => setShowTicketsSkeleton(true), 150)
+    return () => window.clearTimeout(timer)
+  }, [ticketsLoading])
+
+  useEffect(() => {
     void loadFaqs()
     if (user) void loadTickets()
   }, [user?.id])
 
   if (loading) {
-    return <div style={{ minHeight: "100dvh", display: "grid", placeItems: "center", backgroundColor: "#F4F5F7", color: "#191F28", fontSize: 14 }}>
-      SafeTag를 준비하는 중...
-    </div>
+    return <div style={{ minHeight: "100dvh", backgroundColor: "#F4F5F7", padding: 20, boxSizing: "border-box" }}><style>{`@keyframes safetagShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}`}</style><div style={{maxWidth:600,margin:"0 auto",height:56,borderRadius:14,background:"linear-gradient(90deg,#EAECEF,#F4F5F7,#EAECEF)",backgroundSize:"200% 100%",animation:"safetagShimmer 1.35s ease-in-out infinite"}}/><div style={{maxWidth:600,margin:"24px auto 0",height:120,borderRadius:20,background:"linear-gradient(90deg,#EAECEF,#F4F5F7,#EAECEF)",backgroundSize:"200% 100%",animation:"safetagShimmer 1.35s ease-in-out infinite"}}/></div>
   }
 
   if (!user) {
