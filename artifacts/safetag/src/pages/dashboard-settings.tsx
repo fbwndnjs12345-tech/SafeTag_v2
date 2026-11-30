@@ -14,6 +14,7 @@ import { validateImageFile } from "@/lib/image";
 import { useLanguage } from "@/lib/language";
 import { getUserDisplayName } from "@/lib/user-display";
 import { supabase } from "@/lib/supabase";
+import { maskEmail } from "@/lib/format-utils";
 
 const providerLabels: Record<string, { name: string; mark: string }> = {
   google: { name: "Google", mark: "G" }, kakao: { name: "Kakao", mark: "K" },
@@ -64,6 +65,7 @@ export default function SettingsPage() {
   const googleLinked = linkedProviders.includes("google");
   const [name, setName] = useState(authName);
   const [email] = useState(user?.email ?? "");
+  const maskedEmail = maskEmail(email);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
@@ -130,6 +132,23 @@ export default function SettingsPage() {
     catch (error) { toast({ title: "언어 설정을 저장하지 못했습니다.", description: error instanceof Error ? error.message : "잠시 후 다시 시도해주세요.", variant: "destructive" }); }
   };
 
+  const handleDownloadBackup = async () => {
+    if (!user?.id) return;
+    try {
+      const { data, error } = await supabase.from("items").select("*").eq("user_id", user.id).order("created_at", { ascending: false });
+      if (error) throw error;
+      const payload = { exportedAt: new Date().toISOString(), format: "SafeTag JSON backup", version: 1, items: data ?? [] };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url; link.download = `safetag-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+      toast({ title: "소지품 데이터 백업을 다운로드했습니다." });
+    } catch (error) {
+      toast({ title: "백업에 실패했습니다.", description: error instanceof Error ? error.message : "데이터를 내보내지 못했습니다.", variant: "destructive" });
+    }
+  };
+
   const handleDeleteAccount = async () => {
     if (!canDeleteAccount || isDeletingAccount) return;
     setIsDeletingAccount(true);
@@ -159,7 +178,7 @@ export default function SettingsPage() {
               <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" style={{ display: "none" }} onChange={(event) => { handleAvatarSelect(event.target.files?.[0]); event.currentTarget.value = ""; }} />
               <div style={{ minWidth: 0, flex: 1 }}>
                 <p style={{ margin: 0, fontSize: 17, fontWeight: 750, color: C.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name || "사용자"}</p>
-                <p style={{ margin: "4px 0 0", fontSize: 13, color: C.subtle, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{email}</p>
+                <p style={{ margin: "4px 0 0", fontSize: 13, color: C.subtle, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{maskedEmail}</p>
                 <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 5, marginTop: 6 }}>
                   {googleLinked ? <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "3px 7px", borderRadius: 9999, backgroundColor: "#EAF8F1", color: "#078653", fontSize: 10.5, fontWeight: 700 }}><ShieldCheck size={11} />Google 연동됨</span> : <span style={{ fontSize: 10.5, color: C.subtle }}>Google 미연동</span>}
                   {linkedProviders.filter((provider) => provider !== "google").map((provider) => <span key={provider} style={{ fontSize: 10.5, color: C.muted }}>{providerLabels[provider].name} 연동됨</span>)}
@@ -212,6 +231,10 @@ export default function SettingsPage() {
             <SettingLink href="/terms" title="이용약관" isDark={isDark} />
             <SettingLink href="/privacy" title="개인정보처리방침" last isDark={isDark} />
           </div>
+        </section>
+
+        <section aria-label="데이터 백업" style={{ margin: "24px 20px 0" }}>
+          <button type="button" onClick={() => void handleDownloadBackup()} style={{ ...resetButton, width: "100%", minHeight: 52, borderRadius: 16, padding: "0 16px", backgroundColor: C.white, color: C.ink, fontSize: 14, fontWeight: 700, textAlign: "left" }}>내 소지품 데이터 백업 (JSON)</button>
         </section>
 
         <section aria-label="계정" style={{ padding: "24px 20px 0", boxSizing: "border-box" }}>
