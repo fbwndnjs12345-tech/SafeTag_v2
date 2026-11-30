@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { Bell, MessageCircle, Smartphone, Headphones, Share2 } from "lucide-react";
+import { Bell, MessageCircle, Smartphone, Headphones, Share2, ChevronRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { disableWebPush, enableWebPush, getWebPushPermission, getWebPushSupport, isWebPushSupported, setPushPreference, syncWebPushSubscription } from "@/lib/web-push";
@@ -19,6 +19,7 @@ export function PushNotificationSettings({ userId, variant = "default" }: Props)
   const surface = isDark ? "#1C1C22" : colors.white;
   const [enabled,setEnabled]=useState(true),[scanEnabled,setScanEnabled]=useState(true),[messageEnabled,setMessageEnabled]=useState(true),[supportEnabled,setSupportEnabled]=useState(true),[shareEnabled,setShareEnabled]=useState(true);
   const [permission,setPermission]=useState(getWebPushPermission()),[busy,setBusy]=useState(false);
+  const [detailsExpanded,setDetailsExpanded]=useState(false);
   useEffect(()=>{let mounted=true;supabase.from("users").select("push_notifications_enabled,push_scan_notifications_enabled,push_message_notifications_enabled,push_support_notifications_enabled,push_share_notifications_enabled").eq("id",userId).maybeSingle().then(({data})=>{if(!mounted||!data)return;setEnabled(data.push_notifications_enabled!==false);setScanEnabled(data.push_scan_notifications_enabled!==false);setMessageEnabled(data.push_message_notifications_enabled!==false);setSupportEnabled(data.push_support_notifications_enabled!==false);setShareEnabled(data.push_share_notifications_enabled!==false);setPermission(getWebPushPermission());if(data.push_notifications_enabled!==false&&getWebPushPermission()==="granted")void syncWebPushSubscription(userId).catch(()=>undefined)});return()=>{mounted=false}},[userId]);
   const handleEnabled=async(next:boolean)=>{if(busy)return;setBusy(true);const previous=enabled;setEnabled(next);try{if(next){await enableWebPush(userId);setPermission(getWebPushPermission());toast({title:"푸시 알림이 켜졌습니다."})}else{await disableWebPush(userId);setPermission(getWebPushPermission());toast({title:"푸시 알림이 꺼졌습니다."})}}catch(error){setEnabled(previous);setPermission(getWebPushPermission());toast({title:"푸시 알림 설정을 변경하지 못했습니다.",description:error instanceof Error?error.message:"잠시 후 다시 시도해주세요.",variant:"destructive"})}finally{setBusy(false)}};
   const setPreference=async(key:PreferenceKey,next:boolean,setter:(v:boolean)=>void,previous:boolean,title:string)=>{setter(next);try{await setPushPreference(userId,key,next);toast({title:next?title+" 알림이 켜졌습니다.":title+" 알림이 꺼졌습니다."})}catch(error){setter(previous);toast({title:"알림 설정을 저장하지 못했습니다.",description:error instanceof Error?error.message:"잠시 후 다시 시도해주세요.",variant:"destructive"})}};
