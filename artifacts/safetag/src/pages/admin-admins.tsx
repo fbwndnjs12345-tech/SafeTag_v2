@@ -53,6 +53,7 @@ export default function AdminAdminsPage() {
 
   const removeAdmin = async () => {
     if (!removeTarget || !isRootAdmin) return
+    if (!window.confirm(`${removeTarget.email}의 관리자 권한을 제거하시겠습니까?`)) return
     setActionLoading(true)
     setActionError("")
     try {
@@ -134,7 +135,7 @@ function AddAdminDialog({ onClose, onSuccess }: { onClose: () => void; onSuccess
   const candidates = useAdminUserCandidates(search)
 
   const addAdmin = async () => {
-    if (!selected) return; if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(selected.email)) { setError("유효한 이메일 주소를 확인할 수 없습니다."); return }
+    if (!selected) return; if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(selected.email)) { setError("유효한 이메일 주소를 확인할 수 없습니다."); return }
     setSaving(true); setError("")
     try {
       const { supabase } = await import("@/lib/supabase")
