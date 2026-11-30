@@ -48,8 +48,8 @@ export default function AdminLayout({children}:{children:React.ReactNode}){
   const reportCount=ops.data.reports_open??0
   const visibleGroups=useMemo(()=>navGroups.map(group=>({...group,items:group.items.filter(item=>hasPermission(item.permission))})).filter(group=>group.items.length),[hasPermission])
   useEffect(()=>{document.title="[Admin] SafeTag 관리자 콘솔"},[])
-  useEffect(()=>{setMobileOpen(false);setBellOpen(false)},[location])
-  useEffect(()=>{let active=true;supabase.rpc("get_maintenance_state").then(({data})=>{if(active)setMaintenance(data?.enabled===true)});return()=>{active=false}},[location])
+  useEffect(()=>{setMobileOpen(false);setBellOpen(false)},[location])\n  useEffect(()=>{const timer=window.setInterval(()=>void ops.reload(),30000);return()=>window.clearInterval(timer)},[ops.reload])
+  useEffect(()=>{let active=true;const refresh=()=>{void supabase.rpc("get_maintenance_state").then(({data})=>{if(active)setMaintenance(data?.enabled===true)})};refresh();const timer=window.setInterval(refresh,15000);return()=>{active=false;window.clearInterval(timer)}},[location])
   useEffect(()=>{
     const handler=(event:KeyboardEvent)=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();setSearchOpen(true)}if(event.key==="Escape"){setSearchOpen(false);setBellOpen(false);setMobileOpen(false)}}
     window.addEventListener("keydown",handler);return()=>window.removeEventListener("keydown",handler)
@@ -94,7 +94,7 @@ export default function AdminLayout({children}:{children:React.ReactNode}){
     <aside className="hidden md:flex" style={{position:"fixed",inset:"0 auto 0 0",zIndex:40,width,background:"#FFFFFF",borderRight:"1px solid #E5E8EB",flexDirection:"column",transition:"width 160ms ease"}}>{sidebar()}</aside>
     {mobileOpen&&<div className="md:hidden" onClick={()=>setMobileOpen(false)} style={{position:"fixed",inset:0,zIndex:49,background:"rgba(15,23,42,.35)"}}/>}
     <aside className="md:hidden" style={{position:"fixed",inset:"0 auto 0 0",zIndex:50,width:"min(290px, calc(100vw - 36px))",background:"#FFFFFF",display:"flex",flexDirection:"column",transform:mobileOpen?"translateX(0)":"translateX(-105%)",transition:"transform 180ms ease",boxShadow:"0 12px 40px rgba(0,0,0,.14)"}}>{sidebar(true)}</aside>
-    <div style={{minWidth:0,transition:"padding-left 160ms ease"}} className="md:pl-0">
+    <div className="admin-shell-content" style={{minWidth:0,transition:"padding-left 160ms ease",["--admin-sidebar-width" as any]:width+"px"}}><style>{`@media(min-width:768px){.admin-shell-content{padding-left:var(--admin-sidebar-width)}}`}</style>
       <header style={{position:"sticky",top:0,zIndex:30,height:60,display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"0 20px",background:"rgba(255,255,255,.96)",borderBottom:"1px solid #E5E8EB",backdropFilter:"blur(14px)"}}>
         <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}>
           <Button className="md:hidden" variant="ghost" size="icon" aria-label="관리자 메뉴 열기" onClick={()=>setMobileOpen(true)}><Menu size={19}/></Button>
