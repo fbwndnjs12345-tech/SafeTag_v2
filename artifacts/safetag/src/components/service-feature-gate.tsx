@@ -46,7 +46,7 @@ export default function ServiceFeatureGate({ children, featureKey }: { children:
     setFeature({ ...DEFAULT_FEATURE, feature_key: activeKey })
     let timeoutId: ReturnType<typeof window.setTimeout> | undefined
     const timeout = new Promise<never>((_, reject) => {
-      timeoutId = window.setTimeout(() => reject(new Error("서비스 상태 확인 시간 초과")), 8000)
+      timeoutId = setTimeout(() => reject(new Error("서비스 상태 확인 시간 초과")), 8000)
     })
 
     void Promise.race([getServiceFeaturesState(), timeout])
@@ -58,12 +58,12 @@ export default function ServiceFeatureGate({ children, featureKey }: { children:
         if (mounted) setFeature({ ...DEFAULT_FEATURE, feature_key: activeKey })
       })
       .finally(() => {
-        if (timeoutId) window.clearTimeout(timeoutId)
+        if (timeoutId) clearTimeout(timeoutId)
       })
 
     return () => {
       mounted = false
-      if (timeoutId) window.clearTimeout(timeoutId)
+      if (timeoutId) clearTimeout(timeoutId)
     }
   }, [activeKey, location])
 
