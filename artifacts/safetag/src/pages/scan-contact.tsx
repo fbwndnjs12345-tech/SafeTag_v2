@@ -272,7 +272,7 @@ export default function ScanContactPage() {
     )
   }
 
-  if (!item && stickerStatus === "registered") return <PageFrame><InvalidQrState /></PageFrame>
+  if (String(stickerStatus) === "retired" || (!item && stickerStatus === "registered")) return <PageFrame><InvalidQrState /></PageFrame>
 
   if (itemError || !item) {
     return (
