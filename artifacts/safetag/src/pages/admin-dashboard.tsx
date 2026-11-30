@@ -21,7 +21,7 @@ export default function AdminDashboardPage(){
     let active=true
     Promise.all(["users","items","scans"].map(async key=>[key,await getAdminCount(key as "users"|"items"|"scans") ] as const)).then(values=>{if(active)setCounts(Object.fromEntries(values))}).catch(()=>{if(active)setError("일부 통계 데이터를 불러오지 못했습니다.")})
     const today=new Date();today.setHours(0,0,0,0)
-    const start=new Date(today);start.setDate(start.getDate()-13)
+    const start=new Date(today);start.setDate(start.getDate()-6)
     const yesterday=new Date(today);yesterday.setDate(yesterday.getDate()-1)
     Promise.all([
       supabase.from("users").select("created_at").gte("created_at",start.toISOString()),
@@ -34,7 +34,7 @@ export default function AdminDashboardPage(){
     ]).then(([u,s,it,ut,uy,st,sy])=>{
       if(!active)return
       const failed=[u,s,it,ut,uy,st,sy].some(x=>x.error);if(failed){setError("추세 통계 일부를 불러오지 못했습니다.");return}
-      const days=Array.from({length:14},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);const key=d.toISOString().slice(0,10);return{day:key,label:`${d.getMonth()+1}/${d.getDate()}`,scans:0,users:0}})
+      const days=Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);const key=d.toISOString().slice(0,10);return{day:key,label:`${d.getMonth()+1}/${d.getDate()}`,scans:0,users:0}})
       const map=new Map(days.map(d=>[d.day,d]))
       ;(u.data??[]).forEach(row=>{const point=map.get(String(row.created_at).slice(0,10));if(point)point.users++})
       ;(s.data??[]).forEach(row=>{const point=map.get(String(row.created_at).slice(0,10));if(point)point.scans++})
@@ -46,7 +46,7 @@ export default function AdminDashboardPage(){
     return()=>{active=false}
   },[])
   const maxValue=Math.max(1,...trend.map(x=>Math.max(x.scans,x.users)))
-  const points=useMemo(()=>trend.map((d,i)=>({x:40+i*42,y:174-(d.users/maxValue)*130})),[trend,maxValue])
+  const points=useMemo(()=>trend.map((d,i)=>({x:40+i*88,y:174-(d.users/maxValue)*130})),[trend,maxValue])
   const path=points.map((p,i)=>`${i===0?"M":"L"} ${p.x} ${p.y}`).join(" ")
   const pending=(ops.data.support_open??0)+(ops.data.reports_open??0)
   const loading=users.loading||items.loading||scans.loading||messages.loading
@@ -64,10 +64,10 @@ export default function AdminDashboardPage(){
     </section>
     <section className="admin-chart-grid" style={{display:"grid",gridTemplateColumns:"minmax(0, 2fr) minmax(250px, 1fr)",gap:16}}>
       <div style={cardStyle}>
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,marginBottom:14}}><div><h2 style={{fontSize:15,fontWeight:750}}>최근 14일 운영 추세</h2><p style={{fontSize:11,color:muted,marginTop:4}}>일별 QR 스캔 및 신규 가입</p></div><div style={{display:"flex",gap:12,fontSize:11,color:muted}}><span><i style={{display:"inline-block",width:8,height:8,borderRadius:2,background:"#3182F6",marginRight:5}}/>스캔</span><span><i style={{display:"inline-block",width:8,height:8,borderRadius:99,background:"#12B76A",marginRight:5}}/>가입</span></div></div>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,marginBottom:14}}><div><h2 style={{fontSize:15,fontWeight:750}}>최근 7일 운영 추세</h2><p style={{fontSize:11,color:muted,marginTop:4}}>일별 QR 스캔 및 신규 가입</p></div><div style={{display:"flex",gap:12,fontSize:11,color:muted}}><span><i style={{display:"inline-block",width:8,height:8,borderRadius:2,background:"#3182F6",marginRight:5}}/>스캔</span><span><i style={{display:"inline-block",width:8,height:8,borderRadius:99,background:"#12B76A",marginRight:5}}/>가입</span></div></div>
         <svg viewBox="0 0 610 220" role="img" aria-label="최근 14일 스캔 및 신규 가입 추세 차트" style={{width:"100%",height:"auto",overflow:"visible"}}>
           {[0,1,2,3].map(i=><g key={i}><line x1="32" x2="600" y1={174-i*43} y2={174-i*43} stroke="#EAECF0" strokeDasharray="3 4"/><text x="22" y={178-i*43} textAnchor="end" fontSize="9" fill="#98A2B3">{Math.round(maxValue*i/3)}</text></g>)}
-          {trend.map((d,i)=>{const x=40+i*42;const h=d.scans/maxValue*130;return <g key={d.day}><rect x={x-9} y={174-h} width="18" height={h} rx="4" fill="#3182F6" opacity=".78"><title>{d.day} · 스캔 {d.scans}건</title></rect><text x={x} y="194" textAnchor="middle" fontSize="9" fill="#98A2B3">{i%2===0||i===13?d.label:""}</text><rect x={x-16} y="8" width="32" height="170" fill="transparent"><title>{d.day} · 스캔 {d.scans}건 · 신규 가입 {d.users}명</title></rect></g>})}
+          {trend.map((d,i)=>{const x=40+i*42;const h=d.scans/maxValue*130;return <g key={d.day}><rect x={x-9} y={174-h} width="18" height={h} rx="4" fill="#3182F6" opacity=".78"><title>{d.day} · 스캔 {d.scans}건</title></rect><text x={x} y="194" textAnchor="middle" fontSize="9" fill="#98A2B3">{i%2===0||i===6?d.label:""}</text><rect x={x-16} y="8" width="32" height="170" fill="transparent"><title>{d.day} · 스캔 {d.scans}건 · 신규 가입 {d.users}명</title></rect></g>})}
           <path d={path} fill="none" stroke="#12B76A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
           {points.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="3.5" fill="#FFFFFF" stroke="#12B76A" strokeWidth="2"><title>{trend[i]?.day} · 신규 가입 {trend[i]?.users}명</title></circle>)}
         </svg>
