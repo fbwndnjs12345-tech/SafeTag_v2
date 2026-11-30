@@ -301,7 +301,7 @@ export default function ScanPage() {
     )
   }
 
-  if (stickerStatus === "retired" || (!item && stickerStatus === "registered")) {
+  if (!item && stickerStatus === "registered") {
     return <MessageState title="등록 해제된 SafeTag QR 코드입니다" description="이 QR 코드는 현재 물건과 연결되어 있지 않습니다. 물건 주인에게 새 QR 코드를 요청해 주세요." />
   }
 
