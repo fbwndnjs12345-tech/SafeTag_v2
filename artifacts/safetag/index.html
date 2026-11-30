@@ -86,18 +86,18 @@
   <body>
     <div id="root">
       <div id="safetag-native-splash" aria-label="SafeTag 시작 중" role="status" style="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#FFFFFF">
-        <div style="width:72px;height:72px;border-radius:20px;background:#F2F4F6;display:flex;align-items:center;justify-content:center;animation:safetagPulse 2.2s ease-in-out infinite">
-          <img src="/safetag-logo.png" alt="SafeTag" width="42" height="42" style="width:42px;height:42px;object-fit:contain" />
+        <div style="width:72px;height:72px;border-radius:20px;background:#F2F4F6;display:flex;align-items:center;justify-content:center">
+          <img src="/safetag-logo.png" alt="SafeTag" width="42" height="42" style="width:42px;height:42px;object-fit:contain;animation:safetagPulse 2.2s ease-in-out infinite" />
         </div>
       </div>
       <style>
         @keyframes safetagPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.965);opacity:.78}}
         @media(prefers-color-scheme:dark){#safetag-native-splash{background:#101013!important}#safetag-native-splash>div{background:#1C1C22!important}}
-        @media(prefers-reduced-motion:reduce){#safetag-native-splash>div{animation:none!important}}
+        @media(prefers-reduced-motion:reduce){#safetag-native-splash img{animation:none!important}}
       </style>
     </div>
     <script>
-      (function(){var splash=document.getElementById("safetag-native-splash");var root=document.getElementById("root");if(!splash||!root)return;var observer=new MutationObserver(function(){if(!splash.isConnected||root.querySelector("[data-reactroot]")||root.children.length>2){splash.style.opacity="0";splash.style.transition="opacity 180ms ease";window.setTimeout(function(){splash.remove();observer.disconnect()},200)}});observer.observe(root,{childList:true,subtree:true});window.setTimeout(function(){if(splash.isConnected){splash.style.opacity="0";window.setTimeout(function(){splash.remove();observer.disconnect()},200)}},12000)})();
+      (function(){var splash=document.getElementById("safetag-native-splash");var root=document.getElementById("root");if(!splash||!root)return;var observer=new MutationObserver(function(){if(!splash.isConnected||root.querySelector("[data-reactroot]")||root.children.length>2){splash.style.opacity="0";splash.style.transition="opacity 180ms cubic-bezier(0.22, 1, 0.36, 1)";window.setTimeout(function(){splash.remove();observer.disconnect()},200)}});observer.observe(root,{childList:true,subtree:true});window.setTimeout(function(){if(splash.isConnected){splash.style.opacity="0";window.setTimeout(function(){splash.remove();observer.disconnect()},200)}},12000)})();
     </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
