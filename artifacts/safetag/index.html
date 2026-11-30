@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101013" media="(prefers-color-scheme: dark)" />
     <meta name="naver-site-verification" content="bc44dc95dd36e74d4c378304f7e2846f331a57c7" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -84,16 +85,20 @@
   </head>
   <body>
     <div id="root">
-      <main aria-label="SafeTag 시작 중" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#F2F4F6">
-        <div style="display:flex;flex-direction:column;align-items:center;gap:22px">
-          <img src="/safetag-logo.png" alt="SafeTag" width="52" height="52" style="width:52px;height:52px;object-fit:contain" />
-          <div role="progressbar" aria-label="앱 로딩 중" style="width:76px;height:3px;border-radius:99px;background:#DCE3EA;overflow:hidden">
-            <span style="display:block;width:38%;height:100%;border-radius:99px;background:#3182F6;animation:safetag-loading 1.15s ease-in-out infinite alternate"></span>
-          </div>
+      <div id="safetag-native-splash" aria-label="SafeTag 시작 중" role="status" style="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#FFFFFF">
+        <div style="width:72px;height:72px;border-radius:20px;background:#F2F4F6;display:flex;align-items:center;justify-content:center;animation:safetagPulse 2.2s ease-in-out infinite">
+          <img src="/safetag-logo.png" alt="SafeTag" width="42" height="42" style="width:42px;height:42px;object-fit:contain" />
         </div>
-      </main>
-      <style>@keyframes safetag-loading{from{transform:translateX(0)}to{transform:translateX(165%)}}</style>
+      </div>
+      <style>
+        @keyframes safetagPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.965);opacity:.78}}
+        @media(prefers-color-scheme:dark){#safetag-native-splash{background:#101013!important}#safetag-native-splash>div{background:#1C1C22!important}}
+        @media(prefers-reduced-motion:reduce){#safetag-native-splash>div{animation:none!important}}
+      </style>
     </div>
+    <script>
+      (function(){var splash=document.getElementById("safetag-native-splash");var root=document.getElementById("root");if(!splash||!root)return;var observer=new MutationObserver(function(){if(root.querySelector("#app")||root.children.length>1){splash.style.opacity="0";splash.style.transition="opacity 180ms ease";window.setTimeout(function(){splash.remove();observer.disconnect()},200)}});observer.observe(root,{childList:true,subtree:true});window.setTimeout(function(){if(splash.isConnected){splash.style.opacity="0";window.setTimeout(function(){splash.remove();observer.disconnect()},200)}},12000)})();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
