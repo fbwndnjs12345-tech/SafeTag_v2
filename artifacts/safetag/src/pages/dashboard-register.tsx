@@ -44,7 +44,7 @@ export default function RegisterPage() {
   const selectedCategory = watch("category")
   const itemName = watch("name") ?? ""
   const canSubmit = itemName.trim().length > 0 && !!selectedCategory
-  const isSubmitting = createItem.isPending
+  const isSubmitting = createItem.isPending || submitLockRef.current
   const handleClose = () => {
     const hasUnsavedInput = !!(itemName.trim() || watch("description")?.trim() || watch("brand")?.trim() || watch("color")?.trim() || photoFile)
     if (hasUnsavedInput && !window.confirm("작성 중인 내용이 있습니다. 등록을 취소하고 나가시겠습니까?")) return
