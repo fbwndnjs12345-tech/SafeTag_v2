@@ -37,6 +37,8 @@ export default function SupportPage() {
   const { user, loading } = useAuth()
   const [, setLocation] = useLocation()
   const [tickets, setTickets] = useState<Ticket[]>([])
+  const [ticketsLoading, setTicketsLoading] = useState(true)
+  const [showTicketsSkeleton, setShowTicketsSkeleton] = useState(false)
   const [faqs, setFaqs] = useState<Faq[]>([])
   const [error, setError] = useState("")
   const [search, setSearch] = useState("")
@@ -253,7 +255,7 @@ export default function SupportPage() {
                 <h3 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: primaryText }}>내 문의 내역</h3>
                 <span style={{ fontSize: 12, color: secondaryText }}>{tickets.length}건</span>
               </div>
-              {tickets.length === 0 ? (
+              {ticketsLoading && showTicketsSkeleton ? <div aria-label="문의 내역 불러오는 중" style={{paddingTop:6}}><style>{`@keyframes safetagShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}`}</style>{[0,1].map(index=><div key={index} style={{display:"flex",alignItems:"center",gap:12,padding:"15px 0",borderTop:`1px solid ${divider}`}}><span style={{flex:1,display:"flex",flexDirection:"column",gap:9}}><span style={{width:"58%",height:13,borderRadius:6,background:isDark?"linear-gradient(90deg,#1C1C22,#26262E,#1C1C22)":"linear-gradient(90deg,#EAECEF,#F4F5F7,#EAECEF)",backgroundSize:"200% 100%",animation:"safetagShimmer 1.35s ease-in-out infinite"}}/><span style={{width:"34%",height:10,borderRadius:6,background:isDark?"linear-gradient(90deg,#1C1C22,#26262E,#1C1C22)":"linear-gradient(90deg,#EAECEF,#F4F5F7,#EAECEF)",backgroundSize:"200% 100%",animation:"safetagShimmer 1.35s ease-in-out infinite"}}/></span><span style={{width:64,height:24,borderRadius:999,background:isDark?"#26262E":"#EAECEF"}}/></div>)}</div> : tickets.length === 0 ? (
                 <p style={{ margin: 0, padding: "16px 0 4px", fontSize: 13, color: secondaryText }}>
                   아직 문의 내역이 없습니다.
                 </p>
