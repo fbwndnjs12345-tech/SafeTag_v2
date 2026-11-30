@@ -87,7 +87,7 @@ function SenderGroup({ senderName, senderEmail, messageCount, latestMessageAt, m
     </div>
 
     <div className="divide-y divide-border" style={{border:"1px solid #E5E8EB"}}>
-      {messages.length ? messages.map(message => <MessageRow key={message.id} message={message} canBlock={canBlock} checked={selected.includes(message.scan_id)} onCheck={()=>setSelected(v=>v.includes(message.scan_id)?v.filter(x=>x!==message.scan_id):[...v,message.scan_id])} onBlock={()=>void onBlock([message.scan_id])} />) : <div className="px-4 py-5 text-sm text-muted-foreground">메시지 상세 정보를 사용할 수 없습니다.</div>}
+      {messages.length ? messages.slice(0,expanded?messages.length:3).map(message => <MessageRow key={message.id} message={message} canBlock={canBlock} checked={selected.includes(message.scan_id)} onCheck={()=>setSelected(v=>v.includes(message.scan_id)?v.filter(x=>x!==message.scan_id):[...v,message.scan_id])} onBlock={()=>void onBlock([message.scan_id])} /> ) : <div className="px-4 py-5 text-sm text-muted-foreground">메시지 상세 정보를 사용할 수 없습니다.</div>}{messages.length>3&&<button type="button" onClick={()=>setExpanded(v=>!v)} style={{width:"100%",padding:11,fontSize:11,color:"#2167D5",borderTop:"1px solid #EAECF0"}}>{expanded?"최근 대화만 보기":`이전 대화 ${messages.length-3}건 더보기`}</button>}
     </div>
   </section>
 }
