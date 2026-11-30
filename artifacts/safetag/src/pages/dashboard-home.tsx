@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react"
+import { useEffect, useState, type CSSProperties } from "react"
 import { useTheme } from "next-themes"
 import { useNotifications } from "@/hooks/use-notifications"
 import { MobileNav } from "@/components/layout/mobile-nav"
@@ -82,6 +82,12 @@ function ItemRow({ item, isLast, isDark }: { item: Item; isLast: boolean; isDark
 
 export default function DashboardHomePage() {
   const { data: items = [], isLoading, isError, refetch } = useItems()
+  const [showSkeleton, setShowSkeleton] = useState(false)
+  useEffect(() => {
+    if (!isLoading) { setShowSkeleton(false); return }
+    const timer = window.setTimeout(() => setShowSkeleton(true), 150)
+    return () => window.clearTimeout(timer)
+  }, [isLoading])
   const { data: conversations = [] } = useOwnerMessageConversations()
   const [filter, setFilter] = useState<ItemFilter>("all")
   const { resolvedTheme } = useTheme()
@@ -99,6 +105,7 @@ export default function DashboardHomePage() {
 
   return (
     <div style={{ ...styles.page, backgroundColor: isDark ? "#101013" : colors.page, color: isDark ? "#F4F4F6" : colors.ink }}>
+      <style>{`@keyframes safetagShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}`}</style>
       <div style={styles.content}>
         <header style={{ position: "sticky", top: 0, zIndex: 30, minHeight: 56, padding: "calc(10px + env(safe-area-inset-top)) 24px 8px", backgroundColor: isDark ? "rgba(16,16,19,.9)" : "rgba(242,244,246,.94)", backdropFilter: "blur(12px)", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", boxSizing: "border-box" }}>
           <div aria-label="SafeTag" style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 7, minWidth: 0 }}>
@@ -114,7 +121,7 @@ export default function DashboardHomePage() {
         </header>
 
         <section aria-label="소지품 상태 요약" style={{ padding: "6px 20px 0" }}>
-          <div style={{ position: "relative", overflow: "hidden", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, width: "100%", minHeight: 0, padding: "20px 20px", border: isDark ? "1px solid rgba(104,153,225,.12)" : "1px solid #E6F0FF", borderRadius: "22px", boxSizing: "border-box", background: isDark ? "#1A2234" : "linear-gradient(135deg, #FFFFFF 0%, #F4F8FF 58%, #EAF3FF 100%)", boxShadow: isDark ? "0 8px 24px rgba(0,0,0,.12)" : "0 8px 24px rgba(49,130,246,.08)" }}>
+{showSkeleton ? <div aria-label="소지품 상태 불러오는 중" style={{height:104,borderRadius:22,backgroundColor:isDark?"#1C1C22":"#FFFFFF",padding:18,boxSizing:"border-box",display:"flex",alignItems:"center",gap:14,overflow:"hidden"}}><style>{`@keyframes safetagShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}`}</style><div style={{flex:1,display:"flex",flexDirection:"column",gap:10}}><span style={{width:"42%",height:10,borderRadius:6,background:isDark?"linear-gradient(90deg,#1C1C22,#26262E,#1C1C22)":"linear-gradient(90deg,#EAECEF,#F4F5F7,#EAECEF)",backgroundSize:"200% 100%",animation:"safetagShimmer 1.35s ease-in-out infinite"}}/><span style={{width:"88%",height:16,borderRadius:7,background:isDark?"linear-gradient(90deg,#1C1C22,#26262E,#1C1C22)":"linear-gradient(90deg,#EAECEF,#F4F5F7,#EAECEF)",backgroundSize:"200% 100%",animation:"safetagShimmer 1.35s ease-in-out infinite"}}/><span style={{width:"58%",height:12,borderRadius:7,background:isDark?"linear-gradient(90deg,#1C1C22,#26262E,#1C1C22)":"linear-gradient(90deg,#EAECEF,#F4F5F7,#EAECEF)",backgroundSize:"200% 100%",animation:"safetagShimmer 1.35s ease-in-out infinite"}}/></div><span style={{width:68,height:68,borderRadius:9999,background:isDark?"#26262E":"#EAECEF",flexShrink:0}}/></div> :           <div style={{ position: "relative", overflow: "hidden", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, width: "100%", minHeight: 0, padding: "20px 20px", border: isDark ? "1px solid rgba(104,153,225,.12)" : "1px solid #E6F0FF", borderRadius: "22px", boxSizing: "border-box", background: isDark ? "#1A2234" : "linear-gradient(135deg, #FFFFFF 0%, #F4F8FF 58%, #EAF3FF 100%)", boxShadow: isDark ? "0 8px 24px rgba(0,0,0,.12)" : "0 8px 24px rgba(49,130,246,.08)" }}>
             <div aria-hidden="true" style={{ position: "absolute", width: 150, height: 150, borderRadius: 9999, right: -46, top: -88, background: isDark ? "rgba(49,130,246,.10)" : "rgba(49,130,246,.055)" }} />
             <div style={{ position: "relative", zIndex: 1, flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", color: "#3182F6", marginBottom: 8 }}>SAFETAG PROTECTION</div>
@@ -131,7 +138,7 @@ export default function DashboardHomePage() {
                 </div>
               </div>
             </div>
-          </div>
+          </div>}
           {unreadCount > 0 && (
             <Link href="/messages" style={{ marginTop: 12, backgroundColor: colors.ink, color: colors.white, borderRadius: 16, padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, cursor: "pointer", textDecoration: "none", boxShadow: "0 4px 12px rgba(25,31,40,.12)" }}>
               <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 10, minWidth: 0 }}>
@@ -159,10 +166,10 @@ export default function DashboardHomePage() {
               <p style={{ margin: 0, color: "#4E5968", fontSize: 14 }}>소지품을 불러오지 못했습니다.</p>
               <button type="button" onClick={() => void refetch()} style={{ ...styles.buttonReset, marginTop: 12, padding: "10px 16px", borderRadius: 12, backgroundColor: colors.blue, color: colors.white, fontSize: 13, fontWeight: 600 }}>다시 시도</button>
             </div>
-          ) : isLoading ? (
+          ) : showSkeleton ? (
             <div aria-label="소지품 불러오는 중" style={{ backgroundColor: isDark ? "#1C1C22" : colors.white, borderRadius: 22, overflow: "hidden" }}>
               {[0, 1, 2].map((n) => <div key={n} style={{ padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", gap: 14, borderBottom: n === 2 ? "none" : "1px solid #F2F4F6" }}>
-                <span style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: "#E9EDF1", flexShrink: 0 }} />
+                <span style={{ width: 48, height: 48, borderRadius: 14, background: isDark ? "linear-gradient(90deg,#1C1C22,#26262E,#1C1C22)" : "linear-gradient(90deg,#EAECEF,#F4F5F7,#EAECEF)", backgroundSize: "200% 100%", animation: "safetagShimmer 1.35s ease-in-out infinite", flexShrink: 0 }} />
                 <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", width: "65%", height: 14, borderRadius: 7, backgroundColor: "#E9EDF1" }} /><span style={{ display: "block", width: "36%", height: 11, marginTop: 8, borderRadius: 6, backgroundColor: "#E9EDF1" }} /></span>
                 <span style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: "#E9EDF1", flexShrink: 0 }} />
               </div>)}
