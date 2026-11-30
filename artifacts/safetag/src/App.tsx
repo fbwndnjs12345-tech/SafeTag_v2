@@ -129,6 +129,15 @@ function SignupRoute() { const { user, loading, onboardingCompleted } = useAuth(
 function PasswordVerifyRoute() { const { user, loading } = useAuth(); if (loading) return <FullScreenLoader />; if (!user) return <Redirect to="/login" />; return <Redirect to="/dashboard" />; }
 function PasswordSettingsRoute() { const { user, loading } = useAuth(); if (loading) return <FullScreenLoader />; if (!user) return <Redirect to="/login" />; return <Redirect to="/dashboard/settings" />; }
 function AdminLoginRoute() { return <AdminAuthProvider><AdminLoginPage /></AdminAuthProvider>; }
+class AdminConsoleErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state: { error: Error | null } = { error: null }
+  static getDerivedStateFromError(error: Error) { return { error } }
+  componentDidCatch(error: Error, info: ErrorInfo) { console.error("SafeTag admin console error", error, info) }
+  render() {
+    if (!this.state.error) return this.props.children
+    return <div style={{ minHeight: "70vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, background: "#F2F4F6" }}><ErrorDiagnosticView error={this.state.error} page={window.location.pathname} onRetry={() => window.location.reload()} /></div>
+  }
+}
 function AdminProtectedRoute({ component: Component, permission }: { component: ComponentType; permission: AdminPermission }) { const { user, loading, isAdmin } = useAdminAuth(); const { loading: permissionLoading, hasPermission } = useAdminPermissions(); if (loading || permissionLoading) return <FullScreenLoader />; if (!user) return <Redirect to="/admin/login" />; if (!isAdmin) return <Redirect to="/admin/login?error=not_admin" />; if (!hasPermission(permission)) return <AdminAccessDenied />; return <Component />; }
 function AdminAccessDenied() { const { signOut } = useAdminAuth(); return <div className="min-h-screen flex items-center justify-center bg-muted/30 px-6"><div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-center shadow-sm"><h1 className="text-xl font-bold">접근 권한이 없습니다.</h1><p className="mt-2 text-sm text-muted-foreground">현재 관리자 계정에는 이 페이지를 사용할 권한이 없습니다. SafeTag 루트 관리자가 권한을 변경할 수 있습니다.</p><button type="button" onClick={() => void signOut()} className="mt-5 inline-flex h-10 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground">로그아웃</button></div></div> }
 function AdminRoute({ component: Component, permission }: { component: ComponentType; permission: AdminPermission }) { return <AdminAuthProvider><AdminPermissionProvider><AdminProtectedRoute component={Component} permission={permission} /></AdminPermissionProvider></AdminAuthProvider>; }
