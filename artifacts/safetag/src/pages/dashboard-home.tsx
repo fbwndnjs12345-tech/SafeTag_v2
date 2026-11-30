@@ -125,7 +125,7 @@ export default function DashboardHomePage() {
             <div aria-hidden="true" style={{ position: "absolute", width: 150, height: 150, borderRadius: 9999, right: -46, top: -88, background: isDark ? "rgba(49,130,246,.10)" : "rgba(49,130,246,.055)" }} />
             <div style={{ position: "relative", zIndex: 1, flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", color: "#3182F6", marginBottom: 8 }}>SAFETAG PROTECTION</div>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, lineHeight: 1.38, letterSpacing: "-0.025em", color: isDark ? "#F4F4F6" : "#191F28" }}>{isLoading ? "소지품 상태를 확인하고 있어요" : safeCount + "개의 소지품이 안전하게 보호되고 있어요"}</h2>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, lineHeight: 1.38, letterSpacing: "-0.025em", color: isDark ? "#F4F4F6" : "#191F28" }}>{isLoading ? "" : safeCount + "개의 소지품이 안전하게 보호되고 있어요"}</h2>
               <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, marginTop: 13, flexWrap: "wrap" }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 9px", borderRadius: 9999, backgroundColor: isDark ? "rgba(0,176,107,.16)" : "#E8F8F0", color: "#00A968", fontSize: 11.5, fontWeight: 700 }}><span style={{ width: 6, height: 6, borderRadius: 9999, backgroundColor: "#00B06B" }} />정상 {isLoading ? "—" : safeCount}</span>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 9px", borderRadius: 9999, backgroundColor: isDark ? "rgba(240,68,82,.16)" : "#FFF0F1", color: "#E34B59", fontSize: 11.5, fontWeight: 700 }}><span style={{ width: 6, height: 6, borderRadius: 9999, backgroundColor: "#F04452" }} />분실 {isLoading ? "—" : lostCount}</span>
@@ -170,7 +170,7 @@ export default function DashboardHomePage() {
             <div aria-label="소지품 불러오는 중" style={{ backgroundColor: isDark ? "#1C1C22" : colors.white, borderRadius: 22, overflow: "hidden" }}>
               {[0, 1, 2].map((n) => <div key={n} style={{ padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", gap: 14, borderBottom: n === 2 ? "none" : "1px solid #F2F4F6" }}>
                 <span style={{ width: 48, height: 48, borderRadius: 14, background: isDark ? "linear-gradient(90deg,#1C1C22,#26262E,#1C1C22)" : "linear-gradient(90deg,#EAECEF,#F4F5F7,#EAECEF)", backgroundSize: "200% 100%", animation: "safetagShimmer 1.35s ease-in-out infinite", flexShrink: 0 }} />
-                <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", width: "65%", height: 14, borderRadius: 7, backgroundColor: "#E9EDF1" }} /><span style={{ display: "block", width: "36%", height: 11, marginTop: 8, borderRadius: 6, backgroundColor: "#E9EDF1" }} /></span>
+                <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", width: "65%", height: 14, borderRadius: 7, background: isDark ? "linear-gradient(90deg,#1C1C22,#26262E,#1C1C22)" : "linear-gradient(90deg,#EAECEF,#F4F5F7,#EAECEF)", backgroundSize: "200% 100%", animation: "safetagShimmer 1.35s ease-in-out infinite" }} /><span style={{ display: "block", width: "36%", height: 11, marginTop: 8, borderRadius: 6, backgroundColor: "#E9EDF1" }} /></span>
                 <span style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: "#E9EDF1", flexShrink: 0 }} />
               </div>)}
             </div>
