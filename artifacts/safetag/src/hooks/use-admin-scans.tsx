@@ -8,6 +8,8 @@ export type AdminScanListItem = {
   item_id: string
   scanned_by: string | null
   location: string | null
+  latitude?: number | null
+  longitude?: number | null
   created_at: string
   item?: { id: string; name: string; user_id: string } | null
   owner?: { id: string; full_name: string | null; email: string } | null
@@ -81,7 +83,7 @@ async function enrichScans(rows: Array<{ id: string; item_id: string; scanned_by
   })) as AdminScanListItem[]
 }
 
-export function useAdminScansPage(page: number, search: string, dateRange: string, sort: "desc" | "asc") {
+export function useAdminScansPage(page: number, search: string, dateRange: string, sort: "desc" | "asc", locationOnly = false) {
   const [data, setData] = useState<AdminScanListItem[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -93,7 +95,7 @@ export function useAdminScansPage(page: number, search: string, dateRange: strin
       const from = page * ADMIN_SCANS_PAGE_SIZE
       const to = from + ADMIN_SCANS_PAGE_SIZE - 1
       const { itemIds, userIds } = await resolveSearchIds(search)
-      let q = supabase.from("scans").select("id,item_id,scanned_by,location,created_at", { count: "exact" }).order("created_at", { ascending: sort === "asc" }).range(from, to)
+      let q = supabase.from("scans").select("id,item_id,scanned_by,location,latitude,longitude,created_at", { count: "exact" }).order("created_at", { ascending: sort === "asc" }).range(from, to)
       const term = search.trim()
       if (term) {
         const idMatch = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(term)
@@ -104,6 +106,7 @@ export function useAdminScansPage(page: number, search: string, dateRange: strin
         if (!clauses.length) { setData([]); setTotal(0); setLoading(false); return }
         q = q.or(clauses.join(","))
       }
+      if (locationOnly) q = q.not("latitude","is",null).not("longitude","is",null)
       if (dateRange !== "all") {
         const days = dateRange === "today" ? 1 : dateRange === "7d" ? 7 : 30
         const start = new Date()
@@ -113,13 +116,13 @@ export function useAdminScansPage(page: number, search: string, dateRange: strin
       }
       const { data: rows, count, error: scanError } = await q
       if (scanError) throw new Error(scanError.message)
-      setData(await enrichScans((rows ?? []) as Array<{ id: string; item_id: string; scanned_by: string | null; location: string | null; created_at: string }>))
+      setData(await enrichScans((rows ?? []) as Array<{ id: string; item_id: string; scanned_by: string | null; location: string | null; latitude:number|null; longitude:number|null; created_at: string }>))
       setTotal(count ?? 0)
     } catch (e) {
       setError(e instanceof Error ? e : new Error("스캔 기록을 불러오지 못했습니다."))
       setData([]); setTotal(0)
     } finally { setLoading(false) }
-  }, [page, search, dateRange, sort])
+  }, [page, search, dateRange, sort, locationOnly])
 
   useEffect(() => { void load() }, [load])
   return { data, total, loading, error, reload: load }
