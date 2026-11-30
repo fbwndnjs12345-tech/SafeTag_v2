@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
-import { LogIn, Wrench } from "lucide-react"
+import { Wrench } from "lucide-react"
 import { supabase } from "@/lib/supabase"
-import { useLocation } from "wouter"
 
 interface MaintenanceState {
   enabled: boolean
@@ -17,7 +16,6 @@ const DEFAULT_MESSAGE_EN = "We are currently performing maintenance to provide a
 export default function MaintenancePage() {
   const [state, setState] = useState<MaintenanceState | null>(null)
   const [language, setLanguage] = useState(() => localStorage.getItem("safetag-language") === "en" ? "en" : "ko")
-  const [, navigate] = useLocation()
 
   useEffect(() => {
     let mounted = true
@@ -34,11 +32,15 @@ export default function MaintenancePage() {
   const expectedEnd = useMemo(() => {
     if (!state?.expected_end_at) return ""
     const date = new Date(state.expected_end_at)
-    if (Number.isNaN(date.getTime())) return ""
+    if (Number.isNaN(date.getTime()) || date.getTime() <= Date.now()) return ""
     return new Intl.DateTimeFormat(language === "en" ? "en-US" : "ko-KR", {
       year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit"
     }).format(date)
   }, [language, state?.expected_end_at])
+
+  const resumeMessage = language === "en"
+    ? "Service will resume immediately once maintenance is complete."
+    : "시스템 점검이 완료되는 대로 즉시 정상 서비스를 재개합니다."
 
   const message = state?.message?.trim() || (language === "en" ? DEFAULT_MESSAGE_EN : DEFAULT_MESSAGE_KO)
   const lines = message.split(/\r?\n/)
@@ -62,8 +64,8 @@ export default function MaintenancePage() {
               <p className="text-xs font-medium text-muted-foreground">{language === "en" ? "Expected completion" : "예상 종료"}</p>
               <p className="mt-1 text-sm font-semibold">{expectedEnd}</p>
             </div>
-          ) : null}
-          {state?.allow_admin_login ? <button type="button" onClick={() => navigate(`/login?redirect=${encodeURIComponent("/maintenance")}`)} className="mt-7 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"><LogIn className="h-4 w-4" />{language === "en" ? "Administrator login" : "관리자 로그인"}</button> : null}
+          ) : <p className="mx-auto mt-7 max-w-md text-sm leading-6 text-muted-foreground">{resumeMessage}</p>}
+          <button type="button" onClick={() => window.location.reload()} className="mt-7 inline-flex h-10 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">{language === "en" ? "Check again" : "다시 확인하기"}</button>
           <p className="mt-4 text-sm text-muted-foreground">
             {language === "en" ? "Contact: " : "문의: "}
             <a href="mailto:support@safetag.kr" className="font-medium text-primary underline-offset-4 hover:underline">
