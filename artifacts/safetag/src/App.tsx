@@ -17,7 +17,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error
   handleReload = () => { window.location.reload() }
   render() {
     if (!this.state.error) return this.props.children
-    <div className="min-h-screen w-full flex items-center justify-center bg-background px-6"><ErrorDiagnosticView error={this.state.error} onRetry={this.handleReload} /></div>
+    return <div className="min-h-screen w-full flex items-center justify-center bg-background px-6"><ErrorDiagnosticView error={this.state.error} onRetry={this.handleReload} /></div>
   }
 }
 class DashboardPageErrorBoundary extends Component<{ page: string; children: ReactNode }, { error: Error | null }> {
@@ -26,7 +26,7 @@ class DashboardPageErrorBoundary extends Component<{ page: string; children: Rea
   componentDidCatch(error: Error, info: ErrorInfo) { console.error("SafeTag dashboard page error", this.props.page, error, info) }
   render() {
     if (!this.state.error) return this.props.children
-    <div className="min-h-screen w-full flex items-center justify-center bg-[#F2F4F6] px-6"><ErrorDiagnosticView error={this.state.error} page={this.props.page} onRetry={() => window.location.reload()} /></div>
+    return <div className="min-h-screen w-full flex items-center justify-center bg-[#F2F4F6] px-6"><ErrorDiagnosticView error={this.state.error} page={this.props.page} onRetry={() => window.location.reload()} /></div>
   }
 }
 function isUnconfirmedEmailUser(user: { identities?: Array<{ provider?: string | null }> | null; email_confirmed_at?: string | null }) { return (user.identities ?? []).some((identity) => identity.provider === 'email') && !user.email_confirmed_at; }
