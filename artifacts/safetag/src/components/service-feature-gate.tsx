@@ -44,9 +44,9 @@ export default function ServiceFeatureGate({ children, featureKey }: { children:
     // ON (the same fail-open policy used by the previous error handler); an
     // explicit OFF response still replaces the page with the maintenance view.
     setFeature({ ...DEFAULT_FEATURE, feature_key: activeKey })
-    let timeoutId: number | undefined
+    let timeoutId: ReturnType<typeof setTimeout> | undefined
     const timeout = new Promise<never>((_, reject) => {
-      timeoutId = window.setTimeout(() => reject(new Error("서비스 상태 확인 시간 초과")), 8000)
+      timeoutId = setTimeout(() => reject(new Error("서비스 상태 확인 시간 초과")), 8000)
     })
 
     void Promise.race([getServiceFeaturesState(), timeout])
@@ -58,12 +58,12 @@ export default function ServiceFeatureGate({ children, featureKey }: { children:
         if (mounted) setFeature({ ...DEFAULT_FEATURE, feature_key: activeKey })
       })
       .finally(() => {
-        if (timeoutId) window.clearTimeout(timeoutId)
+        if (timeoutId) clearTimeout(timeoutId)
       })
 
     return () => {
       mounted = false
-      if (timeoutId) window.clearTimeout(timeoutId)
+      if (timeoutId) clearTimeout(timeoutId)
     }
   }, [activeKey, location])
 
