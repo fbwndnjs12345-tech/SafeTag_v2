@@ -17,7 +17,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error
   handleReload = () => { window.location.reload() }
   render() {
     if (!this.state.error) return this.props.children
-    return <div role="alert" className="min-h-screen w-full flex items-center justify-center bg-background px-6"><div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-center shadow-sm"><h1 className="text-xl font-bold">SafeTag를 불러오지 못했습니다.</h1><p className="mt-2 text-sm text-muted-foreground">오류 메시지</p><pre className="mt-2 whitespace-pre-wrap break-words text-left text-xs text-destructive">{this.state.error.message || String(this.state.error)}</pre><button type="button" onClick={this.handleReload} className="mt-5 inline-flex h-10 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground">새로고침</button></div></div>
+    return <div role="alert" className="min-h-screen w-full flex items-center justify-center bg-background px-6"><div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-center shadow-sm"><h1 className="text-xl font-bold">SafeTag를 불러오지 못했습니다.</h1><p className="mt-2 text-sm text-muted-foreground">화면을 불러오는 중 일시적인 문제가 발생했어요</p><button type="button" onClick={this.handleReload} className="mt-5 inline-flex h-10 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground">다시 시도하기</button></div></div>
   }
 }
 class DashboardPageErrorBoundary extends Component<{ page: string; children: ReactNode }, { error: Error | null }> {
@@ -146,7 +146,63 @@ function Router() { return <Suspense fallback={<RouteLoadingFallback />}><Switch
 <Route path="/dashboard/:rest*"><ProtectedRoute /></Route><Route component={NotFound} /></Switch></Suspense>; }
 function LegacyDashboardRedirect({ to }: { to: string }) { const [location] = useLocation(); const suffix = typeof window !== "undefined" ? window.location.search + window.location.hash : ""; const parts = location.split("/").filter(Boolean); const target = to === "items" && parts.length >= 4 ? "/items/" + parts[2] + (parts[3] === "scans" ? "/scans" + (parts[4] ? "/" + parts[4] : "") + (parts[5] === "edit" ? "/edit" : "") : parts[3] === "qr" ? "/qr" : "") : "/" + to; return <Redirect to={target + suffix} />; }
 function ScrollToTop() { const [location] = useLocation(); useEffect(() => { window.scrollTo(0, 0); }, [location]); return null; }
-function App() { return <AppErrorBoundary><QueryClientProvider client={queryClient}><ThemeProvider attribute="class" defaultTheme="light" enableSystem><AuthProvider><LanguageProvider><ScrollToTop /><style>{`
+function NetworkStatusBanner() {
+  const [online, setOnline] = useState(() => typeof navigator === "undefined" ? true : navigator.onLine);
+  useEffect(() => {
+    const onOnline = () => setOnline(true);
+    const onOffline = () => setOnline(false);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => { window.removeEventListener("online", onOnline); window.removeEventListener("offline", onOffline); };
+  }, []);
+  if (online) return null;
+  return <div role="status" aria-live="polite" style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 9999, padding: "10px 16px", backgroundColor: "#FFF0F1", color: "#D93645", textAlign: "center", fontSize: "13px", fontWeight: 600 }}>인터넷 연결이 끊어졌어요 · 연결되면 자동으로 동기화됩니다</div>;
+}
+function RuntimeRecovery() {
+  useEffect(() => {
+    const key = "safetag_chunk_reload_attempted";
+    const isChunkError = (value: unknown) => {
+      const message = value instanceof Error ? value.message : String(value ?? "");
+      return /ChunkLoadError|Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk [\\d]+ failed/i.test(message);
+    };
+    const recover = (value: unknown) => {
+      if (!isChunkError(value)) return;
+      try {
+        if (sessionStorage.getItem(key) === "1") return;
+        sessionStorage.setItem(key, "1");
+      } catch { return; }
+      window.location.reload();
+    };
+    const onError = (event: ErrorEvent) => recover(event.error || event.message);
+    const onRejection = (event: PromiseRejectionEvent) => recover(event.reason);
+    const clearAfterLoad = () => { try { sessionStorage.removeItem(key); } catch { /* storage may be blocked */ } };
+    window.addEventListener("error", onError);
+    window.addEventListener("unhandledrejection", onRejection);
+    window.addEventListener("load", clearAfterLoad, { once: true });
+    return () => {
+      window.removeEventListener("error", onError);
+      window.removeEventListener("unhandledrejection", onRejection);
+      window.removeEventListener("load", clearAfterLoad);
+    };
+  }, []);
+  return null;
+}
+function ThemeColorSync() {
+  const [location] = useLocation();
+  useEffect(() => {
+    const update = () => {
+      let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+      if (!meta) { meta = document.createElement("meta"); meta.name = "theme-color"; document.head.appendChild(meta); }
+      meta.content = document.documentElement.classList.contains("dark") ? "#101013" : "#F4F5F7";
+    };
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, [location]);
+  return null;
+}
+function App() { return <AppErrorBoundary><QueryClientProvider client={queryClient}><ThemeProvider attribute="class" defaultTheme="light" enableSystem><AuthProvider><LanguageProvider><ScrollToTop /><RuntimeRecovery /><NetworkStatusBanner /><ThemeColorSync /><style>{`
 html.dark body { background: #101013 !important; color: #F4F4F6 !important; }
 html.dark [style*="background-color:#F2F4F6"], html.dark [style*="background-color: #F2F4F6"], html.dark [style*="background-color: rgb(242, 244, 246)"] { background-color: #101013 !important; }
 html.dark [style*="rgba(242,244,246"] { background-color: #17171C !important; }
