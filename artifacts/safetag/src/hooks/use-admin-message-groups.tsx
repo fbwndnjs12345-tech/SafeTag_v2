@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
 
-export const ADMIN_MESSAGE_GROUPS_PAGE_SIZE = 20
+export const ADMIN_MESSAGE_GROUPS_PAGE_SIZE = 15
 
 export type AdminMessageSenderMessage = {
   id: string
   item_id: string
+  scan_id: string
+  is_blocked: boolean
+  has_report: boolean
   item_name: string
   content: string
   created_at: string
@@ -30,10 +33,13 @@ function normalizeMessages(value: unknown): AdminMessageSenderMessage[] {
   return value.flatMap((message) => {
     if (!message || typeof message !== "object") return []
     const row = message as Record<string, unknown>
-    if (!isUuid(row.id) || !isUuid(row.item_id) || typeof row.item_name !== "string" || typeof row.content !== "string" || typeof row.created_at !== "string") return []
+    if (!isUuid(row.id) || !isUuid(row.item_id) || !isUuid(row.scan_id) || typeof row.item_name !== "string" || typeof row.content !== "string" || typeof row.created_at !== "string") return []
     return [{
       id: row.id,
       item_id: row.item_id,
+      scan_id: row.scan_id,
+      is_blocked: row.is_blocked === true,
+      has_report: row.has_report === true,
       item_name: row.item_name,
       content: row.content,
       created_at: row.created_at,
