@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react"
 import { useTheme } from "next-themes"
 import { Link, useLocation } from "wouter"
 import { useSearch as useBrowserSearch } from "wouter/use-browser-location"
-import { ChevronRight, Package, QrCode, Trash2, Pencil, MapPin, UsersRound, X, type LucideIcon } from "lucide-react"
+import { ChevronRight, Package, QrCode, Trash2, Pencil, MapPin, UsersRound, X, Search, type LucideIcon } from "lucide-react"
 import { ITEM_CATEGORIES, type ItemStatus } from "@/constants"
 import { useItems, useDeleteItem, useUpdateItemStatus, useUpdateItem } from "@/hooks/use-items"
 import { useMySharedItems } from "@/hooks/use-item-sharing"
@@ -87,16 +87,18 @@ export default function ItemsPage(){
     <h1 style={{fontSize:"21px",fontWeight:800,color:isDark?"#F4F4F6":"#191F28",letterSpacing:"-0.02em",lineHeight:1.3,margin:0}}>소지품</h1>
    </header>
    <main style={{padding:"10px 20px 30px"}}>
-    <div style={{...card,backgroundColor:isDark?"#1C1C22":colors.white,border:isDark?"1px solid #26262E":"none",padding:15,marginBottom:12}}>
-     <input type="search" value={searchText} onChange={e=>setSearchText(e.target.value)} onFocus={e=>{e.currentTarget.style.border="1.5px solid #3182F6";e.currentTarget.style.backgroundColor=isDark?"#1C1C22":"#FFFFFF";e.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})}} onBlur={e=>{e.currentTarget.style.border="none";e.currentTarget.style.backgroundColor=isDark?"#25252D":"#F4F5F7"}} placeholder="물건 이름이나 카테고리 검색" aria-label="소지품 검색" style={{width:"100%",boxSizing:"border-box",height:44,borderRadius:12,backgroundColor:isDark?"#25252D":"#F4F5F7",border:"none",padding:"0 14px",fontSize:14.5,color:isDark?"#F4F4F6":"#191F28",marginBottom:12,outline:"none"}}/>
-     <div style={{display:"flex",flexDirection:"row",gap:6,overflowX:"auto",paddingBottom:4,WebkitOverflowScrolling:"touch"}}>
-      {categoryOptions.map(([key,label])=><button key={key} type="button" aria-pressed={categoryFilter===key} onClick={()=>setCategoryFilter(key)} style={categoryFilter===key?{padding:"7px 14px",minHeight:36,borderRadius:"9999px",backgroundColor:"#3182F6",color:"#FFFFFF",fontSize:13,fontWeight:700,border:"none",whiteSpace:"nowrap",cursor:"pointer",flexShrink:0}:{padding:"7px 14px",minHeight:36,borderRadius:"9999px",backgroundColor:isDark?"#25252D":"#F2F4F6",color:isDark?"#B0B8C1":"#4E5968",fontSize:13,fontWeight:500,border:"none",whiteSpace:"nowrap",cursor:"pointer",flexShrink:0}}>{label}</button>)}
+    <style>{`.safetag-no-scrollbar::-webkit-scrollbar { display: none; }`}</style>
+    <div style={{ margin: '4px 20px 16px', backgroundColor: isDark ? '#1C1C22' : '#FFFFFF', borderRadius: '20px', padding: '16px', boxShadow: isDark ? 'none' : '0 1px 3px rgba(15, 23, 42, 0.04)' }}>
+     <div style={{ position: 'relative', display: 'flex', alignItems: 'center', width: '100%', height: '44px', borderRadius: '12px', backgroundColor: isDark ? '#25252D' : '#F4F5F7', padding: '0 12px', boxSizing: 'border-box' }}>
+      <Search size={17} color="#8B95A1" style={{ marginRight: '8px', flexShrink: 0 }}/>
+      <input type="search" value={searchText} onChange={e=>setSearchText(e.target.value)} placeholder="물건 이름이나 카테고리 검색" aria-label="소지품 검색" style={{ flex: 1, minWidth: 0, height: '100%', border: 'none', backgroundColor: 'transparent', fontSize: '16px', color: isDark ? '#F4F4F6' : '#191F28', outline: 'none' }}/>
+      {searchText.length > 0 && <button type="button" aria-label="검색어 지우기" onClick={()=>setSearchText("")} style={{ width: '22px', height: '22px', borderRadius: '9999px', backgroundColor: '#D1D6DB', color: '#FFFFFF', border: 'none', fontSize: '12px', cursor: 'pointer' }}>✕</button>}
      </div>
-     <div style={{display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10,marginTop:10}}>
-      <div role="group" aria-label="소지품 상태 필터" style={{display:"flex",flexDirection:"row",backgroundColor:isDark?"#25252D":colors.page,padding:3,borderRadius:10,gap:2}}>
-       {[[ "all","전체"],["safe","보호 중"],["lost","분실"]].map(([key,label])=><button key={key} type="button" onClick={()=>setStatusFilter(key)} aria-pressed={statusFilter===key} style={{...resetButton,minHeight:36,padding:"6px 12px",borderRadius:"8px",backgroundColor:statusFilter===key?(isDark?"#F4F4F6":"#191F28"):"transparent",color:statusFilter===key?(isDark?"#191F28":"#FFFFFF"):(isDark?"#8E8E98":colors.muted),fontSize:12,fontWeight:statusFilter===key?700:500}}>{label}</button>)}
-      </div>
-      <span style={{fontSize:12,color:colors.subtle,fontVariantNumeric:"tabular-nums"}}>총 <strong style={{color:colors.ink}}>{filtered.length}개</strong></span>
+     <div role="group" aria-label="소지품 상태 필터" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '4px', width: '100%', backgroundColor: isDark ? '#25252D' : '#F2F4F6', padding: '4px', borderRadius: '12px', boxSizing: 'border-box', marginTop: '12px' }}>
+      {[[ "all","전체",displayItems.length ],["safe","보호 중",displayItems.filter(item=>item.status!=="lost").length],["lost","분실",displayItems.filter(item=>item.status==="lost").length]].map(([key,label,count])=><button key={key} type="button" onClick={()=>setStatusFilter(String(key))} aria-pressed={statusFilter===key} style={statusFilter===key?{ height: '34px', borderRadius: '9px', backgroundColor: isDark ? '#3A3A46' : '#FFFFFF', color: isDark ? '#FFFFFF' : '#191F28', fontSize: '13.5px', fontWeight: 700, border: 'none', boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12)', cursor: 'pointer', fontVariantNumeric: 'tabular-nums', transition: 'all 0.15s ease' }:{ height: '34px', borderRadius: '9px', backgroundColor: 'transparent', color: isDark ? '#8E8E98' : '#6B7684', fontSize: '13.5px', fontWeight: 500, border: 'none', cursor: 'pointer', fontVariantNumeric: 'tabular-nums' }}>{label} {count}</button>)}
+     </div>
+     <div className="safetag-no-scrollbar" style={{ display: 'flex', flexDirection: 'row', gap: '6px', overflowX: 'auto', scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch', marginTop: '12px' }}>
+      {categoryOptions.map(([key,label])=><button key={key} type="button" aria-pressed={categoryFilter===key} onClick={()=>setCategoryFilter(key)} style={categoryFilter===key?{ padding: '6px 13px', borderRadius: '9999px', backgroundColor: isDark ? 'rgba(49, 130, 246, 0.18)' : '#EDF4FF', color: '#3182F6', border: '1px solid #3182F6', fontSize: '13px', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0, cursor: 'pointer' }:{ padding: '6px 13px', borderRadius: '9999px', backgroundColor: 'transparent', color: isDark ? '#A1A1AA' : '#4E5968', border: isDark ? '1px solid #2E2E38' : '1px solid #E5E8EB', fontSize: '13px', fontWeight: 500, whiteSpace: 'nowrap', flexShrink: 0, cursor: 'pointer' }}>{label}</button>)}
      </div>
     </div>
     {sharedError&&<div role="alert" style={{...card,padding:13,marginBottom:12,color:colors.red,fontSize:12}}>공유된 소지품을 불러오지 못했습니다.</div>}
