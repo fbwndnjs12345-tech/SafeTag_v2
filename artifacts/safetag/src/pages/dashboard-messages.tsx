@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { useTheme } from "next-themes"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import {
-  ArrowLeft, BriefcaseBusiness, CheckCheck, MoreVertical, Flag, Ban,
+  ArrowLeft, BriefcaseBusiness, CheckCheck, MoreVertical, Flag, Ban, ChevronRight,
   Headphones, KeyRound, Laptop, MapPin, MessageCircle, Package, Send,
   Smartphone, Watch, Wallet,
 } from "lucide-react"
@@ -96,7 +96,7 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
       </span>
       <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 10, flexShrink: 0 }}>
         <UnreadBadge count={unreadSum}/>
-        <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1, color: C.subtle, width: 18, textAlign: "center" }}>{expanded ? "▾" : "▸"}</span>
+        <ChevronRight aria-hidden="true" size={18} color="#B0B8C1" style={{ transform: expanded ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s cubic-bezier(0.2, 0, 0, 1)", flexShrink: 0 }} />
       </span>
     </button>
     {expanded && <>{visibleGroup.map((conversation,index)=><div key={conversation.conversationId} style={{padding:"13px 16px",backgroundColor:isDark?"#1C1C22":"#FFFFFF",borderTop:"1px solid "+(isDark?"#30303A":"#F2F4F6"),display:"flex",flexDirection:"row",alignItems:"center",gap:11,boxSizing:"border-box"}}>
@@ -478,20 +478,21 @@ export default function DashboardMessagesPage() {
 
   return <div style={S.page}>
     <div style={S.frame}>
-      <header style={{ position: "sticky", top: 0, zIndex: 30, minHeight: "64px", padding: "calc(12px + env(safe-area-inset-top)) 24px 10px", display: "flex", flexDirection: "row", alignItems: "center", backgroundColor: isDark ? "rgba(16, 16, 19, 0.92)" : "rgba(242, 244, 246, 0.92)", backdropFilter: "blur(12px)", boxSizing: "border-box" }}>
-        <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-          <div style={{ display: "flex", flexDirection: "row", alignItems: "baseline", minWidth: 0 }}>
-            <h1 style={{ margin: 0, fontSize: "21px", fontWeight: 800, color: isDark ? "#F4F4F6" : "#191F28", letterSpacing: "-0.02em", lineHeight: 1.3 }}>메시지</h1>
-            {unreadCount>0 && <span style={{ fontSize: 18, fontWeight: 800, color: C.blue, marginLeft: 6, fontVariantNumeric: "tabular-nums" }}>{unreadCount>99 ? "99+" : unreadCount}</span>}
-          </div>
-          <div style={{display:"flex",alignItems:"center",gap:8}}><Segmented isDark={isDark} value={viewMode} onChange={setViewMode} options={[["grouped","물건별 묶음"],["timeline","전체 시간순"]]} /><button type="button" onClick={()=>{setEditMode(value=>!value);setBulkSelectedIds([])}} style={{...S.reset,padding:"7px 9px",borderRadius:9,backgroundColor:editMode?"#EDF4FF":"transparent",color:editMode?C.blue:C.muted,fontSize:12,fontWeight:700}}>{editMode?"취소":"편집"}</button></div>
+      <header style={{ display:"flex", flexDirection:"row", alignItems:"center", justifyContent:"space-between", height:"56px", padding:"12px 20px 0", width:"100%", boxSizing:"border-box" }}>
+        <div style={{ display:"flex", flexDirection:"row", alignItems:"baseline", minWidth:0 }}>
+          <h1 style={{ margin:0, fontSize:"24px", fontWeight:800, color:isDark?"#F4F4F6":"#191F28", letterSpacing:"-0.02em", lineHeight:1.2 }}>메시지</h1>
+          {unreadCount>0 && <span style={{ fontSize:18, fontWeight:800, color:C.blue, marginLeft:6, fontVariantNumeric:"tabular-nums" }}>{unreadCount>99?"99+":unreadCount}</span>}
         </div>
+        <button type="button" onClick={()=>{setEditMode(value=>!value);setBulkSelectedIds([])}} style={{...S.reset,padding:"7px 9px",borderRadius:9,backgroundColor:editMode?"#EDF4FF":"transparent",color:editMode?C.blue:"#4E5968",fontSize:"14.5px",fontWeight:600}}>{editMode?"취소":"편집"}</button>
       </header>
-      {editMode && <div style={{margin:"8px 20px 0",padding:"10px 12px",borderRadius:12,backgroundColor:isDark?"#1C1C22":"#FFFFFF",display:"flex",alignItems:"center",justifyContent:"space-between",gap:8}}><span style={{fontSize:12,color:C.muted}}>선택한 대화를 한 번에 정리합니다 · {bulkSelectedIds.length}개 선택</span><button type="button" disabled={!bulkSelectedIds.length} onClick={()=>{bulkSelectedIds.forEach(moveToTrash);setBulkSelectedIds([]);setEditMode(false)}} style={{...S.reset,padding:"7px 11px",borderRadius:9,backgroundColor:C.blue,color:"#FFFFFF",fontSize:12,fontWeight:700,opacity:bulkSelectedIds.length?1:.45}}>선택 정리</button></div>}
-      <div style={{ padding:"6px 20px 0", display:"flex", flexDirection:"row", alignItems:"center", gap:7, boxSizing:"border-box" }}>
-        {([["all","전체"],["unread","안 읽음"],["trash",`휴지통${trashed.length ? " "+trashed.length : ""}`]] as Array<[Filter,string]>).map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)} style={{ ...S.reset, padding:"7px 13px", borderRadius:9999, backgroundColor:filter===key ? C.ink : C.white, color:filter===key ? C.white : C.muted, fontSize:12, fontWeight:filter===key ? 700 : 500 }}>{label}</button>)}
+      <div style={{ padding:"8px 20px 12px", display:"flex", flexDirection:"row", alignItems:"center", justifyContent:"space-between", gap:8, boxSizing:"border-box", width:"100%" }}>
+        <div style={{display:"flex",alignItems:"center",gap:5,flexShrink:0}}>
+          {([["all","전체"],["unread","안 읽음"],["trash",`휴지통${trashed.length ? " "+trashed.length : ""}`]] as Array<[Filter,string]>).map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)} style={{ ...S.reset, padding:"7px 9px", borderRadius:9999, backgroundColor:filter===key ? C.ink : C.white, color:filter===key ? C.white : C.muted, fontSize:11.5, fontWeight:filter===key ? 700 : 500, whiteSpace:"nowrap" }}>{label}</button>)}
+        </div>
+        <Segmented isDark={isDark} value={viewMode} onChange={setViewMode} options={[["grouped","물건별 묶음"],["timeline","전체 시간순"]]} />
       </div>
-      <section style={{ padding:"8px 20px 24px" }}>
+      {editMode && <div style={{margin:"0 20px 0",padding:"10px 12px",borderRadius:12,backgroundColor:isDark?"#1C1C22":"#FFFFFF",display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,boxSizing:"border-box"}}><span style={{fontSize:12,color:C.muted}}>선택한 대화를 한 번에 정리합니다 · {bulkSelectedIds.length}개 선택</span><button type="button" disabled={!bulkSelectedIds.length} onClick={()=>{bulkSelectedIds.forEach(moveToTrash);setBulkSelectedIds([]);setEditMode(false)}} style={{...S.reset,padding:"7px 11px",borderRadius:9,backgroundColor:C.blue,color:"#FFFFFF",fontSize:12,fontWeight:700,opacity:bulkSelectedIds.length?1:.45}}>선택 정리</button></div>}
+      <section style={{ padding:"0 20px 24px", boxSizing:"border-box" }}>
         {filter === "trash" && <div style={{ marginBottom:12, padding:"12px 13px", borderRadius:14, backgroundColor:"#FFFFFF", display:"flex", flexDirection:"row", alignItems:"center", gap:10 }}>
           <span style={{ flex:1, fontSize:12.5, lineHeight:1.5, color:"#6B7684" }}>휴지통으로 이동된 대화는 30일 후 자동으로 삭제돼요.</span>
           <div style={{ display:"flex", flexDirection:"row", alignItems:"center", gap:10, flexShrink:0 }}>
