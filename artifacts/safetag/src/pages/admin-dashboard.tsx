@@ -3,6 +3,7 @@ import { Activity, MessageSquare, Package, Users, ScanLine, ArrowUpRight, Trendi
 import { Link } from "wouter"
 import { supabase } from "@/lib/supabase"
 import AdminLayout from "@/components/admin/admin-layout"
+import { formatAdminEmail } from "@/lib/admin-utils"
 import { getAdminCount, useAdminItems, useAdminMessages, useAdminScans, useAdminUsers } from "@/hooks/use-admin-data"
 import { useAdminOperationsSummary } from "@/hooks/use-admin-operations"
 
@@ -16,6 +17,7 @@ export default function AdminDashboardPage(){
   const [trend,setTrend]=useState<TrendPoint[]>([])
   const [categories,setCategories]=useState<Array<{name:string;count:number;percent:number}>>([])
   const [error,setError]=useState("")
+  const [revealEmails,setRevealEmails]=useState(false)
   const users=useAdminUsers(5),items=useAdminItems(5),scans=useAdminScans(5),messages=useAdminMessages(5),ops=useAdminOperationsSummary()
   useEffect(()=>{
     let active=true
@@ -52,7 +54,7 @@ export default function AdminDashboardPage(){
   const loading=users.loading||items.loading||scans.loading||messages.loading
   const fmt=(value:number)=>new Intl.NumberFormat("ko-KR").format(value)
   return <AdminLayout><div style={{display:"flex",flexDirection:"column",gap:22,color:"#191F28"}}><style>{`@media(max-width:900px){.admin-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.admin-chart-grid{grid-template-columns:1fr!important}.admin-activity-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:520px){.admin-activity-grid{grid-template-columns:1fr 1fr!important}}`}</style>
-    <div><h1 style={{fontSize:25,fontWeight:800,letterSpacing:"-.04em"}}>대시보드</h1><p style={{fontSize:13,color:muted,marginTop:5}}>SafeTag 서비스 운영 현황과 최근 활동을 확인합니다.</p></div>
+    <div><h1 style={{fontSize:25,fontWeight:800,letterSpacing:"-.04em"}}>대시보드</h1><p style={{fontSize:13,color:muted,marginTop:5}}>SafeTag 서비스 운영 현황과 최근 활동을 확인합니다.</p><button type="button" onClick={()=>setRevealEmails(v=>!v)} style={{marginTop:10,border:"1px solid #D0D5DD",borderRadius:9,padding:"7px 11px",fontSize:12,background:"#FFFFFF"}}>{revealEmails?"이메일 마스킹":"이메일 전체 보기"}</button></div>
     {error&&<div role="status" style={{padding:12,borderRadius:10,background:"#FFF0F1",color:"#D93645",fontSize:12}}>{error}</div>}
     <section className="admin-kpi-grid" style={{display:"grid",gridTemplateColumns:"repeat(4, minmax(0, 1fr))",gap:14}}>
       {[
@@ -84,7 +86,7 @@ export default function AdminDashboardPage(){
     </section>
     <section><div style={{display:"flex",alignItems:"center",gap:7,marginBottom:12}}><TrendingUp size={17} color="#667085"/><h2 style={{fontSize:15,fontWeight:750}}>최근 활동</h2><span style={{fontSize:11,color:muted}}>4개 영역 요약</span></div>
       <div className="admin-activity-grid" style={{display:"grid",gridTemplateColumns:"repeat(4,minmax(0,1fr))",gap:12}}>
-        <ActivityCard title="최근 가입" loading={users.loading} rows={users.data.map(x=>({title:x.full_name||x.email,sub:x.email,date:x.created_at}))}/>
+        <ActivityCard title="최근 가입" loading={users.loading} rows={users.data.map(x=>({title:x.full_name||x.email,sub:formatAdminEmail(x.email,revealEmails),date:x.created_at}))}/>
         <ActivityCard title="최근 등록 물건" loading={items.loading} rows={items.data.map(x=>({title:x.name,sub:x.status,date:x.created_at}))}/>
         <ActivityCard title="최근 스캔" loading={scans.loading} href="/admin/scans" rows={scans.data.map(x=>({title:x.location||"위치 정보 없음",sub:`물품 ${x.item_id.slice(0,8)}`,date:x.created_at}))}/>
         <ActivityCard title="최근 메시지" loading={messages.loading} href="/admin/messages" rows={messages.data.map(x=>({title:x.content,sub:`스캔 ${x.scan_id.slice(0,8)}`,date:x.created_at}))}/>
