@@ -270,9 +270,7 @@ export default function ScanContactPage() {
     )
   }
 
-  if (stickerStatus === "retired" || (!item && stickerStatus === "registered")) return <PageFrame><InvalidQrState /></PageFrame>
-
-  if (stickerStatus === "retired" || (!item && stickerStatus === "registered")) return <PageFrame><InvalidQrState /></PageFrame>
+  if (!item && stickerStatus === "registered") return <PageFrame><InvalidQrState /></PageFrame>
 
   if (itemError || !item) {
     return (
