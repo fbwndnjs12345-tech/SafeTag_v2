@@ -7,6 +7,7 @@ import { z } from "zod"
 import { Camera, X } from "lucide-react"
 import { ACCEPTED_IMAGE_TYPES, type ItemCategory } from "@/constants"
 import { validateImageFile } from "@/lib/image"
+import { compressImageFile } from "@/lib/format-utils"
 import { useCreateItem } from "@/hooks/use-items"
 
 const formSchema = z.object({
@@ -44,6 +45,11 @@ export default function RegisterPage() {
   const itemName = watch("name") ?? ""
   const canSubmit = itemName.trim().length > 0 && !!selectedCategory
   const isSubmitting = createItem.isPending
+  const handleClose = () => {
+    const hasUnsavedInput = !!(itemName.trim() || watch("description")?.trim() || watch("brand")?.trim() || watch("color")?.trim() || photoFile)
+    if (hasUnsavedInput && !window.confirm("작성 중인 내용이 있습니다. 등록을 취소하고 나가시겠습니까?")) return
+    if (window.history.length > 1) window.history.back(); else navigate("/dashboard")
+  }
   const applyPhoto = (file:File) => {
     const error = validateImageFile(file)
     if(error){setPhotoError(error);return}
@@ -57,9 +63,10 @@ export default function RegisterPage() {
     submitLockRef.current = true
     setSubmitError(null);setProgress(0);setStage(photoFile ? "compressing" : "saving")
     try {
+      const optimizedPhoto = photoFile ? await compressImageFile(photoFile, 1200, 0.82) : null
       const item = await createItem.mutateAsync({
         name:data.name.trim(),description:data.description,brand:data.brand,category:data.category,color:data.color,
-        photo:photoFile,
+        photo:optimizedPhoto,
         onProgress:(nextStage,percent)=>{setStage(nextStage);setProgress(percent)},
       })
       navigate(`/items?item=${encodeURIComponent(item.id)}&view=qr`)
@@ -68,12 +75,12 @@ export default function RegisterPage() {
     } finally {submitLockRef.current = false;setStage(null)}
   }
   const cardStyle:CSSProperties = {backgroundColor:palette.white,borderRadius:22,boxSizing:"border-box",boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
-  const inputStyle:CSSProperties = {width:"100%",height:48,border:0,outline:"none",borderRadius:14,backgroundColor:palette.page,padding:"0 16px",fontSize:15,color:palette.ink,boxSizing:"border-box",fontFamily:"inherit"}
+  const inputStyle:CSSProperties = {width:"100%",height:48,border:0,outline:"none",borderRadius:14,backgroundColor:palette.page,padding:"0 16px",fontSize:16,color:palette.ink,boxSizing:"border-box",fontFamily:"inherit"}
   return <div style={{minHeight:"100dvh",backgroundColor:palette.page,color:palette.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"calc(120px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
-    <header style={{position:"sticky",top:0,zIndex:30,minHeight:"64px",padding:"calc(12px + env(safe-area-inset-top)) 20px 10px",backgroundColor:isDark?"rgba(16, 16, 19, 0.92)":"rgba(242, 244, 246, 0.92)",backdropFilter:"blur(12px)",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",boxSizing:"border-box"}}><h1 style={{fontSize:"21px",fontWeight:800,color:isDark?"#F4F4F6":"#191F28",letterSpacing:"-0.02em",lineHeight:1.3,margin:0}}>새 소지품 등록</h1><button type="button" aria-label="닫기" onClick={()=>window.history.length>1?window.history.back():navigate("/dashboard")} style={{width:"36px",height:"36px",borderRadius:"9999px",backgroundColor:isDark?"#25252D":"#F2F4F6",color:isDark?"#F4F4F6":"#191F28",border:"none",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}><X size={18}/></button></header>
+    <header style={{position:"sticky",top:0,zIndex:30,minHeight:"64px",padding:"calc(12px + env(safe-area-inset-top)) 20px 10px",backgroundColor:isDark?"rgba(16, 16, 19, 0.92)":"rgba(242, 244, 246, 0.92)",backdropFilter:"blur(12px)",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",boxSizing:"border-box"}}><h1 style={{fontSize:"21px",fontWeight:800,color:isDark?"#F4F4F6":"#191F28",letterSpacing:"-0.02em",lineHeight:1.3,margin:0}}>새 소지품 등록</h1><button type="button" aria-label="닫기" onClick={handleClose} style={{width:"36px",height:"36px",borderRadius:"9999px",backgroundColor:isDark?"#25252D":"#F2F4F6",color:isDark?"#F4F4F6":"#191F28",border:"none",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}><X size={18}/></button></header>
     <form onSubmit={handleSubmit(onSubmit)} style={{maxWidth:480,width:"100%",margin:"0 auto",padding:"12px 20px 120px",boxSizing:"border-box"}}>
       <section style={{...cardStyle,padding:24,textAlign:"center"}}>
-        <input ref={fileInputRef} type="file" accept={ACCEPTED_IMAGE_TYPES.join(",")} onChange={e=>{const file=e.target.files?.[0];if(file)applyPhoto(file)}} style={{display:"none"}}/>
+        <input ref={fileInputRef} type="file" accept={ACCEPTED_IMAGE_TYPES.join(",")} onChange={e=>{const file=e.target.files?.[0];if(file)applyPhoto(file)}} style={{display:"none",fontSize:16}}/>
         <button type="button" onClick={()=>fileInputRef.current?.click()} aria-label="물건 사진 선택" style={{width:96,height:96,borderRadius:24,backgroundColor:palette.page,border:"1px dashed #D5DAE0",padding:0,overflow:"hidden",display:"inline-flex",alignItems:"center",justifyContent:"center",position:"relative",color:palette.muted}}>
           {photoPreview ? <img src={photoPreview} alt="물건 사진 미리보기" style={{width:"100%",height:"100%",objectFit:"cover"}}/> : <Camera size={30} strokeWidth={1.7}/>}
         </button>
