@@ -11,7 +11,8 @@ import {
   ShieldCheck,
 } from "lucide-react"
 import { Link, useParams } from "wouter"
-import { usePublicItem, usePublicMessages, useFinderConversationToken, useSendFinderMessage } from "@/hooks/use-items"
+import { useItems, usePublicItem, usePublicMessages, useFinderConversationToken, useSendFinderMessage, useQrStickerStatus } from "@/hooks/use-items"
+import { useAuth } from "@/hooks/use-auth"
 import { MAX_MESSAGE_LENGTH, markFinderScanLocationUnavailable, updateFinderScanLocation } from "@/lib/messages"
 import { supabase } from "@/lib/supabase"
 import type { Message } from "@/types"
@@ -128,7 +129,11 @@ export default function ScanContactPage() {
   const { resolvedTheme } = useTheme()
   const isDark = resolvedTheme === "dark"
   const { data: item, isLoading: itemLoading, isError: itemError } = usePublicItem(qrToken)
-  const conversation = useFinderConversationToken(qrToken, !!qrToken && !!item && !itemLoading && !itemError)
+  const { data: stickerStatus } = useQrStickerStatus(qrToken)
+  const { user } = useAuth()
+  const { data: ownedItems = [] } = useItems()
+  const isOwnerPreview = !!user && !!item && ownedItems.some(owned => owned.id === item.id)
+  const conversation = useFinderConversationToken(qrToken, !!qrToken && !!item && !itemLoading && !itemError && !isOwnerPreview)
   const {
     data: publicMessages,
     isLoading: messagesLoading,
@@ -265,6 +270,8 @@ export default function ScanContactPage() {
     )
   }
 
+  if (stickerStatus === "retired" || (!item && stickerStatus === "registered")) return <PageFrame><InvalidQrState /></PageFrame>
+
   if (itemError || !item) {
     return (
       <PageFrame>
@@ -275,8 +282,10 @@ export default function ScanContactPage() {
 
   return (
     <PageFrame itemName={item.name} qrToken={qrToken}>
-      <main ref={messageListRef} onScroll={handleMessageScroll} style={{ width: "100%", maxWidth: 448, minWidth: 0, margin: "0 auto", flex: "1 1 auto", display: "flex", flexDirection: "column", gap: 16, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", padding: "20px 20px 16px", boxSizing: "border-box", touchAction: "pan-y" }}>
-        {conversation.isStarting || messagesLoading ? (
+      {isOwnerPreview && <div role="status" style={{margin:"12px 16px 0",padding:"12px 14px",borderRadius:12,backgroundColor:"#EFF6FF",color:"#245EA8",fontSize:13,fontWeight:650,lineHeight:1.5}}>내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
+      {item.status === "lost" && <div role="alert" style={{margin:"12px 16px 0",padding:"14px 15px",borderRadius:14,backgroundColor:"#FFF0F1",border:"1px solid #FFC9CE",color:"#E03131",fontSize:14,fontWeight:750,lineHeight:1.55}}>주인이 이 물건을 애타게 찾고 있습니다 · 발견 시 즉시 연락 부탁드립니다{item.description?.trim()&&<span style={{display:"block",marginTop:8,paddingTop:8,borderTop:"1px solid #FFC9CE",fontWeight:600}}>주인의 메모: {item.description}</span>}</div>}
+      <main ref={messageListRef> onScroll={handleMessageScroll} style={{ width: "100%", maxWidth: 448, minWidth: 0, margin: "0 auto", flex: "1 1 auto", display: "flex", flexDirection: "column", gap: 16, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", padding: "20px 20px 16px", boxSizing: "border-box", touchAction: "pan-y" }}>
+        {isOwnerPreview ? <section style={{padding:16,borderRadius:14,backgroundColor:isDark?"#1C1C22":"#F8FAFC",color:isDark?"#F4F4F6":"#4E5968",fontSize:13,lineHeight:1.6}}>소유자 미리보기에서는 습득자 대화가 시작되거나 스캔 기록이 생성되지 않습니다.</section> : conversation.isStarting || messagesLoading ? (
           <div className="space-y-3">
             <div className="h-24 animate-pulse rounded-2xl bg-[#F8FAFC]" />
             <div className="h-14 w-3/4 animate-pulse rounded-[18px] bg-[#F2F4F6]" />
@@ -338,7 +347,7 @@ export default function ScanContactPage() {
             ))}
           </div>
 
-          <div className="flex items-end gap-2">
+          {!isOwnerPreview && <div className="flex items-end gap-2">
             <button
               type="button"
               onClick={shareLocation}
@@ -375,7 +384,7 @@ export default function ScanContactPage() {
                 aria-label="주인에게 보낼 메시지"
                 disabled={sendMutation.isPending}
                 rows={1}
-                style={{ width: "100%", maxWidth: "100%", minWidth: 0, minHeight: 30, maxHeight: 120, resize: "none", border: 0, background: "transparent", padding: "6px 0", fontSize: 14, lineHeight: "20px", color: isDark ? "#F4F4F6" : "#191F28", outline: "none", boxSizing: "border-box" }}
+                style={{ width: "100%", maxWidth: "100%", minWidth: 0, minHeight: 30, maxHeight: 120, resize: "none", border: 0, background: "transparent", padding: "6px 0", fontSize: 16, lineHeight: "22px", color: isDark ? "#F4F4F6" : "#191F28", outline: "none", boxSizing: "border-box" }}
               />
             </div>
 
@@ -420,7 +429,9 @@ export default function ScanContactPage() {
           )}
           <p className="mt-1 px-1 text-right text-[10px] tabular-nums text-[#6B7684]">
             {draft.length}/{MAX_MESSAGE_LENGTH}
-          </p>
+          </p>}
+          <p style={{marginTop:8,textAlign:"center",fontSize:11.5,color:isDark?"#9E9EA8":"#6B7684"}}>위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>
+          <div style={{marginTop:10,textAlign:"center",fontSize:11.5,lineHeight:1.6,color:isDark?"#9E9EA8":"#6B7684"}}><p style={{margin:0}}>SafeTag 공식 분실물 보호 태그 · 습득자의 개인정보는 수집되지 않습니다</p><Link href="/register" style={{display:"inline-block",marginTop:5,color:"#3182F6",fontWeight:700,textDecoration:"none"}}>내 소지품도 SafeTag로 무료로 보호해 보세요 &gt;</Link></div>
         </div>
       </footer>
     </PageFrame>
