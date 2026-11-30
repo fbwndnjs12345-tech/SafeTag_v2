@@ -212,6 +212,6 @@ html.dark [style*="#F8FAFC"], html.dark [style*="rgb(248, 250, 252)"] { backgrou
 html.dark input, html.dark textarea { color: #F4F4F6 !important; }
 @keyframes safetagPageEnter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 #root main { animation: safetagPageEnter 180ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-@media (prefers-reduced-motion: reduce) { #root main { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { #root main { animation: none !important; } #root [aria-label*="불러오는 중"] *, #root [aria-label*="준비하는 중"] * { animation: none !important; } }
 `}</style><LanguageDomBridge /><TooltipProvider><MaintenanceGate><ServiceFeatureGate><Router /></ServiceFeatureGate></MaintenanceGate><Toaster /></TooltipProvider></LanguageProvider></AuthProvider></ThemeProvider></QueryClientProvider></AppErrorBoundary>; }
 export default App;
