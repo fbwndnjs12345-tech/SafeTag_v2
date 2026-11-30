@@ -94,7 +94,7 @@ function SenderGroup({ senderName, senderEmail, messageCount, latestMessageAt, m
 }
 
 function MessageRow({ message,canBlock,checked,onCheck,onBlock }: { message: SenderMessage;canBlock:boolean;checked:boolean;onCheck:()=>void;onBlock:()=>void }) {
-  return <div className="px-4 py-4 sm:px-5" style={{paddingLeft:"20px",paddingRight:"20px",paddingTop:"16px",paddingBottom:"16px"}}><div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>{canBlock&&<input type="checkbox" aria-label="대화방 선택" checked={checked} onChange={onCheck}/ >}{message.has_report&&<b style={{fontSize:10,color:"#B42318",background:"#FFF0F1",borderRadius:99,padding:"3px 8px"}}>신고 접수됨</b>}{message.is_blocked&&<b style={{fontSize:10,color:"#B42318"}}>차단됨</b>}</div>
+  return <div className="px-4 py-4 sm:px-5" style={{paddingLeft:"20px",paddingRight:"20px",paddingTop:"16px",paddingBottom:"16px"}}><div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>{canBlock&&<input type="checkbox" aria-label="대화방 선택" checked={checked} onChange={onCheck}/ >}{message.has_location&&<b style={{fontSize:10,color:"#2167D5",background:"#EAF2FF",borderRadius:99,padding:"3px 8px"}}>위치 첨부</b>}{message.has_report&&<b style={{fontSize:10,color:"#B42318",background:"#FFF0F1",borderRadius:99,padding:"3px 8px"}}>신고 접수됨</b>}{message.is_blocked&&<b style={{fontSize:10,color:"#B42318"}}>차단됨</b>}</div>
     <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-5" style={{padding:"20px"}}>
       <div className="min-w-0 flex-1">
         <button type="button" onClick={()=>openAdminInspector({kind:"item",id:message.item_id})} className="inline-block max-w-full truncate text-sm font-semibold hover:underline">{message.item_name}</button>
