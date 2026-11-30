@@ -51,10 +51,10 @@ export default function AdminDashboardPage(){
   const pending=(ops.data.support_open??0)+(ops.data.reports_open??0)
   const loading=users.loading||items.loading||scans.loading||messages.loading
   const fmt=(value:number)=>new Intl.NumberFormat("ko-KR").format(value)
-  return <AdminLayout><div style={{display:"flex",flexDirection:"column",gap:22,color:"#191F28"}}>
+  return <AdminLayout><div style={{display:"flex",flexDirection:"column",gap:22,color:"#191F28"}}><style>{`@media(max-width:900px){.admin-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.admin-chart-grid{grid-template-columns:1fr!important}.admin-activity-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:520px){.admin-activity-grid{grid-template-columns:1fr 1fr!important}}`}</style>
     <div><h1 style={{fontSize:25,fontWeight:800,letterSpacing:"-.04em"}}>대시보드</h1><p style={{fontSize:13,color:muted,marginTop:5}}>SafeTag 서비스 운영 현황과 최근 활동을 확인합니다.</p></div>
     {error&&<div role="status" style={{padding:12,borderRadius:10,background:"#FFF0F1",color:"#D93645",fontSize:12}}>{error}</div>}
-    <section style={{display:"grid",gridTemplateColumns:"repeat(4, minmax(0, 1fr))",gap:14}}>
+    <section className="admin-kpi-grid" style={{display:"grid",gridTemplateColumns:"repeat(4, minmax(0, 1fr))",gap:14}}>
       {[
         {label:"전체 가입자",value:counts.users??0,icon:Users,delta:pct(daily.usersToday,daily.usersYesterday),sub:`오늘 신규 ${daily.usersToday}명`},
         {label:"등록 소지품",value:counts.items??0,icon:Package,delta:null,sub:`최근 등록 ${items.data.length}건 확인`},
@@ -62,7 +62,7 @@ export default function AdminDashboardPage(){
         {label:"미처리 문의·신고",value:pending,icon:MessageSquare,delta:null,sub:`문의 ${ops.data.support_open??0}건 · 신고 ${ops.data.reports_open??0}건`},
       ].map(card=><div key={card.label} style={cardStyle}><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}><span style={{fontSize:12,fontWeight:650,color:muted}}>{card.label}</span><card.icon size={18} color="#98A2B3"/></div><div style={{fontSize:29,fontWeight:800,letterSpacing:"-.04em",marginTop:14}}>{loading?"—":fmt(card.value)}</div><div style={{fontSize:11,color:muted,marginTop:8}}>{card.delta!==null?<span style={{color:card.delta>0?"#16834A":card.delta<0?"#D97706":muted,fontWeight:700}}>{card.delta>0?"+":""}{card.delta}% · </span>:null}{card.sub}</div></div>)}
     </section>
-    <section style={{display:"grid",gridTemplateColumns:"minmax(0, 2fr) minmax(250px, 1fr)",gap:16}}>
+    <section className="admin-chart-grid" style={{display:"grid",gridTemplateColumns:"minmax(0, 2fr) minmax(250px, 1fr)",gap:16}}>
       <div style={cardStyle}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,marginBottom:14}}><div><h2 style={{fontSize:15,fontWeight:750}}>최근 14일 운영 추세</h2><p style={{fontSize:11,color:muted,marginTop:4}}>일별 QR 스캔 및 신규 가입</p></div><div style={{display:"flex",gap:12,fontSize:11,color:muted}}><span><i style={{display:"inline-block",width:8,height:8,borderRadius:2,background:"#3182F6",marginRight:5}}/>스캔</span><span><i style={{display:"inline-block",width:8,height:8,borderRadius:99,background:"#12B76A",marginRight:5}}/>가입</span></div></div>
         <svg viewBox="0 0 610 220" role="img" aria-label="최근 14일 스캔 및 신규 가입 추세 차트" style={{width:"100%",height:"auto",overflow:"visible"}}>
@@ -83,7 +83,7 @@ export default function AdminDashboardPage(){
       </div>
     </section>
     <section><div style={{display:"flex",alignItems:"center",gap:7,marginBottom:12}}><TrendingUp size={17} color="#667085"/><h2 style={{fontSize:15,fontWeight:750}}>최근 활동</h2><span style={{fontSize:11,color:muted}}>4개 영역 요약</span></div>
-      <div style={{display:"grid",gridTemplateColumns:"repeat(4,minmax(0,1fr))",gap:12}}>
+      <div className="admin-activity-grid" style={{display:"grid",gridTemplateColumns:"repeat(4,minmax(0,1fr))",gap:12}}>
         <ActivityCard title="최근 가입" loading={users.loading} rows={users.data.map(x=>({title:x.full_name||x.email,sub:x.email,date:x.created_at}))}/>
         <ActivityCard title="최근 등록 물건" loading={items.loading} rows={items.data.map(x=>({title:x.name,sub:x.status,date:x.created_at}))}/>
         <ActivityCard title="최근 스캔" loading={scans.loading} href="/admin/scans" rows={scans.data.map(x=>({title:x.location||"위치 정보 없음",sub:`물품 ${x.item_id.slice(0,8)}`,date:x.created_at}))}/>
