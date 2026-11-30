@@ -10,6 +10,7 @@ import {
 import { useItems, useOwnerMessageConversations } from "@/hooks/use-items"
 import { ITEM_CATEGORIES } from "@/constants"
 import type { Item } from "@/types"
+import { ErrorDiagnosticView } from "@/components/error-diagnostic-view"
 
 type ItemFilter = "all" | "safe" | "lost"
 const colors = {
@@ -81,7 +82,7 @@ function ItemRow({ item, isLast, isDark }: { item: Item; isLast: boolean; isDark
 }
 
 export default function DashboardHomePage() {
-  const { data: items = [], isLoading, isError, refetch } = useItems()
+  const { data: items = [], isLoading, isError, error: itemsError, refetch } = useItems()
   const [showSkeleton, setShowSkeleton] = useState(false)
   useEffect(() => {
     if (!isLoading) { setShowSkeleton(false); return }
@@ -162,10 +163,7 @@ export default function DashboardHomePage() {
           </div>
 
           {isError ? (
-            <div style={{ backgroundColor: isDark ? "#1C1C22" : colors.white, borderRadius: 22, padding: 24, textAlign: "center" }}>
-              <p style={{ margin: 0, color: "#4E5968", fontSize: 14 }}>소지품을 불러오지 못했습니다.</p>
-              <button type="button" onClick={() => void refetch()} style={{ ...styles.buttonReset, marginTop: 12, padding: "10px 16px", borderRadius: 12, backgroundColor: colors.blue, color: colors.white, fontSize: 13, fontWeight: 600 }}>다시 시도</button>
-            </div>
+            <ErrorDiagnosticView error={itemsError} onRetry={() => void refetch()} />
           ) : showSkeleton ? (
             <div aria-label="소지품 불러오는 중" style={{ backgroundColor: isDark ? "#1C1C22" : colors.white, borderRadius: 22, overflow: "hidden" }}>
               {[0, 1, 2].map((n) => <div key={n} style={{ padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", gap: 14, borderBottom: n === 2 ? "none" : "1px solid #F2F4F6" }}>
