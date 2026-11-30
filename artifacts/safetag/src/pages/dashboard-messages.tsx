@@ -60,10 +60,11 @@ function UnreadBadge({ count }: { count: number }) {
   if (count <= 0) return null
   return <span style={{ minWidth: 20, height: 20, padding: "0 6px", borderRadius: 9999, backgroundColor: C.red, color: C.white, fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, boxSizing: "border-box" }}>{count > 99 ? "99+" : count}</span>
 }
-function ConversationRow({ conversation, item, isLast, hasLocation, onClick, onHide }: { conversation: MessageConversation; item?: Item; isLast: boolean; hasLocation: boolean; onClick: () => void; onHide: () => void }) {
+function ConversationRow({ conversation, item, isLast, hasLocation, onClick, editMode, selected, onSelect }: { conversation: MessageConversation; item?: Item; isLast: boolean; hasLocation: boolean; onClick: () => void; editMode:boolean; selected:boolean; onSelect:()=>void }) {
   const unread = conversation.unreadCount > 0
   return <div style={{ width: "100%", padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", gap: 14, borderBottom: isLast ? "none" : "1px solid #F2F4F6", backgroundColor: unread ? "#F8FBFF" : C.white, boxSizing: "border-box" }}>
-    <button type="button" onClick={onClick} style={{ ...S.reset, flex: 1, minWidth: 0, display: "flex", flexDirection: "row", alignItems: "center", gap: 14, textAlign: "left", backgroundColor: "transparent" }}>
+    {editMode && <input type="checkbox" aria-label="대화 선택" checked={selected} onChange={onSelect} style={{width:17,height:17,accentColor:"#3182F6",flexShrink:0}}/>}
+    <button type="button" onClick={()=>editMode?onSelect():onClick()} style={{ ...S.reset, flex: 1, minWidth: 0, display: "flex", flexDirection: "row", alignItems: "center", gap: 14, textAlign: "left", backgroundColor: "transparent" }}>
       <ItemImage item={item} />
       <span style={{ flex: 1, minWidth: 0, display: "block" }}>
         <span style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, minWidth: 0 }}>
@@ -77,7 +78,6 @@ function ConversationRow({ conversation, item, isLast, hasLocation, onClick, onH
       </span>
     </button>
     <UnreadBadge count={conversation.unreadCount}/>
-    <button type="button" aria-label="대화를 목록에서 숨기기" title="목록에서 숨기기" onClick={onHide} style={{ ...S.reset, width: 28, height: 32, borderRadius: 8, backgroundColor: "transparent", color: C.subtle, fontSize: 22, fontWeight: 400, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Trash2 aria-hidden="true" style={{ width: 16, height: 16 }} /></button>
   </div>
 }
 function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen, isDark, editMode, selectedIds, onSelect }: { group: MessageConversation[]; item?: Item; expanded: boolean; hasLocation: (id:string)=>boolean; onToggle:()=>void; onOpen:(id:string)=>void; isDark:boolean; editMode:boolean; selectedIds:string[]; onSelect:(id:string)=>void }) {
@@ -311,7 +311,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
         {["부적절한 메시지 또는 행동","사기 또는 금전 요구","개인정보 노출 또는 악용","기타 안전 문제"].map(reason=><label key={reason} style={{display:"flex",alignItems:"center",gap:9,padding:"10px 0",fontSize:13,color:C.ink}}><input type="radio" name="report-reason" checked={reportReason===reason} onChange={()=>setReportReason(reason)}/>{reason}</label>)}
         <div style={{display:"flex",gap:8,marginTop:14}}>
           <button type="button" onClick={()=>setReportOpen(false)} style={{...S.reset,flex:1,height:42,borderRadius:11,backgroundColor:isDark?"#30303A":"#F2F4F6",color:C.ink,fontSize:13,fontWeight:600}}>취소</button>
-          <button type="button" onClick={()=>void handleReport()} disabled={actionBusy} style={{...S.reset,flex:1,height:42,borderRadius:11,backgroundColor:C.blue,color:"#FFFFFF",fontSize:13,fontWeight:700,opacity:actionBusy?.6:1}}>{actionBusy?"접수 중":"신고 접수"}</button>
+          <button type="button" onClick={()=>void handleReport()} disabled={actionBusy} style={{...S.reset,flex:1,height:42,borderRadius:11,backgroundColor:C.blue,color:"#FFFFFF",fontSize:13,fontWeight:700,opacity:actionBusy ? 0.6 : 1}}>{actionBusy?"접수 중":"신고 접수"}</button>
         </div>
       </div>
     </div>}
@@ -475,7 +475,7 @@ export default function DashboardMessagesPage() {
   }, [visible])
 
   const hideConversation = moveToTrash
-  if (selected) return <OwnerConversation conversation={selected} item={selectedItem} onBack={() => setSelectedConversationId(null)} onReturned={() => setSelectedConversationId(null)} onBlocked={() => { setBlockedConversationIds(current => [...new Set([...current, selected.conversationId])]); setSelectedConversationId(null) }} isDark={isDark} />
+  if (selected) return <OwnerConversation conversation={selected} item={selectedItem} onBack={() => setSelectedConversationId(null)} onReturned={() => setSelectedConversationId(null)} onBlocked={() => { setBlockedConversationIds(current => [...new Set([...current, selected.conversationId])]); setTrashedRecords(current => current.some(record => record.id === selected.conversationId) ? current : [...current, {id:selected.conversationId, trashedAt:Date.now()}]); setSelectedConversationId(null) }} isDark={isDark} />
 
   return <div style={S.page}>
     <div style={S.frame}>
@@ -513,9 +513,9 @@ export default function DashboardMessagesPage() {
           const map = new Map<string,MessageConversation[]>()
           trashed.forEach(conversation => { const key=conversation.itemId || conversation.itemName; map.set(key,[...(map.get(key) ?? []),conversation]) })
           return Array.from(map.entries()).map(([key,group])=><TrashGroupedCard key={key} group={group} item={itemById.get(group[0].itemId)} onOpen={setSelectedConversationId} onRestore={restoreConversation} onDelete={id=>void permanentlyDeleteConversation(id)} isDark={isDark}/>)
-        })() : viewMode==="grouped" ? grouped.map(([key,group])=><GroupedItemCard key={key} group={group} item={itemById.get(group[0].itemId)} expanded={expandedGroups[key] ?? false} hasLocation={id=>locationIds.has(id)} onToggle={()=>setExpandedGroups(current=>({...current,[key]:!(current[key] ?? false)}))} onOpen={setSelectedConversationId} onHide={hideConversation} isDark={isDark} editMode={editMode} selectedIds={bulkSelectedIds} onSelect={id=>setBulkSelectedIds(current=>current.includes(id)?current.filter(value=>value!==id):[...current,id])}/>)
+        })() : viewMode==="grouped" ? grouped.map(([key,group])=><GroupedItemCard key={key} group={group} item={itemById.get(group[0].itemId)} expanded={expandedGroups[key] ?? false} hasLocation={id=>locationIds.has(id)} onToggle={()=>setExpandedGroups(current=>({...current,[key]:!(current[key] ?? false)}))} onOpen={setSelectedConversationId} isDark={isDark} editMode={editMode} selectedIds={bulkSelectedIds} onSelect={id=>setBulkSelectedIds(current=>current.includes(id)?current.filter(value=>value!==id):[...current,id])}/>)
         : <div style={{ backgroundColor:C.white, borderRadius:22, overflow:"hidden" }}>
-          {visible.map((conversation,index)=><ConversationRow key={conversation.conversationId} conversation={conversation} item={itemById.get(conversation.itemId)} isLast={index===visible.length-1} hasLocation={locationIds.has(conversation.conversationId)} onClick={()=>setSelectedConversationId(conversation.conversationId)} onHide={()=>hideConversation(conversation.conversationId)}/>)}
+          {visible.map((conversation,index)=><ConversationRow key={conversation.conversationId} conversation={conversation} item={itemById.get(conversation.itemId)} isLast={index===visible.length-1} hasLocation={locationIds.has(conversation.conversationId)} onClick={()=>setSelectedConversationId(conversation.conversationId)} editMode={editMode} selected={bulkSelectedIds.includes(conversation.conversationId)} onSelect={()=>setBulkSelectedIds(current=>current.includes(conversation.conversationId)?current.filter(value=>value!==conversation.conversationId):[...current,conversation.conversationId])}/>)}
         </div>}
       </section>
     </div>
