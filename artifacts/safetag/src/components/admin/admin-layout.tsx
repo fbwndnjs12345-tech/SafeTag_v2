@@ -6,7 +6,9 @@ import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { useAdminAuth } from "@/hooks/use-admin-auth"
 import { useAdminPermissions, type AdminPermission } from "@/hooks/use-admin-permissions"
 import { useAdminOperationsSummary } from "@/hooks/use-admin-operations"
-import { supabase } from "@/lib/supabase"\nimport AdminEntityInspector from "@/components/admin/admin-entity-inspector"\nimport type { AdminInspectorTarget } from "@/components/admin/admin-inspector-events"
+import { supabase } from "@/lib/supabase"
+import AdminEntityInspector from "@/components/admin/admin-entity-inspector"
+import type { AdminInspectorTarget } from "@/components/admin/admin-inspector-events"
 
 const navGroups = [
   { label:"운영", items:[{href:"/admin",label:"대시보드",icon:LayoutDashboard,permission:"dashboard.view" as AdminPermission}] },
@@ -42,12 +44,14 @@ export default function AdminLayout({children}:{children:React.ReactNode}){
   const [hits,setHits]=useState<SearchHit[]>([])
   const [searching,setSearching]=useState(false)
   const [bellOpen,setBellOpen]=useState(false)
-  const [maintenance,setMaintenance]=useState(false)\n  const [inspector,setInspector]=useState<AdminInspectorTarget|null>(null)
+  const [maintenance,setMaintenance]=useState(false)
+  const [inspector,setInspector]=useState<AdminInspectorTarget|null>(null)
   const width=collapsed?64:240
   const supportCount=ops.data.support_open??0
   const reportCount=ops.data.reports_open??0
   const visibleGroups=useMemo(()=>navGroups.map(group=>({...group,items:group.items.filter(item=>hasPermission(item.permission))})).filter(group=>group.items.length),[hasPermission])
-  useEffect(()=>{document.title=(supportCount+reportCount>0?`(${supportCount+reportCount}) `:"")+"[Admin] SafeTag 관리자 콘솔"},[supportCount,reportCount])\n  useEffect(()=>{const handler=(event:Event)=>{const target=(event as CustomEvent<AdminInspectorTarget>).detail;if(target?.id&&target.kind)setInspector(target)};window.addEventListener("safetag:admin-inspector",handler);return()=>window.removeEventListener("safetag:admin-inspector",handler)},[])
+  useEffect(()=>{document.title=(supportCount+reportCount>0?`(${supportCount+reportCount}) `:"")+"[Admin] SafeTag 관리자 콘솔"},[supportCount,reportCount])
+  useEffect(()=>{const handler=(event:Event)=>{const target=(event as CustomEvent<AdminInspectorTarget>).detail;if(target?.id&&target.kind)setInspector(target)};window.addEventListener("safetag:admin-inspector",handler);return()=>window.removeEventListener("safetag:admin-inspector",handler)},[])
   useEffect(()=>{setMobileOpen(false);setBellOpen(false)},[location])
   useEffect(()=>{const timer=window.setInterval(()=>void ops.reload(),30000);return()=>window.clearInterval(timer)},[ops.reload])
   useEffect(()=>{let active=true;const refresh=()=>{void supabase.rpc("get_maintenance_state").then(({data})=>{if(active)setMaintenance(data?.enabled===true)})};refresh();const timer=window.setInterval(refresh,15000);return()=>{active=false;window.clearInterval(timer)}},[location])
@@ -117,7 +121,8 @@ export default function AdminLayout({children}:{children:React.ReactNode}){
       </header>
       <main style={{maxWidth:1500,minWidth:0,margin:"0 auto",padding:"26px clamp(16px, 3vw, 36px)"}}>{children}</main>
     </div>
-    <AdminEntityInspector target={inspector} onClose={()=>setInspector(null)}/>\n    {searchOpen&&<div role="dialog" aria-modal="true" aria-label="관리자 빠른 검색" onMouseDown={e=>{if(e.target===e.currentTarget)setSearchOpen(false)}} style={{position:"fixed",inset:0,zIndex:100,background:"rgba(15,23,42,.42)",display:"flex",justifyContent:"center",alignItems:"flex-start",padding:"min(18vh,120px) 16px 20px"}}>
+    <AdminEntityInspector target={inspector} onClose={()=>setInspector(null)}/>
+    {searchOpen&&<div role="dialog" aria-modal="true" aria-label="관리자 빠른 검색" onMouseDown={e=>{if(e.target===e.currentTarget)setSearchOpen(false)}} style={{position:"fixed",inset:0,zIndex:100,background:"rgba(15,23,42,.42)",display:"flex",justifyContent:"center",alignItems:"flex-start",padding:"min(18vh,120px) 16px 20px"}}>
       <div style={{width:"min(600px,100%)",background:"#FFFFFF",borderRadius:18,boxShadow:"0 24px 80px rgba(0,0,0,.22)",overflow:"hidden"}}>
         <div style={{display:"flex",alignItems:"center",gap:10,padding:"16px 18px",borderBottom:"1px solid #EAECF0"}}><Search size={19} color="#667085"/><input autoFocus value={searchTerm} onChange={e=>setSearchTerm(e.target.value)} placeholder="페이지, 회원 이메일, 물건 이름 검색..." style={{flex:1,minWidth:0,border:0,outline:0,fontSize:15}}/><button onClick={()=>setSearchOpen(false)} style={{border:0,background:"#F2F4F7",borderRadius:7,padding:"5px 8px",fontSize:11,color:"#667085"}}>ESC</button></div>
         <div style={{padding:10}}>
