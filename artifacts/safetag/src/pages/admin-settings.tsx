@@ -1,208 +1,54 @@
-import { useEffect, useMemo, useState } from "react"
-import { ExternalLink, FileText, HelpCircle, LogOut, Mail, Save, ShieldCheck } from "lucide-react"
-import { Link } from "wouter"
+import { useEffect,useMemo,useState } from "react"
+import { LogOut,Save,ShieldCheck,Printer,Eye,Download } from "lucide-react"
+import QRCode from "qrcode"
 import AdminLayout from "@/components/admin/admin-layout"
 import { useAdminAuth } from "@/hooks/use-admin-auth"
 import { useAdminPermissions } from "@/hooks/use-admin-permissions"
 import { supabase } from "@/lib/supabase"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Card,CardContent,CardDescription,CardHeader,CardTitle } from "@/components/ui/card"
+import { Dialog,DialogContent,DialogDescription,DialogHeader,DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { Separator } from "@/components/ui/separator"
 import { Textarea } from "@/components/ui/textarea"
-
-type LegalDocumentType = "terms" | "privacy"
-type LegalDocumentRow = {
-  document_type: LegalDocumentType
-  title: string
-  description: string
-  content: string
-  version: string
-  effective_date: string
-  updated_at: string
-  updated_by: string | null
+type LegalDocumentType="terms"|"privacy"
+type LegalDocumentRow={document_type:LegalDocumentType;title:string;description:string;content:string;version:string;effective_date:string;updated_at:string;updated_by:string|null}
+type AppSettingRow={key:string;value:string;updated_at:string;updated_by:string|null}
+const panel:React.CSSProperties={border:"1px solid #E5E8EB",borderRadius:16,background:"#FFFFFF"}
+const formatDate=(value:string)=>{const d=new Date(value);return Number.isNaN(d.getTime())?value:new Intl.DateTimeFormat("ko-KR",{dateStyle:"medium",timeStyle:"short"}).format(d)}
+export default function AdminSettingsPage(){
+ const {user,isAdmin,signOut}=useAdminAuth(),{hasPermission}=useAdminPermissions(),canManage=hasPermission("settings.manage")
+ const [docs,setDocs]=useState<Record<LegalDocumentType,LegalDocumentRow|null>>({terms:null,privacy:null}),[loading,setLoading]=useState(true),[legalError,setLegalError]=useState("")
+ const [appSetting,setAppSetting]=useState<AppSettingRow|null>(null),[version,setVersion]=useState("0.0.0"),[versionSaving,setVersionSaving]=useState(false),[versionError,setVersionError]=useState(""),[versionSaved,setVersionSaved]=useState(false)
+ const [editing,setEditing]=useState<LegalDocumentType|null>(null),[preview,setPreview]=useState<LegalDocumentType|null>(null)
+ const [quantity,setQuantity]=useState(10),[printing,setPrinting]=useState(false),[printMessage,setPrintMessage]=useState("")
+ const displayName=useMemo(()=>{const m=user?.user_metadata as Record<string,unknown>|undefined;const n=m?.full_name??m?.name;return typeof n==="string"&&n.trim()?n.trim():"이름 없음"},[user?.user_metadata])
+ const load=async()=>{setLoading(true);const [a,b]=await Promise.all([supabase.from("legal_documents").select("document_type,title,description,content,version,effective_date,updated_at,updated_by").in("document_type",["terms","privacy"]),supabase.from("app_settings").select("key,value,updated_at,updated_by").eq("key","app_version").maybeSingle()]);if(a.error)setLegalError(a.error.message);const next:Record<LegalDocumentType,LegalDocumentRow|null>={terms:null,privacy:null};(a.data??[]).forEach(x=>{next[(x as LegalDocumentRow).document_type]=x as LegalDocumentRow});setDocs(next);if(b.error)setVersionError(b.error.message);else{setAppSetting(b.data as AppSettingRow|null);setVersion((b.data as AppSettingRow|null)?.value??"0.0.0")}setLoading(false)}
+ useEffect(()=>{void load()},[])
+ const saveVersion=async()=>{const v=version.trim();if(!/^\d+\.\d+\.\d+$/.test(v)){setVersionError("앱 버전은 x.y.z 형식으로 입력해주세요. (예: 1.2.3)");return}setVersionSaving(true);setVersionError("");setVersionSaved(false);const {data,error}=await supabase.rpc("admin_update_app_version",{p_version:v});if(error){setVersionError(error.message);setVersionSaving(false);return}setAppSetting(data as AppSettingRow);setVersion((data as AppSettingRow).value);setVersionSaved(true);setVersionSaving(false)}
+ const logout=async()=>{await signOut();window.location.assign(import.meta.env.BASE_URL+"admin/login")}
+ const createSheet=async()=>{if(!canManage)return;setPrinting(true);setPrintMessage("");try{
+  const cards=await Promise.all(Array.from({length:quantity},async(_,i)=>{const serial="ST-"+String(i+1).padStart(4,"0");const qr=await QRCode.toDataURL("https://safetag.kr/scan?sticker="+serial,{errorCorrectionLevel:"H",margin:1,width:420});return{serial,qr}}))
+  const cells=cards.map(c=>'<article class="tag"><div class="brand"><b class="mark">S</b> SafeTag</div><div class="serial">'+c.serial+'</div><img src="'+c.qr+'" alt="QR '+c.serial+'"><strong>소중한 물건, 안전하게</strong><small>QR을 스캔해 분실물을 찾아주세요.</small><small class="url">safetag.kr</small></article>').join("")
+  const html=['<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>SafeTag QR 스티커 시트</title><style>@page{size:A4;margin:10mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#101828}.sheet{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:51mm;gap:4mm 5mm}.tag{border:1px dashed #98A2B3;border-radius:3mm;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3mm;break-inside:avoid}.brand{display:flex;align-items:center;gap:2mm;font-size:13pt;font-weight:800}.mark{display:grid;place-items:center;width:7mm;height:7mm;border-radius:2mm;background:#246BFD;color:white}.serial{font-size:8pt;font-weight:700;color:#475467;margin:1mm 0}.tag img{width:28mm;height:28mm;image-rendering:pixelated}.tag strong{font-size:9pt;margin-top:1mm}.tag small{font-size:6.5pt;color:#667085;margin-top:1mm}.tag .url{font-size:6pt;color:#98A2B3}@media screen{body{background:#EAECF0;padding:12mm}.sheet{max-width:190mm;margin:auto;background:white}}@media print{.sheet{gap:4mm 5mm}}</style></head><body><main class="sheet">',cells,'</main><script>window.onload=()=>setTimeout(()=>window.print(),350)</script></body></html>'].join("")
+  const url=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="safetag-qr-sticker-sheet.html";document.body.appendChild(a);a.click();a.remove();const win=window.open(url,"_blank");setPrintMessage(win?"인쇄용 시트를 생성했습니다. 새 창에서 A4로 인쇄할 수 있습니다.":"인쇄용 HTML을 다운로드했습니다. 팝업이 차단되어 새 창은 열리지 않았습니다.");window.setTimeout(()=>URL.revokeObjectURL(url),60000)
+ }catch(e){setPrintMessage(e instanceof Error?e.message:"QR 시트를 생성하지 못했습니다.")}finally{setPrinting(false)}}
+ const previewDoc=preview?docs[preview]:null
+ return <AdminLayout><div style={{display:"flex",flexDirection:"column",gap:20,color:"#191F28"}}>
+ <div><h1 style={{fontSize:25,fontWeight:800}}>환경 설정</h1><p style={{fontSize:13,color:"#667085",marginTop:5}}>관리자 계정, 앱 버전, 법률 문서와 스티커 인쇄 설정을 관리합니다.</p></div>
+ <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:16}}>
+ <section style={panel}><div style={{padding:18,borderBottom:"1px solid #EAECF0",display:"flex",alignItems:"center",gap:10}}><ShieldCheck size={19} color="#3182F6"/><b style={{fontSize:14}}>관리자 계정</b></div><div style={{padding:18,fontSize:12,lineHeight:2}}><div>이름 · {displayName}</div><div style={{overflowWrap:"anywhere"}}>이메일 · {user?.email??"—"}</div><div style={{overflowWrap:"anywhere"}}>사용자 ID · {user?.id??"—"}</div><div>권한 · {isAdmin?"관리자":"확인되지 않음"}</div><Button variant="outline" size="sm" onClick={logout} style={{marginTop:10}}><LogOut size={14} style={{marginRight:6}}/>로그아웃</Button></div></section>
+ <section style={panel}><div style={{padding:18,borderBottom:"1px solid #EAECF0"}}><b style={{fontSize:14}}>앱 버전</b><p style={{fontSize:11,color:"#667085",marginTop:3}}>사용자 화면에 표시되는 SafeTag 버전</p></div><div style={{padding:18}}><div style={{fontSize:11,color:"#667085"}}>현재 버전</div><div style={{fontSize:27,fontWeight:800,margin:"4px 0 16px"}}>{loading?"—":appSetting?.value??"0.0.0"}</div>{canManage&&<div style={{display:"flex",gap:8}}><Input value={version} onChange={e=>setVersion(e.target.value)} placeholder="1.2.3" disabled={versionSaving}/><Button onClick={()=>void saveVersion()} disabled={versionSaving}><Save size={14} style={{marginRight:6}}/>저장</Button></div>}{versionError&&<p style={{fontSize:11,color:"#D92D20",marginTop:9}}>{versionError}</p>}{versionSaved&&<p style={{fontSize:11,color:"#16834A",marginTop:9}}>앱 버전을 저장했습니다.</p>}</div></section>
+ </div>
+ <section style={panel}><div style={{padding:18,borderBottom:"1px solid #EAECF0"}}><b style={{fontSize:14}}>법률 문서 관리</b><p style={{fontSize:11,color:"#667085",marginTop:3}}>이용약관 및 개인정보 처리방침 저장·미리보기</p></div><div style={{padding:16,display:"grid",gap:12}}>{(["terms","privacy"] as LegalDocumentType[]).map(type=>{const doc=docs[type];const label=type==="terms"?"이용약관":"개인정보 처리방침";return <div key={type} style={{border:"1px solid #EAECF0",borderRadius:12,padding:14,display:"flex",justifyContent:"space-between",alignItems:"center",gap:12}}><div style={{minWidth:0}}><div style={{fontSize:13,fontWeight:700}}>{label}</div><div style={{fontSize:10,color:"#667085",marginTop:4}}>{doc?"버전 "+doc.version+" · 수정 "+formatDate(doc.updated_at):loading?"불러오는 중":"문서 없음"}</div></div><div style={{display:"flex",gap:7}}><Button variant="outline" size="sm" onClick={()=>setPreview(type)} disabled={!doc}><Eye size={13} style={{marginRight:5}}/>보기</Button>{canManage&&<Button size="sm" onClick={()=>setEditing(type)} disabled={!doc}>수정</Button>}</div></div>})}{legalError&&<p style={{fontSize:11,color:"#D92D20"}}>{legalError}</p>}</div></section>
+ <section style={panel}><div style={{padding:18,borderBottom:"1px solid #EAECF0"}}><div style={{display:"flex",alignItems:"center",gap:9}}><Printer size={19} color="#3182F6"/><b style={{fontSize:14}}>네이버 스마트스토어 연계 · QR 스티커 대량 시트 인쇄</b></div><p style={{fontSize:11,color:"#667085",marginTop:5}}>A4 용지에 2열 격자로 배열된 SafeTag 스티커 시트를 생성합니다.</p></div><div style={{padding:18}}><div style={{display:"flex",alignItems:"end",gap:10,maxWidth:360}}><div style={{flex:1}}><label htmlFor="sticker-quantity" style={{display:"block",fontSize:12,fontWeight:700,marginBottom:7}}>인쇄 수량 (10~50매)</label><Input id="sticker-quantity" type="number" min={10} max={50} value={quantity} onChange={e=>setQuantity(Math.max(10,Math.min(50,Number(e.target.value)||10)))} disabled={!canManage}/></div><Button onClick={()=>void createSheet()} disabled={!canManage||printing}><Download size={14} style={{marginRight:6}}/>{printing?"생성 중":"시트 생성 · 다운로드"}</Button></div><p style={{fontSize:11,color:"#667085",lineHeight:1.6,marginTop:12}}>각 스티커에 ST-0001부터 일련번호, SafeTag 로고, QR 코드와 안내 문구가 포함됩니다. QR에는 스티커 일련번호 URL이 인코딩됩니다. 실물 판매·발급용 QR로 사용하기 전에는 스티커 토큰 등록 및 주문 연동이 필요합니다.</p>{printMessage&&<p role="status" style={{fontSize:11,color:"#16834A",marginTop:10}}>{printMessage}</p>}{!canManage&&<p style={{fontSize:11,color:"#667085",marginTop:8}}>설정 관리 권한이 필요합니다.</p>}</div></section>
+ </div>
+ <LegalEditor document={editing?docs[editing]:null} onClose={()=>setEditing(null)} onSaved={row=>{setDocs(v=>({...v,[row.document_type]:row}));setEditing(null)}}/>
+ <Dialog open={preview!==null} onOpenChange={v=>{if(!v)setPreview(null)}}><DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto"><DialogHeader><DialogTitle>{previewDoc?.title??"법률 문서 미리보기"}</DialogTitle><DialogDescription>{previewDoc?.version??""}</DialogDescription></DialogHeader><div style={{whiteSpace:"pre-wrap",fontSize:13,lineHeight:1.8,color:"#344054"}}>{previewDoc?.content}</div></DialogContent></Dialog>
+ </AdminLayout>
 }
-type AppSettingRow = { key: string; value: string; updated_at: string; updated_by: string | null }
-type UserRow = { id: string; full_name: string | null; email: string }
-
-function InfoRow({ label, value, breakAll = false }: { label: string; value: string; breakAll?: boolean }) {
-  return <div className="flex min-w-0 flex-col gap-1.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"><span className="shrink-0 text-sm text-muted-foreground">{label}</span><span className={`min-w-0 text-sm font-medium sm:text-right ${breakAll ? "break-all" : "break-words"}`}>{value}</span></div>
-}
-
-function LinkRow({ href, icon: Icon, title, description, external = false }: { href: string; icon: typeof FileText; title: string; description: string; external?: boolean }) {
-  const content = <><div className="flex min-w-0 items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted"><Icon className="h-4 w-4 text-muted-foreground" /></div><div className="min-w-0"><p className="break-words text-sm font-semibold">{title}</p><p className="mt-0.5 break-words text-xs text-muted-foreground">{description}</p></div></div><ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground" /></>
-  return external ? <a href={href} target="_blank" rel="noopener noreferrer" className="flex min-w-0 items-center justify-between gap-4 rounded-xl p-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{content}</a> : <Link href={href} className="flex min-w-0 items-center justify-between gap-4 rounded-xl p-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{content}</Link>
-}
-
-function formatDate(value: string | null) {
-  if (!value) return "확인할 수 없음"
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value
-  return new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).format(date)
-}
-
-function LegalDocumentEditor({ document: initialDocument, open, onOpenChange, onSaved }: { document: LegalDocumentRow | null; open: boolean; onOpenChange: (open: boolean) => void; onSaved: (document: LegalDocumentRow) => void }) {
-  const [title, setTitle] = useState("")
-  const [version, setVersion] = useState("")
-  const [content, setContent] = useState("")
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState("")
-
-  useEffect(() => {
-    if (!initialDocument) return
-    setTitle(initialDocument.title)
-    setVersion(initialDocument.version)
-    setContent(initialDocument.content)
-    setError("")
-  }, [initialDocument, open])
-
-  const save = async () => {
-    if (!initialDocument) return
-    if (!title.trim() || !version.trim() || !content.trim()) {
-      setError("제목, 버전, 본문은 모두 입력해야 합니다.")
-      return
-    }
-    setSaving(true)
-    setError("")
-    const { data, error: updateError } = await supabase.from("legal_documents").update({ title: title.trim(), version: version.trim(), content: content.trim() }).eq("document_type", initialDocument.document_type).eq("updated_at", initialDocument.updated_at).select("document_type, title, description, content, version, effective_date, updated_at, updated_by").maybeSingle()
-    if (updateError) {
-      setError(updateError.message)
-      setSaving(false)
-      return
-    }
-    if (!data) {
-      setError("다른 관리자가 문서를 먼저 수정했습니다. 최신 내용을 다시 불러온 후 수정해주세요.")
-      setSaving(false)
-      return
-    }
-    onSaved(data as LegalDocumentRow)
-    setSaving(false)
-    onOpenChange(false)
-  }
-
-  return <Dialog open={open} onOpenChange={saving ? undefined : onOpenChange}><DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto"><DialogHeader><DialogTitle>{initialDocument?.document_type === "terms" ? "이용약관 수정" : "개인정보 처리방침 수정"}</DialogTitle><DialogDescription>저장하면 일반 사용자에게 공개되는 문서 내용이 즉시 변경됩니다.</DialogDescription></DialogHeader><div className="space-y-5"><div className="grid gap-4 sm:grid-cols-[1fr_180px]"><div className="space-y-2"><label className="text-sm font-medium">제목</label><Input value={title} onChange={(event) => setTitle(event.target.value)} disabled={saving} /></div><div className="space-y-2"><label className="text-sm font-medium">버전</label><Input value={version} onChange={(event) => setVersion(event.target.value)} disabled={saving} placeholder="v1.2" /></div></div><div className="space-y-2"><label className="text-sm font-medium">본문</label><Textarea value={content} onChange={(event) => setContent(event.target.value)} disabled={saving} className="min-h-[420px] whitespace-pre-wrap font-sans leading-7" /></div>{error ? <p className="break-words rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p> : null}</div><DialogFooter className="gap-2"><Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>취소</Button><Button type="button" onClick={() => void save()} disabled={saving} className="gap-2">{saving ? "저장 중..." : <><Save className="h-4 w-4" />저장</>}</Button></DialogFooter></DialogContent></Dialog>
-}
-
-export default function AdminSettingsPage() {
-  const { user, isAdmin, signOut } = useAdminAuth()
-  const { hasPermission } = useAdminPermissions()
-  const canManageSettings = hasPermission("settings.manage")
-  const [documents, setDocuments] = useState<Record<LegalDocumentType, LegalDocumentRow | null>>({ terms: null, privacy: null })
-  const [legalLoading, setLegalLoading] = useState(true)
-  const [legalError, setLegalError] = useState("")
-  const [editorType, setEditorType] = useState<LegalDocumentType | null>(null)
-  const [appSetting, setAppSetting] = useState<AppSettingRow | null>(null)
-  const [appVersionInput, setAppVersionInput] = useState("")
-  const [appVersionLoading, setAppVersionLoading] = useState(true)
-  const [appVersionSaving, setAppVersionSaving] = useState(false)
-  const [appVersionError, setAppVersionError] = useState("")
-  const [usersById, setUsersById] = useState<Record<string, UserRow>>({})
-
-  const displayName = useMemo(() => {
-    const metadata = user?.user_metadata as Record<string, unknown> | undefined
-    const name = metadata?.full_name ?? metadata?.name
-    return typeof name === "string" && name.trim() ? name.trim() : "이름 없음"
-  }, [user?.user_metadata])
-  const userId = user?.id ?? "확인할 수 없음"
-  const email = user?.email ?? "이메일 없음"
-  const createdAt = user?.created_at ? new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(user.created_at)) : "확인할 수 없음"
-
-  const resolveUser = (id: string | null) => {
-    if (!id) return "초기 등록"
-    const profile = usersById[id]
-    if (!profile) return "확인할 수 없음"
-    return profile.full_name?.trim() || profile.email || "확인할 수 없음"
-  }
-
-  const loadLegalDocuments = async () => {
-    setLegalLoading(true)
-    setLegalError("")
-    const { data, error } = await supabase.from("legal_documents").select("document_type, title, description, content, version, effective_date, updated_at, updated_by").in("document_type", ["terms", "privacy"])
-    if (error) {
-      setLegalError("법률 문서 정보를 불러오지 못했습니다.")
-      setLegalLoading(false)
-      return
-    }
-    const next: Record<LegalDocumentType, LegalDocumentRow | null> = { terms: null, privacy: null }
-    for (const row of (data ?? []) as LegalDocumentRow[]) next[row.document_type] = row
-    setDocuments(next)
-    const ids = Array.from(new Set((data ?? []).map((row) => (row as LegalDocumentRow).updated_by).filter((id): id is string => Boolean(id))))
-    if (ids.length) {
-      const { data: profiles } = await supabase.from("users").select("id, full_name, email").in("id", ids)
-      setUsersById(Object.fromEntries(((profiles ?? []) as UserRow[]).map((profile) => [profile.id, profile])))
-    }
-    setLegalLoading(false)
-  }
-
-  const loadAppVersion = async () => {
-    setAppVersionLoading(true)
-    setAppVersionError("")
-    const { data, error } = await supabase.from("app_settings").select("key, value, updated_at, updated_by").eq("key", "app_version").maybeSingle()
-    if (error) {
-      setAppVersionError("앱 버전 정보를 불러오지 못했습니다.")
-      setAppVersionLoading(false)
-      return
-    }
-    setAppSetting(data as AppSettingRow | null)
-    setAppVersionInput((data as AppSettingRow | null)?.value ?? "0.0.0")
-    if (data?.updated_by) {
-      const { data: profile } = await supabase.from("users").select("id, full_name, email").eq("id", data.updated_by).maybeSingle()
-      if (profile) setUsersById((current) => ({ ...current, [(profile as UserRow).id]: profile as UserRow }))
-    }
-    setAppVersionLoading(false)
-  }
-
-  useEffect(() => {
-    void loadLegalDocuments()
-    void loadAppVersion()
-  }, [])
-
-  const saveAppVersion = async () => {
-    const normalized = appVersionInput.trim()
-    if (!normalized || normalized.length > 32) {
-      setAppVersionError("앱 버전은 1~32자 이내로 입력해주세요.")
-      return
-    }
-    setAppVersionSaving(true)
-    setAppVersionError("")
-    const { data, error } = await supabase.rpc("admin_update_app_version", { p_version: normalized })
-    if (error) {
-      setAppVersionError(error.message)
-      setAppVersionSaving(false)
-      return
-    }
-    setAppSetting(data as AppSettingRow)
-    setAppVersionInput((data as AppSettingRow).value)
-    if ((data as AppSettingRow).updated_by) {
-      const { data: profile } = await supabase.from("users").select("id, full_name, email").eq("id", (data as AppSettingRow).updated_by).maybeSingle()
-      if (profile) setUsersById((current) => ({ ...current, [(profile as UserRow).id]: profile as UserRow }))
-    }
-    setAppVersionSaving(false)
-  }
-
-  const logout = async () => {
-    await signOut()
-    window.location.assign(`${import.meta.env.BASE_URL}admin/login`)
-  }
-
-  return <AdminLayout><div className="space-y-6">
-    <div><h1 className="text-2xl font-bold tracking-tight">설정</h1><p className="mt-1 break-words text-sm text-muted-foreground">관리자 계정, 서비스 정보와 공개 설정을 관리합니다.</p></div>
-
-    <div className="grid gap-6 lg:grid-cols-2">
-      <Card><CardHeader><div className="flex items-center gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><ShieldCheck className="h-5 w-5" /></div><div className="min-w-0"><CardTitle className="text-base">관리자 계정</CardTitle><CardDescription>현재 로그인한 관리자 계정 정보입니다.</CardDescription></div></div></CardHeader><CardContent><div className="divide-y divide-border"><InfoRow label="이름" value={displayName} /><InfoRow label="이메일" value={email} breakAll /><InfoRow label="사용자 ID" value={userId} breakAll /><InfoRow label="가입일" value={createdAt} /><InfoRow label="관리자 권한" value={isAdmin ? "관리자" : "확인되지 않음"} /></div><Separator className="my-4" /><Button variant="outline" className="w-full justify-center gap-2" onClick={logout}><LogOut className="h-4 w-4" />로그아웃</Button></CardContent></Card>
-
-      <Card><CardHeader><CardTitle className="text-base">앱 버전</CardTitle><CardDescription>사용자 화면에 표시되는 SafeTag 버전을 관리합니다.</CardDescription></CardHeader><CardContent className="space-y-4"><div className="rounded-2xl border border-border bg-muted/30 p-4"><p className="text-xs text-muted-foreground">현재 버전</p><p className="mt-1 break-all text-2xl font-bold tracking-tight">{appVersionLoading ? "—" : appSetting?.value ?? "0.0.0"}</p></div>{canManageSettings ? <div className="space-y-2"><label htmlFor="app-version" className="text-sm font-medium">새 버전</label><div className="flex flex-col gap-2 sm:flex-row"><Input id="app-version" value={appVersionInput} onChange={(event) => setAppVersionInput(event.target.value)} disabled={appVersionLoading || appVersionSaving} placeholder="1.0.0" className="min-w-0" /><Button onClick={() => void saveAppVersion()} disabled={appVersionLoading || appVersionSaving || !appVersionInput.trim()} className="shrink-0 gap-2">{appVersionSaving ? "저장 중..." : <><Save className="h-4 w-4" />저장</>}</Button></div></div> : null}{appSetting ? <div className="space-y-1 border-t border-border pt-3 text-xs text-muted-foreground"><p className="break-words">마지막 수정 {formatDate(appSetting.updated_at)}</p><p className="break-words">마지막 수정자 {resolveUser(appSetting.updated_by)}</p></div> : null}{appVersionError ? <p className="break-words rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{appVersionError}</p> : null}</CardContent></Card>
-    </div>
-
-    <div className="grid gap-6 lg:grid-cols-2">
-      <Card><CardHeader><CardTitle className="text-base">서비스 정보</CardTitle><CardDescription>SafeTag에서 사용하는 기본 연락처입니다.</CardDescription></CardHeader><CardContent><div className="divide-y divide-border"><InfoRow label="서비스명" value="SafeTag" /><div className="py-3"><a href="/support" className="flex min-w-0 items-center justify-between gap-4 rounded-xl p-2 transition-colors hover:bg-muted/60"><span className="shrink-0 text-sm text-muted-foreground">고객센터</span><span className="text-sm font-medium">도움말 · 문의 · 신고</span></a></div></div></CardContent></Card>
-
-      <Card><CardHeader><CardTitle className="text-base">고객센터</CardTitle><CardDescription>SafeTag의 도움말, 문의, 신고를 한 곳에서 관리합니다.</CardDescription></CardHeader><CardContent className="space-y-1"><LinkRow href="/support" icon={HelpCircle} title="고객센터 열기" description="자주 묻는 질문, 1:1 문의, 신고 접수" external /></CardContent></Card>
-    </div>
-
-    <Card><CardHeader><CardTitle className="text-base">법률 문서 관리</CardTitle><CardDescription>SafeTag의 공식 문서를 확인하고 관리자 권한으로 수정합니다.</CardDescription></CardHeader><CardContent className="space-y-4">{(["terms", "privacy"] as LegalDocumentType[]).map((type) => { const document = documents[type]; const label = type === "terms" ? "이용약관" : "개인정보 처리방침"; return <div key={type} className="rounded-2xl border border-border p-4"><div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"><div className="min-w-0"><p className="text-sm font-semibold">{label}</p>{legalLoading ? <p className="mt-1 text-xs text-muted-foreground">불러오는 중...</p> : document ? <div className="mt-1 space-y-1 text-xs text-muted-foreground"><p className="break-words">버전 {document.version} · 마지막 수정 {formatDate(document.updated_at)}</p><p className="break-words">마지막 수정자 <span className="font-medium text-foreground">{resolveUser(document.updated_by)}</span></p></div> : <p className="mt-1 text-xs text-destructive">문서를 불러올 수 없습니다.</p>}</div><div className="flex shrink-0 flex-wrap gap-2"><Button variant="outline" size="sm" asChild><a href={type === "terms" ? "/terms" : "/privacy"} target="_blank" rel="noopener noreferrer">보기</a></Button>{canManageSettings && <Button size="sm" onClick={() => setEditorType(type)} disabled={!document || legalLoading}>수정</Button>}</div></div></div> })}{legalError ? <div className="flex flex-col gap-2 rounded-xl bg-destructive/10 p-3 sm:flex-row sm:items-center sm:justify-between"><p className="break-words text-sm text-destructive">{legalError}</p><Button variant="outline" size="sm" onClick={() => void loadLegalDocuments()}>다시 시도</Button></div> : null}</CardContent></Card>
-
-    <Card><CardHeader><CardTitle className="text-base">법률 문서 바로가기</CardTitle><CardDescription>사용자에게 공개되는 현재 문서를 확인합니다.</CardDescription></CardHeader><CardContent className="space-y-1"><LinkRow href="/terms" icon={FileText} title="이용약관" description="SafeTag 서비스 이용약관" external /><LinkRow href="/privacy" icon={FileText} title="개인정보 처리방침" description="개인정보 처리 및 보호에 관한 안내" external /></CardContent></Card>
-  </div><LegalDocumentEditor document={editorType ? documents[editorType] : null} open={editorType !== null} onOpenChange={(open) => { if (!open) setEditorType(null) }} onSaved={(saved) => { setDocuments((current) => ({ ...current, [saved.document_type]: saved })); setEditorType(null); void loadLegalDocuments() }} /></AdminLayout>
+function LegalEditor({document,onClose,onSaved}:{document:LegalDocumentRow|null;onClose:()=>void;onSaved:(row:LegalDocumentRow)=>void}){
+ const [title,setTitle]=useState(""),[version,setVersion]=useState(""),[content,setContent]=useState(""),[saving,setSaving]=useState(false),[error,setError]=useState("")
+ useEffect(()=>{if(document){setTitle(document.title);setVersion(document.version);setContent(document.content);setError("")}},[document])
+ const save=async()=>{if(!document)return;if(!title.trim()||!version.trim()||content.trim().length<100){setError("제목·버전을 입력하고 본문을 최소 100자 이상 작성해주세요.");return}setSaving(true);setError("");const {data,error}=await supabase.from("legal_documents").update({title:title.trim(),version:version.trim(),content:content.trim()}).eq("document_type",document.document_type).eq("updated_at",document.updated_at).select("document_type,title,description,content,version,effective_date,updated_at,updated_by").maybeSingle();if(error||!data){setError(error?.message??"다른 관리자가 문서를 수정했습니다. 최신 문서를 다시 불러와 주세요.");setSaving(false);return}onSaved(data as LegalDocumentRow);setSaving(false)}
+ return <Dialog open={document!==null} onOpenChange={v=>{if(!v&&!saving)onClose()}}><DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto"><DialogHeader><DialogTitle>{document?.document_type==="terms"?"이용약관 수정":"개인정보 처리방침 수정"}</DialogTitle><DialogDescription>본문은 최소 100자 이상이어야 합니다.</DialogDescription></DialogHeader><div style={{display:"grid",gap:12}}><div style={{display:"grid",gridTemplateColumns:"1fr 150px",gap:10}}><Input value={title} onChange={e=>setTitle(e.target.value)} placeholder="문서 제목"/><Input value={version} onChange={e=>setVersion(e.target.value)} placeholder="버전"/></div><Textarea value={content} onChange={e=>setContent(e.target.value)} rows={16} className="whitespace-pre-wrap leading-7"/><div style={{fontSize:11,color:content.trim().length>=100?"#16834A":"#D97706"}}>본문 {content.trim().length}자 / 최소 100자</div>{error&&<p role="alert" style={{fontSize:12,color:"#D92D20"}}>{error}</p>}<div style={{display:"flex",justifyContent:"flex-end",gap:8}}><Button variant="outline" onClick={onClose} disabled={saving}>취소</Button><Button onClick={()=>void save()} disabled={saving}>{saving?"저장 중":"저장"}</Button></div></div></DialogContent></Dialog>
 }
