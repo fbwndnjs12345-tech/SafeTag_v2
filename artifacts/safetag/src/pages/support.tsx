@@ -317,7 +317,7 @@ export default function SupportPage() {
                         color: "#3182F6", fontSize: 13, fontWeight: 700, cursor: "pointer",
                       }}
                     >
-                      {showAllTickets ? "문의 내역 접기" : `이전 문의 더보기 (${hiddenTicketCount}건)`}
+                      {showAllTickets ? "문의 내역 접기" : `이전 문의 ${hiddenTicketCount}건 더보기`}
                     </button>
                   )}
                 </>
