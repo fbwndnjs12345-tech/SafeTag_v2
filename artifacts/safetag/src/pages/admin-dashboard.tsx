@@ -1,140 +1,98 @@
-import { useEffect, useState } from "react"
-import { Activity, MessageSquare, Package, Users, QrCode, Flag, LifeBuoy, ShoppingCart, ArrowUpRight } from "lucide-react"
+import { useEffect, useMemo, useState } from "react"
+import { Activity, MessageSquare, Package, Users, ScanLine, ArrowUpRight, TrendingUp } from "lucide-react"
 import { Link } from "wouter"
 import { supabase } from "@/lib/supabase"
 import AdminLayout from "@/components/admin/admin-layout"
 import { getAdminCount, useAdminItems, useAdminMessages, useAdminScans, useAdminUsers } from "@/hooks/use-admin-data"
 import { useAdminOperationsSummary } from "@/hooks/use-admin-operations"
 
-const cards = [
-  { key: "users", label: "전체 가입자", icon: Users },
-  { key: "items", label: "전체 등록 소지품", icon: Package },
-  { key: "scans", label: "누적 QR 스캔", icon: Activity },
-  { key: "messages", label: "미처리 고객 대응", icon: MessageSquare },
-] as const
-
-export default function AdminDashboardPage() {
-  const [counts, setCounts] = useState<Record<string, number>>({})
-  const [error, setError] = useState<Error | null>(null)
-  const [daily, setDaily] = useState({ usersToday: 0, usersYesterday: 0, scansToday: 0, lostItems: 0 })
-  const users = useAdminUsers(5)
-  const items = useAdminItems(5)
-  const scans = useAdminScans(5)
-  const messages = useAdminMessages(5)
-  const ops = useAdminOperationsSummary()
-
-  useEffect(() => {
-    Promise.all(cards.map(async ({ key }) => [key, await getAdminCount(key)]))
-      .then(values => setCounts(Object.fromEntries(values)))
-      .catch(setError)
-  }, [])
-
-  useEffect(() => {
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-    const yesterday = new Date(today)
-    yesterday.setDate(yesterday.getDate() - 1)
+type TrendPoint={day:string;label:string;scans:number;users:number}
+const cardStyle:React.CSSProperties={background:"#FFFFFF",border:"1px solid #E5E8EB",borderRadius:16,padding:20,minWidth:0}
+const muted="#667085"
+function pct(today:number,yesterday:number){if(yesterday===0)return today===0?0:100;return Math.round(((today-yesterday)/yesterday)*100)}
+export default function AdminDashboardPage(){
+  const [counts,setCounts]=useState<Record<string,number>>({})
+  const [daily,setDaily]=useState({usersToday:0,usersYesterday:0,scansToday:0,scansYesterday:0})
+  const [trend,setTrend]=useState<TrendPoint[]>([])
+  const [categories,setCategories]=useState<Array<{name:string;count:number;percent:number}>>([])
+  const [error,setError]=useState("")
+  const users=useAdminUsers(5),items=useAdminItems(5),scans=useAdminScans(5),messages=useAdminMessages(5),ops=useAdminOperationsSummary()
+  useEffect(()=>{
+    let active=true
+    Promise.all(["users","items","scans"].map(async key=>[key,await getAdminCount(key as "users"|"items"|"scans") ] as const)).then(values=>{if(active)setCounts(Object.fromEntries(values))}).catch(()=>{if(active)setError("일부 통계 데이터를 불러오지 못했습니다.")})
+    const today=new Date();today.setHours(0,0,0,0)
+    const start=new Date(today);start.setDate(start.getDate()-13)
+    const yesterday=new Date(today);yesterday.setDate(yesterday.getDate()-1)
     Promise.all([
-      supabase.from("users").select("id", { count: "exact", head: true }).gte("created_at", today.toISOString()),
-      supabase.from("users").select("id", { count: "exact", head: true }).gte("created_at", yesterday.toISOString()).lt("created_at", today.toISOString()),
-      supabase.from("scans").select("id", { count: "exact", head: true }).gte("created_at", today.toISOString()),
-      supabase.from("items").select("id", { count: "exact", head: true }).eq("status", "lost"),
-    ]).then(([todayUsers, yesterdayUsers, todayScans, lostItems]) => {
-      const failed = [todayUsers, yesterdayUsers, todayScans, lostItems].find(result => result.error)
-      if (failed?.error) throw failed.error
-      setDaily({ usersToday: todayUsers.count ?? 0, usersYesterday: yesterdayUsers.count ?? 0, scansToday: todayScans.count ?? 0, lostItems: lostItems.count ?? 0 })
-    }).catch(cause => setError(cause instanceof Error ? cause : new Error("일일 통계를 불러오지 못했습니다.")))
-  }, [])
-
-  const loading = users.loading || items.loading || scans.loading || messages.loading
-  const queryError = error || users.error || items.error || scans.error || messages.error
-
-  return (
-    <AdminLayout>
-      <div className="space-y-6" style={{color:"#191F28"}}>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">대시보드</h1>
-          <p className="mt-1 text-sm text-muted-foreground">SafeTag 운영 현황과 처리해야 할 항목을 한눈에 확인합니다.</p>
-        </div>
-
-        {queryError && (
-          <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-            일부 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.
-          </div>
-        )}
-
-        <div className="flex flex-wrap gap-3">
-          {cards.map(({ key, label, icon: Icon }) => (
-            <div key={key} className="rounded-2xl border border-border bg-card p-5 shadow-sm" style={{flex:"1 1 220px",minWidth:0,backgroundColor:"#FFFFFF",border:"1px solid #E5E8EB",borderRadius:20,padding:20}}>
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">{label}</span>
-                <Icon className="h-5 w-5 text-muted-foreground" />
-              </div>
-              <p className="mt-3 text-3xl font-bold" style={{color:"#191F28"}}>{loading ? "—" : key==="messages" ? (ops.data.support_open??0)+(ops.data.reports_open??0) : counts[key] ?? 0}</p>{key==="users" ? <p className="mt-2 text-xs" style={{color:"#6B7684"}}>오늘 신규 {daily.usersToday}명 · 전일 대비 {daily.usersToday-daily.usersYesterday>=0?"+":""}{daily.usersToday-daily.usersYesterday}명</p> : key==="scans" ? <p className="mt-2 text-xs" style={{color:"#6B7684"}}>오늘 스캔 {daily.scansToday}건</p> : key==="items" ? <p className="mt-2 text-xs" style={{color:"#6B7684"}}>현재 분실 신고 {daily.lostItems}건</p> : <p className="mt-2 text-xs" style={{color:"#6B7684"}}>미답변 문의 {ops.data.support_open??0}건 · 미처리 신고 {ops.data.reports_open??0}건</p> }
-            </div>
-          ))}
-        </div>
-
-        <section className="rounded-2xl border bg-white p-5" style={{borderColor:"#E5E8EB",borderRadius:20}}>
-          <div className="mb-4 flex items-center justify-between"><div><h2 className="text-base font-bold">긴급 처리 대기열</h2><p className="mt-1 text-xs" style={{color:"#6B7684"}}>운영자의 즉시 조치가 필요한 항목</p></div><span className="rounded-full px-2.5 py-1 text-xs font-bold" style={{backgroundColor:"#FFF0F1",color:"#F04452"}}>{(ops.data.support_open??0)+(ops.data.reports_open??0)}건 대기</span></div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Link href="/admin/support" className="flex items-center justify-between rounded-xl p-4" style={{backgroundColor:(ops.data.support_open??0)>0?"#FFF0F1":"#F7F8FA"}}><div><p className="text-sm font-semibold">미답변 고객센터 문의</p><p className="mt-1 text-2xl font-bold" style={{color:(ops.data.support_open??0)>0?"#F04452":"#191F28"}}>{ops.data.support_open??0}건</p></div><span className="text-sm font-semibold" style={{color:"#3182F6"}}>바로 답변하기 <ArrowUpRight size={16} className="inline"/></span></Link>
-            <Link href="/admin/reports" className="flex items-center justify-between rounded-xl p-4" style={{backgroundColor:(ops.data.reports_open??0)>0?"#FFF0F1":"#F7F8FA"}}><div><p className="text-sm font-semibold">미처리 신고</p><p className="mt-1 text-2xl font-bold" style={{color:(ops.data.reports_open??0)>0?"#F04452":"#191F28"}}>{ops.data.reports_open??0}건</p></div><span className="text-sm font-semibold" style={{color:"#3182F6"}}>상세 확인 <ArrowUpRight size={16} className="inline"/></span></Link>
-            <Link href="/admin/scans" className="flex items-center justify-between rounded-xl p-4 sm:col-span-2" style={{backgroundColor:"#F7F8FA"}}><div><p className="text-sm font-semibold">최근 QR 스캔 확인</p><p className="mt-1 text-xs" style={{color:"#6B7684"}}>분실 물품 관련 스캔 기록을 확인하세요.</p></div><span className="text-sm font-semibold" style={{color:"#3182F6"}}>상세 확인 <ArrowUpRight size={16} className="inline"/></span></Link>
-          </div>
-        </section>
-
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <OpsCard label="QR 재고" value={ops.data.qr_available} sub={`등록 ${ops.data.qr_registered ?? 0}`} icon={QrCode} />
-          <OpsCard label="미처리 신고" value={ops.data.reports_open} sub="신고 관리" icon={Flag} />
-          <OpsCard label="미완료 QR 주문" value={ops.data.orders_open} sub="결제·준비·배송 진행 중" icon={ShoppingCart} />
-          <OpsCard label="24시간 스캔" value={ops.data.scans_24h} sub={`24시간 메시지 ${ops.data.messages_24h ?? 0}건`} icon={Activity} />
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <OpsCard label="미처리 고객센터" value={ops.data.support_open} sub="접수·처리 중 문의" icon={LifeBuoy} />
-          <OpsCard label="활성 사용자" value={ops.data.active_users} sub={`전체 사용자 ${ops.data.users ?? 0}명`} icon={Users} />
-          <OpsCard label="활성 물품" value={ops.data.active_items} sub={`전체 물품 ${ops.data.items ?? 0}개`} icon={Package} />
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-2">
-          <ActivityList title="최근 가입 사용자" loading={users.loading} empty={!users.data.length} items={users.data.map(x => ({ title: x.full_name || x.email, sub: x.email, date: x.created_at }))} />
-          <ActivityList title="최근 물품 등록" loading={items.loading} empty={!items.data.length} items={items.data.map(x => ({ title: x.name, sub: `상태: ${x.status}`, date: x.created_at }))} />
-          <ActivityList title="최근 스캔" loading={scans.loading} empty={!scans.data.length} items={scans.data.map(x => ({ title: x.location || "위치 정보 없음", sub: `물품 ID: ${x.item_id}`, date: x.created_at }))} />
-          <ActivityList title="최근 메시지" loading={messages.loading} empty={!messages.data.length} items={messages.data.map(x => ({ title: x.content, sub: `스캔 ID: ${x.scan_id}`, date: x.created_at }))} />
-        </div>
+      supabase.from("users").select("created_at").gte("created_at",start.toISOString()),
+      supabase.from("scans").select("created_at").gte("created_at",start.toISOString()),
+      supabase.from("items").select("category"),
+      supabase.from("users").select("id",{count:"exact",head:true}).gte("created_at",today.toISOString()),
+      supabase.from("users").select("id",{count:"exact",head:true}).gte("created_at",yesterday.toISOString()).lt("created_at",today.toISOString()),
+      supabase.from("scans").select("id",{count:"exact",head:true}).gte("created_at",today.toISOString()),
+      supabase.from("scans").select("id",{count:"exact",head:true}).gte("created_at",yesterday.toISOString()).lt("created_at",today.toISOString()),
+    ]).then(([u,s,it,ut,uy,st,sy])=>{
+      if(!active)return
+      const failed=[u,s,it,ut,uy,st,sy].some(x=>x.error);if(failed){setError("추세 통계 일부를 불러오지 못했습니다.");return}
+      const days=Array.from({length:14},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);const key=d.toISOString().slice(0,10);return{day:key,label:`${d.getMonth()+1}/${d.getDate()}`,scans:0,users:0}})
+      const map=new Map(days.map(d=>[d.day,d]))
+      ;(u.data??[]).forEach(row=>{const point=map.get(String(row.created_at).slice(0,10));if(point)point.users++})
+      ;(s.data??[]).forEach(row=>{const point=map.get(String(row.created_at).slice(0,10));if(point)point.scans++})
+      setTrend(days);setDaily({usersToday:ut.count??0,usersYesterday:uy.count??0,scansToday:st.count??0,scansYesterday:sy.count??0})
+      const grouped=new Map<string,number>();(it.data??[]).forEach(row=>{const key=row.category||"etc";grouped.set(key,(grouped.get(key)??0)+1)})
+      const total=(it.data??[]).length
+      setCategories([...grouped.entries()].map(([name,count])=>({name,count,percent:total?Math.round(count/total*100):0})).sort((a,b)=>b.count-a.count))
+    }).catch(()=>{if(active)setError("통계 데이터를 불러오지 못했습니다.")})
+    return()=>{active=false}
+  },[])
+  const maxValue=Math.max(1,...trend.map(x=>Math.max(x.scans,x.users)))
+  const points=useMemo(()=>trend.map((d,i)=>({x:40+i*42,y:174-(d.users/maxValue)*130})),[trend,maxValue])
+  const path=points.map((p,i)=>`${i===0?"M":"L"} ${p.x} ${p.y}`).join(" ")
+  const pending=(ops.data.support_open??0)+(ops.data.reports_open??0)
+  const loading=users.loading||items.loading||scans.loading||messages.loading
+  const fmt=(value:number)=>new Intl.NumberFormat("ko-KR").format(value)
+  return <AdminLayout><div style={{display:"flex",flexDirection:"column",gap:22,color:"#191F28"}}>
+    <div><h1 style={{fontSize:25,fontWeight:800,letterSpacing:"-.04em"}}>대시보드</h1><p style={{fontSize:13,color:muted,marginTop:5}}>SafeTag 서비스 운영 현황과 최근 활동을 확인합니다.</p></div>
+    {error&&<div role="status" style={{padding:12,borderRadius:10,background:"#FFF0F1",color:"#D93645",fontSize:12}}>{error}</div>}
+    <section style={{display:"grid",gridTemplateColumns:"repeat(4, minmax(0, 1fr))",gap:14}}>
+      {[
+        {label:"전체 가입자",value:counts.users??0,icon:Users,delta:pct(daily.usersToday,daily.usersYesterday),sub:`오늘 신규 ${daily.usersToday}명`},
+        {label:"등록 소지품",value:counts.items??0,icon:Package,delta:null,sub:`최근 등록 ${items.data.length}건 확인`},
+        {label:"누적 QR 스캔",value:counts.scans??0,icon:Activity,delta:pct(daily.scansToday,daily.scansYesterday),sub:`오늘 ${daily.scansToday}건 · 전일 ${daily.scansYesterday}건`},
+        {label:"미처리 문의·신고",value:pending,icon:MessageSquare,delta:null,sub:`문의 ${ops.data.support_open??0}건 · 신고 ${ops.data.reports_open??0}건`},
+      ].map(card=><div key={card.label} style={cardStyle}><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}><span style={{fontSize:12,fontWeight:650,color:muted}}>{card.label}</span><card.icon size={18} color="#98A2B3"/></div><div style={{fontSize:29,fontWeight:800,letterSpacing:"-.04em",marginTop:14}}>{loading?"—":fmt(card.value)}</div><div style={{fontSize:11,color:muted,marginTop:8}}>{card.delta!==null?<span style={{color:card.delta>0?"#16834A":card.delta<0?"#D97706":muted,fontWeight:700}}>{card.delta>0?"+":""}{card.delta}% · </span>:null}{card.sub}</div></div>)}
+    </section>
+    <section style={{display:"grid",gridTemplateColumns:"minmax(0, 2fr) minmax(250px, 1fr)",gap:16}}>
+      <div style={cardStyle}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,marginBottom:14}}><div><h2 style={{fontSize:15,fontWeight:750}}>최근 14일 운영 추세</h2><p style={{fontSize:11,color:muted,marginTop:4}}>일별 QR 스캔 및 신규 가입</p></div><div style={{display:"flex",gap:12,fontSize:11,color:muted}}><span><i style={{display:"inline-block",width:8,height:8,borderRadius:2,background:"#3182F6",marginRight:5}}/>스캔</span><span><i style={{display:"inline-block",width:8,height:8,borderRadius:99,background:"#12B76A",marginRight:5}}/>가입</span></div></div>
+        <svg viewBox="0 0 610 220" role="img" aria-label="최근 14일 스캔 및 신규 가입 추세 차트" style={{width:"100%",height:"auto",overflow:"visible"}}>
+          {[0,1,2,3].map(i=><g key={i}><line x1="32" x2="600" y1={174-i*43} y2={174-i*43} stroke="#EAECF0" strokeDasharray="3 4"/><text x="22" y={178-i*43} textAnchor="end" fontSize="9" fill="#98A2B3">{Math.round(maxValue*i/3)}</text></g>)}
+          {trend.map((d,i)=>{const x=40+i*42;const h=d.scans/maxValue*130;return <g key={d.day}><rect x={x-9} y={174-h} width="18" height={h} rx="4" fill="#3182F6" opacity=".78"><title>{d.day} · 스캔 {d.scans}건</title></rect><text x={x} y="194" textAnchor="middle" fontSize="9" fill="#98A2B3">{i%2===0||i===13?d.label:""}</text><rect x={x-16} y="8" width="32" height="170" fill="transparent"><title>{d.day} · 스캔 {d.scans}건 · 신규 가입 {d.users}명</title></rect></g>})}
+          <path d={path} fill="none" stroke="#12B76A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+          {points.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="3.5" fill="#FFFFFF" stroke="#12B76A" strokeWidth="2"><title>{trend[i]?.day} · 신규 가입 {trend[i]?.users}명</title></circle>)}
+        </svg>
       </div>
-    </AdminLayout>
-  )
-}
-
-function OpsCard({ label, value, sub, icon: Icon }: { label: string; value: number | undefined; sub: string; icon: typeof Activity }) {
-  return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-      <div className="flex items-center justify-between">
-        <span className="text-sm text-muted-foreground">{label}</span>
-        <Icon className="h-5 w-5 text-muted-foreground" />
-      </div>
-      <p className="mt-3 text-3xl font-bold">{typeof value === "number" ? value : 0}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{sub}</p>
-    </div>
-  )
-}
-
-function ActivityList({ title, loading, empty, items }: { title: string; loading: boolean; empty: boolean; items: { title: string; sub: string; date: string }[] }) {
-  return (
-    <section className="rounded-2xl border border-border bg-card shadow-sm">
-      <div className="border-b border-border px-5 py-4"><h2 className="font-semibold">{title}</h2></div>
-      <div className="divide-y divide-border">
-        {loading ? <p className="p-5 text-sm text-muted-foreground">불러오는 중...</p> :
-          empty ? <p className="p-5 text-sm text-muted-foreground">최근 활동이 없습니다.</p> :
-          items.map((item, i) => (
-            <div key={i} className="px-5 py-4">
-              <p className="truncate text-sm font-medium">{item.title}</p>
-              <p className="mt-1 truncate text-xs text-muted-foreground">{item.sub} · {new Date(item.date).toLocaleString("ko-KR")}</p>
-            </div>
-          ))}
+      <div style={cardStyle}><h2 style={{fontSize:15,fontWeight:750}}>등록 카테고리 비중</h2><p style={{fontSize:11,color:muted,marginTop:4,marginBottom:18}}>전체 등록 소지품 기준</p>
+        {categories.length?categories.slice(0,7).map((c,i)=><div key={c.name} style={{marginBottom:14}}><div style={{display:"flex",justifyContent:"space-between",fontSize:11,marginBottom:6}}><span>{({"bag":"가방","electronics":"전자기기","wallet":"지갑·카드","keys":"열쇠·차키","sports":"스포츠 용품","pet":"반려용품","etc":"기타"} as Record<string,string>)[c.name]??c.name}</span><b>{c.percent}%</b></div><div style={{height:7,borderRadius:9,background:"#F2F4F7",overflow:"hidden"}}><div style={{height:"100%",width:`${c.percent}%`,background:["#3182F6","#12B76A","#F79009","#7A5AF8","#06AED4","#F04452","#98A2B3"][i],borderRadius:9}}/></div></div>):<p style={{fontSize:12,color:muted}}>등록 데이터가 없습니다.</p>}
       </div>
     </section>
-  )
+    <section style={cardStyle}><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}><div><h2 style={{fontSize:15,fontWeight:750}}>긴급 처리 대기열</h2><p style={{fontSize:11,color:muted,marginTop:4}}>운영자 확인이 필요한 항목</p></div><span style={{background:"#FFF0F1",color:"#D93645",borderRadius:99,padding:"5px 10px",fontSize:11,fontWeight:750}}>{pending}건 대기</span></div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:10}}>
+        <Link href="/admin/support" style={{textDecoration:"none",padding:15,borderRadius:12,background:"#FFF7F7",color:"#191F28"}}><div style={{fontSize:12,color:muted}}>미답변 고객센터 문의</div><div style={{fontSize:23,fontWeight:800,color:"#D93645",marginTop:5}}>{ops.data.support_open??0}건</div><div style={{fontSize:11,color:"#3182F6",marginTop:8}}>문의 확인 <ArrowUpRight size={13} style={{display:"inline"}}/></div></Link>
+        <Link href="/admin/reports" style={{textDecoration:"none",padding:15,borderRadius:12,background:"#FFF7F7",color:"#191F28"}}><div style={{fontSize:12,color:muted}}>미처리 신고</div><div style={{fontSize:23,fontWeight:800,color:"#D93645",marginTop:5}}>{ops.data.reports_open??0}건</div><div style={{fontSize:11,color:"#3182F6",marginTop:8}}>신고 확인 <ArrowUpRight size={13} style={{display:"inline"}}/></div></Link>
+      </div>
+    </section>
+    <section><div style={{display:"flex",alignItems:"center",gap:7,marginBottom:12}}><TrendingUp size={17} color="#667085"/><h2 style={{fontSize:15,fontWeight:750}}>최근 활동</h2><span style={{fontSize:11,color:muted}}>4개 영역 요약</span></div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(4,minmax(0,1fr))",gap:12}}>
+        <ActivityCard title="최근 가입" loading={users.loading} rows={users.data.map(x=>({title:x.full_name||x.email,sub:x.email,date:x.created_at}))}/>
+        <ActivityCard title="최근 등록 물건" loading={items.loading} rows={items.data.map(x=>({title:x.name,sub:x.status,date:x.created_at}))}/>
+        <ActivityCard title="최근 스캔" loading={scans.loading} href="/admin/scans" rows={scans.data.map(x=>({title:x.location||"위치 정보 없음",sub:`물품 ${x.item_id.slice(0,8)}`,date:x.created_at}))}/>
+        <ActivityCard title="최근 메시지" loading={messages.loading} href="/admin/messages" rows={messages.data.map(x=>({title:x.content,sub:`스캔 ${x.scan_id.slice(0,8)}`,date:x.created_at}))}/>
+      </div>
+    </section>
+  </div></AdminLayout>
+}
+function ActivityCard({title,loading,rows,href}:{title:string;loading:boolean;rows:Array<{title:string;sub:string;date:string}>;href?:string}){
+ const content=<div style={{...cardStyle,padding:0,overflow:"hidden",height:"100%"}}><div style={{padding:"13px 14px",borderBottom:"1px solid #EAECF0",fontSize:12,fontWeight:750}}>{title}</div>{loading?<p style={{padding:14,fontSize:11,color:muted}}>불러오는 중...</p>:rows.length?rows.slice(0,4).map((r,i)=><div key={i} style={{padding:"11px 14px",borderBottom:i===3?"none":"1px solid #F2F4F7"}}><div style={{fontSize:11,fontWeight:650,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{r.title}</div><div style={{fontSize:10,color:muted,marginTop:4,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{r.sub}</div></div>):<p style={{padding:14,fontSize:11,color:muted}}>활동 없음</p>}</div>
+ return href?<Link href={href} style={{display:"block",textDecoration:"none",color:"inherit"}}>{content}</Link>:content
 }
