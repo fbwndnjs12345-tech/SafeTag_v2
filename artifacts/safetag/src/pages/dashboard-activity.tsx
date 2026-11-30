@@ -10,6 +10,7 @@ import { supabase } from "@/lib/supabase"
 type Filter = "all" | "scan" | "messages"
 const ACTIVITY_VISITED_KEY = "safetag_activity_visited_user"
 const ACTIVITY_CLEARED_KEY = "safetag_activity_cleared_notifications"
+const ACTIVITY_SEEN_AT_KEY = "safetag_activity_seen_at"
 const dateLabel = (value:string) => { const date=new Date(value); return Number.isNaN(date.getTime()) ? "" : date.toLocaleString("ko-KR",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}) }
 const mapUrl = (lat:number,lng:number) => `https://www.google.com/maps?q=${lat},${lng}`
 
@@ -27,7 +28,7 @@ export default function DashboardActivityPage(){
   const entryHandledRef=useRef(false)
   const {data:activity=[],isLoading,isError}=useQuery({queryKey:["dashboard-activity-all",user?.id],queryFn:()=>fetchDashboardActivity(),enabled:!!user})
   const colors=useMemo(()=>({page:dark?"#101013":"#F2F4F6",card:dark?"#1C1C22":"#FFFFFF",ink:dark?"#F4F4F6":"#191F28",muted:dark?"#A1A1AA":"#6B7684",line:dark?"#2C2C35":"#F0F2F4"}),[dark])
-  const visibleActivity=activity.filter(entry=>!(entry.type==="notification"&&(clearedIds.includes(entry.id)||(hasVisitedBefore&&entry.read===true))))
+  const visibleActivity=activity.filter(entry=>!(entry.type==="notification"&&clearedIds.includes(entry.id)))
   const filtered=visibleActivity.filter(entry=>filter==="all"||(filter==="scan"?entry.type==="scan":entry.type==="notification"))
   const persistClearedIds=(ids:string[])=>{setClearedIds(ids);try{window.localStorage.setItem(ACTIVITY_CLEARED_KEY,JSON.stringify(ids))}catch{/* Keep current-session clearing when storage is unavailable. */}}
   const clearReadNotifications=()=>{const ids=activity.filter(entry=>entry.type==="notification"&&entry.read===true).map(entry=>entry.id);persistClearedIds(Array.from(new Set([...clearedIds,...ids])))}
@@ -38,6 +39,7 @@ export default function DashboardActivityPage(){
     try {
       previouslyVisited=window.localStorage.getItem(ACTIVITY_VISITED_KEY)===user.id
       window.localStorage.setItem(ACTIVITY_VISITED_KEY,user.id)
+      window.localStorage.setItem(ACTIVITY_SEEN_AT_KEY,new Date().toISOString())
     } catch {/* Continue with in-memory visit state. */}
     setHasVisitedBefore(previouslyVisited)
     if(previouslyVisited){
