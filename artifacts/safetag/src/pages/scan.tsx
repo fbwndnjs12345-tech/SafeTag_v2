@@ -11,7 +11,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ITEM_CATEGORIES } from "@/constants"
-import { usePublicItem, useQrStickerStatus } from "@/hooks/use-items"
+import { useItems, usePublicItem, useQrStickerStatus } from "@/hooks/use-items"
 import { useAuth } from "@/hooks/use-auth"
 import {
   markFinderScanLocationUnavailable,
@@ -20,11 +20,13 @@ import {
   updateFinderScanLocation,
 } from "@/lib/messages"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
+import { sendFinderMessage } from "@/lib/messages"
 
 const categoryLabel = (category: string) =>
   ITEM_CATEGORIES.find((entry) => entry.value === category)?.label ?? category
 
 const scanSessionKey = (qrToken: string) => `safetag:qr-scan-session:${qrToken}`
+const scanTimestampKey = (qrToken: string) => `safetag:qr-scan-time:${qrToken}`
 
 type LocationStatus = "idle" | "requesting" | "saved" | "denied" | "error"
 
@@ -142,6 +144,10 @@ export default function ScanPage() {
   const { data: item, isLoading, isError, refetch } = usePublicItem(qrToken)
   const { data: stickerStatus, isLoading: stickerStatusLoading } = useQrStickerStatus(qrToken)
   const { user } = useAuth()
+  const { data: ownedItems = [] } = useItems()
+  const isOwnerPreview = !!user && !!item && ownedItems.some(owned => owned.id === item.id)
+  const [manualLocation, setManualLocation] = useState("")
+  const [manualLocationSaving, setManualLocationSaving] = useState(false)
 
   const [scanToken, setScanToken] = useState<string | null>(null)
   const [sessionError, setSessionError] = useState(false)
@@ -153,17 +159,17 @@ export default function ScanPage() {
   // Keep the existing server-side QR scan/conversation RPC. Location permission
   // is deliberately not requested until the finder chooses the location action.
   useEffect(() => {
-    if (!qrToken || !item || isLoading || isError) return
+    if (!qrToken || !item || isLoading || isError || isOwnerPreview) return
 
     let cancelled = false
     setSessionError(false)
 
     const existingSessionToken = (() => {
       try {
-        return window.sessionStorage.getItem(scanSessionKey(qrToken))
-      } catch {
-        return null
-      }
+        const token = window.sessionStorage.getItem(scanSessionKey(qrToken))
+        const scannedAt = Number(window.sessionStorage.getItem(scanTimestampKey(qrToken)) ?? 0)
+        return token && Date.now() - scannedAt < 30000 ? token : null
+      } catch { return null }
     })()
 
     if (existingSessionToken) {
@@ -179,6 +185,7 @@ export default function ScanPage() {
         storeFinderConversationToken(qrToken, token)
         try {
           window.sessionStorage.setItem(scanSessionKey(qrToken), token)
+          window.sessionStorage.setItem(scanTimestampKey(qrToken), String(Date.now()))
         } catch {
           // The current in-memory session remains usable if storage is unavailable.
         }
@@ -190,7 +197,7 @@ export default function ScanPage() {
     return () => {
       cancelled = true
     }
-  }, [qrToken, item, isLoading, isError])
+  }, [qrToken, item, isLoading, isError, isOwnerPreview])
 
   const requestLocation = useCallback(() => {
     if (!qrToken || !scanToken || locationStatus === "requesting" || locationStatus === "saved") return
@@ -294,6 +301,10 @@ export default function ScanPage() {
     )
   }
 
+  if (stickerStatus === "retired" || (!item && stickerStatus === "registered")) {
+    return <MessageState title="등록 해제된 SafeTag QR 코드입니다" description="이 QR 코드는 현재 물건과 연결되어 있지 않습니다. 물건 주인에게 새 QR 코드를 요청해 주세요." />
+  }
+
   if (isError || !item) {
     return (
       <MessageState
@@ -317,7 +328,9 @@ export default function ScanPage() {
 
   return (
     <ScanShell>
-      <main style={{ width: "100%", maxWidth: 448, margin: "0 auto", padding: "20px 20px 230px", boxSizing: "border-box", overflowX: "hidden" }}>
+      <main style={{ width: "100%", maxWidth: 448, margin: "0 auto", padding: "20px 20px 260px", boxSizing: "border-box", overflowX: "hidden" }}>
+        {isOwnerPreview && <div role="status" style={{marginBottom:14,padding:"12px 14px",borderRadius:12,backgroundColor:"#EFF6FF",color:"#245EA8",fontSize:13,fontWeight:650,lineHeight:1.5}}>내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
+        {isLost && <div role="alert" style={{marginBottom:14,padding:"14px 15px",borderRadius:14,backgroundColor:"#FFF0F1",border:"1px solid #FFC9CE",color:"#E03131",fontSize:14,fontWeight:750,lineHeight:1.55}}>주인이 이 물건을 애타게 찾고 있습니다 · 발견 시 즉시 연락 부탁드립니다</div>}
         <section aria-label="분실물 정보">
           {item.imageUrl && (
             <div className="h-[220px] w-full overflow-hidden rounded-2xl border border-[#F2F4F6] bg-[#F8FAFC] p-4">
@@ -379,6 +392,7 @@ export default function ScanPage() {
 
           {item.description?.trim() && item.description.trim() !== item.name?.trim() && (
             <section
+              style={isLost?{marginTop:12,borderRadius:16,border:"1px solid #FFC9CE",backgroundColor:"#FFF7F7",padding:16,boxSizing:"border-box"}:undefined}
               className="mt-3 rounded-2xl border border-[#F2F4F6] bg-white px-4 py-3.5"
               aria-label="주인의 메모"
             >
@@ -390,6 +404,7 @@ export default function ScanPage() {
           )}
         </section>
 
+        {locationStatus === "denied" && !isOwnerPreview && <section style={{marginTop:14,padding:14,borderRadius:14,backgroundColor:"#FFF7E8",border:"1px solid #F5D99B"}}><p style={{margin:0,fontSize:13,lineHeight:1.55,color:"#8A5A00"}}>위치 권한이 차단되어 있어요. 발견 장소를 직접 입력해 주시면 소유자에게 전달됩니다</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder="예: 서울역 2층 대합실 안내데스크" style={{width:"100%",marginTop:10,height:46,padding:"0 12px",border:"1px solid #E5C77A",borderRadius:10,boxSizing:"border-box",fontSize:16,color:"#191F28",backgroundColor:"#FFFFFF"}}/><Button type="button" disabled={!manualLocation.trim()||manualLocationSaving||!scanToken} onClick={()=>{if(!scanToken)return;setManualLocationSaving(true);void sendFinderMessage(qrToken,scanToken,"발견 장소: "+manualLocation.trim()).then(()=>{setLocationMessage("입력한 발견 장소를 소유자에게 전달했습니다.");setManualLocation("");setLocationStatus("saved")}).catch(()=>setLocationMessage("발견 장소를 전달하지 못했습니다. 메시지로 다시 시도해 주세요.")).finally(()=>setManualLocationSaving(false))}} className="mt-2 h-11 w-full rounded-xl bg-[#3182F6] text-white">{manualLocationSaving?"전달 중...":"발견 장소 전달하기"}</Button></section>}
         {sessionError && (
           <p className="mt-4 rounded-xl bg-[#FFF0F1] px-3 py-2.5 text-[13px] leading-5 text-[#D93645]" role="status">
             연결을 준비하지 못했습니다. 메시지 화면에서 다시 연결할 수 있습니다.
@@ -399,21 +414,23 @@ export default function ScanPage() {
 
       <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 40, borderTop: "1px solid #F2F4F6", backgroundColor: "rgba(255,255,255,.95)", padding: "12px 20px max(env(safe-area-inset-bottom), 12px)", backdropFilter: "blur(12px)", boxSizing: "border-box", width: "100%", maxWidth: "100%" }}>
         <div style={{ width: "100%", maxWidth: 448, margin: "0 auto", boxSizing: "border-box" }}>
-          <Button
+          {!isOwnerPreview && <Button
             type="button"
             onClick={() => navigate(`/scan/${qrToken}/contact`)}
             className="flex h-[56px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#3182F6] px-5 text-[15px] font-bold text-white shadow-[0_2px_5px_rgba(49,130,246,0.18)] transition-colors hover:bg-[#1B6FE5] active:bg-[#155FC4]"
           >
             <MessageCircle className="h-[19px] w-[19px]" />
             주인에게 발견 알리고 메시지 보내기
-          </Button>
+          </Button>}
 
-          <LocationOnlyAction
+          {!isOwnerPreview && <LocationOnlyAction
             disabled={!scanToken}
             status={locationStatus}
             message={locationMessage || (sessionError ? "연결이 준비되면 위치를 공유할 수 있습니다." : "")}
             onShare={requestLocation}
-          />
+          />}
+          {!isOwnerPreview && <p style={{margin:"4px 0 0",textAlign:"center",fontSize:11.5,color:"#6B7684"}}>위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
+          <div style={{marginTop:12,textAlign:"center",fontSize:11.5,lineHeight:1.6,color:"#6B7684"}}><p style={{margin:0}}>SafeTag 공식 분실물 보호 태그 · 습득자의 개인정보는 수집되지 않습니다</p><Link href="/register" style={{display:"inline-block",marginTop:5,color:"#3182F6",fontWeight:700,textDecoration:"none"}}>내 소지품도 SafeTag로 무료로 보호해 보세요 &gt;</Link></div>
         </div>
       </div>
     </ScanShell>
