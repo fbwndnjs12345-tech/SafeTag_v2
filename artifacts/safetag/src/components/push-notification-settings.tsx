@@ -48,9 +48,9 @@ export function PushNotificationSettings({ userId, variant = "default" }: Props)
       <div style={{minWidth:0}}><p style={{margin:0,fontSize:15,fontWeight:700,color:textInk}}>휴대폰 푸시 알림</p><p style={{margin:"4px 0 0",fontSize:12,color:textMuted}}>{permissionText}</p>{!support.supported&&<p style={{margin:"4px 0 0",fontSize:11,color:"#B7791F"}}>{support.reason}</p>}</div>
       {blocked?<button type="button" onClick={()=>void handleEnabled(true)} disabled={!isWebPushSupported()||busy} style={{border:0,borderRadius:10,padding:"8px 11px",backgroundColor:colors.blue,color:colors.white,fontSize:12,fontWeight:700,whiteSpace:"nowrap",cursor:"pointer",opacity:busy ? .5 : 1}}>알림 허용</button>:toggle(enabled,!isWebPushSupported()||busy,()=>void handleEnabled(!enabled),"휴대폰 푸시 알림")}
     </div>
-    <details style={{borderTop:isDark?"1px solid #26262E":"1px solid #F2F4F6"}}>
+    <details onToggle={(event)=>setDetailsExpanded(event.currentTarget.open)} style={{borderTop:isDark?"1px solid #26262E":"1px solid #F2F4F6"}}>
       <summary style={{listStyle:"none",cursor:"pointer",padding:"14px 18px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,color:textInk,fontSize:13,fontWeight:650}}>
-        <span>세부 알림 항목 설정 (4개)</span><span aria-hidden="true" style={{color:textMuted,fontSize:16}}>⌄</span>
+        <span>세부 알림 항목 설정 (4개)</span><ChevronRight aria-hidden="true" size={18} color="#B0B8C1" style={{transform:detailsExpanded?"rotate(90deg)":"rotate(0deg)",transition:"transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)",flexShrink:0}} />
       </summary>
       {rows.map((row)=><div key={row.key} style={{padding:"15px 18px",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12,borderTop:"1px solid #F2F4F6",boxSizing:"border-box",opacity:1,transition:"opacity .18s ease"}}>
         <div style={{minWidth:0}}><p style={{margin:0,fontSize:14,fontWeight:600,color:textInk}}>{row.label}</p><p style={{margin:"4px 0 0",fontSize:12,color:textSubtle}}>{row.description}</p></div>
