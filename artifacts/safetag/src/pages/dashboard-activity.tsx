@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useLocation } from "wouter"
 import { useTheme } from "next-themes"
@@ -8,6 +8,8 @@ import { fetchDashboardActivity } from "@/lib/items"
 import { supabase } from "@/lib/supabase"
 
 type Filter = "all" | "scan" | "messages"
+const ACTIVITY_VISITED_KEY = "safetag_activity_visited_user"
+const ACTIVITY_CLEARED_KEY = "safetag_activity_cleared_notifications"
 const dateLabel = (value:string) => { const date=new Date(value); return Number.isNaN(date.getTime()) ? "" : date.toLocaleString("ko-KR",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}) }
 const mapUrl = (lat:number,lng:number) => `https://www.google.com/maps?q=${lat},${lng}`
 
@@ -18,17 +20,45 @@ export default function DashboardActivityPage(){
   const [,setLocation]=useLocation()
   const client=useQueryClient()
   const [filter,setFilter]=useState<Filter>("all")
+  const [clearedIds,setClearedIds]=useState<string[]>(() => {
+    try { const parsed:unknown=JSON.parse(window.localStorage.getItem(ACTIVITY_CLEARED_KEY)??"[]"); return Array.isArray(parsed)?parsed.filter((id):id is string=>typeof id==="string"):[] } catch { return [] }
+  })
+  const [hasVisitedBefore,setHasVisitedBefore]=useState(false)
+  const entryHandledRef=useRef(false)
   const {data:activity=[],isLoading,isError}=useQuery({queryKey:["dashboard-activity-all",user?.id],queryFn:()=>fetchDashboardActivity(),enabled:!!user})
   const colors=useMemo(()=>({page:dark?"#101013":"#F2F4F6",card:dark?"#1C1C22":"#FFFFFF",ink:dark?"#F4F4F6":"#191F28",muted:dark?"#A1A1AA":"#6B7684",line:dark?"#2C2C35":"#F0F2F4"}),[dark])
-  const filtered=activity.filter(entry=>filter==="all"||(filter==="scan"?entry.type==="scan":entry.type==="notification"))
-  const markAllRead=async()=>{if(!user)return;const {error}=await supabase.from("notifications").update({read:true}).eq("user_id",user.id).eq("read",false);if(!error){await client.invalidateQueries({queryKey:["dashboard-activity-all",user.id]});await client.invalidateQueries({queryKey:["notifications"]})}}
+  const visibleActivity=activity.filter(entry=>!(entry.type==="notification"&&(clearedIds.includes(entry.id)||(hasVisitedBefore&&entry.read===true))))
+  const filtered=visibleActivity.filter(entry=>filter==="all"||(filter==="scan"?entry.type==="scan":entry.type==="notification"))
+  const persistClearedIds=(ids:string[])=>{setClearedIds(ids);try{window.localStorage.setItem(ACTIVITY_CLEARED_KEY,JSON.stringify(ids))}catch{/* Keep current-session clearing when storage is unavailable. */}}
+  const clearReadNotifications=()=>{const ids=activity.filter(entry=>entry.type==="notification"&&entry.read===true).map(entry=>entry.id);persistClearedIds(Array.from(new Set([...clearedIds,...ids])))}
+  useEffect(()=>{
+    if(!user||isLoading||isError||entryHandledRef.current)return
+    entryHandledRef.current=true
+    let previouslyVisited=false
+    try {
+      previouslyVisited=window.localStorage.getItem(ACTIVITY_VISITED_KEY)===user.id
+      window.localStorage.setItem(ACTIVITY_VISITED_KEY,user.id)
+    } catch {/* Continue with in-memory visit state. */}
+    setHasVisitedBefore(previouslyVisited)
+    if(previouslyVisited){
+      const alreadyRead=activity.filter(entry=>entry.type==="notification"&&entry.read===true).map(entry=>entry.id)
+      if(alreadyRead.length) persistClearedIds(Array.from(new Set([...clearedIds,...alreadyRead])))
+    }
+    const markSeen=async()=>{
+      const {error}=await supabase.from("notifications").update({read:true}).eq("user_id",user.id).eq("read",false)
+      if(error){console.error("[SafeTag] Failed to mark activity notifications as read",error);return}
+      await client.invalidateQueries({queryKey:["dashboard-activity-all",user.id]})
+      await client.invalidateQueries({queryKey:["notifications"]})
+    }
+    void markSeen()
+  },[user,isLoading,isError,activity,client])
   const openEntry=(entry:typeof activity[number])=>{if(entry.type==="scan")setLocation(entry.itemId?`/items/${entry.itemId}`:"/dashboard");else setLocation(/문의|고객센터|답변/.test(entry.message)?"/support":"/messages")}
   const iconFor=(entry:typeof activity[number])=>entry.type==="scan"?<ScanLine size={18}/>:/메시지/.test(entry.message)?<MessageCircle size={18}/>:/문의|답변|고객센터/.test(entry.message)?<Headphones size={18}/>:<Bell size={18}/>
   const iconStyle=(entry:typeof activity[number])=>entry.type==="scan"?{backgroundColor:dark?"#18304A":"#E8F3FF",color:"#3182F6"}:/메시지/.test(entry.message)?{backgroundColor:dark?"#123629":"#E6F9F0",color:"#00B06B"}:{backgroundColor:dark?"#303039":"#EEF0F3",color:dark?"#C4C4CC":"#596579"}
   return <div style={{minHeight:"100dvh",backgroundColor:colors.page,color:colors.ink,fontFamily:"Pretendard Variable, Pretendard, sans-serif",paddingBottom:"calc(88px + env(safe-area-inset-bottom))"}}>
     <header style={{position:"sticky",top:0,zIndex:30,height:"56px",padding:"calc(10px + env(safe-area-inset-top)) 24px 8px",display:"flex",alignItems:"center",justifyContent:"space-between",backgroundColor:dark?"rgba(16,16,19,.94)":"rgba(242,244,246,.94)",backdropFilter:"blur(14px)",boxSizing:"content-box"}}>
       <div style={{display:"flex",alignItems:"center",gap:10,minWidth:0}}><button type="button" onClick={()=>setLocation("/dashboard")} aria-label="뒤로가기" style={{width:32,height:36,display:"grid",placeItems:"center",border:0,borderRadius:10,background:"transparent",color:colors.ink,cursor:"pointer"}}><ArrowLeft size={21}/></button><h1 style={{margin:0,fontSize:21,fontWeight:800,color:colors.ink,letterSpacing:"-0.03em"}}>알림</h1></div>
-      <button type="button" onClick={()=>void markAllRead()} style={{border:0,background:"transparent",padding:"8px 0 8px 12px",fontSize:13,fontWeight:600,color:"#3182F6",cursor:"pointer",whiteSpace:"nowrap"}}>모두 읽음</button>
+      <button type="button" onClick={clearReadNotifications} style={{border:0,background:"transparent",padding:"8px 0 8px 12px",fontSize:13,fontWeight:600,color:"#3182F6",cursor:"pointer",whiteSpace:"nowrap"}}>확인한 알림 비우기</button>
     </header>
     <main style={{width:"100%",maxWidth:720,margin:"0 auto",padding:"12px 20px 28px",boxSizing:"border-box"}}>
       <div style={{display:"flex",gap:7,overflowX:"auto",paddingBottom:14}}>
