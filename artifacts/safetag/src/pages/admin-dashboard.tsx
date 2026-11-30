@@ -4,6 +4,7 @@ import { Link } from "wouter"
 import { supabase } from "@/lib/supabase"
 import AdminLayout from "@/components/admin/admin-layout"
 import { formatAdminEmail } from "@/lib/admin-utils"
+import { openAdminInspector } from "@/components/admin/admin-inspector-events"
 import { getAdminCount, useAdminItems, useAdminMessages, useAdminScans, useAdminUsers } from "@/hooks/use-admin-data"
 import { useAdminOperationsSummary } from "@/hooks/use-admin-operations"
 
@@ -91,15 +92,15 @@ export default function AdminDashboardPage(){
     </section>
     <section><div style={{display:"flex",alignItems:"center",gap:7,marginBottom:12}}><TrendingUp size={17} color="#667085"/><h2 style={{fontSize:15,fontWeight:750}}>최근 활동</h2><span style={{fontSize:11,color:muted}}>4개 영역 요약</span></div>
       <div className="admin-activity-grid" style={{display:"grid",gridTemplateColumns:"repeat(4,minmax(0,1fr))",gap:12}}>
-        <ActivityCard title="최근 가입" loading={users.loading} rows={users.data.map(x=>({title:x.full_name||x.email,sub:formatAdminEmail(x.email,revealEmails),date:x.created_at}))}/>
-        <ActivityCard title="최근 등록 물건" loading={items.loading} rows={items.data.map(x=>({title:x.name,sub:({"active":"보호 중","lost":"분실 중"} as Record<string,string>)[x.status]??x.status,date:x.created_at}))}/>
+        <ActivityCard title="최근 가입" loading={users.loading} rows={users.data.map(x=>({title:x.full_name||x.email,sub:formatAdminEmail(x.email,revealEmails),date:x.created_at,onClick:()=>openAdminInspector({kind:"user",id:x.id})}))}/>
+        <ActivityCard title="최근 등록 물건" loading={items.loading} rows={items.data.map(x=>({title:x.name,sub:({"active":"보호 중","lost":"분실 중"} as Record<string,string>)[x.status]??x.status,date:x.created_at,onClick:()=>openAdminInspector({kind:"item",id:x.id})}))}/>
         <ActivityCard title="최근 스캔" loading={scans.loading} href="/admin/scans" rows={scans.data.map(x=>({title:x.location||"위치 정보 없음",sub:`물품 ${x.item_id.slice(0,8)}`,date:x.created_at}))}/>
         <ActivityCard title="최근 메시지" loading={messages.loading} href="/admin/messages" rows={messages.data.map(x=>({title:x.content,sub:`스캔 ${x.scan_id.slice(0,8)}`,date:x.created_at}))}/>
       </div>
     </section>
   </div></AdminLayout>
 }
-function ActivityCard({title,loading,rows,href}:{title:string;loading:boolean;rows:Array<{title:string;sub:string;date:string}>;href?:string}){
- const content=<div style={{...cardStyle,padding:0,overflow:"hidden",height:"100%"}}><div style={{padding:"13px 14px",borderBottom:"1px solid #EAECF0",fontSize:12,fontWeight:750}}>{title}</div>{loading?<p style={{padding:14,fontSize:11,color:muted}}>불러오는 중...</p>:rows.length?rows.slice(0,4).map((r,i)=><div key={i} style={{padding:"11px 14px",borderBottom:i===3?"none":"1px solid #F2F4F7"}}><div style={{fontSize:11,fontWeight:650,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{r.title}</div><div style={{fontSize:10,color:muted,marginTop:4,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{r.sub}</div></div>):<p style={{padding:14,fontSize:11,color:muted}}>활동 없음</p>}</div>
+function ActivityCard({title,loading,rows,href}:{title:string;loading:boolean;rows:Array<{title:string;sub:string;date:string;onClick?:()=>void}>;href?:string}){
+ const content=<div style={{...cardStyle,padding:0,overflow:"hidden",height:"100%"}}><div style={{padding:"13px 14px",borderBottom:"1px solid #EAECF0",fontSize:12,fontWeight:750}}>{title}</div>{loading?<p style={{padding:14,fontSize:11,color:muted}}>불러오는 중...</p>:rows.length?rows.slice(0,4).map((r,i)=><div key={i} style={{padding:"11px 14px",borderBottom:i===3?"none":"1px solid #F2F4F7"}}><button type="button" onClick={r.onClick} style={{fontSize:11,fontWeight:650,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",textAlign:"left"}}>{r.title}</button><div style={{fontSize:10,color:muted,marginTop:4,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{r.sub}</div></div>):<p style={{padding:14,fontSize:11,color:muted}}>활동 없음</p>}</div>
  return href?<Link href={href} style={{display:"block",textDecoration:"none",color:"inherit"}}>{content}</Link>:content
 }
