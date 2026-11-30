@@ -152,7 +152,7 @@ export async function sendFinderMessage(
     p_message: trimmed,
   })
 
-  if (error) throw new Error("메시지를 보내지 못했습니다. 잠시 후 다시 시도해주세요.")
+  if (error) { const detail = [error.message, error.details, error.hint].filter(Boolean).join(" "); if (detail.includes("CONVERSATION_BLOCKED")) throw new Error("CONVERSATION_BLOCKED: 소유자에 의해 대화가 종료되었습니다."); throw new Error("메시지를 보내지 못했습니다. 잠시 후 다시 시도해주세요.") }
   const row = (data as MessageRow[] | null)?.[0]
   if (!row) throw publicRpcError()
   return rowToMessage(row)
