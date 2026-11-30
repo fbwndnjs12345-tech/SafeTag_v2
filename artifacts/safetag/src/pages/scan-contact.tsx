@@ -108,7 +108,7 @@ function InvalidQrState() {
         <SafeTagLogo className="h-10 w-10" />
       </div>
       <h2 className="mt-5 text-[20px] font-bold leading-[1.4] tracking-[-0.04em]">
-        이 QR 코드는 존재하지 않거나 비활성화되었습니다.
+        등록 해제된 SafeTag QR 코드입니다
       </h2>
       <p className="mt-2 text-[14px] leading-6 text-[#6B7684]">
         QR 코드를 다시 확인하거나 물건 주인에게 문의해 주세요.
@@ -333,7 +333,7 @@ export default function ScanContactPage() {
 
       <footer style={{ position: "sticky", bottom: 0, zIndex: 20, flexShrink: 0, borderTop: "1px solid #F2F4F6", backgroundColor: isDark ? "#101013" : "#FFFFFF", borderTopColor: isDark ? "#2C2C35" : "#F2F4F6", padding: "12px 16px max(env(safe-area-inset-bottom), 12px)", boxSizing: "border-box", width: "100%", maxWidth: "100%" }}>
         <div style={{ width: "100%", maxWidth: 448, margin: "0 auto", boxSizing: "border-box" }}>
-          <div className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div style={{display:isOwnerPreview?"none":undefined}} className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {QUICK_MESSAGES.map((message) => (
               <button
                 key={message}
@@ -347,7 +347,7 @@ export default function ScanContactPage() {
             ))}
           </div>
 
-          <div className="flex items-end gap-2">
+          <div style={{display:isOwnerPreview?"none":undefined}} className="flex items-end gap-2">
             <button
               type="button"
               onClick={shareLocation}
@@ -430,7 +430,7 @@ export default function ScanContactPage() {
           <p className="mt-1 px-1 text-right text-[10px] tabular-nums text-[#6B7684]">
             {draft.length}/{MAX_MESSAGE_LENGTH}
           </p>
-          <p style={{marginTop:8,textAlign:"center",fontSize:11.5,color:isDark?"#9E9EA8":"#6B7684"}}>위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>
+          {!isOwnerPreview && <p style={{marginTop:8,textAlign:"center",fontSize:11.5,color:isDark?"#9E9EA8":"#6B7684"}}>위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
           <div style={{marginTop:10,textAlign:"center",fontSize:11.5,lineHeight:1.6,color:isDark?"#9E9EA8":"#6B7684"}}><p style={{margin:0}}>SafeTag 공식 분실물 보호 태그 · 습득자의 개인정보는 수집되지 않습니다</p><Link href="/register" style={{display:"inline-block",marginTop:5,color:"#3182F6",fontWeight:700,textDecoration:"none"}}>내 소지품도 SafeTag로 무료로 보호해 보세요 &gt;</Link></div>
         </div>
       </footer>
