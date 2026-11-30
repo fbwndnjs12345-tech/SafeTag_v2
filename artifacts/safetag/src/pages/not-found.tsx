@@ -18,7 +18,7 @@ export default function NotFound() {
         </div>
 
         <section className="rounded-[28px] border border-slate-200 bg-white/95 px-6 py-9 shadow-[0_24px_70px_rgba(15,23,42,0.08)] backdrop-blur sm:px-10">
-          <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-blue-600">Page not found</p>
+          
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">찾으시는 페이지가 없습니다.</h1>
           <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-500 sm:text-base">
             주소가 변경되었거나 존재하지 않는 페이지입니다.<br />
