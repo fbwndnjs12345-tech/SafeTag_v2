@@ -6,13 +6,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/hooks/use-toast"
-import { useAdminPermissions } from "@/hooks/use-admin-permissions"
+import { useAdminAuth } from "@/hooks/use-admin-auth"
 import { supabase } from "@/lib/supabase"
 
 type Announcement = { id:string; title:string; body:string; action_url:string|null; recipient_count:number; created_at:string }
 
 export default function AdminNotificationsPage(){
- const {toast}=useToast(); const {hasPermission}=useAdminPermissions(); const canSend=hasPermission("settings.manage")
+ const {toast}=useToast(); const {isFinalAdmin}=useAdminAuth(); const canSend=isFinalAdmin
  const [title,setTitle]=useState(""),[body,setBody]=useState(""),[actionUrl,setActionUrl]=useState(""),[sending,setSending]=useState(false),[history,setHistory]=useState<Announcement[]>([]),[loading,setLoading]=useState(true),[historyPage,setHistoryPage]=useState(0)
  const removeAnnouncement=async(id:string)=>{if(!canSend||!window.confirm("이 공지를 삭제하시겠습니까? 사용자에게 이미 생성된 알림은 별도일 수 있습니다."))return;const {error}=await supabase.from("admin_announcements").delete().eq("id",id);if(error)toast({title:"공지를 삭제하지 못했습니다.",description:error.message,variant:"destructive"});else{toast({title:"공지를 삭제했습니다."});await loadHistory()}}
  const loadHistory=async()=>{setLoading(true);const {data,error}=await supabase.from("admin_announcements").select("id,title,body,action_url,recipient_count,created_at").order("created_at",{ascending:false}).limit(30);if(error)toast({title:"공지 이력을 불러오지 못했습니다.",description:error.message,variant:"destructive"});else setHistory((data??[]) as Announcement[]);setLoading(false)}
@@ -21,7 +21,7 @@ export default function AdminNotificationsPage(){
  return <AdminLayout><div className="space-y-6">
   <div><div className="flex items-center gap-2"><Bell className="h-5 w-5 text-primary"/><h1 className="text-2xl font-bold">알림 · 공지</h1></div><p className="mt-1 text-sm text-muted-foreground">운영 알림을 확인하고 전체 사용자에게 중요한 공지를 앱 알림으로 보냅니다.</p></div>
   <div style={{display:"grid",gridTemplateColumns:"minmax(340px,400px) 1fr",gap:20,alignItems:"start"}} className="admin-announcement-grid"><style>{`@media(max-width:900px){.admin-announcement-grid{grid-template-columns:1fr!important}}`}</style><Card><CardHeader><CardTitle className="flex items-center gap-2 text-base"><Megaphone className="h-4 w-4"/>전체 웹앱 알림 공지</CardTitle><CardDescription>모든 활성 사용자에게 앱 알림을 생성합니다. 웹 푸시는 사용자의 기기 등록 및 알림 설정에 따라 별도로 전달됩니다.</CardDescription></CardHeader><CardContent>
-   {!canSend&&<div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">전체 공지를 보내려면 관리자 설정 변경 권한이 필요합니다.</div>}
+   {!canSend&&<div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">최고 관리자 전용 기능입니다. 전체 공지 발송 권한이 필요합니다.</div>}
    <form onSubmit={send} className="space-y-4">
     <div><label htmlFor="announcement-title" className="mb-2 block text-sm font-medium">제목</label><Input id="announcement-title" value={title} onChange={e=>setTitle(e.target.value)} maxLength={120} placeholder="예: 서비스 점검 안내" disabled={!canSend||sending}/><p className="mt-1 text-xs text-muted-foreground">{title.length}/120</p></div>
     <div><label htmlFor="announcement-body" className="mb-2 block text-sm font-medium">내용</label><Textarea id="announcement-body" value={body} onChange={e=>setBody(e.target.value)} maxLength={2000} rows={6} placeholder="사용자에게 전달할 공지 내용을 입력하세요." disabled={!canSend||sending}/><p className="mt-1 text-xs text-muted-foreground">{body.length}/2000</p></div>
