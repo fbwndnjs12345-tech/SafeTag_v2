@@ -9,6 +9,7 @@ export type AdminMessageSenderMessage = {
   scan_id: string
   is_blocked: boolean
   has_report: boolean
+  has_location: boolean
   item_name: string
   content: string
   created_at: string
@@ -40,6 +41,7 @@ function normalizeMessages(value: unknown): AdminMessageSenderMessage[] {
       scan_id: row.scan_id,
       is_blocked: row.is_blocked === true,
       has_report: row.has_report === true,
+      has_location: row.has_location === true,
       item_name: row.item_name,
       content: row.content,
       created_at: row.created_at,
