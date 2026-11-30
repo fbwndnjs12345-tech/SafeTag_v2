@@ -13,7 +13,7 @@ export function shortId(uuid: string | null | undefined): string {
 export function exportToCsv(filename: string, headers: string[], rows: Array<Array<string | number | null | undefined>>): void {
   const escape = (value: string | number | null | undefined) => {
     const text = String(value ?? "")
-    return `"${text.replace(/"/g, '""')} "`.replace(/" $/, '"')
+    return `"${text.replace(/"/g, '\"\"')}"`
   }
   const csv = "\uFEFF" + [headers, ...rows].map(row => row.map(escape).join(",")).join("\r\n")
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
