@@ -142,6 +142,8 @@ export default function ScanContactPage() {
   const messages = publicMessages ?? []
   const sendMutation = useSendFinderMessage(qrToken, conversation.conversationToken)
   const [draft, setDraft] = useState("")
+  const [manualLocation, setManualLocation] = useState("")
+  const [manualLocationSending, setManualLocationSending] = useState(false)
   const [sent, setSent] = useState(false)
   const [locationState, setLocationState] = useState<LocationState>("idle")
   const [locationMessage, setLocationMessage] = useState("")
@@ -404,6 +406,7 @@ export default function ScanContactPage() {
               {locationMessage}
             </p>
           )}
+          {!isOwnerPreview && locationState === "denied" && <div style={{marginTop:10,padding:12,borderRadius:14,backgroundColor:isDark?"#302819":"#FFF7E8",border:"1px solid #E8D29C"}}><p style={{margin:0,fontSize:12.5,lineHeight:1.55,color:isDark?"#F2D89A":"#8A5A00"}}>위치 권한이 차단되어 있어요. 발견 장소를 직접 입력해 주시면 소유자에게 전달됩니다</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder="예: 서울역 2층 대합실 안내데스크" style={{width:"100%",height:44,marginTop:9,padding:"0 12px",border:"1px solid #D9C58D",borderRadius:10,boxSizing:"border-box",fontSize:16,color:isDark?"#F4F4F6":"#191F28",backgroundColor:isDark?"#1C1C22":"#FFFFFF"}}/><button type="button" disabled={!manualLocation.trim()||manualLocationSending} onClick={()=>{const place=manualLocation.trim();if(!place)return;setManualLocationSending(true);void handleSend("발견 장소: "+place).then(()=>setManualLocation("")).finally(()=>setManualLocationSending(false))}} style={{width:"100%",height:42,marginTop:8,border:0,borderRadius:10,backgroundColor:"#3182F6",color:"#FFFFFF",fontSize:13,fontWeight:700,opacity:!manualLocation.trim()||manualLocationSending?.55:1}}>{manualLocationSending?"전달 중...":"발견 장소 전달하기"}</button></div>}
 
           {sendMutation.isError && (
             <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-[#FFF0F1] px-3 py-2.5" role="alert">
