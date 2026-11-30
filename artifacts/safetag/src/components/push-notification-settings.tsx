@@ -51,7 +51,7 @@ export function PushNotificationSettings({ userId, variant = "default" }: Props)
       <summary style={{listStyle:"none",cursor:"pointer",padding:"14px 18px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,color:textInk,fontSize:13,fontWeight:650}}>
         <span>세부 알림 항목 설정 (4개)</span><span aria-hidden="true" style={{color:textMuted,fontSize:16}}>⌄</span>
       </summary>
-      {rows.map((row,index)=><div key={row.key} style={{padding:"15px 18px",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12,borderTop:"1px solid #F2F4F6",boxSizing:"border-box",opacity:1,transition:"opacity .18s ease"}}>
+      {rows.map((row)=><div key={row.key} style={{padding:"15px 18px",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12,borderTop:"1px solid #F2F4F6",boxSizing:"border-box",opacity:1,transition:"opacity .18s ease"}}>
         <div style={{minWidth:0}}><p style={{margin:0,fontSize:14,fontWeight:600,color:textInk}}>{row.label}</p><p style={{margin:"4px 0 0",fontSize:12,color:textSubtle}}>{row.description}</p></div>
         {toggle(row.checked&&enabled&&permission==="granted",permission!=="granted"||!enabled||busy,()=>void setPreference(row.key,!row.checked,row.setter,row.checked,row.title),row.label)}
       </div>)}
