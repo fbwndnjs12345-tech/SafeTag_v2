@@ -4,7 +4,8 @@ import QRCode from "qrcode"
 import AdminLayout from "@/components/admin/admin-layout"
 import { useAdminAuth } from "@/hooks/use-admin-auth"
 import { useAdminPermissions } from "@/hooks/use-admin-permissions"
-import { supabase } from "@/lib/supabase"\nimport { useToast } from "@/hooks/use-toast"
+import { supabase } from "@/lib/supabase"
+import { useToast } from "@/hooks/use-toast"
 import { Button } from "@/components/ui/button"
 import { Card,CardContent,CardDescription,CardHeader,CardTitle } from "@/components/ui/card"
 import { Dialog,DialogContent,DialogDescription,DialogHeader,DialogTitle } from "@/components/ui/dialog"
@@ -26,7 +27,7 @@ export default function AdminSettingsPage(){
  useEffect(()=>{void load()},[])
  const saveVersion=async()=>{const v=version.trim();if(!/^\d+\.\d+\.\d+$/.test(v)){setVersionError("앱 버전은 x.y.z 형식으로 입력해주세요. (예: 1.2.3)");return}setVersionSaving(true);setVersionError("");setVersionSaved(false);const {data,error}=await supabase.rpc("admin_update_app_version",{p_version:v});if(error){setVersionError(error.message);setVersionSaving(false);return}setAppSetting(data as AppSettingRow);setVersion((data as AppSettingRow).value);setVersionSaved(true);toast({title:"앱 버전을 저장했습니다."});setVersionSaving(false)}
  const logout=async()=>{await signOut();window.location.assign(import.meta.env.BASE_URL+"admin/login")}
- const createSheet=async()=>{if(!canManage)return;setPrinting(true);setPrintMessage("");try{
+ const createSheet=async()=>{if(!canManage)return;if(!window.confirm(`${quantity}개의 테스트용 일련번호 QR 시트를 생성합니다. 실제 발급 토큰·스마트스토어 주문과 연결되지 않습니다. 계속하시겠습니까?`))return;setPrinting(true);setPrintMessage("");try{
   const cards=await Promise.all(Array.from({length:quantity},async(_,i)=>{const serial="ST-"+String(i+1).padStart(4,"0");const qr=await QRCode.toDataURL("https://safetag.kr/scan?sticker="+serial,{errorCorrectionLevel:"H",margin:1,width:420});return{serial,qr}}))
   const cells=cards.map(c=>'<article class="tag"><div class="brand"><b class="mark">S</b> SafeTag</div><div class="serial">'+c.serial+'</div><img src="'+c.qr+'" alt="QR '+c.serial+'"><strong>소중한 물건, 안전하게</strong><small>QR을 스캔해 분실물을 찾아주세요.</small><small class="url">safetag.kr</small></article>').join("")
   const html=['<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>SafeTag QR 스티커 시트</title><style>@page{size:A4;margin:10mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#101828}.sheet{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:51mm;gap:4mm 5mm}.tag{border:1px dashed #98A2B3;border-radius:3mm;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3mm;break-inside:avoid}.brand{display:flex;align-items:center;gap:2mm;font-size:13pt;font-weight:800}.mark{display:grid;place-items:center;width:7mm;height:7mm;border-radius:2mm;background:#246BFD;color:white}.serial{font-size:8pt;font-weight:700;color:#475467;margin:1mm 0}.tag img{width:28mm;height:28mm;image-rendering:pixelated}.tag strong{font-size:9pt;margin-top:1mm}.tag small{font-size:6.5pt;color:#667085;margin-top:1mm}.tag .url{font-size:6pt;color:#98A2B3}@media screen{body{background:#EAECF0;padding:12mm}.sheet{max-width:190mm;margin:auto;background:white}}@media print{.sheet{gap:4mm 5mm}}</style></head><body><main class="sheet">',cells,'</main><script>window.onload=()=>setTimeout(()=>window.print(),350)</script></body></html>'].join("")
