@@ -25,6 +25,7 @@ export function MobileNav() {
       : href === "/register"
         ? pathname === href
         : pathname.startsWith(href)
+  if (pathname === "/activity") return null
   return <>
     
     <nav aria-label={language === "en" ? "Main navigation" : "주요 메뉴"} style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 50, backgroundColor: isDark ? "#17171C" : "#FFFFFF", borderTop: isDark ? "1px solid #2C2C35" : "1px solid #E5E8EB", paddingBottom: "env(safe-area-inset-bottom)", overscrollBehaviorY: "auto", boxSizing: "border-box" }}>
