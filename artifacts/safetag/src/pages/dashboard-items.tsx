@@ -22,13 +22,13 @@ function ItemPhoto({item,size=44,isDark=false}:{item:DisplayItem;size?:number;is
 function ItemRow({item,onOpen,isDark=false}:{item:DisplayItem;onOpen:()=>void;isDark?:boolean}){
  const lost=item.status==="lost";const category=ITEM_CATEGORIES.find(c=>c.value===item.category)?.label??item.category
  return <button type="button" onClick={onOpen} style={{...resetButton,width:"100%",padding:"15px 16px",display:"flex",flexDirection:"row",alignItems:"center",gap:13,backgroundColor:isDark?"#1C1C22":colors.white,textAlign:"left",borderBottom:isDark?"1px solid #26262E":"1px solid #F2F4F6",color:isDark?"#F4F4F6":colors.ink}}>
-  <ItemPhoto item={item} isDark={isDark}/><span style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:15,fontWeight:700,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{item.name}</strong><span style={{display:"flex",alignItems:"center",gap:6,marginTop:5,fontSize:12,color:isDark?"#8E8E98":colors.subtle}}><span>{category}</span><span>·</span><span style={{color:lost?colors.red:colors.green,fontWeight:700}}>{lost?"분실 신고됨":item.status==="recovered"?"찾음":"보호 중"}</span>{item.isShared&&<span style={{color:colors.blue}}>공동 사용</span>}</span></span><ChevronRight size={19} color="#6B7684"/>
+  <ItemPhoto item={item} isDark={isDark}/><span style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:15,fontWeight:700,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{item.name}</strong><span style={{display:"flex",alignItems:"center",gap:6,marginTop:5,fontSize:12,color:isDark?"#8E8E98":colors.subtle}}><span>{category}</span><span>·</span><span style={{color:lost?colors.red:colors.green,fontWeight:700}}>{lost?"분실 신고됨":item.status==="recovered"?"찾음":"보호 중"}</span>{item.isShared&&<span style={{color:colors.blue}}>공동 사용</span>}</span></span><ChevronRight size={18} color="#B0B8C1"/>
  </button>
 }
 function DetailAction({icon:Icon,label,description,onClick,danger=false,isDark=false}:{icon:LucideIcon;label:string;description?:string;onClick:()=>void;danger?:boolean;isDark?:boolean}){
  return <button type="button" onClick={onClick} style={{...resetButton,width:"100%",padding:"14px 2px",display:"flex",flexDirection:"row",alignItems:"center",gap:13,borderBottom:"1px solid #F2F4F6",backgroundColor:"transparent",color:isDark?"#F4F4F6":colors.ink,textAlign:"left"}}>
   <span style={{width:38,height:38,borderRadius:12,backgroundColor:danger?(isDark?"#3A2025":"#FFF0F1"):(isDark?"#25252D":colors.page),color:danger?colors.red:(isDark?"#F4F4F6":colors.ink),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Icon size={18}/></span>
-  <span style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:14,color:danger?colors.red:colors.ink}}>{label}</strong>{description&&<span style={{display:"block",fontSize:11.5,color:colors.subtle,marginTop:3}}>{description}</span>}</span><ChevronRight size={17} color="#6B7684"/>
+  <span style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:14,color:danger?colors.red:colors.ink}}>{label}</strong>{description&&<span style={{display:"block",fontSize:11.5,color:colors.subtle,marginTop:3}}>{description}</span>}</span><ChevronRight size={18} color="#B0B8C1"/>
  </button>
 }
 export default function ItemsPage(){
@@ -83,8 +83,8 @@ export default function ItemsPage(){
  const selectedCategory=selected?ITEM_CATEGORIES.find(c=>c.value===selected.category)?.label??selected.category:""
  return <div style={{minHeight:"100dvh",backgroundColor:isDark?"#101013":colors.page,color:isDark?"#F4F4F6":colors.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"calc(28px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
   <div style={{maxWidth:480,width:"100%",margin:"0 auto",boxSizing:"border-box"}}>
-   <header style={{position:"sticky",top:0,zIndex:30,minHeight:"64px",padding:"calc(12px + env(safe-area-inset-top)) 20px 10px",backgroundColor:isDark?"rgba(16, 16, 19, 0.92)":"rgba(242, 244, 246, 0.92)",backdropFilter:"blur(12px)",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",boxSizing:"border-box"}}>
-    <h1 style={{fontSize:"21px",fontWeight:800,color:isDark?"#F4F4F6":"#191F28",letterSpacing:"-0.02em",lineHeight:1.3,margin:0}}>소지품</h1>
+   <header style={{position:"sticky",top:0,zIndex:30,height:"56px",padding:"12px 20px 0",width:"100%",backgroundColor:isDark?"rgba(16, 16, 19, 0.92)":"rgba(242, 244, 246, 0.92)",backdropFilter:"blur(12px)",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",boxSizing:"border-box"}}>
+    <h1 style={{fontSize:"24px",fontWeight:800,color:isDark?"#F4F4F6":"#191F28",letterSpacing:"-0.02em",lineHeight:1.2,margin:0}}>소지품</h1>
    </header>
    <main style={{padding:"0 20px 30px",width:"100%",boxSizing:"border-box"}}>
     <div style={{padding:"4px 0 14px",width:"100%",boxSizing:"border-box",display:"flex",alignItems:"center",gap:"8px"}}>
