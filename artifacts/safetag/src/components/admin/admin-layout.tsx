@@ -48,7 +48,8 @@ export default function AdminLayout({children}:{children:React.ReactNode}){
   const reportCount=ops.data.reports_open??0
   const visibleGroups=useMemo(()=>navGroups.map(group=>({...group,items:group.items.filter(item=>hasPermission(item.permission))})).filter(group=>group.items.length),[hasPermission])
   useEffect(()=>{document.title="[Admin] SafeTag 관리자 콘솔"},[])
-  useEffect(()=>{setMobileOpen(false);setBellOpen(false)},[location])\n  useEffect(()=>{const timer=window.setInterval(()=>void ops.reload(),30000);return()=>window.clearInterval(timer)},[ops.reload])
+  useEffect(()=>{setMobileOpen(false);setBellOpen(false)},[location])
+  useEffect(()=>{const timer=window.setInterval(()=>void ops.reload(),30000);return()=>window.clearInterval(timer)},[ops.reload])
   useEffect(()=>{let active=true;const refresh=()=>{void supabase.rpc("get_maintenance_state").then(({data})=>{if(active)setMaintenance(data?.enabled===true)})};refresh();const timer=window.setInterval(refresh,15000);return()=>{active=false;window.clearInterval(timer)}},[location])
   useEffect(()=>{
     const handler=(event:KeyboardEvent)=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();setSearchOpen(true)}if(event.key==="Escape"){setSearchOpen(false);setBellOpen(false);setMobileOpen(false)}}
