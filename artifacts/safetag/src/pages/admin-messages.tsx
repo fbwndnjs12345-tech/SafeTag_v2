@@ -5,6 +5,7 @@ import { shortId } from "@/lib/admin-utils"
 import { supabase } from "@/lib/supabase"
 import { useAdminPermissions } from "@/hooks/use-admin-permissions"
 import { openAdminInspector } from "@/components/admin/admin-inspector-events"
+import { showAdminUndo } from "@/components/admin/admin-undo-events"
 import { ADMIN_MESSAGE_GROUPS_PAGE_SIZE, useAdminMessageGroups } from "@/hooks/use-admin-message-groups"
 import { useAdminMessageDetail } from "@/hooks/use-admin-messages"
 
@@ -36,7 +37,7 @@ function AdminMessagesList() {
   const [selected,setSelected]=useState<string[]>([])
   const {hasPermission}=useAdminPermissions()
   const canBlock=hasPermission("messages.manage")
-  const block=async(ids:string[])=>{if(!ids.length||!canBlock)return;if(!window.confirm(`${ids.length}개 대화방을 차단하시겠습니까? 차단 후 메시지 전송이 제한됩니다.`))return;for(const id of ids){const {error}=await supabase.rpc("admin_block_scan_conversation",{p_conversation_id:id,p_reason:"관리자 신고·운영 조치"});if(error){window.alert("차단 실패: "+error.message);return}}setSelected([]);await reload()}
+  const block=async(ids:string[])=>{if(!ids.length||!canBlock)return;if(!window.confirm(`${ids.length}개 대화방을 차단하시겠습니까? 차단 후 메시지 전송이 제한됩니다.`))return;for(const id of ids){const {error}=await supabase.rpc("admin_block_scan_conversation",{p_conversation_id:id,p_reason:"관리자 신고·운영 조치"});if(error){window.alert("차단 실패: "+error.message);return}}showAdminUndo({message:`${ids.length}개 대화방을 차단했습니다.`,undo:async()=>{for(const id of ids){const {error}=await supabase.rpc("admin_unblock_scan_conversation",{p_conversation_id:id});if(error)throw error}await reload()}});setSelected([]);await reload()}
   const { data, total, loading, error, reload } = useAdminMessageGroups(page, search, dateRange)
   const pageCount = Math.max(1, Math.ceil(total / ADMIN_MESSAGE_GROUPS_PAGE_SIZE))
 
