@@ -10,6 +10,7 @@ import { useItems, useOwnerMessageConversations, useOwnerMessages, useSendOwnerM
 import { useToast } from "@/hooks/use-toast"
 import { supabase } from "@/lib/supabase"
 import { MAX_MESSAGE_LENGTH } from "@/lib/messages"
+import { formatRelativeTime } from "@/lib/format-utils"
 import type { Item, Message, MessageConversation } from "@/types"
 
 const C = { page: "var(--background)", ink: "var(--foreground)", muted: "var(--muted-foreground)", subtle: "var(--muted-foreground)", blue: "#3182F6", red: "#F04452", green: "#00B06B", line: "var(--border)", white: "var(--card)" }
@@ -31,7 +32,8 @@ type LocationScanEvent = { id:string; createdAt:string; latitude:number; longitu
 type TimelineEntry = Message | LocationScanEvent
 function isLocationEvent(entry:TimelineEntry):entry is LocationScanEvent { return "eventType" in entry && entry.eventType==="location" }
 
-function timeAgo(value: string) {
+function timeAgo(value: string) { return formatRelativeTime(value) }
+function unusedTimeAgoLegacy(value: string) {
   const diff = Math.max(0, Date.now() - new Date(value).getTime())
   const mins = Math.floor(diff / 60000)
   if (mins < 1) return "방금 전"
@@ -251,14 +253,15 @@ function OwnerConversation({ conversation, item, onBack, onReturned, isDark }: {
       {isLoading ? <div style={{ display: "flex", flexDirection: "column", gap: 14, paddingTop: 12 }}><span style={{ width: "72%", height: 54, borderRadius: 18, backgroundColor: C.page }} /><span style={{ width: "66%", height: 54, borderRadius: 18, backgroundColor: C.page, alignSelf: "flex-end" }} /><span style={{ width: "55%", height: 54, borderRadius: 18, backgroundColor: C.page }} /></div>
       : isError && timeline.length === 0 ? <p style={{ margin: 0, padding: 16, borderRadius: 14, backgroundColor: "#FFF0F1", color: C.red, fontSize: 13 }}>대화 내용을 불러오지 못했습니다. 다시 시도해주세요.</p>
       : timeline.length === 0 ? <div style={{ height: "100%", minHeight: 220, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", gap: 8, color: C.subtle }}><MessageCircle style={{ width: 30, height: 30 }} /><strong style={{ fontSize: 14, color: C.ink }}>아직 메시지가 없습니다.</strong><span style={{ fontSize: 12 }}>습득자에게 첫 메시지를 보내보세요.</span></div>
-      : <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>{timeline.map((entry,index) => <MessageBubble key={entry.id} message={entry} previousMessage={index>0 ? timeline[index-1] : undefined} isDark={isDark} />)}</div>}
+      : <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>{timeline.map((entry,index) => { const date = new Date(entry.createdAt); const prev = index ? new Date(timeline[index-1].createdAt) : null; const key = date.toLocaleDateString("ko-KR"); return <div key={entry.id}>{key !== prev?.toLocaleDateString("ko-KR") && <div style={{display:"flex",justifyContent:"center",padding:"16px 0 4px"}}><span style={{padding:"6px 12px",borderRadius:999,backgroundColor:isDark?"#25252D":"#E8EBEF",color:isDark?"#B7B7C0":"#6B7684",fontSize:11.5,fontWeight:650}}>{date.toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"})}</span></div>}<MessageBubble message={entry} previousMessage={index>0 ? timeline[index-1] : undefined} isDark={isDark}/></div>})}</div>}
     </main>
     <div style={{ flexShrink: 0, backgroundColor: C.white, borderTop: "1px solid #F2F4F6" }}>
       <div aria-label="빠른 답변" style={{ overflowX: "auto", display: "flex", flexDirection: "row", gap: 6, padding: "8px 16px", scrollbarWidth: "none", whiteSpace: "nowrap" }}>
         {QUICK_REPLIES.map(reply => <button key={reply} type="button" onClick={() => setDraft(reply)} style={{ ...S.reset, border: "none", borderRadius: 9999, backgroundColor: C.page, color: "#333D4B", padding: "8px 14px", fontSize: 13, fontWeight: 500, flexShrink: 0, whiteSpace: "nowrap" }}>{reply}</button>)}
       </div>
       <div style={{ padding: "8px 16px calc(10px + env(safe-area-inset-bottom))", backgroundColor: C.white, borderTop: "1px solid #F2F4F6", display: "flex", flexDirection: "row", alignItems: "center", gap: 8, boxSizing: "border-box" }}>
-        <input value={draft} maxLength={MAX_MESSAGE_LENGTH} onChange={event => setDraft(event.target.value)} onFocus={event=>event.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})} onKeyDown={event => { if(event.key==="Enter" && !event.nativeEvent.isComposing) void handleSend() }} placeholder="메시지를 입력하세요" aria-label="메시지 입력" disabled={send.isPending || sending} style={{ flex: 1, minWidth: 0, height: 42, borderRadius: 9999, backgroundColor: C.page, padding: "0 16px", fontSize: 14, border: "none", outline: "none", color: C.ink, boxSizing: "border-box" }} />
+        <input value={draft} maxLength={500} onChange={event => setDraft(event.target.value)} onFocus={event=>event.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})} onKeyDown={event => { if(event.key==="Enter" && !event.nativeEvent.isComposing) void handleSend() }} placeholder="메시지를 입력하세요" aria-label="메시지 입력" disabled={send.isPending || sending} style={{ flex: 1, minWidth: 0, height: 42, borderRadius: 9999, backgroundColor: C.page, padding: "0 16px", fontSize: 16, border: "none", outline: "none", color: C.ink, boxSizing: "border-box" }} />
+        {send.isError && <button type="button" onClick={() => void handleSend()} disabled={!draft.trim() || sending} style={{...S.reset,padding:"6px 8px",fontSize:11,fontWeight:700,color:C.red,whiteSpace:"nowrap"}}>[재전송]</button>}
         <button type="button" aria-label="메시지 전송" disabled={!draft.trim() || send.isPending || sending} onClick={() => void handleSend()} style={{ ...S.reset, width: 42, height: 42, borderRadius: 9999, backgroundColor: C.blue, color: C.white, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, opacity: !draft.trim() || send.isPending || sending ? .45 : 1 }}><Send style={{ width: 18, height: 18 }} /></button>
       </div>
     </div>
