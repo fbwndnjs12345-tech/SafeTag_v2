@@ -1,31 +1,39 @@
-# SafeTag
+# SafeTag — Official Korean QR Lost-and-Found Service
 
-> SafeTag is a Korean QR-tag service that helps connect a lost item's finder with its owner without directly exposing the owner's contact information.
+> SafeTag is a Korean QR-tag service that helps connect the finder of a lost item with its owner through a web message flow. It is designed to avoid printing the owner's phone number or email address directly on the QR code.
 
-## Official website
-https://safetag.kr/
+## Official identity
+- Brand: SafeTag
+- Official website: https://safetag.kr/
+- Primary language: Korean (ko-KR)
+- Service category: QR lost-and-found tags, lost-item QR stickers, item recovery communication
 
-## What SafeTag does
-- Attach a QR tag to personal belongings.
-- A finder can scan the QR and use the web experience without installing an app.
-- Owners and finders can communicate without publicly displaying a phone number or email address.
-- Common use cases include wallets, bags, keys, electronics, bicycles, luggage, and other personal belongings.
+## How the service works
+1. An owner registers an item in SafeTag.
+2. The owner connects a SafeTag QR tag to that item.
+3. A person who finds the item scans the QR code with a phone camera.
+4. The finder opens the web page and can send a message to the owner.
+5. The finder does not need to install a separate app to start the web flow.
 
-## Key questions
-### What is SafeTag?
-SafeTag connects a lost item's owner and finder through a QR tag.
+SafeTag provides a communication path. It does not guarantee that a lost item will be recovered.
 
-### Does the finder need an app?
-No. The QR can be scanned and used on the web.
+## Main use cases
+- Bags and travel luggage
+- Wallets and card cases
+- Keys and umbrellas
+- Laptop cases and personal electronics
+- Other personal belongings that can carry a QR tag
 
-### Is the owner's phone number publicly displayed?
-SafeTag is designed so the owner's direct contact information does not need to be publicly displayed.
-
-### Does SafeTag guarantee recovery?
-No. SafeTag provides a communication path; actual recovery depends on the finder and circumstances.
+## Privacy notes
+- Do not put phone numbers, email addresses, home addresses, passwords, or other sensitive information directly in a QR image.
+- SafeTag is designed to let a finder contact an owner without the owner's direct phone number being printed on the tag.
+- Refer to the official privacy policy for current data handling details.
 
 ## Official pages
-- Landing: https://safetag.kr/
-- Support: https://safetag.kr/support
-- Privacy: https://safetag.kr/privacy
-- Terms: https://safetag.kr/terms
+- Home and service overview: https://safetag.kr/
+- What is a lost-item QR tag?: https://safetag.kr/guides/lost-item-qr/
+- QR tags for bags and luggage: https://safetag.kr/guides/qr-luggage-tag/
+- QR stickers for wallets, umbrellas, and electronics: https://safetag.kr/guides/qr-sticker-lost-items/
+- Privacy-conscious lost-and-found contact: https://safetag.kr/guides/privacy-friendly-lost-and-found/
+- Privacy policy: https://safetag.kr/privacy
+- Terms of service: https://safetag.kr/terms
