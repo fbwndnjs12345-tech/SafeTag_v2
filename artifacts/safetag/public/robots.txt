@@ -1,7 +1,5 @@
 User-agent: *
 Allow: /
-
-# Private, authenticated, or tokenized application routes are not public landing pages.
 Disallow: /dashboard
 Disallow: /admin
 Disallow: /api/
@@ -18,5 +16,37 @@ Disallow: /support/chat
 Disallow: /maintenance
 Disallow: /scan/
 Disallow: /qr-order
+
+# Public information for search and AI discovery remains crawlable.
+User-agent: GPTBot
+Allow: /
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /api/
+Disallow: /scan/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /api/
+Disallow: /scan/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /api/
+Disallow: /scan/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /api/
+Disallow: /scan/
+
+User-agent: Google-Extended
+Allow: /
 
 Sitemap: https://safetag.kr/sitemap.xml
