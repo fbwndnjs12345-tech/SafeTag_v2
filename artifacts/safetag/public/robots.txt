@@ -17,7 +17,33 @@ Disallow: /maintenance
 Disallow: /scan/
 Disallow: /qr-order
 
-# Public information for search and AI discovery remains crawlable.
+# OpenAI search and user-triggered retrieval crawlers
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /api/
+Disallow: /login
+Disallow: /signup
+Disallow: /email-signup
+Disallow: /verify-email
+Disallow: /forgot-password
+Disallow: /update-password
+Disallow: /password-verify
+Disallow: /password-settings
+Disallow: /auth/callback
+Disallow: /support/chat
+Disallow: /maintenance
+Disallow: /scan/
+Disallow: /qr-order
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /api/
+Disallow: /scan/
+
 User-agent: GPTBot
 Allow: /
 Disallow: /dashboard
@@ -25,7 +51,8 @@ Disallow: /admin
 Disallow: /api/
 Disallow: /scan/
 
-User-agent: ChatGPT-User
+# Other AI search crawlers
+User-agent: Claude-SearchBot
 Allow: /
 Disallow: /dashboard
 Disallow: /admin
@@ -45,8 +72,5 @@ Disallow: /dashboard
 Disallow: /admin
 Disallow: /api/
 Disallow: /scan/
-
-User-agent: Google-Extended
-Allow: /
 
 Sitemap: https://safetag.kr/sitemap.xml
