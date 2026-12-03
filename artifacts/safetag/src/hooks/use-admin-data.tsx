@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
 
 export type AdminUser = { id: string; email: string; full_name: string | null; created_at: string; is_active: boolean; item_count?: number }
-export type AdminItem = { id: string; user_id: string; name: string; description?: string | null; category: string | null; brand?: string | null; color?: string | null; status: string; image_url?: string | null; qr_active: boolean; created_at: string; updated_at?: string; owner?: { full_name: string | null; email: string } | null }
+export type AdminItem = { id: string; user_id: string; name: string; description?: string | null; category: string | null; brand?: string | null; color?: string | null; status: string; image_url?: string | null; qr_active: boolean; created_at: string; updated_at?: string; owner?: { id: string; full_name: string | null; email: string } | null }
 export type AdminScan = { id: string; item_id: string; scanned_by: string | null; location: string | null; note?: string | null; latitude?: number | null; longitude?: number | null; accuracy?: number | null; created_at: string }
 export type AdminMessage = { id: string; scan_id: string; sender_id: string | null; content: string; created_at: string }
 
@@ -108,7 +108,7 @@ export function useAdminItemsPage(page: number, search: string, status: string, 
       const ownerIds = Array.from(new Set(items.map(item => item.user_id)))
       const { data: owners, error: ownerError } = await supabase.from("users").select("id,full_name,email").in("id", ownerIds)
       if (ownerError) { setError(new Error(ownerError.message)); setData([]); setTotal(0); setLoading(false); return }
-      const ownerMap = new Map((owners ?? []).map(owner => [owner.id, { full_name: owner.full_name, email: owner.email }]))
+      const ownerMap = new Map((owners ?? []).map(owner => [owner.id, { id: owner.id, full_name: owner.full_name, email: owner.email }]))
       items.forEach(item => { item.owner = ownerMap.get(item.user_id) ?? null })
     }
     setData(items); setTotal(count ?? 0); setLoading(false)
