@@ -12,9 +12,9 @@
       index: true
     },
     "/support": {
-      title: "고객센터·이용 안내 | SafeTag",
-      description: "SafeTag 이용 방법, 분실물 QR 태그 사용 안내, 계정 및 서비스 문의를 확인하세요.",
-      index: true
+      title: "고객센터 | SafeTag",
+      description: "SafeTag 고객센터입니다. 로그인 후 이용 방법과 문의 내역을 확인할 수 있습니다.",
+      index: false
     },
     "/terms": {
       title: "이용약관 | SafeTag",
