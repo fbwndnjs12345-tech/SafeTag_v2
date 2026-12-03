@@ -1,12 +1,12 @@
 (() => {
   const publicPages = {
     "/": {
-      title: "분실물 QR 태그·분실 방지 스티커 | SafeTag",
-      description: "SafeTag 분실물 QR 태그로 잃어버린 물건과 주인을 안전하게 연결하세요. QR 스티커를 스캔하면 전화번호 공개나 앱 설치 없이 습득자가 메시지를 보낼 수 있습니다.",
+      title: "SafeTag 공식 서비스 | 분실물 QR 태그·분실 방지 스티커",
+      description: "SafeTag는 분실물 QR 태그와 분실 방지 스티커로 물건을 발견한 사람과 소유자를 연결하는 한국 서비스입니다. QR 스캔 후 별도 앱 설치 없이 웹에서 메시지를 보낼 수 있습니다.",
       index: true
     },
     "/landing": {
-      title: "분실물 QR 태그·분실 방지 스티커 | SafeTag",
+      title: "SafeTag 공식 서비스 | 분실물 QR 태그·분실 방지 스티커",
       description: "SafeTag 분실물 QR 태그로 잃어버린 물건과 주인을 안전하게 연결하세요.",
       canonicalPath: "/",
       index: true
@@ -44,7 +44,7 @@
     const canonicalPath = page?.canonicalPath || path;
     const isIndexable = Boolean(page?.index);
     const title = page?.title || "SafeTag | 분실물 QR 태그 서비스";
-    const description = page?.description || "SafeTag 분실물 QR 태그 서비스. 계정과 물품을 안전하게 관리하세요.";
+    const description = page?.description || "SafeTag 공식 분실물 QR 태그 서비스. 계정과 물품을 안전하게 관리하세요.";
 
     document.title = title;
     setMeta('meta[name="description"]', "content", description, { name: "description" });
