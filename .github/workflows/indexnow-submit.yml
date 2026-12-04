@@ -1,0 +1,48 @@
+name: Submit SafeTag URLs to IndexNow
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "artifacts/safetag/public/**"
+      - ".github/workflows/indexnow-submit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify IndexNow search engines
+        shell: bash
+        run: |
+          set -euo pipefail
+          status="$(curl --silent --show-error --output response.txt --write-out '%{http_code}' \
+            --request POST 'https://api.indexnow.org/indexnow' \
+            --header 'Content-Type: application/json; charset=utf-8' \
+            --data-binary @- <<'JSON'
+          {
+            "host": "safetag.kr",
+            "key": "e724863b27cf17488d0150349c1e518d",
+            "keyLocation": "https://safetag.kr/e724863b27cf17488d0150349c1e518d.txt",
+            "urlList": [
+              "https://safetag.kr/",
+              "https://safetag.kr/guides/lost-item-qr/",
+              "https://safetag.kr/guides/qr-luggage-tag/",
+              "https://safetag.kr/guides/qr-sticker-lost-items/",
+              "https://safetag.kr/guides/privacy-friendly-lost-and-found/",
+              "https://safetag.kr/privacy",
+              "https://safetag.kr/terms"
+            ]
+          }
+          JSON
+          )"
+          cat response.txt
+          echo
+          echo "IndexNow HTTP status: ${status}"
+          if [[ "${status}" != "200" && "${status}" != "202" ]]; then
+            exit 1
+          fi
