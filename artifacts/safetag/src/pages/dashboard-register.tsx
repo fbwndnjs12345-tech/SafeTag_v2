@@ -8,7 +8,8 @@ import { Camera, X } from "lucide-react"
 import { ACCEPTED_IMAGE_TYPES, type ItemCategory } from "@/constants"
 import { validateImageFile } from "@/lib/image"
 import { compressImageFile } from "@/lib/format-utils"
-import { useCreateItem } from "@/hooks/use-items"
+import { useCreateItem, useUpdateItem } from "@/hooks/use-items"
+import { registerItemWithSticker } from "@/lib/stickers"
 
 const formSchema = z.object({
   name: z.string().trim().min(1, "물건 이름을 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
@@ -22,7 +23,7 @@ const palette = { page:"#F2F4F6", white:"#FFFFFF", ink:"#191F28", blue:"#3182F6"
 const quickCategories: Array<{value:ItemCategory;label:string}> = [
   {value:"bag",label:"가방"},{value:"electronics",label:"전자기기"},{value:"wallet",label:"지갑·카드"},{value:"keys",label:"열쇠·차키"},{value:"sports",label:"스포츠 용품"},{value:"other",label:"기타"},
 ]
-const quickMemos = ["습득 시 연락 부탁드립니다. 사례하겠습니다.","안전하게 보관해 주시면 감사하겠습니다."]
+const getQuickMemos = (category?: ItemCategory) => category === "electronics" ? ["잠금화면에 비상 연락처가 있어요","가까운 매장·안내데스크에 맡겨주세요","찾아주시면 꼭 사례하겠습니다"] : category === "wallet" || category === "bag" ? ["신분증·카드가 들어있어 꼭 찾아야 합니다","근처 지구대·파출소에 맡겨주시면 감사하겠습니다"] : ["습득 시 메시지 남겨주시면 즉시 달려가겠습니다","안전하게 보관해 주시면 사례하겠습니다"]
 
 export default function RegisterPage() {
   const { resolvedTheme, theme } = useTheme()
@@ -37,6 +38,8 @@ export default function RegisterPage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const submitLockRef = useRef(false)
   const createItem = useCreateItem()
+  const updateItem = useUpdateItem()
+  const tagId = new URLSearchParams(window.location.search).get("tagId")
   const {register,handleSubmit,watch,setValue,formState:{errors}} = useForm<FormData>({
     resolver:zodResolver(formSchema),
     defaultValues:{name:"",description:"",brand:"",category:undefined,color:""},
@@ -44,7 +47,7 @@ export default function RegisterPage() {
   const selectedCategory = watch("category")
   const itemName = watch("name") ?? ""
   const canSubmit = itemName.trim().length > 0 && !!selectedCategory
-  const isSubmitting = createItem.isPending || submitLockRef.current
+  const isSubmitting = createItem.isPending || updateItem.isPending || submitLockRef.current
   const handleClose = () => {
     const hasUnsavedInput = !!(itemName.trim() || watch("description")?.trim() || watch("brand")?.trim() || watch("color")?.trim() || photoFile)
     if (hasUnsavedInput && !window.confirm("작성 중인 내용이 있습니다. 등록을 취소하고 나가시겠습니까?")) return
@@ -64,12 +67,14 @@ export default function RegisterPage() {
     setSubmitError(null);setProgress(0);setStage(photoFile ? "compressing" : "saving")
     try {
       const optimizedPhoto = photoFile ? await compressImageFile(photoFile, 1200, 0.82) : null
-      const item = await createItem.mutateAsync({
-        name:data.name.trim(),description:data.description,brand:data.brand,category:data.category,color:data.color,
-        photo:optimizedPhoto,
-        onProgress:(nextStage,percent)=>{setStage(nextStage);setProgress(percent)},
-      })
-      navigate(`/items?item=${encodeURIComponent(item.id)}&view=qr`)
+      const onProgress = (nextStage: "compressing" | "uploading" | "saving", percent: number) => { setStage(nextStage); setProgress(percent) }
+      const item = tagId
+        ? await registerItemWithSticker({ qrToken: tagId, name: data.name.trim(), description: data.description, category: data.category, color: data.color })
+        : await createItem.mutateAsync({ name: data.name.trim(), description: data.description, brand: data.brand, category: data.category, color: data.color, photo: optimizedPhoto, onProgress })
+      const savedItem = tagId && (data.brand?.trim() || optimizedPhoto)
+        ? await updateItem.mutateAsync({ id: item.id, name: item.name, description: item.description, category: item.category, brand: data.brand, color: data.color, status: item.status, photo: optimizedPhoto })
+        : item
+      navigate("/items?item=" + encodeURIComponent(savedItem.id) + "&view=qr")
     } catch(error) {
       setSubmitError(error instanceof Error ? error.message : "물건 등록에 실패했습니다. 잠시 후 다시 시도해주세요.")
     } finally {submitLockRef.current = false;setStage(null)}
@@ -77,7 +82,7 @@ export default function RegisterPage() {
   const cardStyle:CSSProperties = {backgroundColor:palette.white,borderRadius:22,boxSizing:"border-box",boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
   const inputStyle:CSSProperties = {width:"100%",height:48,border:0,outline:"none",borderRadius:14,backgroundColor:palette.page,padding:"0 16px",fontSize:16,color:palette.ink,boxSizing:"border-box",fontFamily:"inherit"}
   return <div style={{minHeight:"100dvh",backgroundColor:palette.page,color:palette.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"calc(120px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
-    <header style={{position:"sticky",top:0,zIndex:30,minHeight:"64px",padding:"calc(12px + env(safe-area-inset-top)) 20px 10px",backgroundColor:isDark?"rgba(16, 16, 19, 0.92)":"rgba(242, 244, 246, 0.92)",backdropFilter:"blur(12px)",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",boxSizing:"border-box"}}><h1 style={{fontSize:"21px",fontWeight:800,color:isDark?"#F4F4F6":"#191F28",letterSpacing:"-0.02em",lineHeight:1.3,margin:0}}>새 소지품 등록</h1><button type="button" aria-label="닫기" onClick={handleClose} style={{width:"36px",height:"36px",borderRadius:"9999px",backgroundColor:isDark?"#25252D":"#F2F4F6",color:isDark?"#F4F4F6":"#191F28",border:"none",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}><X size={18}/></button></header>
+    <header style={{position:"sticky",top:0,zIndex:30,minHeight:"64px",padding:"calc(12px + env(safe-area-inset-top)) 20px 10px",backgroundColor:isDark?"rgba(16, 16, 19, 0.92)":"rgba(242, 244, 246, 0.92)",backdropFilter:"blur(12px)",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",boxSizing:"border-box"}}><h1 style={{fontSize:"21px",fontWeight:800,color:isDark?"#F4F4F6":"#191F28",letterSpacing:"-0.02em",lineHeight:1.3,margin:0}}>{tagId ? "실물 SafeTag 연결" : "새 소지품 등록"}</h1><button type="button" aria-label="닫기" onClick={handleClose} style={{width:"36px",height:"36px",borderRadius:"9999px",backgroundColor:isDark?"#25252D":"#F2F4F6",color:isDark?"#F4F4F6":"#191F28",border:"none",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}><X size={18}/></button></header>
     <form onSubmit={handleSubmit(onSubmit)} style={{maxWidth:480,width:"100%",margin:"0 auto",padding:"12px 20px 96px",boxSizing:"border-box"}}>
       <section style={{...cardStyle,padding:24,textAlign:"center"}}>
         <input ref={fileInputRef} type="file" accept={ACCEPTED_IMAGE_TYPES.join(",")} onChange={e=>{const file=e.target.files?.[0];if(file)applyPhoto(file)}} style={{display:"none",fontSize:16}}/>
@@ -113,7 +118,7 @@ export default function RegisterPage() {
           <label htmlFor="item-description" style={{display:"block",fontSize:13,fontWeight:700,marginBottom:8}}>습득자에게 보여줄 반환 메모 <span style={{fontSize:11,fontWeight:500,color:palette.subtle}}>(선택)</span></label>
           <textarea id="item-description" rows={3} maxLength={300} placeholder="물건의 특징이나 반환 방법을 적어주세요." {...register("description")} onFocus={e=>{e.currentTarget.style.border="1.5px solid #3182F6";e.currentTarget.style.backgroundColor=isDark?"#1C1C22":"#FFFFFF";e.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})}} onBlur={e=>{e.currentTarget.style.border="none";e.currentTarget.style.backgroundColor=isDark?"#25252D":palette.page}} style={{...inputStyle,backgroundColor:isDark?"#25252D":palette.page,height:"auto",minHeight:88,padding:"13px 16px",resize:"vertical",lineHeight:1.55}}/>
           <div style={{display:"flex",flexDirection:"row",flexWrap:"wrap",gap:7,marginTop:9}}>
-            {quickMemos.map(memo=><button key={memo} type="button" onClick={()=>setValue("description",memo,{shouldDirty:true,shouldValidate:true})} style={{border:"1px solid #DCEBFF",backgroundColor:"#F4F8FF",color:palette.blue,borderRadius:10,padding:"7px 9px",fontSize:11.5,fontWeight:600,textAlign:"left"}}>{memo}</button>)}
+            {getQuickMemos(selectedCategory).map(memo=><button key={memo} type="button" onClick={()=>setValue("description",memo,{shouldDirty:true,shouldValidate:true})} style={{border:"1px solid #DCEBFF",backgroundColor:"#F4F8FF",color:palette.blue,borderRadius:10,padding:"7px 9px",fontSize:11.5,fontWeight:600,textAlign:"left"}}>{memo}</button>)}
           </div>
           {errors.description && <p style={{fontSize:12,color:palette.red,margin:"6px 0 0"}}>{errors.description.message}</p>}
         </div>
