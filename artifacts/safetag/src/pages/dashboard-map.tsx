@@ -135,7 +135,7 @@ export default function DashboardMapPage() {
 
   const SelectedIcon = selected ? categoryIcon(selected.item.category) : MapPin
 
-  return <main style={{minHeight:"100dvh",background:"#F2F4F6",paddingBottom:"calc(84px + env(safe-area-inset-bottom))",fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",color:"#191F28"}}>
+  return <><main style={{minHeight:"100dvh",background:"#F2F4F6",paddingBottom:"calc(84px + env(safe-area-inset-bottom))",fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",color:"#191F28"}}>
     <header style={{height:56,maxWidth:480,margin:"0 auto",padding:"0 20px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
       <div><h1 style={{margin:0,fontSize:21,fontWeight:800}}>위치</h1><p style={{margin:"3px 0 0",fontSize:11,color:"#8B95A1"}}>소지품의 가장 최근 스캔 위치</p></div>
       <span style={{fontSize:12,fontWeight:700,color:"#3182F6"}}>{points.length}개 위치</span>
@@ -157,4 +157,5 @@ export default function DashboardMapPage() {
     <div style={{maxWidth:480,margin:"18px auto 0",padding:"0 20px",fontSize:11,color:"#98A2B3",lineHeight:1.6}}>지도에는 각 소지품별 가장 최근에 위치가 확인된 스캔만 표시됩니다. 실제 위치와 차이가 있을 수 있어요.</div>
   </main>
   <MobileNav />
+  </>
 }
