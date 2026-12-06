@@ -325,7 +325,7 @@ export default function DashboardItemScansPage() {
           <CardContent className="p-0">
             {locatedScans.length > 0 ? (
               <div className="relative isolate h-[420px] w-full sm:h-[480px] lg:h-[560px]">
-                <div ref={mapRef} className="relative z-0 h-full w-full" />
+                <div ref={mapRef} className="safetag-scan-map relative z-0 h-full w-full" />
                 <div className="pointer-events-none absolute left-3 right-3 top-3 z-10 flex justify-center sm:left-auto sm:right-4 sm:justify-end"><span className="rounded-full border border-white/70 bg-white/90 px-3 py-2 text-[11px] font-medium text-slate-700 shadow-sm backdrop-blur">주변 환경에 따라 실제 위치와 약간의 차이가 있을 수 있어요</span></div>
                 {selectedScan && selectedScan.latitude != null && selectedScan.longitude != null && (
                   <div className="pointer-events-auto absolute bottom-3 left-3 right-3 z-20 rounded-2xl border border-border/70 bg-card/95 p-4 shadow-soft-lg backdrop-blur-md sm:bottom-4 sm:left-4 sm:right-auto sm:w-[340px]">
