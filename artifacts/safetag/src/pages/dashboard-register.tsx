@@ -4,7 +4,7 @@ import { useLocation } from "wouter"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { Camera, X } from "lucide-react"
+import { Camera, X, Briefcase, Smartphone, Wallet, Key, Trophy, Tag } from "lucide-react"
 import { ACCEPTED_IMAGE_TYPES, type ItemCategory } from "@/constants"
 import { validateImageFile } from "@/lib/image"
 import { compressImageFile } from "@/lib/format-utils"
@@ -25,6 +25,7 @@ const quickCategories: Array<{value:ItemCategory;label:string}> = [
 ]
 const getQuickMemos = (category?: ItemCategory) => category === "electronics" ? ["잠금화면에 비상 연락처가 있어요","가까운 매장·안내데스크에 맡겨주세요","찾아주시면 꼭 사례하겠습니다"] : category === "wallet" || category === "bag" ? ["신분증·카드가 들어있어 꼭 찾아야 합니다","근처 지구대·파출소에 맡겨주시면 감사하겠습니다"] : ["습득 시 메시지 남겨주시면 즉시 달려가겠습니다","안전하게 보관해 주시면 사례하겠습니다"]
 
+const CategoryIcon = ({category}:{category?:ItemCategory}) => { const Icon = category === "electronics" ? Smartphone : category === "bag" ? Briefcase : category === "wallet" ? Wallet : category === "keys" ? Key : category === "sports" ? Trophy : Tag; return <Icon size={32} strokeWidth={1.7}/> };
 export default function RegisterPage() {
   const { resolvedTheme, theme } = useTheme()
   const isDark = (resolvedTheme ?? theme) === "dark"
@@ -87,7 +88,7 @@ export default function RegisterPage() {
       <section style={{...cardStyle,padding:24,textAlign:"center"}}>
         <input ref={fileInputRef} type="file" accept={ACCEPTED_IMAGE_TYPES.join(",")} onChange={e=>{const file=e.target.files?.[0];if(file)applyPhoto(file)}} style={{display:"none",fontSize:16}}/>
         <button type="button" onClick={()=>fileInputRef.current?.click()} aria-label="물건 사진 선택" style={{width:96,height:96,borderRadius:24,backgroundColor:palette.page,border:"1px dashed #D5DAE0",padding:0,overflow:"hidden",display:"inline-flex",alignItems:"center",justifyContent:"center",position:"relative",color:palette.muted}}>
-          {photoPreview ? <img src={photoPreview} alt="물건 사진 미리보기" style={{width:"100%",height:"100%",objectFit:"cover"}}/> : <Camera size={30} strokeWidth={1.7}/>}
+          {photoPreview ? <img src={photoPreview} alt="물건 사진 미리보기" style={{width:"100%",height:"100%",objectFit:"cover"}}/> : <CategoryIcon category={selectedCategory}/>}
         </button>
         <div style={{marginTop:12,fontSize:14,fontWeight:700}}>물건 사진 추가 <span style={{fontSize:12,fontWeight:500,color:palette.subtle}}>(선택)</span></div>
         <p style={{fontSize:12,color:palette.subtle,margin:"5px 0 0"}}>PNG, JPG, WEBP · 최대 5MB</p>
