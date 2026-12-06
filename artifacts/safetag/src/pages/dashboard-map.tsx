@@ -146,7 +146,7 @@ export default function DashboardMapPage() {
       })
     }).catch(() => undefined)
     return () => { cancelled = true }
-  }, [points, addressByScan])
+  }, [points])
   useEffect(() => {
     if (!selected || !mapInstance.current || !window.kakao?.maps) return
     mapInstance.current.panTo(new window.kakao.maps.LatLng(selected.scan.latitude, selected.scan.longitude))
