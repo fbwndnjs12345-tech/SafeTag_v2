@@ -1471,3 +1471,11 @@ body {
 
 /* SafeTag unified dark surface tokens for inline-style and utility-based screens. */
 .dark { --safetag-page:#101013; --safetag-card:#1C1C22; --safetag-surface:#26262E; --safetag-text:#F4F4F6; --safetag-muted:#9E9EA8; --safetag-border:#2C2C35; color-scheme:dark; }
+
+
+/* SafeTag scan map attribution controls: keep Kakao logo and scale clear of the bottom edge. */
+.safetag-scan-map .MapCopyright,
+.safetag-scan-map .MapCopyright > div {
+  bottom: 16px !important;
+  padding-bottom: 16px !important;
+}
