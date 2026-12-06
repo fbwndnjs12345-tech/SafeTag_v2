@@ -4,7 +4,7 @@ import { useNotifications } from "@/hooks/use-notifications"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import { Link } from "wouter"
 import {
-  Bell, BriefcaseBusiness, ChevronRight, Headphones, KeyRound, Laptop, Wallet,
+  Bell, Briefcase, ChevronRight, Headphones, Key, Laptop, Wallet,
   MessageCircle, Package, QrCode, ShieldCheck, Smartphone, Watch,
 } from "lucide-react"
 import { useItems, useOwnerMessageConversations } from "@/hooks/use-items"
@@ -65,7 +65,7 @@ function ItemRow({ item, isLast, isDark }: { item: Item; isLast: boolean; isDark
           <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 6, marginTop: 3, fontSize: 12.5, minWidth: 0 }}>
             <span style={{ color: colors.subtle, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{category}</span>
             <span style={{ color: "#6B7684", flexShrink: 0 }}>·</span>
-            <span style={{ color: lost ? colors.red : colors.green, fontWeight: lost ? 700 : 600, whiteSpace: "nowrap", flexShrink: 0 }}>{lost ? "분실 중" : "보호 중"}</span>
+            <span style={{ color: lost ? colors.red : colors.green, fontWeight: lost ? 700 : 600, whiteSpace: "nowrap", flexShrink: 0 }}>{lost ? "분실 신고됨" : "보호 중"}</span>
           </span>
         </span>
       </Link>
@@ -126,10 +126,10 @@ export default function DashboardHomePage() {
             <div aria-hidden="true" style={{ position: "absolute", width: 150, height: 150, borderRadius: 9999, right: -46, top: -88, background: isDark ? "rgba(49,130,246,.10)" : "rgba(49,130,246,.055)" }} />
             <div style={{ position: "relative", zIndex: 1, flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", color: "#3182F6", marginBottom: 8 }}>SAFETAG PROTECTION</div>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, lineHeight: 1.38, letterSpacing: "-0.025em", color: isDark ? "#F4F4F6" : "#191F28" }}>{isLoading ? "" : safeCount + "개의 소지품이 안전하게 보호되고 있어요"}</h2>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, lineHeight: 1.38, letterSpacing: "-0.025em", color: isDark ? "#F4F4F6" : "#191F28" }}>{isLoading ? "" : lostCount > 0 ? "분실된 소지품 " + lostCount + "개를 찾고 있어요" : "소지품 " + items.length + "개를 안전하게 지키고 있어요"}</h2>
               <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, marginTop: 13, flexWrap: "wrap" }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 9px", borderRadius: 9999, backgroundColor: isDark ? "rgba(0,176,107,.16)" : "#E8F8F0", color: "#00A968", fontSize: 11.5, fontWeight: 700 }}><span style={{ width: 6, height: 6, borderRadius: 9999, backgroundColor: "#00B06B" }} />보호 중 {isLoading ? "—" : safeCount}</span>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 9px", borderRadius: 9999, backgroundColor: isDark ? "rgba(240,68,82,.16)" : "#FFF0F1", color: "#E34B59", fontSize: 11.5, fontWeight: 700 }}><span style={{ width: 6, height: 6, borderRadius: 9999, backgroundColor: "#F04452" }} />분실 {isLoading ? "—" : lostCount}</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 9px", borderRadius: 9999, backgroundColor: isDark ? "rgba(240,68,82,.16)" : "#FFF0F1", color: "#E34B59", fontSize: 11.5, fontWeight: 700 }}><span style={{ width: 6, height: 6, borderRadius: 9999, backgroundColor: "#F04452" }} />분실 신고됨 {isLoading ? "—" : lostCount}</span>
               </div>
             </div>
             <div aria-hidden="true" style={{ position: "relative", zIndex: 1, width: 88, height: 88, borderRadius: 9999, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, backgroundColor: isDark ? "rgba(49,130,246,.10)" : "rgba(49,130,246,.055)" }}>
