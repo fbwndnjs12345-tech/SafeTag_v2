@@ -156,4 +156,5 @@ export default function DashboardMapPage() {
     </section>
     <div style={{maxWidth:480,margin:"18px auto 0",padding:"0 20px",fontSize:11,color:"#98A2B3",lineHeight:1.6}}>지도에는 각 소지품별 가장 최근에 위치가 확인된 스캔만 표시됩니다. 실제 위치와 차이가 있을 수 있어요.</div>
   </main>
+  <MobileNav />
 }
