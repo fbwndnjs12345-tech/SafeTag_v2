@@ -1,6 +1,6 @@
 import { useState,useEffect,useRef,type CSSProperties } from "react"
 import { useParams,useSearch,Link } from "wouter"
-import { ArrowLeft,FileText,ImageDown,Package,Share2 } from "lucide-react"
+import { ArrowLeft,FileText,ImageDown,Briefcase,Smartphone,Wallet,Key,Trophy,Tag,Share2 } from "lucide-react"
 import { useItem } from "@/hooks/use-items"
 import { generateQrDataUrl,downloadQrPng,downloadQrPdf,qrTokenToUrl } from "@/lib/qr"
 import { ITEM_CATEGORIES } from "@/constants"
@@ -21,6 +21,7 @@ export default function ItemQrPage(){
  if(isLoading)return <main style={{minHeight:"100dvh",backgroundColor:colors.page,padding:20,color:colors.muted,fontFamily:"Pretendard Variable, Pretendard, sans-serif"}}>QR 태그 정보를 불러오는 중...</main>
  if(isError||!item)return <main style={{minHeight:"100dvh",backgroundColor:colors.page,padding:20,fontFamily:"Pretendard Variable, Pretendard, sans-serif"}}><p style={{fontSize:14,color:colors.red}}>물건을 찾을 수 없거나 접근 권한이 없습니다.</p><Link href={backHref} style={{color:colors.blue,fontSize:13}}>내 소지품으로 돌아가기</Link></main>
  const category=ITEM_CATEGORIES.find(entry=>entry.value===item.category)?.label??item.category
+ const CategoryIcon=item.category==="electronics"?Smartphone:item.category==="bag"?Briefcase:item.category==="wallet"?Wallet:item.category==="keys"?Key:item.category==="sports"?Trophy:Tag
  const lost=item.status==="lost"
  return <div style={{minHeight:"100dvh",backgroundColor:colors.page,color:colors.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"calc(36px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
   <style>{`@media print { @page { size: A4; margin: 12mm; } body { background: #fff !important; } body * { visibility: hidden !important; } .safetag-qr-print, .safetag-qr-print * { visibility: visible !important; } .safetag-qr-print { position: absolute !important; inset: 0 auto auto 0 !important; width: 100% !important; max-width: none !important; border: 0 !important; box-shadow: none !important; break-inside: avoid; } [data-print-hide="true"] { display: none !important; } }`}</style>
@@ -37,7 +38,7 @@ export default function ItemQrPage(){
       {qrDataUrl?<img src={qrDataUrl} alt={item.name+" QR 코드"} style={{width:"100%",height:"100%",objectFit:"contain",display:"block"}}/>:<span style={{fontSize:12,color:colors.subtle}}>QR 생성 중...</span>}
      </div>
      <p style={{fontSize:13,color:colors.muted,lineHeight:1.5,textAlign:"center",margin:"16px 0 0"}}>QR 스캔 시 소유자에게 즉시 알림이 전송됩니다</p>
-     <div style={{marginTop:14,padding:"10px 12px",borderRadius:12,backgroundColor:colors.page,display:"flex",alignItems:"center",justifyContent:"center",gap:7,fontSize:11.5,color:colors.subtle}}><Package size={14}/>{category}{item.color?" · "+item.color:""}</div>
+     <div style={{marginTop:14,padding:"10px 12px",borderRadius:12,backgroundColor:colors.page,display:"flex",alignItems:"center",justifyContent:"center",gap:7,fontSize:11.5,color:colors.subtle}}><CategoryIcon size={14}/>{category}{item.color?" · "+item.color:""}</div>
     </section>
     <button type="button" disabled={!qrDataUrl||!!downloading} onClick={()=>void handleDownload("png-hd")} style={{...buttonStyle(true),width:"100%",marginTop:16,opacity:!qrDataUrl||downloading ? .65 : 1}}><ImageDown size={16}/>{downloading==="png-hd"?"저장 중...":"QR 이미지 저장"}</button>
     <div data-print-hide="true" style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:10,marginTop:12}}>
