@@ -100,7 +100,7 @@ export default function DashboardHomePage() {
   const lostCount = items.filter((item) => item.status === "lost").length
   const safeCount = items.length - lostCount
   const alertCount = lostCount + unreadCount
-  const visibleItems = items.filter((item) => filter === "all" || (filter === "lost" ? item.status === "lost" : item.status !== "lost"))
+  const visibleItems = items.filter((item) => filter === "all" || (filter === "lost" ? item.status === "lost" : item.status !== "lost")).sort((a, b) => Number(b.status === "lost") - Number(a.status === "lost"))
 
 
 
@@ -128,7 +128,7 @@ export default function DashboardHomePage() {
               <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", color: "#3182F6", marginBottom: 8 }}>SAFETAG PROTECTION</div>
               <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, lineHeight: 1.38, letterSpacing: "-0.025em", color: isDark ? "#F4F4F6" : "#191F28" }}>{isLoading ? "" : safeCount + "개의 소지품이 안전하게 보호되고 있어요"}</h2>
               <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, marginTop: 13, flexWrap: "wrap" }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 9px", borderRadius: 9999, backgroundColor: isDark ? "rgba(0,176,107,.16)" : "#E8F8F0", color: "#00A968", fontSize: 11.5, fontWeight: 700 }}><span style={{ width: 6, height: 6, borderRadius: 9999, backgroundColor: "#00B06B" }} />정상 {isLoading ? "—" : safeCount}</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 9px", borderRadius: 9999, backgroundColor: isDark ? "rgba(0,176,107,.16)" : "#E8F8F0", color: "#00A968", fontSize: 11.5, fontWeight: 700 }}><span style={{ width: 6, height: 6, borderRadius: 9999, backgroundColor: "#00B06B" }} />보호 중 {isLoading ? "—" : safeCount}</span>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 9px", borderRadius: 9999, backgroundColor: isDark ? "rgba(240,68,82,.16)" : "#FFF0F1", color: "#E34B59", fontSize: 11.5, fontWeight: 700 }}><span style={{ width: 6, height: 6, borderRadius: 9999, backgroundColor: "#F04452" }} />분실 {isLoading ? "—" : lostCount}</span>
               </div>
             </div>
@@ -155,7 +155,7 @@ export default function DashboardHomePage() {
           <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12, gap: 8 }}>
             <Link href="/items" aria-label="내 소지품 전체보기" style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 4, cursor: "pointer", textDecoration: "none", color: colors.ink }}><h1 style={{ fontSize: 18, fontWeight: 700, color: colors.ink, letterSpacing: "-.025em", margin: 0, whiteSpace: "nowrap" }}>내 소지품</h1><ChevronRight style={{ width: 18, height: 18, color: colors.subtle }} /></Link>
             <div role="group" aria-label="소지품 필터" style={{ display: "flex", flexDirection: "row", backgroundColor: isDark ? "#26262E" : "#E5E8EB", padding: 3, borderRadius: 10, gap: 2, flexShrink: 0 }}>
-              {([["all", "전체"], ["safe", "보호 중"], ["lost", "분실"]] as const).map(([value, label]) => {
+              {([["all", "전체"], ["safe", "보호 중"], ["lost", "분실 신고됨"]] as const).map(([value, label]) => {
                 const active = filter === value
                 return <button key={value} type="button" aria-pressed={active} onClick={() => setFilter(value)} style={{ ...styles.buttonReset, padding: "6px 9px", borderRadius: 8, backgroundColor: active ? (isDark ? "#1C1C22" : colors.white) : "transparent", color: active ? (isDark ? "#F4F4F6" : colors.ink) : (isDark ? "#9E9EA8" : colors.muted), boxShadow: active ? "0 1px 2px rgba(0,0,0,.06)" : "none", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>{label}</button>
               })}
