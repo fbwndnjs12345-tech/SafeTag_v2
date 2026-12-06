@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react"
 import { useTheme } from "next-themes"
 import { Link, useLocation } from "wouter"
 import { useSearch as useBrowserSearch } from "wouter/use-browser-location"
-import { ChevronRight, Package, QrCode, Trash2, Pencil, MapPin, UsersRound, X, Search, SlidersHorizontal, type LucideIcon } from "lucide-react"
+import { ChevronRight, Package, QrCode, Pencil, MapPin, UsersRound, X, Search, SlidersHorizontal, type LucideIcon } from "lucide-react"
 import { ITEM_CATEGORIES, type ItemStatus } from "@/constants"
 import { useItems, useDeleteItem, useUpdateItemStatus, useUpdateItem } from "@/hooks/use-items"
 import { useMySharedItems } from "@/hooks/use-item-sharing"
@@ -136,11 +136,10 @@ export default function ItemsPage(){
      <DetailAction icon={QrCode} label="QR 코드 보기" description="QR 이미지 저장 및 공유" onClick={()=>navigate("/items?item="+encodeURIComponent(selected.id)+"&view=qr")} isDark={isDark}/>
      {!selected.isShared&&<DetailAction icon={Pencil} label="정보 수정" description="이름, 사진, 카테고리 및 설명" onClick={()=>navigate("/items?edit="+encodeURIComponent(selected.id))} isDark={isDark}/>}
      <DetailAction icon={MapPin} label="스캔 위치 및 기록" description="QR 스캔 내역 확인" onClick={()=>navigate("/items?item="+encodeURIComponent(selected.id)+"&view=scans")} isDark={isDark}/>
-     {!selected.isShared&&<DetailAction icon={Trash2} label="소지품 삭제" description="연결된 QR 정보도 사용할 수 없게 됩니다" danger onClick={()=>setDeleteId(selected.id)} isDark={isDark}/>}
+
     </div>
     {selected.isShared&&<p style={{fontSize:11.5,color:colors.subtle,textAlign:"center",margin:"12px 4px 0"}}><UsersRound size={13} style={{verticalAlign:"middle",marginRight:4}}/>공유받은 소지품은 소유자만 수정하거나 삭제할 수 있습니다.</p>}
    </section>
   </div>}
-  {deleteId&&<div role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setDeleteId(null)}} style={{position:"fixed",inset:0,zIndex:100,backgroundColor:"rgba(25,31,40,.45)",display:"flex",alignItems:"center",justifyContent:"center",padding:24,boxSizing:"border-box"}}><section role="alertdialog" aria-modal="true" style={{...card,width:"100%",maxWidth:360,padding:22}}><h2 style={{fontSize:17,margin:"0 0 8px"}}>소지품을 삭제할까요?</h2><p style={{fontSize:13,lineHeight:1.6,color:colors.muted,margin:"0 0 20px"}}>삭제한 물건과 연결된 QR 정보는 더 이상 사용할 수 없습니다. 이 작업은 되돌릴 수 없습니다.</p><div style={{display:"flex",gap:9}}><button type="button" onClick={()=>setDeleteId(null)} style={{...resetButton,flex:1,height:44,borderRadius:12,backgroundColor:colors.page,color:colors.ink,fontWeight:700}}>취소</button><button type="button" disabled={deleteItem.isPending} onClick={confirmDelete} style={{...resetButton,flex:1,height:44,borderRadius:12,backgroundColor:colors.red,color:colors.white,fontWeight:700}}>{deleteItem.isPending?"삭제 중...":"삭제"}</button></div></section></div>}
  </div>
 }
