@@ -185,20 +185,9 @@ export default function SettingsPage() {
                 </div>
               </div>
             </div>
-            <button type="button" onClick={() => setProfileOpen((open) => !open)} aria-expanded={profileOpen} style={{ ...resetButton, flexShrink: 0, padding: "7px 12px", borderRadius: 10, backgroundColor: C.page, color: C.ink, fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap" }}>{profileOpen ? "접기" : "프로필 수정"}</button>
+            <Link href="/settings/profile" style={{ ...resetButton, flexShrink: 0, padding: "7px 12px", borderRadius: 10, backgroundColor: C.page, color: C.ink, fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", textDecoration: "none" }}>프로필 수정 ›</Link>
           </div>
-          {profileOpen && <div style={{ marginTop: 20, paddingTop: 18, borderTop: "1px solid #F2F4F6", display: "flex", flexDirection: "column", gap: 12 }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-              <Label htmlFor="settings-name" style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>이름</Label>
-              <Input id="settings-name" value={name} onChange={(event) => setName(event.target.value)} style={{ width: "100%", boxSizing: "border-box", height: 46, borderRadius: 14, backgroundColor: C.page, padding: "0 14px", border: "1px solid transparent", fontSize: 14 }} />
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-              <Label htmlFor="settings-email" style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>이메일</Label>
-              <Input id="settings-email" value={email} disabled readOnly style={{ width: "100%", boxSizing: "border-box", height: 46, borderRadius: 14, backgroundColor: C.page, padding: "0 14px", color: C.subtle, opacity: 1, border: "1px solid transparent", fontSize: 14 }} />
-            </div>
-            <p style={{ margin: 0, fontSize: 11.5, color: C.subtle }}>JPG, JPEG, PNG, WEBP · 최대 5MB</p>
-            <button type="button" onClick={() => void handleSaveProfile()} disabled={isSaving} style={{ ...resetButton, width: "100%", height: 46, borderRadius: 14, backgroundColor: C.blue, color: C.white, fontSize: 14, fontWeight: 700, opacity: isSaving ? .65 : 1 }}>{isSaving ? "저장 중..." : "변경사항 저장"}</button>
-          </div>}
+
         </section>
 
         <section aria-label="알림 설정" style={{ margin: "24px 20px 0" }}>
@@ -224,7 +213,7 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        <section aria-label="보안 및 지원" style={{ margin: "24px 20px 0" }}>
+        <section aria-label="고객지원 및 약관" style={{ margin: "24px 20px 0" }}>
           <h2 style={{ ...sectionTitle, color: isDark ? "#9E9EA8" : "#6B7684" }}>보안 및 지원</h2>
           <div style={groupCard}>
             <SettingLink href="/support" title="1:1 고객센터" description="도움말, 문의, 신고" isDark={isDark} />
@@ -233,16 +222,14 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        <section aria-label="데이터 백업" style={{ margin: "24px 20px 0" }}>
-          <button type="button" onClick={() => void handleDownloadBackup()} style={{ ...resetButton, width: "100%", minHeight: 52, borderRadius: 16, padding: "0 16px", backgroundColor: C.white, color: C.ink, fontSize: 14, fontWeight: 700, textAlign: "left" }}>내 소지품 데이터 백업 (JSON)</button>
-        </section>
+
 
         <section aria-label="계정" style={{ padding: "24px 20px 0", boxSizing: "border-box" }}>
           <button type="button" onClick={() => void signOut()} style={{ ...resetButton, width: "100%", height: 52, borderRadius: 18, backgroundColor: C.white, color: C.ink, fontSize: 15, fontWeight: 600 }}>로그아웃</button>
           <div style={{ marginTop: 20, textAlign: "center" }}>
             <p style={{ margin: 0, fontSize: 12, color: C.subtle }}>SafeTag v{appVersion || "1.3.1"} · © 2026 SafeTag</p>
             <p style={{ margin: "3px 0 0", fontSize: 12, color: C.subtle }}>문의처 <a href="mailto:support@safetag.kr" style={{ color: "inherit", textDecoration: "none" }}>support@safetag.kr</a></p>
-            <button type="button" onClick={() => setShowDeleteAccount(true)} disabled={isDeletingAccount} style={{ ...resetButton, marginTop: 14, padding: 4, background: "none", color: C.red, fontSize: 12.5, textDecoration: "underline", textUnderlineOffset: 3, opacity: isDeletingAccount ? .5 : 1 }}>계정 삭제</button>
+
           </div>
         </section>
       </div>
