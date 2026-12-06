@@ -97,7 +97,7 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
           <input id="edit-name" maxLength={50} placeholder="예: 에어팟 프로, 검정 백팩" {...register("name")} style={input}/>
           {errors.name && <p style={{ color: C.red, fontSize: 12, margin: "6px 0 0" }}>{errors.name.message}</p>}
           <div style={{ marginTop: 18 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 9 }}>카테고리</div>
+            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 9 }}>카테고리 <span style={{ color: C.red }}>*</span></div>
             <div role="group" aria-label="카테고리 선택" style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 7 }}>
               {categories.map((entry) => { const active = category === entry.value; return <button key={entry.value} type="button" aria-pressed={active} onClick={() => setValue("category", entry.value, { shouldDirty: true, shouldValidate: true })} style={{ height: 36, padding: "0 12px", borderRadius: 9999, border: "1px solid " + (active ? C.ink : C.line), backgroundColor: active ? C.ink : C.white, color: active ? C.white : C.muted, fontSize: 12.5, fontWeight: active ? 700 : 600 }}>{entry.label}</button> })}
             </div>
