@@ -20,16 +20,16 @@ const providerLabels: Record<string, { name: string; mark: string }> = {
   google: { name: "Google", mark: "G" }, kakao: { name: "Kakao", mark: "K" },
   naver: { name: "Naver", mark: "N" }, "custom:naver": { name: "Naver", mark: "N" },
 };
-function readThemePreference(): "light" | "dark" | null {
+function readThemePreference(): "system" | "light" | "dark" | null {
   try {
     const value = window.localStorage.getItem("safetag_theme");
-    return value === "dark" || value === "light" ? value : null;
+    return value === "system" || value === "dark" || value === "light" ? value : null;
   } catch {
     return null;
   }
 }
 
-function writeThemePreference(value: "light" | "dark") {
+function writeThemePreference(value: "system" | "light" | "dark") {
   try { window.localStorage.setItem("safetag_theme", value); } catch { /* Theme still works for this session without storage. */ }
 }
 
@@ -80,7 +80,7 @@ export default function SettingsPage() {
   useEffect(() => {
     const savedTheme = readThemePreference();
     if (savedTheme) setTheme(savedTheme);
-    else writeThemePreference(resolvedTheme === "dark" ? "dark" : "light");
+    else { setTheme("system"); writeThemePreference("system"); }
   }, []);
 
   useEffect(() => {
@@ -199,14 +199,14 @@ export default function SettingsPage() {
           <h2 style={{ ...sectionTitle, color: isDark ? "#9E9EA8" : "#6B7684" }}>화면 및 언어</h2>
           <div style={groupCard}>
             <div style={rowStyle}>
-              <span style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: 14, fontWeight: 650 }}>테마</span><span style={{ fontSize: 12, color: C.subtle }}>라이트 / 다크 모드</span></span>
-              <div role="group" aria-label="테마 선택" style={{ display: "inline-flex", flexDirection: "row", backgroundColor: isDark ? "#25252D" : "#E2E5E9", padding: "3px", borderRadius: "10px", gap: "2px" }}>
-                {(["light", "dark"] as const).map((mode) => <button key={mode} type="button" aria-pressed={(mode === "dark") === isDark} onClick={() => { writeThemePreference(mode); setTheme(mode); }} style={(mode === "dark") === isDark ? { backgroundColor: isDark ? "#3A3A46" : "#FFFFFF", color: isDark ? "#FFFFFF" : "#191F28", fontWeight: 700, fontSize: "13px", padding: "6px 12px", borderRadius: "8px", border: "none", boxShadow: "0 1px 3px rgba(0, 0, 0, 0.16)", cursor: "pointer", transition: "all 0.18s ease" } : { backgroundColor: "transparent", color: isDark ? "#8E8E98" : "#6B7684", fontWeight: 500, fontSize: "13px", padding: "6px 12px", borderRadius: "8px", border: "none", cursor: "pointer" }}>{mode === "light" ? "라이트" : "다크"}</button>)}
+              <span style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: 14, fontWeight: 650 }}>테마</span><span style={{ fontSize: 12, color: C.subtle }}>기기 설정에 따라 자동으로 변경</span></span>
+              <div role="group" aria-label="테마 선택" style={{ width: 198, height: 40, flexShrink: 0, display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", backgroundColor: isDark ? "#25252D" : "#E2E5E9", padding: 3, borderRadius: 10, gap: 2, boxSizing: "border-box" }}>
+                {(["system", "light", "dark"] as const).map((mode) => { const active = theme === mode; return <button key={mode} type="button" aria-pressed={active} onClick={() => { writeThemePreference(mode); setTheme(mode); }} style={active ? { backgroundColor: isDark ? "#3A3A46" : "#FFFFFF", color: isDark ? "#FFFFFF" : "#191F28", fontWeight: 700, fontSize: 12, padding: "0 4px", borderRadius: 8, border: "none", boxShadow: "0 1px 3px rgba(0, 0, 0, 0.16)", cursor: "pointer" } : { backgroundColor: "transparent", color: isDark ? "#8E8E98" : "#6B7684", fontWeight: 500, fontSize: 12, padding: "0 4px", borderRadius: 8, border: "none", cursor: "pointer" }}>{mode === "system" ? "시스템" : mode === "light" ? "라이트" : "다크"}</button> })}
               </div>
             </div>
             <div style={{ ...rowStyle, borderBottom: "none" }}>
               <span style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: 14, fontWeight: 650 }}>언어</span><span style={{ fontSize: 12, color: C.subtle }}>앱 표시 언어</span></span>
-              <div role="group" aria-label="앱 표시 언어" style={{ display: "inline-flex", flexDirection: "row", backgroundColor: isDark ? "#25252D" : "#E2E5E9", padding: "3px", borderRadius: "10px", gap: "2px" }}>
+              <div role="group" aria-label="앱 표시 언어" style={{ width: 198, height: 40, flexShrink: 0, display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", backgroundColor: isDark ? "#25252D" : "#E2E5E9", padding: "3px", borderRadius: "10px", gap: "2px", boxSizing: "border-box" }}>
                 {(["ko", "en"] as const).map((lang) => <button key={lang} type="button" aria-pressed={language === lang} onClick={() => void handleLanguageChange(lang)} style={language === lang ? { backgroundColor: isDark ? "#3A3A46" : "#FFFFFF", color: isDark ? "#FFFFFF" : "#191F28", fontWeight: 700, fontSize: "13px", padding: "6px 12px", borderRadius: "8px", border: "none", boxShadow: "0 1px 3px rgba(0, 0, 0, 0.16)", cursor: "pointer", transition: "all 0.18s ease" } : { backgroundColor: "transparent", color: isDark ? "#8E8E98" : "#6B7684", fontWeight: 500, fontSize: "13px", padding: "6px 12px", borderRadius: "8px", border: "none", cursor: "pointer" }}>{lang === "ko" ? "한국어" : "English"}</button>)}
               </div>
             </div>
