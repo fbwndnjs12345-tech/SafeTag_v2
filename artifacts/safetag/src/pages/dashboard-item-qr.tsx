@@ -1,6 +1,6 @@
 import { useState,useEffect,useRef,type CSSProperties } from "react"
 import { useParams,useSearch,Link } from "wouter"
-import { ArrowLeft,Copy,Download,FileText,ImageDown,Package,Share2 } from "lucide-react"
+import { ArrowLeft,FileText,ImageDown,Package,Share2 } from "lucide-react"
 import { useItem } from "@/hooks/use-items"
 import { generateQrDataUrl,downloadQrPng,downloadQrPdf,qrTokenToUrl } from "@/lib/qr"
 import { ITEM_CATEGORIES } from "@/constants"
@@ -10,13 +10,12 @@ const reset:CSSProperties={border:0,cursor:"pointer",fontFamily:"inherit"}
 export default function ItemQrPage(){
  const {id:routeId}=useParams<{id:string}>();const search=useSearch();const id=routeId??new URLSearchParams(search).get("item")??undefined
  const {data:item,isLoading,isError}=useItem(id)
- const [qrDataUrl,setQrDataUrl]=useState<string|null>(null);const [downloading,setDownloading]=useState<string|null>(null);const [copied,setCopied]=useState(false);const [shareMessage,setShareMessage]=useState("");const toastTimerRef=useRef<ReturnType<typeof setTimeout>|null>(null)
+ const [qrDataUrl,setQrDataUrl]=useState<string|null>(null);const [downloading,setDownloading]=useState<string|null>(null);const [shareMessage,setShareMessage]=useState("");const toastTimerRef=useRef<ReturnType<typeof setTimeout>|null>(null)
  useEffect(()=>()=>{if(toastTimerRef.current)clearTimeout(toastTimerRef.current)},[])
  const showToast=(message:string)=>{setShareMessage(message);if(toastTimerRef.current)clearTimeout(toastTimerRef.current);toastTimerRef.current=setTimeout(()=>setShareMessage(""),1800)}
  useEffect(()=>{if(!item)return;let cancelled=false;generateQrDataUrl(item.qrToken,720,item.qrDesign).then(url=>{if(!cancelled)setQrDataUrl(url)}).catch(()=>{if(!cancelled)setQrDataUrl(null)});return()=>{cancelled=true}},[item?.qrToken,item?.qrDesign])
  const backHref="/items"
  const handleDownload=async(kind:"png"|"png-hd"|"pdf")=>{if(!item)return;setDownloading(kind);try{if(kind==="png")await downloadQrPng(item.qrToken,item.name,false,item.qrDesign);else if(kind==="png-hd")await downloadQrPng(item.qrToken,item.name,true,item.qrDesign);else await downloadQrPdf(item.qrToken,item.name,item.qrDesign);showToast("QR 파일을 저장했습니다.")}catch(error){console.error("QR download failed",error);showToast("QR 파일을 저장하지 못했습니다. 다시 시도해주세요.")}finally{setDownloading(null)}}
- const copyLink=async()=>{if(!item)return;const url=qrTokenToUrl(item.qrToken);try{await navigator.clipboard.writeText(url);setCopied(true);showToast("QR 링크를 복사했어요.");window.setTimeout(()=>setCopied(false),1800)}catch{showToast("링크 복사에 실패했습니다. 브라우저 권한을 확인해주세요.")}}
  const shareLink=async()=>{if(!item)return;const url=qrTokenToUrl(item.qrToken);if(navigator.share){try{await navigator.share({title:"SafeTag · "+item.name,text:"이 QR을 스캔하면 SafeTag에서 소유자에게 연락할 수 있습니다.",url})}catch(error){if(error instanceof Error&&error.name!=="AbortError")showToast("공유를 완료하지 못했습니다.")}}else await copyLink()}
  const buttonStyle=(primary:boolean):CSSProperties=>({...reset,flex:1,minWidth:0,height:52,borderRadius:16,backgroundColor:primary?colors.blue:colors.white,color:primary?colors.white:colors.ink,fontSize:13.5,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",gap:7,border:primary?0:"1px solid "+colors.line,boxShadow:primary?"none":"0 1px 2px rgba(0,0,0,.025)"})
  if(isLoading)return <main style={{minHeight:"100dvh",backgroundColor:colors.page,padding:20,color:colors.muted,fontFamily:"Pretendard Variable, Pretendard, sans-serif"}}>QR 태그 정보를 불러오는 중...</main>
