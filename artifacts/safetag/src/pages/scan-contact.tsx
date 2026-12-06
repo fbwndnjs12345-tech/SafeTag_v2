@@ -21,8 +21,8 @@ import { SafeTagLogo } from "@/components/ui/safetag-logo"
 const QUICK_MESSAGES = [
   "지금 물건을 보관하고 있어요",
   "발견한 자리에 그대로 두었어요",
-  "근처 안내데스크/카운터에 맡겼어요",
-  "어디로 전달해 드리면 될까요?",
+  "건물 안내데스크·관리실에 맡겼어요",
+  "근처 지구대·파출소에 맡겼어요",
 ]
 
 type LocationState = "idle" | "requesting" | "saved" | "error" | "denied"
@@ -458,7 +458,7 @@ export default function ScanContactPage() {
             {draft.length}/{MAX_MESSAGE_LENGTH}
           </p>
           {!isOwnerPreview && <p style={{marginTop:8,textAlign:"center",fontSize:11.5,color:isDark?"#9E9EA8":"#6B7684"}}>위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
-          <div style={{marginTop:10,textAlign:"center",fontSize:11.5,lineHeight:1.6,color:isDark?"#9E9EA8":"#6B7684"}}><p style={{margin:0}}>SafeTag 공식 분실물 보호 태그 · 습득자의 개인정보는 수집되지 않습니다</p><Link href="/register" style={{display:"inline-block",marginTop:5,color:"#3182F6",fontWeight:700,textDecoration:"none"}}>내 소지품도 SafeTag로 무료로 보호해 보세요 &gt;</Link></div>
+          
         </div>
       </footer>
     </PageFrame>
