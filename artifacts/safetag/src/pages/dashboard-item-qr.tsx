@@ -1,7 +1,7 @@
 import { useState,useEffect,useRef,type CSSProperties } from "react"
 import { useParams,useSearch,Link } from "wouter"
 import { ArrowLeft,Copy,Download,FileText,ImageDown,Package,Share2 } from "lucide-react"
-import { useItem,useSetQrActive } from "@/hooks/use-items"
+import { useItem } from "@/hooks/use-items"
 import { generateQrDataUrl,downloadQrPng,downloadQrPdf,qrTokenToUrl } from "@/lib/qr"
 import { ITEM_CATEGORIES } from "@/constants"
 
@@ -9,7 +9,7 @@ const colors={page:"#F2F4F6",white:"#FFFFFF",ink:"#191F28",blue:"#3182F6",muted:
 const reset:CSSProperties={border:0,cursor:"pointer",fontFamily:"inherit"}
 export default function ItemQrPage(){
  const {id:routeId}=useParams<{id:string}>();const search=useSearch();const id=routeId??new URLSearchParams(search).get("item")??undefined
- const {data:item,isLoading,isError}=useItem(id);const setActive=useSetQrActive()
+ const {data:item,isLoading,isError}=useItem(id)
  const [qrDataUrl,setQrDataUrl]=useState<string|null>(null);const [downloading,setDownloading]=useState<string|null>(null);const [copied,setCopied]=useState(false);const [shareMessage,setShareMessage]=useState("");const toastTimerRef=useRef<ReturnType<typeof setTimeout>|null>(null)
  useEffect(()=>()=>{if(toastTimerRef.current)clearTimeout(toastTimerRef.current)},[])
  const showToast=(message:string)=>{setShareMessage(message);if(toastTimerRef.current)clearTimeout(toastTimerRef.current);toastTimerRef.current=setTimeout(()=>setShareMessage(""),1800)}
@@ -40,18 +40,11 @@ export default function ItemQrPage(){
      <p style={{fontSize:13,color:colors.muted,lineHeight:1.5,textAlign:"center",margin:"16px 0 0"}}>QR 스캔 시 소유자에게 즉시 알림이 전송됩니다</p>
      <div style={{marginTop:14,padding:"10px 12px",borderRadius:12,backgroundColor:colors.page,display:"flex",alignItems:"center",justifyContent:"center",gap:7,fontSize:11.5,color:colors.subtle}}><Package size={14}/>{category}{item.color?" · "+item.color:""}</div>
     </section>
-    <div style={{display:"flex",flexDirection:"row",gap:10,marginTop:16}}>
-     <button type="button" disabled={!qrDataUrl||!!downloading} onClick={()=>void handleDownload("png-hd")} style={{...buttonStyle(true),opacity:!qrDataUrl||downloading ? .65 : 1}}><ImageDown size={16}/>{downloading==="png-hd"?"저장 중...":"QR 이미지 저장"}</button>
-     <button type="button" onClick={()=>void copyLink()} style={buttonStyle(false)}><Copy size={16}/>{copied?"복사 완료":"링크 복사"}</button>
+    <button type="button" disabled={!qrDataUrl||!!downloading} onClick={()=>void handleDownload("png-hd")} style={{...buttonStyle(true),width:"100%",marginTop:16,opacity:!qrDataUrl||downloading ? .65 : 1}}><ImageDown size={16}/>{downloading==="png-hd"?"저장 중...":"QR 이미지 저장"}</button>
+    <div data-print-hide="true" style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:10,marginTop:12}}>
+     <button type="button" onClick={()=>void shareLink()} style={{...buttonStyle(false),width:"100%"}}><Share2 size={15}/>공유하기</button>
+     <button type="button" disabled={!!downloading} onClick={()=>void handleDownload("pdf")} style={{...buttonStyle(false),width:"100%"}}><FileText size={15}/>{downloading==="pdf"?"PDF 생성 중...":"인쇄용 PDF"}</button>
     </div>
-    <div data-print-hide="true" style={{display:"grid",gridTemplateColumns:"repeat(3, 1fr)",gap:8,marginTop:14}}>
-     <button type="button" onClick={()=>void shareLink()} style={{...reset,backgroundColor:"transparent",color:colors.muted,fontSize:12,fontWeight:650,display:"inline-flex",alignItems:"center",gap:5}}><Share2 size={15}/>공유하기</button>
-     <button type="button" disabled={!!downloading} onClick={()=>void handleDownload("png")} style={{...reset,backgroundColor:"transparent",color:colors.muted,fontSize:12,fontWeight:650,display:"inline-flex",alignItems:"center",gap:5}}><Download size={15}/>일반 PNG</button>
-     <button type="button" disabled={!!downloading} onClick={()=>void handleDownload("pdf")} style={{...reset,backgroundColor:"transparent",color:colors.muted,fontSize:12,fontWeight:650,display:"inline-flex",alignItems:"center",gap:5}}><FileText size={15}/>인쇄용 PDF</button>
-    </div>
-    <section data-print-hide="true" style={{backgroundColor:colors.white,borderRadius:20,padding:16,marginTop:12,boxSizing:"border-box"}}>
-     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}><div><strong style={{fontSize:14}}>QR 스티커 사용 상태</strong><p style={{fontSize:11.5,color:colors.subtle,margin:"4px 0 0"}}>{item.qrActive?"스티커가 활성화되어 있어요.":"일시 정지하면 습득자에게 태그가 일시 정지 상태라고 안내됩니다"}</p></div><button type="button" role="switch" aria-checked={item.qrActive} disabled={setActive.isPending} onClick={()=>setActive.mutate({id:item.id,active:!item.qrActive})} style={{...reset,width:52,height:30,borderRadius:9999,padding:3,backgroundColor:item.qrActive?colors.blue:"#D8DDE3",display:"flex",alignItems:"center",justifyContent:item.qrActive?"flex-end":"flex-start"}}><span style={{width:24,height:24,borderRadius:9999,backgroundColor:colors.white,boxShadow:"0 1px 3px rgba(0,0,0,.18)"}}/></button></div>
-    </section>
     {shareMessage&&<div role="status" aria-live="polite" style={{position:"fixed",bottom:"84px",left:"50%",transform:"translateX(-50%)",zIndex:9999,backgroundColor:"rgba(25, 31, 40, 0.92)",color:"#FFFFFF",padding:"10px 18px",borderRadius:"9999px",fontSize:"13.5px",fontWeight:600,boxShadow:"0 4px 16px rgba(0,0,0,0.18)",whiteSpace:"nowrap"}}>{shareMessage}</div>}
    </main>
   </div>
