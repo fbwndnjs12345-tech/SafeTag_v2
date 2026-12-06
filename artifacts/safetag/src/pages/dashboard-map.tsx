@@ -63,6 +63,7 @@ export default function DashboardMapPage() {
   const [loadingScans, setLoadingScans] = useState(true)
   const [mapError, setMapError] = useState("")
   const [selected, setSelected] = useState<Point | null>(null)
+  const [addressByScan, setAddressByScan] = useState<Record<string,string>>({})
   const mapElement = useRef<HTMLDivElement | null>(null)
   const mapInstance = useRef<any>(null)
   const markers = useRef<any[]>([])
@@ -129,6 +130,24 @@ export default function DashboardMapPage() {
   }, [points, loadingScans, itemsLoading])
 
   useEffect(() => {
+    let cancelled = false
+    if (!points.length) return
+    void loadKakaoMap().then(maps => {
+      if (cancelled || !maps.services?.Geocoder) return
+      const geocoder = new maps.services.Geocoder()
+      points.forEach(point => {
+        if (addressByScan[point.scan.id]) return
+        geocoder.coord2RegionCode(point.scan.longitude, point.scan.latitude, (result: any[], status: string) => {
+          if (cancelled || status !== maps.services.Status.OK || !result?.length) return
+          const region = result.find(entry => entry.region_type === "H") ?? result[0]
+          const address = [region.region_1depth_name, region.region_2depth_name, region.region_3depth_name].filter(Boolean).join(" ")
+          if (address) setAddressByScan(previous => ({ ...previous, [point.scan.id]: address }))
+        })
+      })
+    }).catch(() => undefined)
+    return () => { cancelled = true }
+  }, [points, addressByScan])
+  useEffect(() => {
     if (!selected || !mapInstance.current || !window.kakao?.maps) return
     mapInstance.current.panTo(new window.kakao.maps.LatLng(selected.scan.latitude, selected.scan.longitude))
   }, [selected])
@@ -149,7 +168,7 @@ export default function DashboardMapPage() {
     <section style={{maxWidth:480,margin:"-18px auto 0",position:"relative",zIndex:2,padding:"0 16px"}}>
       {selected ? <article style={{display:"flex",alignItems:"center",gap:12,padding:16,borderRadius:20,background:"#FFFFFF",boxShadow:"0 4px 18px rgba(16,24,40,.08)"}}>
         <span style={{width:48,height:48,borderRadius:14,background:"#F2F4F6",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,overflow:"hidden"}}>{selected.item.imageUrl?<img src={selected.item.imageUrl} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<SelectedIcon size={22} color="#667085"/>}</span>
-        <span style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:15,fontWeight:750,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{selected.item.name}</strong><span style={{display:"flex",alignItems:"center",gap:5,marginTop:5,fontSize:12,color:"#667085"}}><MapPin size={13}/>{selected.scan.location || "스캔 위치"}</span><span style={{display:"flex",alignItems:"center",gap:5,marginTop:3,fontSize:11,color:"#98A2B3"}}><Clock3 size={12}/>{relativeTime(selected.scan.created_at)}</span></span>
+        <span style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:15,fontWeight:750,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{selected.item.name}</strong><span style={{display:"flex",alignItems:"center",gap:5,marginTop:5,fontSize:12,color:"#667085"}}><MapPin size={13}/>{addressByScan[selected.scan.id] || selected.scan.location || "주소 확인 중"}</span><span style={{display:"flex",alignItems:"center",gap:5,marginTop:3,fontSize:11,color:"#98A2B3"}}><Clock3 size={12}/>{relativeTime(selected.scan.created_at)}</span></span>
         <Link href={`/items/${selected.item.id}/scans`} aria-label="스캔 기록 보기" style={{color:"#3182F6",display:"flex",alignItems:"center"}}><ChevronRight size={20}/></Link>
       </article> : <div style={{padding:16,borderRadius:20,background:"#FFFFFF",textAlign:"center",fontSize:13,color:"#8B95A1"}}>지도에서 핀을 선택하면 소지품 정보가 표시돼요.</div>}
       {points.length>1 && <div style={{display:"flex",gap:8,overflowX:"auto",padding:"14px 0 4px"}}>{points.map(point=>{const active=selected?.item.id===point.item.id;const Icon=categoryIcon(point.item.category);return <button key={point.item.id} type="button" onClick={()=>setSelected(point)} style={{display:"flex",alignItems:"center",gap:7,flexShrink:0,padding:"9px 12px",borderRadius:999,border:active?"1px solid #3182F6":"1px solid #E5E8EB",background:active?"#E8F3FF":"#FFFFFF",color:active?"#1B64DA":"#475467",fontSize:12,fontWeight:650}}><Icon size={15}/>{point.item.name}</button>})}</div>}
