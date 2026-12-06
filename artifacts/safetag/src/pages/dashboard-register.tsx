@@ -100,15 +100,15 @@ export default function RegisterPage() {
         <input id="item-name" maxLength={50} placeholder="예: 에어팟 프로, 검정 백팩" {...register("name")} aria-invalid={!!errors.name} onFocus={e=>{e.currentTarget.style.border="1.5px solid #3182F6";e.currentTarget.style.backgroundColor=isDark?"#1C1C22":"#FFFFFF";e.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})}} onBlur={e=>{e.currentTarget.style.border=errors.name?"1px solid "+palette.red:"none";e.currentTarget.style.backgroundColor=isDark?"#25252D":palette.page}} style={{...inputStyle,backgroundColor:isDark?"#25252D":palette.page,border:errors.name?"1px solid "+palette.red:"none"}}/>
         {errors.name && <p style={{fontSize:12,color:palette.red,margin:"6px 0 0"}}>{errors.name.message}</p>}
         <div style={{marginTop:20}}>
-          <label htmlFor="item-brand" style={{display:"block",fontSize:13,fontWeight:700,marginBottom:8}}>브랜드 <span style={{fontSize:11,fontWeight:500,color:palette.subtle}}>(선택)</span></label>
-          <input id="item-brand" maxLength={50} placeholder="예: Apple, Samsung" {...register("brand")} onFocus={e=>{e.currentTarget.style.border="1.5px solid #3182F6";e.currentTarget.style.backgroundColor=isDark?"#1C1C22":"#FFFFFF";e.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})}} onBlur={e=>{e.currentTarget.style.border="none";e.currentTarget.style.backgroundColor=isDark?"#25252D":palette.page}} style={{...inputStyle,backgroundColor:isDark?"#25252D":palette.page}}/>
-        </div>
-        <div style={{marginTop:20}}>
           <div style={{fontSize:13,fontWeight:700,marginBottom:9}}>카테고리 <span style={{color:palette.red}}>*</span></div>
           <div role="group" aria-label="카테고리 선택" style={{display:"flex",flexDirection:"row",flexWrap:"wrap",gap:7}}>
             {quickCategories.map(cat=>{const active=selectedCategory===cat.value;return <button key={cat.value} type="button" aria-pressed={active} onClick={()=>setValue("category",cat.value,{shouldValidate:true,shouldDirty:true})} style={{height:36,padding:"0 12px",borderRadius:9999,border:"1px solid "+(active?palette.ink:palette.line),backgroundColor:active?palette.ink:palette.white,color:active?palette.white:palette.muted,fontSize:12.5,fontWeight:active?700:600}}>{cat.label}</button>})}
           </div>
           {errors.category && <p style={{fontSize:12,color:palette.red,margin:"7px 0 0"}}>{errors.category.message}</p>}
+        </div>
+        <div style={{marginTop:20}}>
+          <label htmlFor="item-brand" style={{display:"block",fontSize:13,fontWeight:700,marginBottom:8}}>브랜드 <span style={{fontSize:11,fontWeight:500,color:palette.subtle}}>(선택)</span></label>
+          <input id="item-brand" maxLength={50} placeholder="예: Apple, Samsung" {...register("brand")} onFocus={e=>{e.currentTarget.style.border="1.5px solid #3182F6";e.currentTarget.style.backgroundColor=isDark?"#1C1C22":"#FFFFFF";e.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})}} onBlur={e=>{e.currentTarget.style.border="none";e.currentTarget.style.backgroundColor=isDark?"#25252D":palette.page}} style={{...inputStyle,backgroundColor:isDark?"#25252D":palette.page}}/>
         </div>
         <div style={{marginTop:20}}>
           <label htmlFor="item-color" style={{display:"block",fontSize:13,fontWeight:700,marginBottom:8}}>색상 <span style={{fontSize:11,fontWeight:500,color:palette.subtle}}>(선택)</span></label>
