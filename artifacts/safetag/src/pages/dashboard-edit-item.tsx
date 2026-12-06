@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { ITEM_CATEGORIES, ACCEPTED_IMAGE_TYPES, type ItemCategory, type ItemStatus } from "@/constants"
 import { validateImageFile } from "@/lib/image"
-import { useItem, useUpdateItem } from "@/hooks/use-items"
+import { useItem, useUpdateItem, useDeleteItem } from "@/hooks/use-items"
 
 const schema = z.object({
   name: z.string().min(1, "물건 이름을 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
@@ -27,6 +27,8 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
   const itemId = itemIdProp ?? new URLSearchParams(window.location.search).get("edit") ?? undefined
   const { data: item, isLoading, isError } = useItem(itemId)
   const updateItem = useUpdateItem()
+  const deleteItem = useDeleteItem()
+  const [deleting, setDeleting] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
   const [photo, setPhoto] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
@@ -113,7 +115,8 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
         {submitError && <p role="alert" style={{ color: C.red, fontSize: 12, margin: "12px 2px" }}>{submitError}</p>}
       </form>
       <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 60, padding: "12px 20px calc(16px + env(safe-area-inset-bottom))", backgroundColor: C.white, borderTop: "1px solid " + C.line, boxSizing: "border-box" }}>
-        <button type="button" disabled={updateItem.isPending} onClick={handleSubmit(submit)} style={{ width: "100%", maxWidth: 440, height: 54, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "center", border: 0, borderRadius: 16, backgroundColor: C.blue, color: C.white, fontSize: 16, fontWeight: 700, opacity: updateItem.isPending ? .65 : 1 }}>{updateItem.isPending ? "저장 중..." : "변경사항 저장하기"}</button>
+        <button type="button" disabled={updateItem.isPending || deleting} onClick={handleSubmit(submit)} style={{ width: "100%", maxWidth: 440, height: 54, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "center", border: 0, borderRadius: 16, backgroundColor: C.blue, color: C.white, fontSize: 16, fontWeight: 700, opacity: updateItem.isPending ? .65 : 1 }}>{updateItem.isPending ? "저장 중..." : "변경사항 저장하기"}</button>
+        <button type="button" disabled={deleteItem.isPending || deleting} onClick={async () => { if (!item || !window.confirm("정말 삭제할까요? 연결된 QR 스티커도 즉시 무효화됩니다.")) return; setDeleting(true); try { await deleteItem.mutateAsync(item.id); navigate("/items"); } finally { setDeleting(false); } }} style={{ display: "block", margin: "36px auto 0", border: 0, background: "transparent", color: "#8B95A1", fontSize: 13, cursor: deleting ? "wait" : "pointer" }}>{deleting ? "삭제 중..." : "소지품 삭제하기"}</button>
       </div>
     </div>
   )
