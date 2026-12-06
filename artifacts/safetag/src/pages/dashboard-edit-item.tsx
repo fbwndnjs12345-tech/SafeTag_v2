@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { useLocation } from "wouter"
-import { ArrowLeft, Camera, Briefcase, Smartphone, Wallet, Key, Trophy, Tag } from "lucide-react"
+import { ArrowLeft, Briefcase, Smartphone, Wallet, Key, Trophy, Tag } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
