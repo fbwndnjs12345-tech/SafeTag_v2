@@ -34,11 +34,8 @@ function CategoryIcon({ category, size = 21 }: { category: string; size?: number
     : /bag|backpack/.test(value) ? Briefcase
     : /key/.test(value) ? Key
     : /wallet/.test(value) ? Wallet
-    : /bicycle|sports|watch/.test(value) ? Watch
-    : /clothing|fashion/.test(value) ? Package
-    : /accessor/.test(value) ? Headphones
-    : /laptop|computer/.test(value) ? Laptop
-    : Package
+    : /sports|bicycle/.test(value) ? Trophy
+    : Tag
   return <Icon aria-hidden="true" style={{ width: size, height: size, display: "block", flexShrink: 0 }} strokeWidth={1.8} />
 }
 
