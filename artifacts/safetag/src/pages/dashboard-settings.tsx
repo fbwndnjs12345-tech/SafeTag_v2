@@ -214,7 +214,7 @@ export default function SettingsPage() {
         </section>
 
         <section aria-label="고객지원 및 약관" style={{ margin: "24px 20px 0" }}>
-          <h2 style={{ ...sectionTitle, color: isDark ? "#9E9EA8" : "#6B7684" }}>보안 및 지원</h2>
+          <h2 style={{ ...sectionTitle, color: isDark ? "#9E9EA8" : "#6B7684" }}>고객지원 및 약관</h2>
           <div style={groupCard}>
             <SettingLink href="/support" title="1:1 고객센터" description="도움말, 문의, 신고" isDark={isDark} />
             <SettingLink href="/terms" title="이용약관" isDark={isDark} />
