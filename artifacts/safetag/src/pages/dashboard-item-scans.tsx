@@ -20,7 +20,7 @@ const formatDateTime = (iso: string) => new Date(iso).toLocaleString("ko-KR", {
   year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
 })
 
-const formatAccuracy = (accuracy: number | null) => accuracy == null ? "정확도 정보 없음" : `위치 정확도 약 ${Math.round(accuracy)}m`
+const formatAccuracy = (_accuracy: number | null) => ""
 
 let kakaoMapsPromise: Promise<any> | null = null
 function loadKakaoMaps() {
@@ -88,7 +88,7 @@ export default function DashboardItemScansPage() {
   useEffect(() => { void loadScans() }, [loadScans])
 
   const allScans = useMemo(() => [...scans].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id)), [scans])
-  const sequenceById = useMemo(() => new Map(allScans.map((scan, index) => [scan.id, index + 1])), [allScans])
+  const sequenceById = useMemo(() => new Map((sort === "latest" ? [...allScans].reverse() : allScans).map((scan, index) => [scan.id, index + 1])), [allScans, sort])
   const visibleScans = useMemo(() => sort === "latest" ? [...allScans].reverse() : allScans, [allScans, sort])
   const locatedScans = useMemo(() => allScans.filter((scan): scan is ScanRecord & { latitude: number; longitude: number } => scan.latitude != null && scan.longitude != null), [allScans])
   const selectedScan = scans.find((scan) => scan.id === selectedId) ?? null
@@ -328,7 +328,7 @@ export default function DashboardItemScansPage() {
                       <Badge variant="secondary" className="shrink-0 rounded-full">위치 있음</Badge>
                     </div>
                     <p className="mt-3 break-words text-sm leading-5">{selectedScan.location ?? addresses[selectedScan.id] ?? "주소를 확인하는 중..."}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{formatAccuracy(selectedScan.accuracy)}</p>
+                    
                     <p className="mt-2 text-[11px] text-muted-foreground">{selectedScan.latitude.toFixed(6)}, {selectedScan.longitude.toFixed(6)}</p>
                   </div>
                 )}
@@ -348,7 +348,7 @@ export default function DashboardItemScansPage() {
         <Card className="rounded-3xl border-border/80 shadow-sm">
           <CardHeader className="border-b border-border/60 px-4 py-4 sm:px-5">
             <div className="flex items-center justify-between gap-3">
-              <div><CardTitle className="text-base sm:text-lg">스캔 기록</CardTitle><CardDescription className="mt-1">핀 번호는 오래된 스캔부터 순서대로 표시됩니다.</CardDescription></div>
+              <div><CardTitle className="text-base sm:text-lg">스캔 기록</CardTitle><CardDescription className="mt-1">최신순에서는 가장 최근 스캔이 01번으로 표시됩니다.</CardDescription></div>
               {scans.length > 1 && <div className="flex shrink-0 rounded-xl bg-muted p-1"><button type="button" onClick={() => setSort("latest")} className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${sort === "latest" ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>최신순</button><button type="button" onClick={() => setSort("oldest")} className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${sort === "oldest" ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>오래된순</button></div>}
             </div>
           </CardHeader>
@@ -371,7 +371,7 @@ export default function DashboardItemScansPage() {
                             </div>
                             <Badge variant={hasLocation ? "secondary" : "outline"} className="shrink-0 rounded-full text-[10px]">{hasLocation ? "위치 있음" : "위치 없음"}</Badge>
                           </div>
-                          {hasLocation && <p className="mt-2 text-[11px] text-muted-foreground">{formatAccuracy(scan.accuracy)}</p>}
+                          
                         </button>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
