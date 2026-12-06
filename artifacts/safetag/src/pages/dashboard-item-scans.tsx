@@ -88,8 +88,9 @@ export default function DashboardItemScansPage() {
   useEffect(() => { void loadScans() }, [loadScans])
 
   const allScans = useMemo(() => [...scans].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id)), [scans])
-  const sequenceById = useMemo(() => new Map((sort === "latest" ? [...allScans].reverse() : allScans).map((scan, index) => [scan.id, index + 1])), [allScans, sort])
-  const visibleScans = useMemo(() => sort === "latest" ? [...allScans].reverse() : allScans, [allScans, sort])
+  const visibleScans = useMemo(() => { const located = allScans.filter(scan => scan.latitude != null && scan.longitude != null); return sort === "latest" ? located.reverse() : located }, [allScans, sort])
+  const missingScans = useMemo(() => allScans.filter(scan => scan.latitude == null || scan.longitude == null), [allScans])
+  const sequenceById = useMemo(() => new Map(visibleScans.map((scan, index) => [scan.id, index + 1])), [visibleScans])
   const locatedScans = useMemo(() => allScans.filter((scan): scan is ScanRecord & { latitude: number; longitude: number } => scan.latitude != null && scan.longitude != null), [allScans])
   const selectedScan = scans.find((scan) => scan.id === selectedId) ?? null
 
@@ -358,7 +359,7 @@ export default function DashboardItemScansPage() {
             </div>
           </CardHeader>
           <CardContent className="p-3 sm:p-4">
-            {visibleScans.length === 0 ? <div className="py-12 text-center text-sm text-muted-foreground">아직 스캔 기록이 없습니다.</div> : (
+            {visibleScans.length === 0 ? <div className="py-12 text-center text-sm text-muted-foreground">{scans.length ? "위치 정보가 있는 스캔이 없습니다." : "아직 스캔 기록이 없습니다."}</div> : (
               <div className="space-y-1">
                 {visibleScans.map((scan, index) => {
                   const hasLocation = scan.latitude != null && scan.longitude != null
@@ -395,6 +396,12 @@ export default function DashboardItemScansPage() {
                 })}
               </div>
             )}
+            {missingScans.length > 0 && <details className="mt-3 overflow-hidden rounded-2xl border border-border/70 bg-muted/20">
+              <summary className="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-muted-foreground">위치 미확인 스캔 {missingScans.length}건 보기 ∨</summary>
+              <div className="divide-y divide-border/60 border-t border-border/60">
+                {(sort === "latest" ? [...missingScans].reverse() : missingScans).map(scan => <div key={scan.id} className="flex items-center justify-between gap-3 px-4 py-3"><div className="min-w-0"><p className="text-sm font-medium">{formatDateTime(scan.created_at)}</p><p className="mt-1 text-xs text-muted-foreground">위치 정보가 공유되지 않은 스캔</p></div><Badge variant="outline" className="shrink-0">위치 없음</Badge></div>)}
+              </div>
+            </details>}
           </CardContent>
         </Card>
       </div>
