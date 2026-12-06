@@ -144,6 +144,17 @@ function TrashGroupedCard({ group, item, onOpen, onRestore, onDelete, isDark }: 
   </div>
 }
 
+function LocationEventGroup({ events, isDark }: { events: LocationScanEvent[]; isDark: boolean }) {
+  const [expanded, setExpanded] = useState(false)
+  const latest = events[events.length - 1]
+  return <section style={{ width: "min(100%, 360px)", alignSelf: "flex-start", marginTop: 10, border: "1px solid " + (isDark ? "#2C2C35" : "#E5E8EB"), borderRadius: 16, background: isDark ? "#1C1C22" : "#FFFFFF", overflow: "hidden" }}>
+    <button type="button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)} style={{ ...S.reset, width: "100%", padding: "13px 15px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, color: isDark ? "#F4F4F6" : "#191F28", textAlign: "left" }}>
+      <span style={{ minWidth: 0 }}><strong style={{ display: "block", fontSize: 13.5 }}>방문 위치가 {events.length}회 업데이트되었어요</strong><span style={{ display: "block", marginTop: 4, color: "#8B95A1", fontSize: 11.5 }}>최근 {timeAgo(latest.createdAt)}</span></span>
+      <span style={{ flexShrink: 0, color: "#3182F6", fontSize: 12, fontWeight: 700 }}>{expanded ? "접기 ∧" : "펼치기 ∨"}</span>
+    </button>
+    {expanded && <div style={{ borderTop: "1px solid " + (isDark ? "#2C2C35" : "#F2F4F6") }}>{events.slice().reverse().map(event => <div key={event.id} style={{ padding: "10px 15px", borderBottom: "1px solid " + (isDark ? "#2C2C35" : "#F2F4F6") }}><div style={{ fontSize: 12, fontWeight: 650, color: isDark ? "#F4F4F6" : "#333D4B" }}>{event.location?.trim() || "위치 주소를 확인할 수 없어요"}</div><div style={{ marginTop: 3, fontSize: 11, color: "#8B95A1" }}>{timeLabel(event.createdAt)}</div><a href={"https://www.google.com/maps?q=" + event.latitude + "," + event.longitude} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 5, color: "#3182F6", fontSize: 11.5, fontWeight: 700, textDecoration: "none" }}>지도에서 보기</a></div>)}</div>}
+  </section>
+}
 function MessageBubble({ message, previousMessage, isDark }: { message: TimelineEntry; previousMessage?: TimelineEntry; isDark:boolean }) {
   if(isLocationEvent(message)) return <div style={{width:236,maxWidth:"85%",borderRadius:18,overflow:"hidden",border:"1px solid "+(isDark?"#2C2C35":"#E5E8EB"),backgroundColor:isDark?"#1C1C22":"#FFFFFF",alignSelf:"flex-start",marginTop:8,boxSizing:"border-box"}}>
     <div style={{height:96,position:"relative",display:"grid",placeItems:"center",overflow:"hidden",backgroundColor:isDark?"#202B32":"#EAF4F0",backgroundImage:"linear-gradient(90deg, transparent 47%, "+(isDark?"#34444A":"#D2E5DE")+" 48%, "+(isDark?"#34444A":"#D2E5DE")+" 51%, transparent 52%),linear-gradient(0deg, transparent 47%, "+(isDark?"#34444A":"#D2E5DE")+" 48%, "+(isDark?"#34444A":"#D2E5DE")+" 51%, transparent 52%)",backgroundSize:"32px 32px"}}>
@@ -151,7 +162,7 @@ function MessageBubble({ message, previousMessage, isDark }: { message: Timeline
     </div>
     <div style={{padding:"12px 14px"}}>
       <div style={{fontSize:14,fontWeight:700,color:isDark?"#F4F4F6":"#191F28"}}>발견 위치가 공유되었어요</div>
-      <div style={{marginTop:3,fontSize:12,color:"#8B95A1",lineHeight:1.45}}>{message.location?.trim() || "위도 "+message.latitude.toFixed(4)+", 경도 "+message.longitude.toFixed(4)}{message.accuracy!==null?" · 정확도 약 "+Math.round(message.accuracy)+"m":""}</div>
+      <div style={{marginTop:3,fontSize:12,color:"#8B95A1",lineHeight:1.45}}>{message.location?.trim() || "위도 "+message.latitude.toFixed(4)+", 경도 "+message.longitude.toFixed(4)}</div>
     </div>
     <a href={"https://www.google.com/maps?q="+message.latitude+","+message.longitude} target="_blank" rel="noopener noreferrer" style={{display:"block",borderTop:"1px solid "+(isDark?"#2C2C35":"#F2F4F6"),padding:11,textAlign:"center",fontSize:13.5,fontWeight:700,color:"#3182F6",textDecoration:"none"}}>지도에서 위치 보기 &gt;</a>
   </div>
@@ -184,6 +195,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
   const [actionBusy, setActionBusy] = useState(false)
   const messageScrollRef = useRef<HTMLElement | null>(null)
   const timeline=useMemo<TimelineEntry[]>(()=>[...messages,...locationEvents].sort((a,b)=>new Date(a.createdAt).getTime()-new Date(b.createdAt).getTime()),[messages,locationEvents])
+  const groupedTimeline = useMemo<Array<TimelineEntry | LocationScanEvent[]>>(() => { const result: Array<TimelineEntry | LocationScanEvent[]> = []; for (let index = 0; index < timeline.length;) { const entry = timeline[index]; if (isLocationEvent(entry)) { const group: LocationScanEvent[] = [entry]; index += 1; while (index < timeline.length && isLocationEvent(timeline[index])) { group.push(timeline[index] as LocationScanEvent); index += 1; } result.push(group); } else { result.push(entry); index += 1; } } return result; }, [timeline])
   const latestMessageId = timeline[timeline.length-1]?.id
 
   useEffect(() => {
@@ -287,7 +299,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
       {isLoading ? <div aria-label="대화 내용 불러오는 중" style={{ display: "flex", flexDirection: "column", gap: 14, paddingTop: 12 }}><style>{`@keyframes safetagMessageShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}@media(prefers-reduced-motion:reduce){.safetag-message-shimmer{animation:none!important}}`}</style>{["72%","66%","55%"].map((width,index)=><span key={width} className="safetag-message-shimmer" style={{ width, height: 54, borderRadius: 20, background: isDark ? "linear-gradient(90deg,#1C1C22 25%,#26262E 50%,#1C1C22 75%)" : "linear-gradient(90deg,#EAECEF 25%,#F5F6F8 50%,#EAECEF 75%)", backgroundSize: "200% 100%", animation: "safetagMessageShimmer 1.35s ease-in-out infinite", alignSelf: index === 1 ? "flex-end" : "flex-start" }} />)}</div>
       : isError && timeline.length === 0 ? <ErrorDiagnosticView error={messagesError} onRetry={() => window.location.reload()} />
       : timeline.length === 0 ? <div style={{ height: "100%", minHeight: 220, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", gap: 8, color: C.subtle }}><MessageCircle style={{ width: 30, height: 30 }} /><strong style={{ fontSize: 14, color: C.ink }}>아직 메시지가 없습니다.</strong><span style={{ fontSize: 12 }}>습득자에게 첫 메시지를 보내보세요.</span></div>
-      : <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>{timeline.map((entry,index) => { const date = new Date(entry.createdAt); const prev = index ? new Date(timeline[index-1].createdAt) : null; const key = date.toLocaleDateString("ko-KR"); return <div key={entry.id}>{key !== prev?.toLocaleDateString("ko-KR") && <div style={{display:"flex",justifyContent:"center",padding:"16px 0 4px"}}><span style={{padding:"6px 12px",borderRadius:999,backgroundColor:isDark?"#25252D":"#E8EBEF",color:isDark?"#B7B7C0":"#6B7684",fontSize:11.5,fontWeight:650}}>{date.toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"})}</span></div>}<MessageBubble message={entry} previousMessage={index>0 ? timeline[index-1] : undefined} isDark={isDark}/></div>})}</div>}
+      : <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>{groupedTimeline.map((entry,index) => Array.isArray(entry) ? <LocationEventGroup key={entry[0].id} events={entry} isDark={isDark}/> : <div key={entry.id}><MessageBubble message={entry} previousMessage={index>0 && !Array.isArray(groupedTimeline[index-1]) ? groupedTimeline[index-1] as TimelineEntry : undefined} isDark={isDark}/></div>)}</div>}
     </main>
     <div style={{ flexShrink: 0, backgroundColor: C.white, borderTop: "1px solid #F2F4F6" }}>
       <div aria-label="빠른 답변" style={{ overflowX: "auto", display: "flex", flexDirection: "row", gap: 6, padding: "8px 16px", scrollbarWidth: "none", whiteSpace: "nowrap" }}>
