@@ -7,7 +7,7 @@ import {
   Bell, Briefcase, ChevronRight, Headphones, Key, Laptop, Wallet,
   MessageCircle, Package, QrCode, ShieldCheck, Smartphone, Watch,
 } from "lucide-react"
-import { useItems, useOwnerMessageConversations } from "@/hooks/use-items"
+import { useItems, useOwnerMessageConversations, useUpdateItemStatus } from "@/hooks/use-items"
 import { ITEM_CATEGORIES } from "@/constants"
 import type { Item } from "@/types"
 import { ErrorDiagnosticView } from "@/components/error-diagnostic-view"
@@ -54,6 +54,7 @@ function ItemThumbnail({ item, isDark }: { item: Item; isDark: boolean }) {
 }
 
 function ItemRow({ item, isLast, isDark }: { item: Item; isLast: boolean; isDark: boolean }) {
+  const updateStatus = useUpdateItemStatus()
   const lost = item.status === "lost"
   const category = ITEM_CATEGORIES.find((entry) => entry.value === item.category)?.label ?? item.category
   return (
@@ -69,15 +70,9 @@ function ItemRow({ item, isLast, isDark }: { item: Item; isLast: boolean; isDark
           </span>
         </span>
       </Link>
-      <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 7, marginLeft: 8, flexShrink: 0 }}>
-        <Link href={`/items?item=${encodeURIComponent(item.id)}&view=qr`} aria-label={`${item.name} QR 코드 보기`} style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: colors.page, color: colors.ink, display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none", flexShrink: 0 }}>
-          <QrCode style={{ width: 18, height: 18, display: "block" }} strokeWidth={1.9} />
-        </Link>
-        <Link href={`/items?edit=${encodeURIComponent(item.id)}`} aria-label={`${item.name} 상세`} style={{ color: "#6B7684", display: "flex", alignItems: "center", justifyContent: "center", width: 12, height: 36 }}>
-          <ChevronRight style={{ width: 17, height: 17, display: "block" }} />
-        </Link>
-      </div>
-    </div>
+      <button type="button" role="switch" aria-checked={lost} aria-label={item.name + (lost ? " 분실 신고 해제" : " 분실 신고")} onClick={() => { if (lost || window.confirm("이 소지품을 분실 신고할까요? 메시지와 스캔 기록을 통해 발견 소식을 받을 수 있어요.")) updateStatus.mutate({ id: item.id, status: lost ? "active" : "lost" }) }} disabled={updateStatus.isPending} style={{ width: 42, height: 26, padding: 3, border: 0, borderRadius: 99, background: lost ? "#F04438" : "#D0D5DD", display: "flex", alignItems: "center", justifyContent: lost ? "flex-end" : "flex-start", cursor: updateStatus.isPending ? "wait" : "pointer", flexShrink: 0 }}>
+        <span style={{ width: 20, height: 20, borderRadius: 99, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,24,40,.2)" }} />
+      </button>    </div>
   )
 }
 
