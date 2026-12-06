@@ -238,6 +238,10 @@ export default function DashboardItemScansPage() {
     locatedScans.forEach((scan) => {
       const position = new window.kakao.maps.LatLng(scan.latitude, scan.longitude)
       const number = sequenceById.get(scan.id) ?? ""
+      const radius = Math.max(40, scan.accuracy ?? 100)
+      const accuracyCircle = new window.kakao.maps.Circle({ center: position, radius, strokeWeight: 1, strokeColor: "#3182F6", strokeOpacity: 0.35, fillColor: "#3182F6", fillOpacity: 0.15 })
+      accuracyCircle.setMap(map)
+      markersRef.current.push(accuracyCircle)
       const markerContent = document.createElement("div")
       markerContent.style.cssText = "display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#111827;color:#fff;font-size:12px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;"
       markerContent.textContent = String(number)
@@ -321,6 +325,7 @@ export default function DashboardItemScansPage() {
             {locatedScans.length > 0 ? (
               <div className="relative isolate h-[420px] w-full sm:h-[480px] lg:h-[560px]">
                 <div ref={mapRef} className="relative z-0 h-full w-full" />
+                <div className="pointer-events-none absolute left-3 right-3 top-3 z-10 flex justify-center sm:left-auto sm:right-4 sm:justify-end"><span className="rounded-full border border-white/70 bg-white/90 px-3 py-2 text-[11px] font-medium text-slate-700 shadow-sm backdrop-blur">주변 환경에 따라 실제 위치와 약간의 차이가 있을 수 있어요</span></div>
                 {selectedScan && selectedScan.latitude != null && selectedScan.longitude != null && (
                   <div className="pointer-events-auto absolute bottom-3 left-3 right-3 z-20 rounded-2xl border border-border/70 bg-card/95 p-4 shadow-soft-lg backdrop-blur-md sm:bottom-4 sm:left-4 sm:right-auto sm:w-[340px]">
                     <div className="flex items-start justify-between gap-3">
