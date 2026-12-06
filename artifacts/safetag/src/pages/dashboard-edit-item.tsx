@@ -96,14 +96,14 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
           <label htmlFor="edit-name" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>물건 이름 *</label>
           <input id="edit-name" maxLength={50} placeholder="예: 에어팟 프로, 검정 백팩" {...register("name")} style={input}/>
           {errors.name && <p style={{ color: C.red, fontSize: 12, margin: "6px 0 0" }}>{errors.name.message}</p>}
-          <div style={{ marginTop: 16 }}><label htmlFor="edit-brand" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>브랜드</label><input id="edit-brand" maxLength={50} placeholder="예: Apple, Samsung" {...register("brand")} style={input}/></div>
-          <div style={{ marginTop: 16 }}><label htmlFor="edit-color" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>색상</label><input id="edit-color" maxLength={20} placeholder="예: 검정, 실버" {...register("color")} style={input}/></div>
           <div style={{ marginTop: 18 }}>
             <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 9 }}>카테고리</div>
             <div role="group" aria-label="카테고리 선택" style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 7 }}>
               {categories.map((entry) => { const active = category === entry.value; return <button key={entry.value} type="button" aria-pressed={active} onClick={() => setValue("category", entry.value, { shouldDirty: true, shouldValidate: true })} style={{ height: 36, padding: "0 12px", borderRadius: 9999, border: "1px solid " + (active ? C.ink : C.line), backgroundColor: active ? C.ink : C.white, color: active ? C.white : C.muted, fontSize: 12.5, fontWeight: active ? 700 : 600 }}>{entry.label}</button> })}
             </div>
           </div>
+          <div style={{ marginTop: 16 }}><label htmlFor="edit-brand" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>브랜드</label><input id="edit-brand" maxLength={50} placeholder="예: Apple, Samsung" {...register("brand")} style={input}/></div>
+          <div style={{ marginTop: 16 }}><label htmlFor="edit-color" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>색상</label><input id="edit-color" maxLength={20} placeholder="예: 검정, 실버" {...register("color")} style={input}/></div>
           <div style={{ marginTop: 18 }}><label htmlFor="edit-description" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>반환 메모</label><textarea id="edit-description" rows={3} maxLength={300} placeholder="습득자에게 보여줄 안내를 적어주세요." {...register("description")} style={{ ...input, height: "auto", minHeight: 88, padding: "13px 16px", resize: "vertical", lineHeight: 1.55 }}/></div>
         </section>
         <section style={{ ...card, marginTop: 12 }}>
