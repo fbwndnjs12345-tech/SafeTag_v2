@@ -118,8 +118,8 @@ export default function RegisterPage() {
         <div style={{marginTop:20}}>
           <label htmlFor="item-description" style={{display:"block",fontSize:13,fontWeight:700,marginBottom:8}}>습득자에게 보여줄 반환 메모 <span style={{fontSize:11,fontWeight:500,color:palette.subtle}}>(선택)</span></label>
           <textarea id="item-description" rows={3} maxLength={300} placeholder="물건의 특징이나 반환 방법을 적어주세요." {...register("description")} onFocus={e=>{e.currentTarget.style.border="1.5px solid #3182F6";e.currentTarget.style.backgroundColor=isDark?"#1C1C22":"#FFFFFF";e.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})}} onBlur={e=>{e.currentTarget.style.border="none";e.currentTarget.style.backgroundColor=isDark?"#25252D":palette.page}} style={{...inputStyle,backgroundColor:isDark?"#25252D":palette.page,height:"auto",minHeight:88,padding:"13px 16px",resize:"vertical",lineHeight:1.55}}/>
-          <div style={{display:"flex",flexDirection:"row",flexWrap:"wrap",gap:7,marginTop:9}}>
-            {getQuickMemos(selectedCategory).map(memo=><button key={memo} type="button" onClick={()=>setValue("description",memo,{shouldDirty:true,shouldValidate:true})} style={{border:"1px solid #DCEBFF",backgroundColor:"#F4F8FF",color:palette.blue,borderRadius:10,padding:"7px 9px",fontSize:11.5,fontWeight:600,textAlign:"left"}}>{memo}</button>)}
+          <div style={{display:"flex",flexDirection:"row",flexWrap:"nowrap",gap:7,marginTop:9,overflowX:"auto",paddingBottom:3}}>
+            {getQuickMemos(selectedCategory).map(memo=><button key={memo} type="button" onClick={()=>setValue("description",memo,{shouldDirty:true,shouldValidate:true})} style={{flexShrink:0,border:"1px solid #DCEBFF",backgroundColor:"#F4F8FF",color:palette.blue,borderRadius:10,padding:"7px 9px",fontSize:11.5,fontWeight:600,textAlign:"left"}}>{memo}</button>)}
           </div>
           {errors.description && <p style={{fontSize:12,color:palette.red,margin:"6px 0 0"}}>{errors.description.message}</p>}
         </div>
