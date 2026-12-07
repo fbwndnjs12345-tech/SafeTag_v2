@@ -231,6 +231,19 @@ $$;
 revoke all on function private.create_organization(text, text) from public;
 grant execute on function private.create_organization(text, text) to authenticated;
 
+-- PostgREST exposes public RPCs; this invoker wrapper delegates to the
+-- guarded private SECURITY DEFINER function without exposing the private schema.
+create or replace function public.create_organization(p_name text, p_organization_type text)
+returns uuid
+language sql
+security invoker
+set search_path = ''
+as $
+  select private.create_organization(p_name, p_organization_type);
+$;
+revoke all on function public.create_organization(text, text) from public;
+grant execute on function public.create_organization(text, text) to authenticated;
+
 alter table public.organizations enable row level security;
 alter table public.organization_members enable row level security;
 alter table public.organization_locations enable row level security;
