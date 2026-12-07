@@ -289,15 +289,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return data as { configured: boolean; verified: boolean }
   }
 
+  const refreshVerifiedPasswordSession = async () => {
+    // RLS reads the server-issued verification claims from the JWT, not React state.
+    // Refresh only after the password Edge Function has updated app_metadata.
+    const refreshed = await refreshSession()
+    if (!refreshed) throw new Error("로그인 세션을 갱신하지 못했습니다. 다시 로그인해주세요.")
+    const nextStatus = getVerifiedStatusFromSession(refreshed.user, refreshed)
+    setPasswordStatus(nextStatus)
+    if (!nextStatus.verified) throw new Error("보안 인증 상태를 갱신하지 못했습니다. 다시 인증해주세요.")
+  }
+
   const setSafeTagPassword = async (password: string) => {
     if (password.length < 8) throw new Error("비밀번호는 8자 이상으로 설정해주세요.")
-    const result = await invokePasswordFunction("set", password)
-    setPasswordStatus({ isSocialAccount: true, configured: result.configured === true, verified: result.verified === true })
+    await invokePasswordFunction("set", password)
+    await refreshVerifiedPasswordSession()
   }
 
   const verifySafeTagPassword = async (password: string) => {
-    const result = await invokePasswordFunction("verify", password)
-    setPasswordStatus({ isSocialAccount: true, configured: result.configured === true, verified: result.verified === true })
+    await invokePasswordFunction("verify", password)
+    await refreshVerifiedPasswordSession()
   }
 
   const signInWithApple = async (redirectPath?: string) => {
