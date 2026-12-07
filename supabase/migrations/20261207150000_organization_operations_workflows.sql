@@ -7,7 +7,6 @@ alter table public.organization_lost_found_items
   add column if not exists reporter_name text,
   add column if not exists reporter_contact text;
 alter table public.organization_tasks add column if not exists location_id uuid;
-alter table public.organization_return_requests add column if not exists location_id uuid;
 
 create table if not exists public.organization_return_requests (
   id uuid primary key default gen_random_uuid(),
@@ -28,6 +27,7 @@ create table if not exists public.organization_return_requests (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table public.organization_return_requests add column if not exists location_id uuid;
 update public.organization_return_requests r set location_id=i.location_id
 from public.organization_lost_found_items i where i.id=r.item_id and r.location_id is null;
 create index if not exists organization_return_requests_org_status_idx on public.organization_return_requests(organization_id,status,created_at desc);
@@ -54,6 +54,12 @@ do $$ begin
  end if;
  if not exists(select 1 from pg_constraint where conname='organization_tasks_location_org_fkey') then
   alter table public.organization_tasks add constraint organization_tasks_location_org_fkey foreign key(location_id,organization_id) references public.organization_locations(id,organization_id);
+ end if;
+ if not exists(select 1 from pg_constraint where conname='organization_tasks_item_org_fkey') then
+  alter table public.organization_tasks add constraint organization_tasks_item_org_fkey foreign key(item_id,organization_id) references public.organization_lost_found_items(id,organization_id);
+ end if;
+ if not exists(select 1 from pg_constraint where conname='organization_invite_location_org_fkey') then
+  alter table public.organization_invites add constraint organization_invite_location_org_fkey foreign key(scope_location_id,organization_id) references public.organization_locations(id,organization_id);
  end if;
  if not exists(select 1 from pg_constraint where conname='organization_return_item_org_fkey') then
   alter table public.organization_return_requests add constraint organization_return_item_org_fkey foreign key(item_id,organization_id) references public.organization_lost_found_items(id,organization_id);
@@ -113,6 +119,7 @@ revoke all on function private.can_manage_organization_location(uuid,uuid) from 
 grant execute on function private.can_access_organization_location(uuid,uuid) to authenticated;
 grant execute on function private.has_organization_role_at_location(uuid,uuid,text[]) to authenticated;
 grant execute on function private.can_manage_organization_location(uuid,uuid) to authenticated;
+grant usage on schema private to anon,authenticated;
 
 drop policy if exists organization_locations_member_select on public.organization_locations;
 create policy organization_locations_member_select on public.organization_locations for select to authenticated using(private.can_access_organization_location(organization_id,id));
