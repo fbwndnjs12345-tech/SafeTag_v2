@@ -1,10 +1,10 @@
 import { FormEvent, useEffect, useState } from "react";
-import { Link, Redirect, useLocation } from "wouter";
-import { AlertCircle, Building2, CheckCircle2, Loader2, MapPin, PackageSearch } from "lucide-react";
+import { useLocation } from "wouter";
+import { AlertCircle, Building2, CheckCircle2, Loader2, PackageSearch } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 export default function OrganizationScanPage(){
- const [path]=useLocation(); const token=path.split("/").filter(Boolean).at(-1)||"";
+ const [path]=useLocation(); const pathParts=path.split("/").filter(Boolean); const token=pathParts[pathParts.length-1]||"";
  const [data,setData]=useState<any>(null),[loading,setLoading]=useState(true),[error,setError]=useState(""),[busy,setBusy]=useState(false),[done,setDone]=useState("");
  const [found,setFound]=useState({title:"",category:"",description:"",name:"",contact:""});
  const [claim,setClaim]=useState({name:"",contact:"",message:""});
