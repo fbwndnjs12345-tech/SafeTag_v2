@@ -50,7 +50,7 @@ Deno.serve(async (req: Request) => {
           html: '<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#172033"><h2>SafeTag 조직 초대</h2><p>조직 워크스페이스에 초대되었습니다.</p><p><a href="' + inviteUrl + '" style="display:inline-block;background:#1769E8;color:white;padding:12px 18px;border-radius:8px;text-decoration:none">초대 수락하기</a></p><p>이 링크는 7일간 유효합니다.</p></div>'
         })
       });
-      if (!response.ok) throw new Error("EMAIL_DELIVERY_FAILED_" + response.status);
+      if (!response.ok) return new Response(JSON.stringify({ ok: true, delivery: "share_link", invite_url: inviteUrl, notice: "EMAIL_DELIVERY_FAILED_" + response.status }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       return new Response(JSON.stringify({ ok: true, delivery: "email", invite_url: inviteUrl }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
