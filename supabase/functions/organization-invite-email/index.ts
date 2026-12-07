@@ -60,7 +60,15 @@ Deno.serve(async (req: Request) => {
       data: { organization_invite_token: inviteToken, organization_id: organizationId }
     });
     if (authInviteError) {
-      return new Response(JSON.stringify({ ok: true, delivery: "share_link", invite_url: inviteUrl, notice: authInviteError.message }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      const emailClient = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
+      const { error: magicLinkError } = await emailClient.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: inviteUrl, shouldCreateUser: false }
+      });
+      if (!magicLinkError) {
+        return new Response(JSON.stringify({ ok: true, delivery: "email", invite_url: inviteUrl }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      return new Response(JSON.stringify({ ok: true, delivery: "share_link", invite_url: inviteUrl, notice: magicLinkError.message }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
     return new Response(JSON.stringify({ ok: true, delivery: "email", invite_url: inviteUrl }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (error) {
