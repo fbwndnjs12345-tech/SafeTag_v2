@@ -338,6 +338,19 @@ export default function OrganizationWorkspacePage() {
     } catch (error: any) { notify("error", error?.message || "초대 생성에 실패했습니다."); }
     finally { setBusy(false); }
   };
+  const resendInvite = async (invite: any) => {
+    if (!admin || !invite.email) return;
+    setBusy(true);
+    try {
+      const result = await supabase.functions.invoke("organization-invite-email", {
+        body: { organization_id: orgId, email: invite.email, role: invite.role, scope_location_id: invite.scope_location_id || null, app_url: window.location.origin }
+      });
+      if (result.error) throw result.error;
+      notify("success", result.data?.delivery === "email" ? "초대 이메일을 다시 발송했습니다." : "새 초대 링크를 생성했습니다.");
+      await load();
+    } catch (error: any) { notify("error", error?.message || "초대 재발송에 실패했습니다."); }
+    finally { setBusy(false); }
+  };
   const updateRole = async (memberId: string, nextRole: string) => runAction(
     () => supabase.rpc("organization_update_member_role", { p_member_id: memberId, p_role: nextRole }),
     "구성원 역할을 변경했습니다."
@@ -501,7 +514,7 @@ export default function OrganizationWorkspacePage() {
             return <tr key={member.id}><td className="px-5 py-4"><div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-[#EEF4FF] text-sm font-bold text-[#1769E8]">{member.users?.avatar_url ? <img src={member.users.avatar_url} alt="" className="h-full w-full object-cover" /> : name.slice(0, 1).toUpperCase()}</div><div><p className="font-semibold">{name}</p><p className="mt-1 text-xs text-[#98A2B3]">{member.users?.email || "이메일 정보 없음"}</p></div></div></td><td className="px-4 py-4"><StatusPill label={member.status === "active" ? "활성" : member.status === "suspended" ? "비활성" : member.status === "invited" ? "초대 대기" : "제거됨"} tone={member.status === "active" ? "success" : "default"} /><p className="mt-1 text-[10px] text-[#98A2B3]">{member.joined_at ? "가입 " + dateTime(member.joined_at) : "초대 만료 정보는 초대 목록 참조"}</p></td><td className="px-4 py-4">{admin && member.role !== "owner" && member.user_id !== user.id ? <select value={member.role} onChange={event => void updateRole(member.id, event.target.value)} className="h-10 w-36 rounded-lg border border-[#E6EBF2] bg-white px-2 text-xs">{role === "owner" && <option value="admin">운영 관리자</option>}<option value="manager">현장 관리자</option><option value="staff">운영 담당자</option><option value="member">일반 구성원</option><option value="viewer">조회 전용</option></select> : <span className="text-xs font-semibold">{roleLabels[member.role] || member.role}</span>}</td><td className="px-5 py-4 text-right">{admin && member.role !== "owner" && member.user_id !== user.id && <select aria-label={name + " 구성원 관리"} defaultValue="" onChange={event => { if (event.target.value) void updateMemberStatus(member.id, event.target.value); event.target.value = ""; }} className="h-9 rounded-lg border border-[#E6EBF2] bg-white px-2 text-xs"><option value="" disabled>더보기</option><option value={member.status === "active" ? "suspended" : "active"}>{member.status === "active" ? "비활성화" : "다시 활성화"}</option><option value="removed">구성원 제거</option></select>}</td></tr>;
           })}</tbody></table></div>
           {members.length === 0 && <Empty icon={Users} title="아직 구성원이 없습니다" description="이메일로 초대해 조직 운영을 시작하세요." action={admin ? () => openDrawer("invite") : undefined} actionLabel="구성원 초대" />}
-          {invites.length > 0 && <div className="border-t border-[#EEF1F5] p-5"><h3 className="mb-3 text-sm font-bold">초대 현황</h3><div className="space-y-2">{invites.map(invite => <div key={invite.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FAFBFC] px-3 py-3 text-xs"><div><p className="font-semibold">{invite.email || "이메일 미지정 초대"} · {roleLabels[invite.role]}</p><p className="mt-1 text-[#98A2B3]">{invite.accepted_at ? "수락됨" : new Date(invite.expires_at) < new Date() ? "만료됨" : "수락 대기"} · 만료 {dateTime(invite.expires_at)}</p></div>{!invite.accepted_at && admin && <button type="button" onClick={() => void runAction(() => supabase.rpc("organization_revoke_invite", { p_invite_id: invite.id }), "초대를 취소했습니다.")} className="text-[#D92D20]">초대 취소</button>}</div>)}</div></div>}
+          {invites.length > 0 && <div className="border-t border-[#EEF1F5] p-5"><h3 className="mb-3 text-sm font-bold">초대 현황</h3><div className="space-y-2">{invites.map(invite => <div key={invite.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FAFBFC] px-3 py-3 text-xs"><div><p className="font-semibold">{invite.email || "이메일 미지정 초대"} · {roleLabels[invite.role]}</p><p className="mt-1 text-[#98A2B3]">{invite.accepted_at ? "수락됨" : new Date(invite.expires_at) < new Date() ? "만료됨" : "수락 대기"} · 만료 {dateTime(invite.expires_at)}</p></div>{!invite.accepted_at && admin && <div className="flex items-center gap-3">{invite.email && <button type="button" disabled={busy} onClick={() => void resendInvite(invite)} className="font-semibold text-[#1769E8]">초대 재발송</button>}<button type="button" disabled={busy} onClick={() => void runAction(() => supabase.rpc("organization_revoke_invite", { p_invite_id: invite.id }), "초대를 취소했습니다.")} className="text-[#D92D20]">초대 취소</button></div>}</div>)}</div></div>}
         </section>}
 
         {section === "settings" && <section className={panel + " overflow-hidden"}>
