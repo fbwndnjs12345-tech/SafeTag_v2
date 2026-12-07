@@ -100,7 +100,7 @@ export class FinderLocationError extends Error {
 }
 
 /** Prefer a fresh GPS fix, then fall back to network-assisted location indoors. */
-export async function getFinderCurrentLocation(): Promise<FinderScanLocation> {
+export async function getFinderCurrentLocation(): Promise<{ latitude: number; longitude: number; accuracy: number | null }> {
   if (typeof window === "undefined" || !window.isSecureContext || !navigator.geolocation) {
     throw new FinderLocationError("이 기기 또는 브라우저에서는 위치 기능을 사용할 수 없습니다.", 2)
   }
