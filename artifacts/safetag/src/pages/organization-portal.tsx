@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Redirect } from "wouter";
 import {
   ArrowRight, Building2, GraduationCap, Loader2, Plus, RefreshCw,
@@ -69,7 +69,7 @@ export default function OrganizationPortalPage() {
   );
   const activeOrganization = activeMembership?.organizations ?? null;
 
-  const createOrganization = async (event: React.FormEvent<HTMLFormElement>) => {
+  const createOrganization = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!organizationName.trim() || creating) return;
     setCreating(true);
