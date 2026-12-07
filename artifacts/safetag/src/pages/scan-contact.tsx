@@ -328,15 +328,16 @@ export default function ScanContactPage() {
             {messages.map((message) => (
               <FinderMessageBubble key={message.id} message={message} />
             ))}
-            {sharedLocation && <div style={{alignSelf:"flex-end",width:236,maxWidth:"85%",borderRadius:18,overflow:"hidden",border:"1px solid "+(isDark?"#2C2C35":"#E5E8EB"),backgroundColor:isDark?"#1C1C22":"#FFFFFF",boxSizing:"border-box"}}>
-              <div style={{height:96,position:"relative",display:"grid",placeItems:"center",overflow:"hidden",backgroundColor:isDark?"#202B32":"#EAF4F0",backgroundImage:"linear-gradient(90deg, transparent 47%, "+(isDark?"#34444A":"#D2E5DE")+" 48%, "+(isDark?"#34444A":"#D2E5DE")+" 51%, transparent 52%),linear-gradient(0deg, transparent 47%, "+(isDark?"#34444A":"#D2E5DE")+" 48%, "+(isDark?"#34444A":"#D2E5DE")+" 51%, transparent 52%)",backgroundSize:"32px 32px"}}>
-                <div style={{width:36,height:36,borderRadius:18,display:"grid",placeItems:"center",backgroundColor:"#3182F6",color:"#FFFFFF",boxShadow:"0 0 0 8px rgba(49,130,246,.16)"}}><MapPin size={20}/></div>
+            {sharedLocation && <div style={{alignSelf:"flex-end",width:260,maxWidth:"88%",borderRadius:16,border:"1px solid "+(isDark?"#2C2C35":"#DCE8F8"),backgroundColor:isDark?"#1C1C22":"#F4F8FF",padding:14,boxSizing:"border-box"}}>
+              <div style={{display:"flex",alignItems:"center",gap:9}}>
+                <div style={{width:38,height:38,flexShrink:0,borderRadius:12,display:"grid",placeItems:"center",backgroundColor:isDark?"#203B5B":"#E1EEFF",color:"#3182F6"}}><MapPin size={19}/></div>
+                <div style={{minWidth:0}}>
+                  <div style={{fontSize:14,fontWeight:750,color:isDark?"#F4F4F6":"#191F28"}}>발견 위치를 공유했어요</div>
+                  <div style={{marginTop:3,fontSize:11.5,color:isDark?"#A1A1AA":"#6B7684"}}>현재 좌표 · 정확도 약 {sharedLocation.accuracy!==null?Math.round(sharedLocation.accuracy)+"m":"확인 불가"}</div>
+                </div>
               </div>
-              <div style={{padding:"12px 14px"}}>
-                <div style={{fontSize:14,fontWeight:700,color:isDark?"#F4F4F6":"#191F28"}}>발견 위치가 공유되었어요</div>
-                <div style={{marginTop:3,fontSize:12,color:"#8B95A1",lineHeight:1.45}}>위도 {sharedLocation.latitude.toFixed(4)}, 경도 {sharedLocation.longitude.toFixed(4)}{sharedLocation.accuracy!==null?" · 정확도 약 "+Math.round(sharedLocation.accuracy)+"m":""}</div>
-              </div>
-              <a href={"https://www.google.com/maps?q="+sharedLocation.latitude+","+sharedLocation.longitude} target="_blank" rel="noopener noreferrer" style={{display:"block",borderTop:"1px solid "+(isDark?"#2C2C35":"#F2F4F6"),padding:11,textAlign:"center",fontSize:13.5,fontWeight:700,color:"#3182F6",textDecoration:"none"}}>지도에서 위치 보기 &gt;</a>
+              <div style={{marginTop:10,fontSize:11.5,color:isDark?"#A1A1AA":"#6B7684",fontVariantNumeric:"tabular-nums"}}>{sharedLocation.latitude.toFixed(5)}, {sharedLocation.longitude.toFixed(5)}</div>
+              <a href={"https://www.google.com/maps?q="+sharedLocation.latitude+","+sharedLocation.longitude} target="_blank" rel="noopener noreferrer" style={{display:"flex",alignItems:"center",justifyContent:"center",minHeight:40,marginTop:10,borderRadius:10,backgroundColor:"#3182F6",fontSize:13,fontWeight:750,color:"#FFFFFF",textDecoration:"none"}}>실제 지도에서 위치 열기</a>
             </div>}
           </>
         )}
