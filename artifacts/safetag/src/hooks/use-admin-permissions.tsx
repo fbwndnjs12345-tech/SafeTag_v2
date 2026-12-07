@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { supabase } from "@/lib/supabase"
 import { useAdminAuth } from "@/hooks/use-admin-auth"
 
-export const ADMIN_PERMISSION_KEYS = ["dashboard.view","users.view","users.manage","items.view","items.manage","scans.view","scans.manage","messages.view","messages.manage","maintenance.view","maintenance.manage","settings.view","settings.manage","admins.view","admins.add","admins.remove","admins.permissions","admins.final","qr.view","qr.manage","orders.view","orders.manage","reports.view","reports.manage","audit.view"] as const
+export const ADMIN_PERMISSION_KEYS = ["dashboard.view","organizations.view","users.view","users.manage","items.view","items.manage","scans.view","scans.manage","messages.view","messages.manage","maintenance.view","maintenance.manage","settings.view","settings.manage","admins.view","admins.add","admins.remove","admins.permissions","admins.final","qr.view","qr.manage","orders.view","orders.manage","reports.view","reports.manage","audit.view"] as const
 export type AdminPermission = (typeof ADMIN_PERMISSION_KEYS)[number]
 
 const ADMIN_PERMISSION_DEPENDENCIES: Partial<Record<AdminPermission, AdminPermission>> = {
@@ -35,6 +35,7 @@ export function getAdminPermissionDependency(permission: AdminPermission): Admin
 
 export const ADMIN_PERMISSION_LABELS: Record<AdminPermission, string> = {
   "dashboard.view": "대시보드 조회",
+  "organizations.view": "워크스페이스 관리",
   "users.view": "사용자 조회", "users.manage": "사용자 관리/조치",
   "items.view": "물품 조회", "items.manage": "물품 관리/조치", "qr.view": "QR 스티커 조회", "qr.manage": "QR 스티커 관리",
   "scans.view": "스캔 기록 조회", "scans.manage": "스캔 기록 관리",
