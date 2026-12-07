@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase";
 
 export default function OrganizationInvitePage(){
- const [path]=useLocation();const token=path.split("/").filter(Boolean).at(-1)||"";
+ const [path]=useLocation();const pathParts=path.split("/").filter(Boolean);const token=pathParts[pathParts.length-1]||"";
  const {user,loading:authLoading}=useAuth();const [loading,setLoading]=useState(false),[error,setError]=useState(""),[orgId,setOrgId]=useState("");
  useEffect(()=>{if(!user||!token)return;let live=true;void(async()=>{setLoading(true);const {data,error}=await supabase.rpc("organization_accept_invite",{p_token:token});if(!live)return;if(error)setError(error.message.includes("INVITE_EXPIRED")?"초대 링크가 만료되었습니다.":error.message.includes("INVITE_EMAIL_MISMATCH")?"초대받은 이메일 계정으로 로그인해 주세요.":error.message.includes("INVITE_ALREADY_USED")?"이미 사용된 초대 링크입니다.":error.message.includes("ALREADY_ORGANIZATION_MEMBER")?"이미 조직 구성원입니다.": "초대를 수락하지 못했습니다: "+error.message);else setOrgId(String(data));setLoading(false);})();return()=>{live=false}},[user,token]);
  if(authLoading||loading)return <div className="grid min-h-screen place-items-center"><Loader2 className="animate-spin"/></div>;
