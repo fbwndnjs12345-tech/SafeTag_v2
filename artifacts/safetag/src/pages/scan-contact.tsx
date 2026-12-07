@@ -13,7 +13,7 @@ import {
 import { Link, useParams } from "wouter"
 import { useItems, usePublicItem, usePublicMessages, useFinderConversationToken, useSendFinderMessage, useQrStickerStatus } from "@/hooks/use-items"
 import { useAuth } from "@/hooks/use-auth"
-import { MAX_MESSAGE_LENGTH, markFinderScanLocationUnavailable, updateFinderScanLocation } from "@/lib/messages"
+import { MAX_MESSAGE_LENGTH, getFinderCurrentLocation, markFinderScanLocationUnavailable, updateFinderScanLocation } from "@/lib/messages"
 import { supabase } from "@/lib/supabase"
 import type { Message } from "@/types"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
@@ -159,7 +159,6 @@ export default function ScanContactPage() {
   const stickToBottomRef = useRef(true)
   const hasLoadedMessagesRef = useRef(false)
   const sendLockRef = useRef(false)
-  const lastLocationShareAtRef = useRef(0)
 
   useEffect(() => {
     if (!qrToken || !conversation.conversationToken || isOwnerPreview) return
@@ -246,46 +245,27 @@ export default function ScanContactPage() {
     }
   }, [draft, sendMutation, conversation.conversationToken])
 
-  const shareLocation = useCallback(() => {
-    if (!qrToken || !conversation.conversationToken || conversationBlocked || locationState === "requesting") return
-    const cooldownRemaining = 10000 - (Date.now() - lastLocationShareAtRef.current)
-    if (cooldownRemaining > 0) { setLocationMessage("위치 공유는 10초 간격으로 다시 시도할 수 있습니다."); return }
-    lastLocationShareAtRef.current = Date.now()
-    if (!window.isSecureContext || !navigator.geolocation) {
-      setLocationState("error")
-      setLocationMessage("이 기기에서는 위치 공유를 사용할 수 없습니다.")
-      void markFinderScanLocationUnavailable(qrToken, conversation.conversationToken).catch(() => undefined)
-      return
-    }
+  const shareLocation = useCallback(async () => {
+    const token = conversation.conversationToken
+    if (!qrToken || !token || conversationBlocked || locationState === "requesting" || locationState === "saved") return
     setLocationState("requesting")
-    setLocationMessage("")
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        void updateFinderScanLocation(qrToken, conversation.conversationToken!, {
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-          accuracy: Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : null,
-        }).then(() => {
-          setSharedLocation({latitude:position.coords.latitude,longitude:position.coords.longitude,accuracy:Number.isFinite(position.coords.accuracy)?position.coords.accuracy:null})
-          setLocationState("saved")
-          setLocationMessage("현재 위치를 주인에게 전달했습니다.")
-        }).catch(() => {
-          setLocationState("error")
-          setLocationMessage("위치를 공유하지 못했습니다. 다시 시도해 주세요.")
-          void markFinderScanLocationUnavailable(qrToken, conversation.conversationToken!).catch(() => undefined)
-        })
-      },
-      (error) => {
-        setLocationState(error.code === error.PERMISSION_DENIED ? "denied" : "error")
-        setLocationMessage(
-          error.code === error.PERMISSION_DENIED
-            ? "위치 권한이 허용되지 않았습니다. 메시지로도 안내할 수 있어요."
-            : "현재 위치를 확인하지 못했습니다. 다시 시도해 주세요.",
-        )
-        void markFinderScanLocationUnavailable(qrToken, conversation.conversationToken!).catch(() => undefined)
-      },
-      { enableHighAccuracy: false, timeout: 12000, maximumAge: 30000 },
-    )
+    setLocationMessage("기기의 현재 위치를 확인하고 있습니다.")
+    try {
+      const location = await getFinderCurrentLocation()
+      await updateFinderScanLocation(qrToken, token, location)
+      setSharedLocation(location)
+      setLocationState("saved")
+      setLocationMessage("현재 위치를 주인에게 전달했습니다.")
+    } catch (error) {
+      const denied = (error as { code?: number })?.code === 1
+      setLocationState(denied ? "denied" : "error")
+      setLocationMessage(
+        denied
+          ? "위치 권한이 꺼져 있습니다. 기기 설정에서 허용하거나 발견 장소를 직접 입력해 주세요."
+          : error instanceof Error ? error.message : "현재 위치를 확인하지 못했습니다. 다시 시도해 주세요.",
+      )
+      void markFinderScanLocationUnavailable(qrToken, token).catch(() => undefined)
+    }
   }, [qrToken, conversation.conversationToken, locationState, conversationBlocked])
 
   if (itemLoading) {
