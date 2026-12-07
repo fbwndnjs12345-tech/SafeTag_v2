@@ -240,9 +240,9 @@ returns uuid
 language sql
 security invoker
 set search_path = ''
-as $
+as $$
   select private.create_organization(p_name, p_organization_type);
-$;
+$$;
 revoke all on function public.create_organization(text, text) from public, anon, service_role;
 grant execute on function public.create_organization(text, text) to authenticated;
 
