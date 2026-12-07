@@ -107,7 +107,8 @@ function ProtectedRoute({ page }: { page?: "home" | "map" | "messages" | "items"
   }
   if (isUnconfirmedEmailUser(user)) return <Redirect to={`/verify-email?email=${encodeURIComponent(user.email ?? '')}`} />
   if (!onboardingCompleted) return <Redirect to="/signup" />
-  if (page === "organization") return <DashboardPageErrorBoundary page="/organizations"><OrganizationPortalPage /></DashboardPageErrorBoundary>\n  if (page === "home") return <DashboardPageErrorBoundary page="/dashboard"><DashboardHomePage /></DashboardPageErrorBoundary>
+  if (page === "organization") return <DashboardPageErrorBoundary page="/organizations"><OrganizationPortalPage /></DashboardPageErrorBoundary>
+  if (page === "home") return <DashboardPageErrorBoundary page="/dashboard"><DashboardHomePage /></DashboardPageErrorBoundary>
   if (page === "map") return <DashboardPageErrorBoundary page="/map"><DashboardMapPage /></DashboardPageErrorBoundary>
   if (page === "messages") return <DashboardPageErrorBoundary page="/messages"><DashboardMessagesPage /></DashboardPageErrorBoundary>
   if (page) {
