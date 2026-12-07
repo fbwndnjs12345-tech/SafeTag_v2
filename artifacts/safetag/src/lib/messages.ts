@@ -74,6 +74,64 @@ export function storeFinderConversationToken(qrToken: string, token: string) {
   }
 }
 
+const pendingFinderConversationStarts = new Map<string, Promise<string>>()
+
+/** Reuse one QR conversation across screens and concurrent route transitions. */
+export function getOrStartFinderConversation(qrToken: string): Promise<string> {
+  const stored = getStoredFinderConversationToken(qrToken)
+  if (stored) return Promise.resolve(stored)
+  const pending = pendingFinderConversationStarts.get(qrToken)
+  if (pending) return pending
+  const request = startFinderConversation(qrToken)
+    .then((token) => {
+      storeFinderConversationToken(qrToken, token)
+      return token
+    })
+    .finally(() => pendingFinderConversationStarts.delete(qrToken))
+  pendingFinderConversationStarts.set(qrToken, request)
+  return request
+}
+
+export class FinderLocationError extends Error {
+  constructor(message: string, readonly code: number) {
+    super(message)
+    this.name = "FinderLocationError"
+  }
+}
+
+/** Prefer a fresh GPS fix, then fall back to network-assisted location indoors. */
+export async function getFinderCurrentLocation(): Promise<FinderScanLocation> {
+  if (typeof window === "undefined" || !window.isSecureContext || !navigator.geolocation) {
+    throw new FinderLocationError("이 기기 또는 브라우저에서는 위치 기능을 사용할 수 없습니다.", 2)
+  }
+  const readPosition = (options: PositionOptions) => new Promise<GeolocationPosition>((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(resolve, reject, options)
+  })
+  let position: GeolocationPosition
+  try {
+    position = await readPosition({ enableHighAccuracy: true, timeout: 12000, maximumAge: 0 })
+  } catch (error) {
+    const firstError = error as GeolocationPositionError
+    if (firstError?.code === 1) throw new FinderLocationError("위치 권한이 허용되지 않았습니다.", 1)
+    try {
+      position = await readPosition({ enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 })
+    } catch (fallbackError) {
+      const fallback = fallbackError as GeolocationPositionError
+      throw new FinderLocationError(
+        fallback?.code === 3
+          ? "위치 확인 시간이 초과되었습니다. 실외나 창가에서 다시 시도해 주세요."
+          : "현재 위치를 확인하지 못했습니다. 기기의 위치 서비스 설정을 확인해 주세요.",
+        fallback?.code ?? 2,
+      )
+    }
+  }
+  return {
+    latitude: position.coords.latitude,
+    longitude: position.coords.longitude,
+    accuracy: Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : null,
+  }
+}
+
 export interface FinderScanLocation {
   latitude: number | null
   longitude: number | null
