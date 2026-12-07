@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { AlertCircle, Building2, CheckCircle2, Loader2, PackageSearch } from "lucide-react";
 import { supabase } from "@/lib/supabase";
