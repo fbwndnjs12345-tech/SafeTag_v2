@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, Redirect } from "wouter";
 import {
   ArrowRight, Building2, GraduationCap, Loader2, Plus, RefreshCw,
-  ShieldCheck, Users, MapPin, QrCode, Inbox, Boxes
+  ShieldCheck, Boxes
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase";
@@ -29,7 +29,6 @@ const roleLabels: Record<Membership["role"], string> = {
 export default function OrganizationPortalPage() {
   const { user, loading: authLoading, onboardingCompleted } = useAuth();
   const [memberships, setMemberships] = useState<Membership[]>([]);
-  const [activeOrganizationId, setActiveOrganizationId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [organizationName, setOrganizationName] = useState("");
@@ -54,7 +53,6 @@ export default function OrganizationPortalPage() {
     } else {
       const rows = (data ?? []) as unknown as Membership[];
       setMemberships(rows.filter((row) => row.organizations?.status === "active"));
-      setActiveOrganizationId((current) => current ?? rows[0]?.organizations?.id ?? null);
     }
     setLoading(false);
   }, [user]);
@@ -63,11 +61,7 @@ export default function OrganizationPortalPage() {
     if (user) void loadOrganizations();
   }, [user, loadOrganizations]);
 
-  const activeMembership = useMemo(
-    () => memberships.find((membership) => membership.organizations?.id === activeOrganizationId) ?? null,
-    [memberships, activeOrganizationId]
-  );
-  const activeOrganization = activeMembership?.organizations ?? null;
+
 
   const createOrganization = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -91,7 +85,6 @@ export default function OrganizationPortalPage() {
     setOrganizationName("");
     setSuccessMessage("조직이 생성되었습니다. 최고 관리자 권한이 부여되었습니다.");
     await loadOrganizations();
-    setActiveOrganizationId(createdId);
     setCreating(false);
   };
 
@@ -154,7 +147,6 @@ export default function OrganizationPortalPage() {
                 {memberships.map((membership) => {
                   const organization = membership.organizations;
                   if (!organization) return null;
-                  const selected = organization.id === activeOrganizationId;
                   const isSchool = organization.organization_type === "school";
                   return (
                     <Link key={membership.id} href={"/organizations/" + organization.id} className="block rounded-2xl border border-[#E5EAF1] bg-white p-5 text-left transition hover:-translate-y-0.5 hover:border-[#1769E8] hover:shadow-[0_8px_24px_rgba(16,24,40,.08)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1769E8]/15">
