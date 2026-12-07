@@ -1,17 +1,17 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": Deno.env.get("APP_URL") ?? "https://safetag.kr",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+const corsFor = (origin: string | null) => {
+  const allowed = origin === "https://safetag.kr" || origin === "https://www.safetag.kr" || (!!origin && /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origin));
+  return { "Access-Control-Allow-Origin": allowed && origin ? origin : "https://safetag.kr", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
 };
 
 Deno.serve(async (req: Request) => {
+  const corsHeaders = corsFor(req.headers.get("Origin"));
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return new Response(JSON.stringify({ error: "METHOD_NOT_ALLOWED" }), { status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   try {
     const url = Deno.env.get("SUPABASE_URL");
-    const anon = Deno.env.get("SUPABASE_ANON_KEY");
+    const anon = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? (() => { try { return JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}").default; } catch { return undefined; } })();
     const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!url || !anon || !service) throw new Error("SUPABASE_ENV_MISSING");
     const authHeader = req.headers.get("Authorization");
@@ -33,7 +33,9 @@ Deno.serve(async (req: Request) => {
       p_organization_id: organizationId, p_email: email, p_role: role, p_expires_in_days: 7, p_scope_location_id: scopeLocationId
     });
     if (inviteError || !inviteToken) throw new Error(inviteError?.message ?? "INVITE_CREATE_FAILED");
-    const appUrl = (Deno.env.get("APP_URL") ?? "https://safetag.kr").replace(/\/$/, "");
+    const requestedAppUrl = String(body.app_url ?? "https://safetag.kr");
+    const allowedAppUrl = requestedAppUrl === "https://safetag.kr" || requestedAppUrl === "https://www.safetag.kr" || /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(requestedAppUrl);
+    const appUrl = (allowedAppUrl ? requestedAppUrl : "https://safetag.kr").replace(/\/$/, "");
     const inviteUrl = appUrl + "/organizations/invite/" + inviteToken;
 
     const resendKey = Deno.env.get("RESEND_API_KEY");
