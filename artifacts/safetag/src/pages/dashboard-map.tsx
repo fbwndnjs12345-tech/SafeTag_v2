@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "wouter"
-import { Briefcase, Smartphone, Wallet, Key, Trophy, Tag, MapPin, Clock3, ChevronRight, Loader2 } from "lucide-react"
+import { Briefcase, Smartphone, Wallet, Key, Trophy, Tag, MapPin, Clock3, ChevronRight, Loader2, ArrowLeft, X } from "lucide-react"
 import { useItems } from "@/hooks/use-items"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import { fetchItemScans, type ScanRecord } from "@/lib/scans"
 import type { Item } from "@/types"
-import { ITEM_CATEGORIES } from "@/constants"
 
 declare global { interface Window { kakao?: any } }
 
-type Point = { item: Item; scan: ScanRecord }
 let kakaoMapPromise: Promise<any> | null = null
 function loadKakaoMap() {
   const key = import.meta.env.VITE_KAKAO_MAPS_API_KEY as string | undefined
@@ -37,7 +35,6 @@ function loadKakaoMap() {
   })
   return kakaoMapPromise
 }
-
 const categoryIcon = (category: string) => {
   const value = category.toLowerCase()
   if (/electronics|phone|tablet/.test(value)) return Smartphone
@@ -47,134 +44,158 @@ const categoryIcon = (category: string) => {
   if (/sports|bicycle/.test(value)) return Trophy
   return Tag
 }
-const relativeTime = (value: string) => {
-  const minutes = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 60000))
-  if (minutes < 1) return "방금 전"
-  if (minutes < 60) return `${minutes}분 전`
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}시간 전`
-  const days = Math.floor(hours / 24)
-  return days < 7 ? `${days}일 전` : new Date(value).toLocaleDateString("ko-KR")
-}
+const fullTime = (value: string) => new Date(value).toLocaleString("ko-KR", { year:"numeric", month:"long", day:"numeric", weekday:"short", hour:"2-digit", minute:"2-digit" })
+type ScanPoint = { scan: ScanRecord; address: string }
 
 export default function DashboardMapPage() {
   const { data: items = [], isLoading: itemsLoading } = useItems()
-  const [points, setPoints] = useState<Point[]>([])
-  const [loadingScans, setLoadingScans] = useState(true)
+  const [selectedItem, setSelectedItem] = useState<Item | null>(null)
+  const [scanPoints, setScanPoints] = useState<ScanPoint[]>([])
+  const [loadingScans, setLoadingScans] = useState(false)
   const [mapError, setMapError] = useState("")
-  const [selected, setSelected] = useState<Point | null>(null)
-  const [addressByScan, setAddressByScan] = useState<Record<string,string>>({})
+  const [addressLoading, setAddressLoading] = useState(false)
   const mapElement = useRef<HTMLDivElement | null>(null)
   const mapInstance = useRef<any>(null)
-  const markers = useRef<any[]>([])
+  const markerOverlays = useRef<any[]>([])
+  const selectedItemId = selectedItem?.id ?? ""
   const itemKey = useMemo(() => items.map(item => item.id).sort().join("|"), [items])
 
+  // Entering the location session always starts with a clean map: no selected item and no pins.
   useEffect(() => {
-    let cancelled = false
-    async function load() {
-      if (itemsLoading) return
-      setLoadingScans(true)
-      try {
-        const results = await Promise.all(items.map(async item => {
-          const scans = await fetchItemScans(item.id)
-          const latest = [...scans]
-            .filter(scan => scan.latitude != null && scan.longitude != null)
-            .sort((a,b) => b.created_at.localeCompare(a.created_at))[0]
-          return latest ? { item, scan: latest } : null
-        }))
-        if (!cancelled) {
-          const next = results.filter((point): point is Point => point !== null)
-          setPoints(next)
-          setSelected(current => current ? next.find(point => point.item.id === current.item.id) ?? null : next[0] ?? null)
-        }
-      } catch (error) {
-        if (!cancelled) setMapError(error instanceof Error ? error.message : "스캔 위치를 불러오지 못했습니다.")
-      } finally { if (!cancelled) setLoadingScans(false) }
-    }
-    void load()
-    return () => { cancelled = true }
-  }, [itemKey, itemsLoading])
-
-  useEffect(() => {
-    if (!mapElement.current || loadingScans || itemsLoading) return
     let cancelled = false
     void loadKakaoMap().then(maps => {
       if (cancelled || !mapElement.current) return
-      const first = points[0]
-      const center = first ? new maps.LatLng(first.scan.latitude, first.scan.longitude) : new maps.LatLng(37.5665,126.9780)
-      const map = new maps.Map(mapElement.current, { center, level: points.length ? 8 : 10 })
-      mapInstance.current = map
-      if (points.length > 1) {
-        const bounds = new maps.LatLngBounds()
-        points.forEach(point => bounds.extend(new maps.LatLng(point.scan.latitude, point.scan.longitude)))
-        map.setBounds(bounds, 52, 52, 52, 52)
-      }
-      markers.current.forEach(marker => marker.setMap(null))
-      markers.current = points.map(point => {
-        const position = new maps.LatLng(point.scan.latitude, point.scan.longitude)
-        const marker = new maps.Marker({ map, position, title: point.item.name })
-        maps.event.addListener(marker, "click", () => {
-          setSelected(point)
-          map.panTo(position)
-        })
-        return marker
+      mapInstance.current = new maps.Map(mapElement.current, {
+        center: new maps.LatLng(37.5665, 126.9780),
+        level: 8,
       })
-      if (first) setSelected(current => current ?? first)
-    }).catch(error => { if (!cancelled) setMapError(error instanceof Error ? error.message : "카카오맵을 표시하지 못했습니다.") })
+    }).catch(error => { if (!cancelled) setMapError(error instanceof Error ? error.message : "지도를 불러오지 못했습니다.") })
     return () => {
       cancelled = true
-      markers.current.forEach(marker => marker.setMap(null))
-      markers.current = []
+      markerOverlays.current.forEach(overlay => overlay.setMap(null))
+      markerOverlays.current = []
       mapInstance.current = null
     }
-  }, [points, loadingScans, itemsLoading])
+  }, [])
 
+  // Selecting an item loads only that item's complete scan history.
   useEffect(() => {
     let cancelled = false
-    if (!points.length) return
-    void loadKakaoMap().then(maps => {
-      if (cancelled || !maps.services?.Geocoder) return
-      const geocoder = new maps.services.Geocoder()
-      points.forEach(point => {
-        if (addressByScan[point.scan.id]) return
-        geocoder.coord2RegionCode(point.scan.longitude, point.scan.latitude, (result: any[], status: string) => {
-          if (cancelled || status !== maps.services.Status.OK || !result?.length) return
-          const region = result.find(entry => entry.region_type === "H") ?? result[0]
-          const address = [region.region_1depth_name, region.region_2depth_name, region.region_3depth_name].filter(Boolean).join(" ")
-          if (address) setAddressByScan(previous => ({ ...previous, [point.scan.id]: address }))
-        })
-      })
-    }).catch(() => undefined)
+    markerOverlays.current.forEach(overlay => overlay.setMap(null))
+    markerOverlays.current = []
+    setScanPoints([])
+    setMapError("")
+    if (!selectedItemId) return
+    setLoadingScans(true)
+    void fetchItemScans(selectedItemId).then(async scans => {
+      if (cancelled) return
+      const located = scans
+        .filter(scan => scan.latitude != null && scan.longitude != null)
+        .sort((a,b) => a.created_at.localeCompare(b.created_at))
+      const initial = located.map(scan => ({ scan, address: scan.location?.trim() || "" }))
+      setScanPoints(initial)
+      setLoadingScans(false)
+      if (!located.length) return
+      try {
+        const maps = await loadKakaoMap()
+        if (cancelled || !mapInstance.current) return
+        const geocoder = maps.services?.Geocoder ? new maps.services.Geocoder() : null
+        if (!geocoder) return
+        setAddressLoading(true)
+        const resolved = await Promise.all(located.map(scan => new Promise<string>(resolve => {
+          geocoder.coord2Address(scan.longitude, scan.latitude, (result: any[], status: string) => {
+            if (status === maps.services.Status.OK && result?.[0]) {
+              const entry = result[0]
+              resolve(entry.road_address?.address_name || entry.address?.address_name || scan.location?.trim() || "주소 정보 없음")
+            } else resolve(scan.location?.trim() || "주소 정보 없음")
+          })
+        })))
+        if (!cancelled) setScanPoints(located.map((scan,index)=>({scan,address:resolved[index]})))
+      } catch { /* Stored location text remains the fallback. */ }
+      finally { if (!cancelled) setAddressLoading(false) }
+    }).catch(error => {
+      if (!cancelled) { setMapError(error instanceof Error ? error.message : "스캔 기록을 불러오지 못했습니다."); setLoadingScans(false) }
+    })
     return () => { cancelled = true }
-  }, [points])
-  useEffect(() => {
-    if (!selected || !mapInstance.current || !window.kakao?.maps) return
-    mapInstance.current.panTo(new window.kakao.maps.LatLng(selected.scan.latitude, selected.scan.longitude))
-  }, [selected])
+  }, [selectedItemId, itemKey])
 
-  const SelectedIcon = selected ? categoryIcon(selected.item.category) : MapPin
+  // Pins are rendered only for the currently selected item.
+  useEffect(() => {
+    const map = mapInstance.current
+    const maps = window.kakao?.maps
+    if (!map || !maps) return
+    markerOverlays.current.forEach(overlay => overlay.setMap(null))
+    markerOverlays.current = []
+    if (!selectedItem || !scanPoints.length) return
+    const bounds = new maps.LatLngBounds()
+    scanPoints.forEach((point,index) => {
+      const position = new maps.LatLng(point.scan.latitude, point.scan.longitude)
+      bounds.extend(position)
+      const content = document.createElement("div")
+      content.style.cssText = "width:34px;height:42px;display:flex;align-items:flex-start;justify-content:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.24));"
+      content.innerHTML = `<div style="width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#3182F6;border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font:800 12px Pretendard,Arial,sans-serif"><span style="transform:rotate(45deg)">${index+1}</span></div>`
+      const overlay = new maps.CustomOverlay({ map, position, content, yAnchor:1, zIndex:100+index })
+      markerOverlays.current.push(overlay)
+    })
+    if (scanPoints.length === 1) { map.setCenter(new maps.LatLng(scanPoints[0].scan.latitude,scanPoints[0].scan.longitude)); map.setLevel(5) }
+    else map.setBounds(bounds, 64, 44, 190, 44)
+  }, [selectedItemId, scanPoints, selectedItem])
+
+  const clearSelection = () => {
+    markerOverlays.current.forEach(overlay => overlay.setMap(null))
+    markerOverlays.current = []
+    setSelectedItem(null)
+    setScanPoints([])
+    setMapError("")
+    if (mapInstance.current && window.kakao?.maps) {
+      mapInstance.current.setCenter(new window.kakao.maps.LatLng(37.5665,126.9780))
+      mapInstance.current.setLevel(8)
+    }
+  }
 
   return <><main style={{minHeight:"100dvh",background:"#F2F4F6",paddingBottom:"calc(84px + env(safe-area-inset-bottom))",fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",color:"#191F28"}}>
-    <header style={{height:56,maxWidth:480,margin:"0 auto",padding:"0 20px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-      <div><h1 style={{margin:0,fontSize:21,fontWeight:800}}>위치</h1><p style={{margin:"3px 0 0",fontSize:11,color:"#8B95A1"}}>소지품의 가장 최근 스캔 위치</p></div>
-      <span style={{fontSize:12,fontWeight:700,color:"#3182F6"}}>{points.length}개 위치</span>
+    <header style={{maxWidth:480,margin:"0 auto",padding:"12px 20px 14px",display:"flex",alignItems:"center",gap:12}}>
+      <Link href="/dashboard" aria-label="홈으로" style={{width:38,height:38,borderRadius:12,display:"grid",placeItems:"center",background:"#fff",color:"#344054"}}><ArrowLeft size={19}/></Link>
+      <div style={{flex:1,minWidth:0}}><h1 style={{margin:0,fontSize:21,fontWeight:800}}>위치 세션</h1><p style={{margin:"3px 0 0",fontSize:11.5,color:"#8B95A1"}}>확인할 소지품을 선택하면 스캔 위치가 표시됩니다</p></div>
+      {selectedItem && <button type="button" onClick={clearSelection} aria-label="선택 해제" style={{width:36,height:36,border:0,borderRadius:11,background:"#fff",color:"#667085",display:"grid",placeItems:"center"}}><X size={17}/></button>}
     </header>
-    <section style={{position:"relative",height:"62dvh",minHeight:360,maxHeight:680,background:"#E8EDF3"}}>
-      <div ref={mapElement} aria-label="소지품 최근 스캔 위치 지도" style={{width:"100%",height:"100%"}}/>
-      {(itemsLoading || loadingScans) && <div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(242,244,246,.8)",gap:9,fontSize:13,color:"#667085"}}><Loader2 size={18} className="animate-spin"/>최근 스캔 위치를 불러오는 중</div>}
-      {mapError && <div role="alert" style={{position:"absolute",left:16,right:16,top:16,padding:14,borderRadius:14,background:"#FFF0F1",color:"#D92D3A",fontSize:13}}>{mapError}</div>}
-      {!itemsLoading && !loadingScans && points.length===0 && !mapError && <div style={{position:"absolute",left:20,right:20,bottom:20,padding:16,borderRadius:16,background:"#FFFFFF",fontSize:13,color:"#667085",textAlign:"center"}}>아직 위치가 확인된 스캔 기록이 없어요.</div>}
+
+    <section style={{maxWidth:480,margin:"0 auto",padding:"0 16px 14px"}}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0 4px 9px"}}>
+        <strong style={{fontSize:13.5,fontWeight:750}}>내 소지품</strong>
+        <span style={{fontSize:11.5,color:"#8B95A1"}}>{items.length}개</span>
+      </div>
+      {itemsLoading ? <div style={{padding:18,borderRadius:16,background:"#fff",fontSize:13,color:"#8B95A1"}}>소지품을 불러오는 중...</div> : items.length===0 ? <div style={{padding:20,borderRadius:16,background:"#fff",textAlign:"center",fontSize:13,color:"#8B95A1"}}>등록된 소지품이 없습니다.</div> : <div style={{display:"flex",gap:9,overflowX:"auto",paddingBottom:3}}>
+        {items.map(item=>{const active=selectedItemId===item.id;const Icon=categoryIcon(item.category);return <button key={item.id} type="button" aria-pressed={active} onClick={()=>setSelectedItem(active?null:item)} style={{minWidth:150,maxWidth:210,flex:"0 0 auto",display:"flex",alignItems:"center",gap:10,padding:"11px 13px",borderRadius:15,border:active?"1.5px solid #3182F6":"1px solid #E5E8EB",background:active?"#EAF3FF":"#fff",color:active?"#1D64D8":"#344054",textAlign:"left",boxShadow:active?"0 3px 10px rgba(49,130,246,.10)":"none"}}>
+          <span style={{width:38,height:38,borderRadius:11,background:active?"#D8E9FF":"#F2F4F6",display:"grid",placeItems:"center",overflow:"hidden",flexShrink:0}}>{item.imageUrl?<img src={item.imageUrl} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<Icon size={19}/>}</span>
+          <span style={{minWidth:0,flex:1}}><strong style={{display:"block",fontSize:13,fontWeight:750,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{item.name}</strong><span style={{display:"block",fontSize:10.5,color:"#8B95A1",marginTop:3}}>{active?"선택됨":"위치 기록 보기"}</span></span>
+          <ChevronRight size={16} style={{flexShrink:0,transform:active?"rotate(90deg)":"none"}}/>
+        </button>})}
+      </div>}
     </section>
-    <section style={{maxWidth:480,margin:"-18px auto 0",position:"relative",zIndex:2,padding:"0 16px"}}>
-      {selected ? <article style={{display:"flex",alignItems:"center",gap:12,padding:16,borderRadius:20,background:"#FFFFFF",boxShadow:"0 4px 18px rgba(16,24,40,.08)"}}>
-        <span style={{width:48,height:48,borderRadius:14,background:"#F2F4F6",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,overflow:"hidden"}}>{selected.item.imageUrl?<img src={selected.item.imageUrl} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<SelectedIcon size={22} color="#667085"/>}</span>
-        <span style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:15,fontWeight:750,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{selected.item.name}</strong><span style={{display:"flex",alignItems:"center",gap:5,marginTop:5,fontSize:12,color:"#667085"}}><MapPin size={13}/>{addressByScan[selected.scan.id] || selected.scan.location || "주소 확인 중"}</span><span style={{display:"flex",alignItems:"center",gap:5,marginTop:3,fontSize:11,color:"#98A2B3"}}><Clock3 size={12}/>{relativeTime(selected.scan.created_at)}</span></span>
-        <Link href={`/items/${selected.item.id}/scans`} aria-label="스캔 기록 보기" style={{color:"#3182F6",display:"flex",alignItems:"center"}}><ChevronRight size={20}/></Link>
-      </article> : <div style={{padding:16,borderRadius:20,background:"#FFFFFF",textAlign:"center",fontSize:13,color:"#8B95A1"}}>지도에서 핀을 선택하면 소지품 정보가 표시돼요.</div>}
-      {points.length>1 && <div style={{display:"flex",gap:8,overflowX:"auto",padding:"14px 0 4px"}}>{points.map(point=>{const active=selected?.item.id===point.item.id;const Icon=categoryIcon(point.item.category);return <button key={point.item.id} type="button" onClick={()=>setSelected(point)} style={{display:"flex",alignItems:"center",gap:7,flexShrink:0,padding:"9px 12px",borderRadius:999,border:active?"1px solid #3182F6":"1px solid #E5E8EB",background:active?"#E8F3FF":"#FFFFFF",color:active?"#1B64DA":"#475467",fontSize:12,fontWeight:650}}><Icon size={15}/>{point.item.name}</button>})}</div>}
+
+    <section style={{position:"relative",height:"48dvh",minHeight:310,maxHeight:540,background:"#E8EDF3",overflow:"hidden"}}>
+      <div ref={mapElement} aria-label="선택한 소지품의 스캔 위치 지도" style={{width:"100%",height:"100%"}}/>
+      {(itemsLoading || loadingScans) && <div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(242,244,246,.78)",gap:9,fontSize:13,color:"#667085"}}><Loader2 size={18} className="animate-spin"/>위치 기록을 불러오는 중</div>}
+      {!itemsLoading&&!loadingScans&&!selectedItem&&!mapError&&<div style={{position:"absolute",left:24,right:24,bottom:18,padding:"15px 16px",borderRadius:15,background:"rgba(255,255,255,.96)",textAlign:"center",boxShadow:"0 3px 12px rgba(16,24,40,.08)"}}><strong style={{display:"block",fontSize:13.5,color:"#344054"}}>아직 표시된 위치가 없습니다</strong><span style={{display:"block",fontSize:11.5,color:"#8B95A1",marginTop:4}}>위에서 물품 이름을 선택하면 스캔 위치가 번호로 표시됩니다</span></div>}
+      {mapError&&<div role="alert" style={{position:"absolute",left:16,right:16,top:16,padding:13,borderRadius:13,background:"#FFF0F1",color:"#D92D3A",fontSize:12.5}}>{mapError}</div>}
     </section>
-    <div style={{maxWidth:480,margin:"18px auto 0",padding:"0 20px",fontSize:11,color:"#98A2B3",lineHeight:1.6}}>지도에는 각 소지품별 가장 최근에 위치가 확인된 스캔만 표시됩니다. 실제 위치와 차이가 있을 수 있어요.</div>
-  </main>
-  <MobileNav />
-  </>
+
+    <section style={{maxWidth:480,margin:"0 auto",padding:"17px 18px 26px"}}>
+      {!selectedItem ? <div style={{padding:"13px 4px",fontSize:12,color:"#8B95A1",textAlign:"center"}}>물품을 선택하면 해당 물품의 스캔 시간과 주소가 여기에 표시됩니다.</div> : <>
+        <div style={{display:"flex",alignItems:"center",gap:11,marginBottom:14}}>
+          <span style={{width:44,height:44,borderRadius:13,background:"#fff",overflow:"hidden",display:"grid",placeItems:"center",flexShrink:0}}>{selectedItem.imageUrl?<img src={selectedItem.imageUrl} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:(()=>{const Icon=categoryIcon(selectedItem.category);return <Icon size={21} color="#667085"/>})()}</span>
+          <span style={{minWidth:0,flex:1}}><strong style={{display:"block",fontSize:16,fontWeight:800}}>{selectedItem.name}</strong><span style={{display:"block",fontSize:11.5,color:"#8B95A1",marginTop:3}}>스캔 위치 {scanPoints.length}건</span></span>
+          {addressLoading&&<span style={{fontSize:10.5,color:"#8B95A1"}}>주소 확인 중</span>}
+        </div>
+        {scanPoints.length===0&&!loadingScans ? <div style={{padding:20,borderRadius:16,background:"#fff",textAlign:"center",fontSize:13,color:"#8B95A1"}}>이 물품에는 위치가 저장된 스캔 기록이 없습니다.</div> :
+          <div style={{display:"flex",flexDirection:"column",gap:9}}>
+            {scanPoints.slice().reverse().map((point,index)=>{const number=scanPoints.length-index;return <article key={point.scan.id} style={{display:"flex",gap:12,padding:"14px",borderRadius:16,background:"#fff",boxShadow:"0 1px 3px rgba(16,24,40,.04)"}}>
+              <span style={{width:31,height:31,borderRadius:11,background:"#3182F6",color:"#fff",display:"grid",placeItems:"center",fontSize:13,fontWeight:800,flexShrink:0}}>{number}</span>
+              <span style={{minWidth:0,flex:1}}><strong style={{display:"block",fontSize:12.5,fontWeight:750,color:"#344054"}}>{fullTime(point.scan.created_at)}</strong><span style={{display:"flex",alignItems:"flex-start",gap:5,marginTop:6,fontSize:12,color:"#667085",lineHeight:1.45}}><MapPin size={14} style={{flexShrink:0,marginTop:1}}/>{point.address||"주소 확인 중"}</span><a href={`https://map.kakao.com/link/map/${encodeURIComponent(selectedItem.name)},${point.scan.latitude},${point.scan.longitude}`} target="_blank" rel="noopener noreferrer" style={{display:"inline-flex",alignItems:"center",gap:4,marginTop:7,fontSize:11.5,fontWeight:700,color:"#3182F6",textDecoration:"none"}}>이 위치 지도에서 보기 <ChevronRight size={13}/></a></span>
+            </article>})}
+          </div>}
+      </>}
+    </section>
+  </main><MobileNav/></>
 }
