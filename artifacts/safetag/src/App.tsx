@@ -112,7 +112,7 @@ function ProtectedRoute({ page }: { page?: "home" | "map" | "messages" | "items"
   if (page === "map") return <DashboardPageErrorBoundary page="/map"><DashboardMapPage /></DashboardPageErrorBoundary>
   if (page === "messages") return <DashboardPageErrorBoundary page="/messages"><DashboardMessagesPage /></DashboardPageErrorBoundary>
   if (page) {
-    const pageComponent = page === "organization" ? <OrganizationPortalPage /> : page === "items" ? <DashboardItemsPage /> : page === "register" ? <DashboardRegisterPage /> : page === "claim" ? <DashboardClaimQrPage /> : page === "profile" ? <DashboardProfileEditPage /> : page === "settings" ? <DashboardSettingsPage /> : page === "activity" ? <DashboardActivityPage /> : page === "itemQr" ? <DashboardItemQrPage /> : page === "itemScans" ? <DashboardItemScansPage /> : page === "editScan" ? <DashboardEditScanPage /> : <DashboardTransfersPage />
+    const pageComponent = page === "items" ? <DashboardItemsPage /> : page === "register" ? <DashboardRegisterPage /> : page === "claim" ? <DashboardClaimQrPage /> : page === "profile" ? <DashboardProfileEditPage /> : page === "settings" ? <DashboardSettingsPage /> : page === "activity" ? <DashboardActivityPage /> : page === "itemQr" ? <DashboardItemQrPage /> : page === "itemScans" ? <DashboardItemScansPage /> : page === "editScan" ? <DashboardEditScanPage /> : <DashboardTransfersPage />
     return <DashboardPageErrorBoundary key={currentPath} page={currentPath}><DashboardLayout>{pageComponent}</DashboardLayout></DashboardPageErrorBoundary>
   }
   return <DashboardPageErrorBoundary key={currentPath} page={currentPath}><DashboardLayout><Switch>
