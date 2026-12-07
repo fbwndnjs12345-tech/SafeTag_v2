@@ -30,7 +30,9 @@ export default function OrganizationWorkspacePage() {
  supabase.from("organization_locations").select("*").eq("organization_id",orgId).order("created_at",{ascending:false}),
  supabase.from("organization_tasks").select("*").eq("organization_id",orgId).order("created_at",{ascending:false}),
  supabase.from("organization_qr_codes").select("*").eq("organization_id",orgId).order("created_at",{ascending:false}),
- supabase.from("organization_members").select("*").eq("organization_id",orgId).order("joined_at",{ascending:false})
+ supabase.from("organization_members").select("*").eq("organization_id",orgId).order("joined_at",{ascending:false}),
+ supabase.from("organization_return_requests").select("*").eq("organization_id",orgId).order("created_at",{ascending:false}),
+ supabase.from("organization_audit_logs").select("*").eq("organization_id",orgId).order("created_at",{ascending:false}).limit(100)
  ]);
  const failed=results.find(x=>x.error); if(failed?.error)setError("데이터 조회 실패: "+failed.error.message);
  const [o,i,l,t,q,m,rr,al]=results; if(o.data){setOrg(o.data);setSettings({name:o.data.name,color:o.data.branding?.primaryColor||"#1769E8"});}
