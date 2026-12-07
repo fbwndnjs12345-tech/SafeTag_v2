@@ -25,11 +25,12 @@ Deno.serve(async (req: Request) => {
     const organizationId = String(body.organization_id ?? "");
     const email = String(body.email ?? "").trim().toLowerCase();
     const role = String(body.role ?? "member");
+    const scopeLocationId = body.scope_location_id ? String(body.scope_location_id) : null;
     if (!organizationId || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return new Response(JSON.stringify({ error: "VALID_ORGANIZATION_AND_EMAIL_REQUIRED" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
     const { data: inviteToken, error: inviteError } = await userClient.rpc("organization_create_invite", {
-      p_organization_id: organizationId, p_email: email, p_role: role, p_expires_in_days: 7
+      p_organization_id: organizationId, p_email: email, p_role: role, p_expires_in_days: 7, p_scope_location_id: scopeLocationId
     });
     if (inviteError || !inviteToken) throw new Error(inviteError?.message ?? "INVITE_CREATE_FAILED");
     const appUrl = (Deno.env.get("APP_URL") ?? "https://safetag.kr").replace(/\/$/, "");
