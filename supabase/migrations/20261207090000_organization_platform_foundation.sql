@@ -336,7 +336,9 @@ drop policy if exists organization_audit_admin_select on public.organization_aud
 create policy organization_audit_admin_select on public.organization_audit_logs for select to authenticated
 using (private.has_organization_role(organization_id, array['owner','admin']));
 
-revoke all on table public.organizations, public.organization_members, public.organization_locations, public.organization_lost_found_items, public.organization_qr_codes, public.organization_tasks, public.organization_invites, public.organization_audit_logs from anon;\n\ngrant select, update on public.organizations to authenticated;
+revoke all on table public.organizations, public.organization_members, public.organization_locations, public.organization_lost_found_items, public.organization_qr_codes, public.organization_tasks, public.organization_invites, public.organization_audit_logs from anon;
+
+grant select, update on public.organizations to authenticated;
 grant select, update on public.organization_members to authenticated;
 grant select, insert, update, delete on public.organization_locations to authenticated;
 grant select, insert, update, delete on public.organization_lost_found_items to authenticated;
