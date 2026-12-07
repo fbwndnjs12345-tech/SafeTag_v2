@@ -164,8 +164,9 @@ as $$
     where m.organization_id = p_organization_id
       and m.user_id = (select auth.uid())
       and m.status = 'active'
+      and m.scope_type = 'organization'
   );
-$$;
+$;
 
 create or replace function private.has_organization_role(p_organization_id uuid, p_roles text[])
 returns boolean
@@ -177,6 +178,7 @@ as $$
     where m.organization_id = p_organization_id
       and m.user_id = (select auth.uid())
       and m.status = 'active'
+      and m.scope_type = 'organization'
       and m.role = any(p_roles)
   );
 $$;
@@ -266,8 +268,8 @@ create policy organization_members_visible on public.organization_members for se
 using (user_id = (select auth.uid()) or private.has_organization_role(organization_id, array['owner','admin']));
 drop policy if exists organization_members_admin_update on public.organization_members;
 create policy organization_members_admin_update on public.organization_members for update to authenticated
-using (private.has_organization_role(organization_id, array['owner','admin']))
-with check (private.has_organization_role(organization_id, array['owner','admin']));
+using (role <> 'owner' and private.has_organization_role(organization_id, array['owner','admin']))
+with check (role <> 'owner' and private.has_organization_role(organization_id, array['owner','admin']));
 
 drop policy if exists organization_locations_member_select on public.organization_locations;
 create policy organization_locations_member_select on public.organization_locations for select to authenticated
