@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { Redirect } from "wouter";
+import { Link, Redirect } from "wouter";
 import {
   ArrowRight, Building2, GraduationCap, Loader2, Plus, RefreshCw,
   ShieldCheck, Users, MapPin, QrCode, Inbox, Boxes
@@ -187,18 +187,22 @@ export default function OrganizationPortalPage() {
                 </div>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
                   {[
-                    { icon: Inbox, title: "업무 Inbox", detail: "신규 접수와 반환 요청을 한곳에서 처리" },
-                    { icon: Boxes, title: "분실물 관리", detail: "접수부터 보관·반환까지 이력 관리" },
-                    { icon: QrCode, title: "QR 관리", detail: "물품별 QR과 장소별 QR 운영" },
-                    { icon: MapPin, title: "공간 관리", detail: "사업장·캠퍼스·건물·보관 장소 구성" }
-                  ].map(({ icon: Icon, title, detail }) => (
-                    <div key={title} className="flex gap-3 rounded-xl bg-[#F7F9FC] p-3.5">
+                    { icon: Inbox, title: "업무 Inbox", detail: "신규 접수와 반환 요청 처리", section: "inbox" },
+                    { icon: Boxes, title: "분실물 관리", detail: "접수부터 보관·반환까지 관리", section: "items" },
+                    { icon: QrCode, title: "QR 관리", detail: "물품별·공간별 QR 발급", section: "qr" },
+                    { icon: MapPin, title: "공간 관리", detail: "사업장·캠퍼스·건물 구성", section: "locations" }
+                  ].map(({ icon: Icon, title, detail, section }) => (
+                    <Link key={title} href={"/organizations/" + activeOrganization.id + "/" + section} className="flex gap-3 rounded-xl bg-[#F7F9FC] p-3.5 transition hover:bg-[#EEF4FF]">
                       <div className="mt-0.5 text-[#1769E8]"><Icon className="h-4 w-4" /></div>
                       <div><p className="text-sm font-semibold">{title}</p><p className="mt-1 text-xs leading-5 text-[#7B8798]">{detail}</p></div>
-                    </div>
+                      <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-[#98A2B3]" />
+                    </Link>
                   ))}
                 </div>
-                <p className="mt-4 flex items-center gap-2 text-xs leading-5 text-[#7B8798]"><ShieldCheck className="h-4 w-4 shrink-0 text-[#12A66A]" /> 조직 데이터는 멤버십과 역할 기반 권한으로 분리됩니다. 운영 모듈은 단계적으로 활성화됩니다.</p>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  <p className="flex items-center gap-2 text-xs leading-5 text-[#7B8798]"><ShieldCheck className="h-4 w-4 shrink-0 text-[#12A66A]" /> 조직 데이터는 멤버십과 역할 기반 권한으로 분리됩니다.</p>
+                  <Link href={"/organizations/" + activeOrganization.id} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#1769E8] px-4 text-sm font-semibold text-white">워크스페이스 열기 <ArrowRight className="h-4 w-4" /></Link>
+                </div>
               </section>
             )}
           </div>
