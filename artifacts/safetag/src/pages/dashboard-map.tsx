@@ -54,6 +54,7 @@ export default function DashboardMapPage() {
   const [loadingScans, setLoadingScans] = useState(false)
   const [mapError, setMapError] = useState("")
   const [addressLoading, setAddressLoading] = useState(false)
+  const [mapReady, setMapReady] = useState(false)
   const mapElement = useRef<HTMLDivElement | null>(null)
   const mapInstance = useRef<any>(null)
   const markerOverlays = useRef<any[]>([])
@@ -69,6 +70,7 @@ export default function DashboardMapPage() {
         center: new maps.LatLng(37.5665, 126.9780),
         level: 8,
       })
+      setMapReady(true)
     }).catch(error => { if (!cancelled) setMapError(error instanceof Error ? error.message : "지도를 불러오지 못했습니다.") })
     return () => {
       cancelled = true
@@ -123,7 +125,7 @@ export default function DashboardMapPage() {
   useEffect(() => {
     const map = mapInstance.current
     const maps = window.kakao?.maps
-    if (!map || !maps) return
+    if (!map || !maps || !mapReady) return
     markerOverlays.current.forEach(overlay => overlay.setMap(null))
     markerOverlays.current = []
     if (!selectedItem || !scanPoints.length) return
@@ -139,7 +141,7 @@ export default function DashboardMapPage() {
     })
     if (scanPoints.length === 1) { map.setCenter(new maps.LatLng(scanPoints[0].scan.latitude,scanPoints[0].scan.longitude)); map.setLevel(5) }
     else map.setBounds(bounds, 64, 44, 190, 44)
-  }, [selectedItemId, scanPoints, selectedItem])
+  }, [selectedItemId, scanPoints, selectedItem, mapReady])
 
   const clearSelection = () => {
     markerOverlays.current.forEach(overlay => overlay.setMap(null))
