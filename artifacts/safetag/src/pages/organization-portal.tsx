@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, Redirect } from "wouter";
 import {
   ArrowRight, Building2, GraduationCap, Loader2, Plus, RefreshCw,
-  ShieldCheck, Users, MapPin, QrCode, Inbox, Boxes
+  ShieldCheck, Boxes
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase";
@@ -29,7 +29,6 @@ const roleLabels: Record<Membership["role"], string> = {
 export default function OrganizationPortalPage() {
   const { user, loading: authLoading, onboardingCompleted } = useAuth();
   const [memberships, setMemberships] = useState<Membership[]>([]);
-  const [activeOrganizationId, setActiveOrganizationId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [organizationName, setOrganizationName] = useState("");
@@ -54,7 +53,6 @@ export default function OrganizationPortalPage() {
     } else {
       const rows = (data ?? []) as unknown as Membership[];
       setMemberships(rows.filter((row) => row.organizations?.status === "active"));
-      setActiveOrganizationId((current) => current ?? rows[0]?.organizations?.id ?? null);
     }
     setLoading(false);
   }, [user]);
@@ -63,11 +61,7 @@ export default function OrganizationPortalPage() {
     if (user) void loadOrganizations();
   }, [user, loadOrganizations]);
 
-  const activeMembership = useMemo(
-    () => memberships.find((membership) => membership.organizations?.id === activeOrganizationId) ?? null,
-    [memberships, activeOrganizationId]
-  );
-  const activeOrganization = activeMembership?.organizations ?? null;
+
 
   const createOrganization = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -91,7 +85,6 @@ export default function OrganizationPortalPage() {
     setOrganizationName("");
     setSuccessMessage("조직이 생성되었습니다. 최고 관리자 권한이 부여되었습니다.");
     await loadOrganizations();
-    setActiveOrganizationId(createdId);
     setCreating(false);
   };
 
@@ -154,57 +147,27 @@ export default function OrganizationPortalPage() {
                 {memberships.map((membership) => {
                   const organization = membership.organizations;
                   if (!organization) return null;
-                  const selected = organization.id === activeOrganizationId;
                   const isSchool = organization.organization_type === "school";
                   return (
-                    <button key={membership.id} type="button" onClick={() => setActiveOrganizationId(organization.id)} className={`rounded-2xl border p-5 text-left transition ${selected ? "border-[#1769E8] bg-[#F1F6FF] shadow-[0_0_0_2px_rgba(23,105,232,.08)]" : "border-[#E5EAF1] bg-white hover:border-[#C7D5E8]"}`}>
+                    <Link key={membership.id} href={"/organizations/" + organization.id} className="block rounded-2xl border border-[#E5EAF1] bg-white p-5 text-left transition hover:-translate-y-0.5 hover:border-[#1769E8] hover:shadow-[0_8px_24px_rgba(16,24,40,.08)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1769E8]/15">
                       <div className="flex items-start justify-between">
                         <div className={`grid h-10 w-10 place-items-center rounded-xl ${isSchool ? "bg-[#F3EEFF] text-[#7548C8]" : "bg-[#EAF4FF] text-[#1769E8]"}`}>
                           {isSchool ? <GraduationCap className="h-5 w-5" /> : <Building2 className="h-5 w-5" />}
                         </div>
-                        {selected && <span className="rounded-full bg-[#DCEAFF] px-2.5 py-1 text-[11px] font-bold text-[#1769E8]">선택됨</span>}
+                        <span className="rounded-full bg-[#F2F4F7] px-2.5 py-1 text-[11px] font-semibold text-[#667085]">워크스페이스 열기</span>
                       </div>
                       <h4 className="mt-4 truncate text-base font-bold">{organization.name}</h4>
                       <div className="mt-2 flex items-center justify-between gap-2">
                         <span className="text-xs text-[#667085]">{isSchool ? "학교" : "기업"} · {roleLabels[membership.role]}</span>
                         <ArrowRight className="h-4 w-4 text-[#98A2B3]" />
                       </div>
-                    </button>
+                    </Link>
                   );
                 })}
               </div>
             )}
 
-            {activeOrganization && (
-              <section className="rounded-2xl border border-[#E5EAF1] bg-white p-5 sm:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-semibold text-[#1769E8]">ACTIVE WORKSPACE</p>
-                    <h3 className="mt-1 text-xl font-bold">{activeOrganization.name}</h3>
-                    <p className="mt-1 text-sm text-[#7B8798]">{activeOrganization.organization_type === "school" ? "학교 조직" : "기업 조직"} · {roleLabels[activeMembership?.role ?? "member"]}</p>
-                  </div>
-                  <span className="rounded-full bg-[#ECFDF3] px-3 py-1.5 text-xs font-semibold text-[#027A48]">운영 중</span>
-                </div>
-                <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                  {[
-                    { icon: Inbox, title: "업무 Inbox", detail: "신규 접수와 반환 요청 처리", section: "inbox" },
-                    { icon: Boxes, title: "분실물 관리", detail: "접수부터 보관·반환까지 관리", section: "items" },
-                    { icon: QrCode, title: "QR 관리", detail: "물품별·공간별 QR 발급", section: "qr" },
-                    { icon: MapPin, title: "공간 관리", detail: "사업장·캠퍼스·건물 구성", section: "locations" }
-                  ].map(({ icon: Icon, title, detail, section }) => (
-                    <Link key={title} href={"/organizations/" + activeOrganization.id + "/" + section} className="flex gap-3 rounded-xl bg-[#F7F9FC] p-3.5 transition hover:bg-[#EEF4FF]">
-                      <div className="mt-0.5 text-[#1769E8]"><Icon className="h-4 w-4" /></div>
-                      <div><p className="text-sm font-semibold">{title}</p><p className="mt-1 text-xs leading-5 text-[#7B8798]">{detail}</p></div>
-                      <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-[#98A2B3]" />
-                    </Link>
-                  ))}
-                </div>
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                  <p className="flex items-center gap-2 text-xs leading-5 text-[#7B8798]"><ShieldCheck className="h-4 w-4 shrink-0 text-[#12A66A]" /> 조직 데이터는 멤버십과 역할 기반 권한으로 분리됩니다.</p>
-                  <Link href={"/organizations/" + activeOrganization.id} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#1769E8] px-4 text-sm font-semibold text-white">워크스페이스 열기 <ArrowRight className="h-4 w-4" /></Link>
-                </div>
-              </section>
-            )}
+
           </div>
 
           <aside className="h-fit rounded-2xl border border-[#E5EAF1] bg-white p-5 shadow-[0_8px_30px_rgba(16,24,40,.04)] sm:p-6">
@@ -238,9 +201,6 @@ export default function OrganizationPortalPage() {
                 {creating ? <><Loader2 className="h-4 w-4 animate-spin" /> 생성 중...</> : <>조직 생성하기 <ArrowRight className="h-4 w-4" /></>}
               </button>
             </form>
-            <div className="mt-5 flex items-start gap-2 border-t border-[#EEF1F5] pt-4 text-xs leading-5 text-[#98A2B3]">
-              <Users className="mt-0.5 h-4 w-4 shrink-0" /> 초대 링크·이메일을 통한 구성원 참여 기능은 다음 구현 단계에서 연결됩니다.
-            </div>
           </aside>
         </section>
         <footer className="border-t border-[#E5EAF1] py-5 text-center text-xs text-[#98A2B3]">SafeTag Organization Platform · Personal SafeTag와 조직 데이터는 별도로 관리됩니다.</footer>

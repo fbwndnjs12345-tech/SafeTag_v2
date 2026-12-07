@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter"
-import { LayoutDashboard, Users, Package, ScanLine, MessageSquare, Settings, LogOut, Menu, X, ShieldCheck, Wrench, Flag, ScrollText, Bell, ChevronLeft, ChevronRight, Search, Command } from "lucide-react"
+import { LayoutDashboard, Users, Package, ScanLine, MessageSquare, Settings, LogOut, Menu, X, ShieldCheck, Wrench, Flag, ScrollText, Bell, ChevronLeft, ChevronRight, Search, Command, Building2 } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
@@ -13,6 +13,7 @@ import type { AdminUndoAction } from "@/components/admin/admin-undo-events"
 
 const navGroups = [
   { label:"운영", items:[{href:"/admin",label:"대시보드",icon:LayoutDashboard,permission:"dashboard.view" as AdminPermission}] },
+  { label:"조직 운영", items:[{href:"/admin/organizations",label:"워크스페이스 관리",icon:Building2,permission:"organizations.view" as AdminPermission}] },
   { label:"회원 · 자산", items:[
     {href:"/admin/users",label:"사용자 관리",icon:Users,permission:"users.view" as AdminPermission},
     {href:"/admin/items",label:"등록 물건",icon:Package,permission:"items.view" as AdminPermission},
