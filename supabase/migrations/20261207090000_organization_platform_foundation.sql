@@ -183,8 +183,8 @@ as $$
   );
 $$;
 
-revoke all on function private.is_organization_member(uuid) from public;
-revoke all on function private.has_organization_role(uuid, text[]) from public;
+revoke all on function private.is_organization_member(uuid) from public, anon, service_role;
+revoke all on function private.has_organization_role(uuid, text[]) from public, anon, service_role;
 grant execute on function private.is_organization_member(uuid) to authenticated;
 grant execute on function private.has_organization_role(uuid, text[]) to authenticated;
 
@@ -230,7 +230,7 @@ begin
 end;
 $$;
 
-revoke all on function private.create_organization(text, text) from public;
+revoke all on function private.create_organization(text, text) from public, anon, service_role;
 grant execute on function private.create_organization(text, text) to authenticated;
 
 -- PostgREST exposes public RPCs; this invoker wrapper delegates to the
@@ -243,7 +243,7 @@ set search_path = ''
 as $
   select private.create_organization(p_name, p_organization_type);
 $;
-revoke all on function public.create_organization(text, text) from public;
+revoke all on function public.create_organization(text, text) from public, anon, service_role;
 grant execute on function public.create_organization(text, text) to authenticated;
 
 alter table public.organizations enable row level security;
@@ -336,7 +336,7 @@ drop policy if exists organization_audit_admin_select on public.organization_aud
 create policy organization_audit_admin_select on public.organization_audit_logs for select to authenticated
 using (private.has_organization_role(organization_id, array['owner','admin']));
 
-grant select, update on public.organizations to authenticated;
+revoke all on table public.organizations, public.organization_members, public.organization_locations, public.organization_lost_found_items, public.organization_qr_codes, public.organization_tasks, public.organization_invites, public.organization_audit_logs from anon;\n\ngrant select, update on public.organizations to authenticated;
 grant select, update on public.organization_members to authenticated;
 grant select, insert, update, delete on public.organization_locations to authenticated;
 grant select, insert, update, delete on public.organization_lost_found_items to authenticated;
