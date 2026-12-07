@@ -166,7 +166,7 @@ as $$
       and m.status = 'active'
       and m.scope_type = 'organization'
   );
-$;
+$$;
 
 create or replace function private.has_organization_role(p_organization_id uuid, p_roles text[])
 returns boolean
