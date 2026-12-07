@@ -80,6 +80,18 @@ with check(private.has_organization_role(organization_id,array['owner','admin','
 grant select,insert,update on public.organization_return_requests to authenticated;
 revoke all on public.organization_return_requests from anon;
 
+create or replace function private.is_any_organization_member(p_organization_id uuid)
+returns boolean language sql stable security definer set search_path=''
+as $
+ select exists(select 1 from public.organization_members m
+  where m.organization_id=p_organization_id and m.user_id=(select auth.uid()) and m.status='active');
+$;
+revoke all on function private.is_any_organization_member(uuid) from public,anon,service_role;
+grant execute on function private.is_any_organization_member(uuid) to authenticated;
+drop policy if exists organizations_member_select on public.organizations;
+create policy organizations_member_select on public.organizations for select to authenticated
+using(private.is_any_organization_member(id));
+
 create or replace function private.can_access_organization_location(p_organization_id uuid,p_location_id uuid)
 returns boolean language sql stable security definer set search_path=''
 as $$
