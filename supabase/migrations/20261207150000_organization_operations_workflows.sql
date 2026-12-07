@@ -34,11 +34,11 @@ create index if not exists organization_return_requests_org_status_idx on public
 create index if not exists organization_return_requests_item_idx on public.organization_return_requests(item_id,created_at desc);
 
 do $$ begin
- if not exists(select 1 from pg_constraint where conname='organization_locations_id_org_unique') then
-  alter table public.organization_locations add constraint organization_locations_id_org_unique unique(id,organization_id);
- end if;
  if not exists(select 1 from pg_constraint where conname='organization_items_id_org_unique') then
   alter table public.organization_lost_found_items add constraint organization_items_id_org_unique unique(id,organization_id);
+ end if;
+ if not exists(select 1 from pg_constraint where conname='organization_members_scope_location_org_fkey') then
+  alter table public.organization_members add constraint organization_members_scope_location_org_fkey foreign key(scope_location_id,organization_id) references public.organization_locations(id,organization_id);
  end if;
  if not exists(select 1 from pg_constraint where conname='organization_locations_parent_org_fkey') then
   alter table public.organization_locations add constraint organization_locations_parent_org_fkey foreign key(parent_id,organization_id) references public.organization_locations(id,organization_id);
