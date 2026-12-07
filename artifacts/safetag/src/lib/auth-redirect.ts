@@ -5,7 +5,7 @@ export function getSafeAuthRedirect(value: string | null | undefined): string | 
   try {
     const url = new URL(value, window.location.origin)
     if (url.origin !== window.location.origin) return null
-    const allowedRoots = ["/dashboard", "/home", "/items", "/register", "/messages", "/settings", "/activity", "/transfers"]
+    const allowedRoots = ["/dashboard", "/home", "/map", "/items", "/register", "/messages", "/settings", "/activity", "/transfers"]
     if (!allowedRoots.some(root => url.pathname === root || url.pathname.startsWith(root + "/"))) return null
     return `${url.pathname}${url.search}${url.hash}`
   } catch {
