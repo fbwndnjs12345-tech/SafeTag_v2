@@ -11,12 +11,11 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ITEM_CATEGORIES } from "@/constants"
-import { useItems, usePublicItem, useQrStickerStatus } from "@/hooks/use-items"
+import { useItems, usePublicItem, useQrStickerStatus, useFinderConversationToken } from "@/hooks/use-items"
 import { useAuth } from "@/hooks/use-auth"
 import {
+  getFinderCurrentLocation,
   markFinderScanLocationUnavailable,
-  startFinderConversation,
-  storeFinderConversationToken,
   updateFinderScanLocation,
 } from "@/lib/messages"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
@@ -25,8 +24,6 @@ import { sendFinderMessage } from "@/lib/messages"
 const categoryLabel = (category: string) =>
   ITEM_CATEGORIES.find((entry) => entry.value === category)?.label ?? category
 
-const scanSessionKey = (qrToken: string) => `safetag:qr-scan-session:${qrToken}`
-const scanTimestampKey = (qrToken: string) => `safetag:qr-scan-time:${qrToken}`
 
 type LocationStatus = "idle" | "requesting" | "saved" | "denied" | "error"
 
@@ -146,105 +143,35 @@ export default function ScanPage() {
   const { user } = useAuth()
   const { data: ownedItems = [] } = useItems()
   const isOwnerPreview = !!user && !!item && ownedItems.some(owned => owned.id === item.id)
+  const finderConversation = useFinderConversationToken(qrToken, !!qrToken && !!item && !isLoading && !isError && !isOwnerPreview)
+  const scanToken = finderConversation.conversationToken
+  const sessionError = !!finderConversation.startError
   const [manualLocation, setManualLocation] = useState("")
   const [manualLocationSaving, setManualLocationSaving] = useState(false)
 
-  const [scanToken, setScanToken] = useState<string | null>(null)
-  const [sessionError, setSessionError] = useState(false)
   const [locationStatus, setLocationStatus] = useState<LocationStatus>("idle")
   const [locationMessage, setLocationMessage] = useState("")
   const locationAttemptedForToken = useRef<string | null>(null)
-  const lastLocationShareAtRef = useRef(0)
 
-  // Keep the existing server-side QR scan/conversation RPC. Location permission
-  // is deliberately not requested until the finder chooses the location action.
-  useEffect(() => {
-    if (!qrToken || !item || isLoading || isError || isOwnerPreview) return
-
-    let cancelled = false
-    setSessionError(false)
-
-    const existingSessionToken = (() => {
-      try {
-        const token = window.sessionStorage.getItem(scanSessionKey(qrToken))
-        const scannedAt = Number(window.sessionStorage.getItem(scanTimestampKey(qrToken)) ?? 0)
-        return token && Date.now() - scannedAt < 30000 ? token : null
-      } catch { return null }
-    })()
-
-    if (existingSessionToken) {
-      setScanToken(existingSessionToken)
-      storeFinderConversationToken(qrToken, existingSessionToken)
-      return
-    }
-
-    void startFinderConversation(qrToken)
-      .then((token) => {
-        if (cancelled) return
-        setScanToken(token)
-        storeFinderConversationToken(qrToken, token)
-        try {
-          window.sessionStorage.setItem(scanSessionKey(qrToken), token)
-          window.sessionStorage.setItem(scanTimestampKey(qrToken), String(Date.now()))
-        } catch {
-          // The current in-memory session remains usable if storage is unavailable.
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setSessionError(true)
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [qrToken, item, isLoading, isError, isOwnerPreview])
-
-  const requestLocation = useCallback(() => {
+  const requestLocation = useCallback(async () => {
     if (!qrToken || !scanToken || locationStatus === "requesting" || locationStatus === "saved") return
-    const cooldownRemaining = 10000 - (Date.now() - lastLocationShareAtRef.current)
-    if (cooldownRemaining > 0) { setLocationMessage("위치 공유는 10초 간격으로 다시 시도할 수 있습니다."); return }
-    lastLocationShareAtRef.current = Date.now()
-
-    if (!window.isSecureContext || !navigator.geolocation) {
-      setLocationStatus("error")
-      setLocationMessage("이 기기에서는 위치 공유를 사용할 수 없습니다.")
-      void markFinderScanLocationUnavailable(qrToken, scanToken).catch(() => undefined)
-      return
-    }
-
     setLocationStatus("requesting")
-    setLocationMessage("")
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        void updateFinderScanLocation(qrToken, scanToken, {
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-          accuracy: Number.isFinite(position.coords.accuracy)
-            ? position.coords.accuracy
-            : null,
-        })
-          .then(() => {
-            setLocationStatus("saved")
-            setLocationMessage("발견 위치가 물건 주인에게 전달되었습니다.")
-          })
-          .catch(() => {
-            setLocationStatus("error")
-            setLocationMessage("위치를 공유하지 못했습니다. 다시 시도해 주세요.")
-            void markFinderScanLocationUnavailable(qrToken, scanToken).catch(() => undefined)
-          })
-      },
-      (error) => {
-        setLocationStatus(error.code === error.PERMISSION_DENIED ? "denied" : "error")
-        setLocationMessage(
-          error.code === error.PERMISSION_DENIED
-            ? "위치 권한이 꺼져 있습니다. 메시지로도 알릴 수 있습니다."
-            : "현재 위치를 확인하지 못했습니다. 다시 시도해 주세요.",
-        )
-        void markFinderScanLocationUnavailable(qrToken, scanToken).catch(() => undefined)
-      },
-      { enableHighAccuracy: false, timeout: 12000, maximumAge: 30000 },
-    )
+    setLocationMessage("기기의 현재 위치를 확인하고 있습니다.")
+    try {
+      const location = await getFinderCurrentLocation()
+      await updateFinderScanLocation(qrToken, scanToken, location)
+      setLocationStatus("saved")
+      setLocationMessage("발견 위치를 물건 주인에게 안전하게 전달했습니다.")
+    } catch (error) {
+      const denied = (error as { code?: number })?.code === 1
+      setLocationStatus(denied ? "denied" : "error")
+      setLocationMessage(
+        denied
+          ? "위치 권한이 꺼져 있습니다. 기기 설정에서 허용하거나 발견 장소를 직접 입력해 주세요."
+          : error instanceof Error ? error.message : "현재 위치를 확인하지 못했습니다. 다시 시도해 주세요.",
+      )
+      void markFinderScanLocationUnavailable(qrToken, scanToken).catch(() => undefined)
+    }
   }, [qrToken, scanToken, locationStatus])
 
   useEffect(() => {
