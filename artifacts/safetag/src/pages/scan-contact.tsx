@@ -294,7 +294,11 @@ export default function ScanContactPage() {
     <PageFrame itemName={item.name} qrToken={qrToken}>
       {isOwnerPreview && <div role="status" style={{margin:"12px 16px 0",padding:"12px 14px",borderRadius:12,backgroundColor:"#EFF6FF",color:"#245EA8",fontSize:13,fontWeight:650,lineHeight:1.5}}>내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
       {conversationBlocked && <div role="status" style={{margin:"12px 16px 0",padding:"13px 15px",borderRadius:14,backgroundColor:isDark?"#302126":"#FFF0F1",border:"1px solid "+(isDark?"#60323A":"#FFC9CE"),color:isDark?"#FFC4CB":"#D93645",fontSize:13.5,fontWeight:750,lineHeight:1.55}}>소유자에 의해 대화가 종료되었습니다</div>}
-      {item.status === "lost" && <div role="alert" style={{margin:"12px 16px 0",padding:"14px 15px",borderRadius:14,backgroundColor:"#FFF0F1",border:"1px solid #FFC9CE",color:"#E03131",fontSize:14,fontWeight:750,lineHeight:1.55}}>주인이 이 물건을 애타게 찾고 있습니다 · 발견 시 즉시 연락 부탁드립니다{item.description?.trim()&&<span style={{display:"block",marginTop:8,paddingTop:8,borderTop:"1px solid #FFC9CE",fontWeight:600}}>주인의 메모: {item.description}</span>}</div>}
+      {item.status === "lost" && <div role="alert" style={{margin:"8px 16px 0",padding:"9px 12px",borderRadius:12,backgroundColor:"#FFF0F1",border:"1px solid #FFC9CE",color:"#D93645",fontSize:12.5,fontWeight:700,lineHeight:1.45}}>분실 신고된 물건입니다 · 발견 시 즉시 연락해 주세요</div>}
+      {item.description?.trim() && <details style={{margin:"8px 16px 0",borderRadius:12,border:"1px solid "+(isDark?"#353540":"#E5E8EB"),background:isDark?"#1C1C22":"#F8FAFC",color:isDark?"#F4F4F6":"#4E5968"}}>
+        <summary style={{minHeight:40,padding:"10px 12px",fontSize:12.5,fontWeight:650,cursor:"pointer"}}>주인의 메모 보기</summary>
+        <p style={{margin:"0 12px 12px",fontSize:13,lineHeight:1.6,whiteSpace:"pre-wrap"}}>{item.description}</p>
+      </details>}
       <main ref={messageListRef} onScroll={handleMessageScroll} style={{ width: "100%", maxWidth: 448, minWidth: 0, margin: "0 auto", flex: "1 1 auto", display: "flex", flexDirection: "column", gap: 16, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", padding: "20px 20px 16px", boxSizing: "border-box", touchAction: "pan-y" }}>
         {isOwnerPreview ? <section style={{padding:16,borderRadius:14,backgroundColor:isDark?"#1C1C22":"#F8FAFC",color:isDark?"#F4F4F6":"#4E5968",fontSize:13,lineHeight:1.6}}>소유자 미리보기에서는 습득자 대화가 시작되거나 스캔 기록이 생성되지 않습니다.</section> : conversation.isStarting || messagesLoading ? (
           <div className="space-y-3">
@@ -318,10 +322,10 @@ export default function ScanContactPage() {
             {messages.length === 0 && (
               <section className="rounded-2xl bg-[#F8FAFC] p-[18px]">
                 <p className="text-[14px] font-semibold leading-[1.6] text-[#191F28]">
-                  주인에게 분실물 발견 알림이 전송되었어요.
+                  주인에게 발견 알림이 전달되었습니다.
                 </p>
                 <p className="mt-1 text-[13px] leading-[1.6] text-[#6B7684]">
-                  아래 문구를 눌러 상황을 바로 알려주세요.
+                  아래 버튼을 눌러 물건 상태를 알려주세요.
                 </p>
               </section>
             )}
@@ -345,14 +349,14 @@ export default function ScanContactPage() {
 
       <footer style={{ position: "sticky", bottom: 0, zIndex: 20, flexShrink: 0, borderTop: "1px solid #F2F4F6", backgroundColor: isDark ? "#101013" : "#FFFFFF", borderTopColor: isDark ? "#2C2C35" : "#F2F4F6", padding: "12px 16px max(env(safe-area-inset-bottom), 12px)", boxSizing: "border-box", width: "100%", maxWidth: "100%" }}>
         <div style={{ width: "100%", maxWidth: 448, margin: "0 auto", boxSizing: "border-box" }}>
-          <div style={{display:isOwnerPreview?"none":undefined}} className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div style={{display:isOwnerPreview?"none":undefined}} className="mb-3 flex flex-wrap gap-2 pr-2">
             {QUICK_MESSAGES.map((message) => (
               <button
                 key={message}
                 type="button"
                 onClick={() => void handleSend(message)}
                 disabled={conversationBlocked || sendMutation.isPending || !conversation.conversationToken}
-                className="flex h-9 shrink-0 items-center rounded-full bg-[#F2F4F6] px-3.5 text-[12px] font-medium text-[#191F28] transition-colors hover:bg-[#E9EDF2] disabled:opacity-50"
+                className="flex min-h-9 items-center rounded-full border border-[#E5E8EB] bg-[#F2F4F6] px-3.5 py-2 text-[12px] font-medium text-[#191F28] transition-colors hover:bg-[#E9EDF2] disabled:opacity-50"
               >
                 {message}
               </button>
