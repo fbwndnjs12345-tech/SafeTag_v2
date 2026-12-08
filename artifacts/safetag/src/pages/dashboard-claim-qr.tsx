@@ -143,7 +143,7 @@ export default function ClaimQrPage() {
 
   return <main style={{ minHeight: "100dvh", background: "#101820", color: "#FFFFFF", display: "flex", flexDirection: "column", fontFamily: "Pretendard, -apple-system, BlinkMacSystemFont, sans-serif" }}>
     <header style={{ height: 60, display: "flex", alignItems: "center", gap: 12, padding: "0 20px" }}>
-      <button type="button" onClick={() => navigate("/home")} aria-label="뒤로" style={{ border: 0, background: "transparent", color: "inherit", padding: 4 }}><ArrowLeft size={22}/></button>
+      <button type="button" onClick={() => navigate("/home")} aria-label="뒤로" style={{ border: 0, background: "transparent", color: "inherit", padding: 4, width:44, height:44, minWidth:44, minHeight:44, display:"flex", alignItems:"center", justifyContent:"center" }}><ArrowLeft size={22}/></button>
       <strong style={{ fontSize: 17 }}>실물 SafeTag 등록</strong>
     </header>
     <section style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 20, gap: 18 }}>
