@@ -168,13 +168,14 @@ function MessageBubble({ message, previousMessage, isDark }: { message: Timeline
     <a href={"https://www.google.com/maps?q="+message.latitude+","+message.longitude} target="_blank" rel="noopener noreferrer" style={{display:"block",borderTop:"1px solid "+(isDark?"#2C2C35":"#F2F4F6"),padding:11,textAlign:"center",fontSize:13.5,fontWeight:700,color:"#3182F6",textDecoration:"none"}}>지도에서 위치 보기 &gt;</a>
   </div>
   const mine = message.senderType === "owner"
+  const sharedLocationUrl = message.message.match(/^내 위치: (https:\/\/www\\.google\\.com\/maps\\?q=[0-9.,-]+)$/)?.[1]
   const sameSender = previousMessage && !isLocationEvent(previousMessage) && previousMessage.senderType === message.senderType
   return <div style={{ width: "100%", display: "flex", flexDirection: "row", justifyContent: mine ? "flex-end" : "flex-start", marginTop: sameSender ? 4 : 14 }}>
     <div style={{ maxWidth: "88%", display: "flex", flexDirection: "row", alignItems: "flex-end", gap: 6 }}>
       {mine && <span style={{ fontSize: 11, color: C.subtle, marginBottom: 2, flexShrink: 0, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 3 }}>{formatChatTime(message.createdAt)}<CheckCheck style={{ width: 13, height: 13, display: "block" }} /></span>}
       <div style={{ minWidth: 0, display: "flex", flexDirection: "column", alignItems: mine ? "flex-end" : "flex-start", gap: 3 }}>
         
-        <div style={{ backgroundColor: mine ? C.blue : C.white, color: mine ? C.white : C.ink, boxShadow: mine ? "none" : "0 1px 2px rgba(0,0,0,0.04)", borderRadius: mine ? "18px 18px 4px 18px" : "18px 18px 18px 4px", padding: "11px 15px", fontSize: 14.5, lineHeight: 1.45, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{message.message}</div>
+        <div style={{ backgroundColor: mine ? C.blue : C.white, color: mine ? C.white : C.ink, boxShadow: mine ? "none" : "0 1px 2px rgba(0,0,0,0.04)", borderRadius: mine ? "18px 18px 4px 18px" : "18px 18px 18px 4px", padding: "11px 15px", fontSize: 14.5, lineHeight: 1.45, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{sharedLocationUrl ? <a href={sharedLocationUrl} target="_blank" rel="noopener noreferrer" style={{color:"inherit",fontWeight:700,textDecoration:"underline",textUnderlineOffset:3}}>내 위치를 공유했습니다 · 지도에서 보기</a> : message.message}</div>
       </div>
       {!mine && <span style={{ fontSize: 11, color: C.subtle, marginBottom: 2, flexShrink: 0, whiteSpace: "nowrap" }}>{new Date(message.createdAt).toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}</span>}
     </div>
