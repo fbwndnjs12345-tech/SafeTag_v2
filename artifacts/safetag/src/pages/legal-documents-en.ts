@@ -21,7 +21,7 @@ const termsSections = [
   section("section-18", "Article 18. Minors", ["1. SafeTag processes minors' personal information in accordance with applicable law.", "2. Where parental consent is legally required for processing information of a child under 14, SafeTag follows the required process to obtain and verify that consent.", "3. SafeTag takes measures required by law to protect minors' personal information."]),
   section("section-19", "Article 19. Contact", ["For questions about the Service or these Terms, contact:", "Service: SafeTag", "Email: support@safetag.kr"]),
   section("section-20", "Article 20. Governing Law and Dispute Resolution", ["1. These Terms are interpreted under the laws of the Republic of Korea.", "2. SafeTag and users will make reasonable efforts to resolve disputes amicably.", "3. Jurisdiction is determined under applicable law."]),
-  section("section-21", "Supplementary Provision", ["These Terms take effect on December 8, 2026."]),
+  section("section-21", "Supplementary Provision", ["These Terms take effect on December 9, 2026."]),
 ]
 
 const privacySections = [
@@ -39,23 +39,23 @@ const privacySections = [
   section("section-12", "Article 12. Privacy Contact", ["SafeTag operates a contact channel for privacy-related questions and complaints.", "Contact: SafeTag Privacy Contact", "Email: support@safetag.kr", "Requests to access, correct, delete, or suspend processing of personal information may be submitted through this email."]),
   section("section-13", "Article 13. Privacy Complaint and Consultation", ["Users may contact the relevant Korean professional institutions for privacy breach reports, consultations, or dispute mediation, including the Personal Information Infringement Report and Consultation Center and the Personal Information Dispute Mediation Committee."]),
   section("section-14", "Article 14. Changes to this Privacy Policy", ["1. SafeTag may change this Privacy Policy due to changes in law, Service features, or processing practices.", "2. Changes and their effective date will be announced through the Service.", "3. The revised Privacy Policy applies from its effective date."]),
-  section("section-15", "Supplementary Provision", ["This Privacy Policy takes effect on December 8, 2026."]),
+  section("section-15", "Supplementary Provision", ["This Privacy Policy takes effect on December 9, 2026."]),
 ]
 
 export const termsDocumentEn: LegalDocument = {
   title: "SafeTag Terms of Service",
   description: "Terms governing use of the SafeTag Service.",
-  version: "v1.5",
-  effectiveDate: "December 8, 2026",
-  updatedDate: "December 8, 2026",
+  version: "v1.6",
+  effectiveDate: "December 9, 2026",
+  updatedDate: "December 9, 2026",
   sections: termsSections,
 }
 
 export const privacyDocumentEn: LegalDocument = {
   title: "SafeTag Privacy Policy",
   description: "How SafeTag processes personal information.",
-  version: "v1.07",
-  effectiveDate: "December 8, 2026",
-  updatedDate: "December 8, 2026",
+  version: "v1.08",
+  effectiveDate: "December 9, 2026",
+  updatedDate: "December 9, 2026",
   sections: privacySections,
 }
