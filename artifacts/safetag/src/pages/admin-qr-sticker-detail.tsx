@@ -4,7 +4,7 @@ import { Download, RefreshCw, Copy, Mail } from "lucide-react"
 import AdminLayout from "@/components/admin/admin-layout"
 import { supabase } from "@/lib/supabase"
 import { useAdminPermissions } from "@/hooks/use-admin-permissions"
-import { generateQrDataUrl, qrTokenToUrl } from "@/lib/qr"
+import { generateQrDataUrl, qrTokenToUrl, qrTokenToRegistrationUrl } from "@/lib/qr"
 
 type Row={id:string;qr_token:string;status:string;product_type:"sticker"|"png";item_id:string|null;user_id:string|null;created_at:string;assigned_at:string|null;registered_at:string|null;asset_email_sent_at:string|null;item_name:string|null;user_email:string|null;user_name:string|null}
 const labels:Record<string,string>={available:"미판매",reserved:"예약",delivered:"배송됨",registered:"등록됨",retired:"폐기"}
