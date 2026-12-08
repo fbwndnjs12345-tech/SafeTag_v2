@@ -4,7 +4,7 @@ import { useNotifications } from "@/hooks/use-notifications"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import { Link } from "wouter"
 import {
-  Bell, Briefcase, Key, Tag, Trophy, Wallet,
+  Bell, Briefcase, Key, Trophy, Wallet,
   MessageCircle, Package, ShieldCheck, Smartphone, ChevronRight,
 } from "lucide-react"
 import { useItems, useOwnerMessageConversations } from "@/hooks/use-items"
