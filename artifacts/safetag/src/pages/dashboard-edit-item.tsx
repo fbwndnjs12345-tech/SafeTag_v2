@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react"
+import { useEffect, useState, type CSSProperties } from "react"
 import { useLocation } from "wouter"
 import { useTheme } from "next-themes"
 import { ArrowLeft } from "lucide-react"
