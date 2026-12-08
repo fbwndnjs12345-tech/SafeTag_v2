@@ -59,6 +59,7 @@ export default function DashboardMapPage() {
   const mapInstance = useRef<any>(null)
   const markerOverlays = useRef<any[]>([])
   const selectedItemId = selectedItem?.id ?? ""
+  const hasLocatedScans = scanPoints.some(point => point.scan.latitude != null && point.scan.longitude != null)
   const itemKey = useMemo(() => items.map(item => item.id).sort().join("|"), [items])
 
   useEffect(() => {
@@ -74,7 +75,7 @@ export default function DashboardMapPage() {
       if (!active) return
       const candidates = results.filter((entry): entry is { item: Item; latest: ScanRecord } => !!entry.latest)
       candidates.sort((a,b)=>b.latest.created_at.localeCompare(a.latest.created_at))
-      setSelectedItem(candidates[0]?.item ?? items[0])
+      setSelectedItem(candidates[0]?.item ?? null)
     })
     return () => { active = false }
   }, [items, itemsLoading, selectedItem])
@@ -113,7 +114,7 @@ export default function DashboardMapPage() {
       const located = ordered.filter(scan => scan.latitude != null && scan.longitude != null)
       setScanPoints(ordered.map(scan => ({ scan, address: scan.latitude == null || scan.longitude == null ? "GPS 위치 미포함 스캔" : scan.location?.trim() || "" })))
       setLoadingScans(false)
-      if (!located.length) return
+      if (!located.length) { mapInstance.current?.relayout?.(); return }
       try {
         const maps = await loadKakaoMap()
         if (cancelled || !mapInstance.current) return
@@ -196,14 +197,14 @@ export default function DashboardMapPage() {
     </section>
 
     <section style={{position:"relative",height:"48dvh",minHeight:310,maxHeight:540,background:"#E8EDF3",overflow:"hidden"}}>
-      <div ref={mapElement} aria-label="선택한 소지품의 스캔 위치 지도" style={{width:"100%",height:"100%"}}/>
+      <div ref={mapElement} aria-label="선택한 소지품의 스캔 위치 지도" style={{width:"100%",height:"100%",display:hasLocatedScans?"block":"none"}}/>
       {(itemsLoading || loadingScans) && <div role="status" aria-label="위치 기록 불러오는 중" style={{position:"absolute",top:12,left:12,width:30,height:30,borderRadius:999,display:"grid",placeItems:"center",background:"rgba(255,255,255,.94)",color:"#3182F6"}}><Loader2 size={16} className="animate-spin"/></div>}
-      <div style={{position:"absolute",right:12,bottom:14,display:"flex",flexDirection:"column",gap:7}}>
+      {hasLocatedScans && <div style={{position:"absolute",right:12,bottom:14,display:"flex",flexDirection:"column",gap:7}}>
         <button type="button" aria-label="내 위치로 이동" onClick={()=>{if(!navigator.geolocation||!mapInstance.current||!window.kakao?.maps)return;navigator.geolocation.getCurrentPosition(position=>{mapInstance.current.setCenter(new window.kakao.maps.LatLng(position.coords.latitude,position.coords.longitude));mapInstance.current.setLevel(4)},()=>setMapError("현재 위치를 확인할 수 없습니다."),{enableHighAccuracy:true,timeout:10000})}} style={{width:42,height:42,border:0,borderRadius:12,background:"#fff",color:"#344054",display:"grid",placeItems:"center",boxShadow:"0 2px 8px rgba(16,24,40,.16)"}}><LocateFixed size={19}/></button>
         <button type="button" aria-label="확대" onClick={()=>mapInstance.current?.setLevel(Math.max(1,mapInstance.current.getLevel()-1))} style={{width:42,height:42,border:0,borderRadius:12,background:"#fff",color:"#344054",display:"grid",placeItems:"center",boxShadow:"0 2px 8px rgba(16,24,40,.16)"}}><Plus size={19}/></button>
         <button type="button" aria-label="축소" onClick={()=>mapInstance.current?.setLevel(Math.min(14,mapInstance.current.getLevel()+1))} style={{width:42,height:42,border:0,borderRadius:12,background:"#fff",color:"#344054",display:"grid",placeItems:"center",boxShadow:"0 2px 8px rgba(16,24,40,.16)"}}><Minus size={19}/></button>
       </div>
-      {!itemsLoading&&!loadingScans&&!selectedItem&&!mapError&&<div style={{position:"absolute",left:24,right:24,bottom:18,padding:"15px 16px",borderRadius:15,background:"rgba(255,255,255,.96)",textAlign:"center",boxShadow:"0 3px 12px rgba(16,24,40,.08)"}}><strong style={{display:"block",fontSize:13.5,color:"#344054"}}>아직 표시된 위치가 없습니다</strong><span style={{display:"block",fontSize:11.5,color:"#8B95A1",marginTop:4}}>위에서 물품 이름을 선택하면 스캔 위치가 번호로 표시됩니다</span></div>}
+      {!itemsLoading&&!loadingScans&&!selectedItem&&!mapError&&<div style={{position:"absolute",left:24,right:24,bottom:18,padding:"15px 16px",borderRadius:15,background:"rgba(255,255,255,.96)",textAlign:"center",boxShadow:"0 3px 12px rgba(16,24,40,.08)"}}><strong style={{display:"block",fontSize:13.5,color:"#344054"}}>{selectedItem?"위치가 포함된 스캔 기록이 없습니다":"표시할 스캔 위치가 없습니다"}</strong><span style={{display:"block",fontSize:11.5,color:"#8B95A1",marginTop:4}}>{selectedItem?"GPS 위치가 저장된 스캔이 발생하면 지도에 표시됩니다":"최근 스캔이 있는 소지품을 자동으로 선택합니다"}</span></div>}
       {mapError&&<div role="alert" style={{position:"absolute",left:16,right:16,top:16,padding:13,borderRadius:13,background:"#FFF0F1",color:"#D92D3A",fontSize:12.5}}>{mapError}</div>}
     </section>
 
