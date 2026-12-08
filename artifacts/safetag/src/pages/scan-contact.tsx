@@ -73,14 +73,14 @@ function PageFrame({
             <Link
               href={`/scan/${qrToken}`}
               aria-label="물건 정보로 돌아가기"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#191F28] transition-colors hover:bg-[#F8FAFC]"
+              className={`flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full transition-colors ${isDark ? "text-[#F4F4F6] hover:bg-[#25252D]" : "text-[#191F28] hover:bg-[#F8FAFC]"}`}
             >
               <ArrowLeft className="h-5 w-5" />
             </Link>
           ) : (
             <SafeTagLogo className="ml-1 h-7 w-7 shrink-0" />
           )}
-          <h1 className="truncate text-[17px] font-bold tracking-[-0.03em] text-[#191F28]">
+          <h1 className={`truncate text-[17px] font-bold tracking-[-0.03em] ${isDark ? "text-[#F4F4F6]" : "text-[#191F28]"}`}>
             {itemName || "SafeTag"}
           </h1>
         </div>
@@ -107,7 +107,7 @@ function InvalidQrState() {
       <h2 className="mt-5 text-[20px] font-bold leading-[1.4] tracking-[-0.04em]">
         등록 해제된 SafeTag QR 코드입니다
       </h2>
-      <p className="mt-2 text-[14px] leading-6 text-[#6B7684]">
+      <p className="mt-2 text-[14px] leading-6 text-muted-foreground">
         QR 코드를 다시 확인하거나 물건 주인에게 문의해 주세요.
       </p>
       <Link
