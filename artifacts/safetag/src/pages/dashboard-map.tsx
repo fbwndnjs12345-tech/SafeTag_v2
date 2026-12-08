@@ -109,11 +109,9 @@ export default function DashboardMapPage() {
     setLoadingScans(true)
     void fetchItemScans(selectedItemId).then(async scans => {
       if (cancelled) return
-      const located = scans
-        .filter(scan => scan.latitude != null && scan.longitude != null)
-        .sort((a,b) => a.created_at.localeCompare(b.created_at))
-      const initial = located.map(scan => ({ scan, address: scan.location?.trim() || "" }))
-      setScanPoints(initial)
+      const ordered = scans.slice().sort((a,b) => b.created_at.localeCompare(a.created_at))
+      const located = ordered.filter(scan => scan.latitude != null && scan.longitude != null)
+      setScanPoints(ordered.map(scan => ({ scan, address: scan.latitude == null || scan.longitude == null ? "GPS 위치 미포함 스캔" : scan.location?.trim() || "" })))
       setLoadingScans(false)
       if (!located.length) return
       try {
@@ -130,7 +128,10 @@ export default function DashboardMapPage() {
             } else resolve(scan.location?.trim() || "주소 정보 없음")
           })
         })))
-        if (!cancelled) setScanPoints(located.map((scan,index)=>({scan,address:resolved[index]})))
+        if (!cancelled) setScanPoints(ordered.map(scan => {
+          const index = located.findIndex(entry => entry.id === scan.id)
+          return { scan, address: index < 0 ? "GPS 위치 미포함 스캔" : resolved[index] }
+        }))
       } catch { /* Stored location text remains the fallback. */ }
       finally { if (!cancelled) setAddressLoading(false) }
     }).catch(error => {
@@ -149,6 +150,7 @@ export default function DashboardMapPage() {
     if (!selectedItem || !scanPoints.length) return
     const bounds = new maps.LatLngBounds()
     scanPoints.forEach((point,index) => {
+      if (point.scan.latitude == null || point.scan.longitude == null) return
       const position = new maps.LatLng(point.scan.latitude, point.scan.longitude)
       bounds.extend(position)
       const content = document.createElement("div")
@@ -157,8 +159,9 @@ export default function DashboardMapPage() {
       const overlay = new maps.CustomOverlay({ map, position, content, yAnchor:1, zIndex:100+index })
       markerOverlays.current.push(overlay)
     })
-    if (scanPoints.length === 1) { map.setCenter(new maps.LatLng(scanPoints[0].scan.latitude,scanPoints[0].scan.longitude)); map.setLevel(5) }
-    else map.setBounds(bounds, 64, 44, 190, 44)
+    const locatedPoints = scanPoints.filter(point => point.scan.latitude != null && point.scan.longitude != null)
+    if (locatedPoints.length === 1) { map.setCenter(new maps.LatLng(locatedPoints[0].scan.latitude,locatedPoints[0].scan.longitude)); map.setLevel(5) }
+    else if (locatedPoints.length > 1) map.setBounds(bounds, 64, 44, 190, 44)
   }, [selectedItemId, scanPoints, selectedItem, mapReady])
 
   const clearSelection = () => {
@@ -203,14 +206,14 @@ export default function DashboardMapPage() {
       {!selectedItem ? <div style={{padding:"13px 4px",fontSize:12,color:"#8B95A1",textAlign:"center"}}>물품을 선택하면 해당 물품의 스캔 시간과 주소가 여기에 표시됩니다.</div> : <>
         <div style={{display:"flex",alignItems:"center",gap:11,marginBottom:14}}>
           <span style={{width:44,height:44,borderRadius:13,background:"#fff",overflow:"hidden",display:"grid",placeItems:"center",flexShrink:0}}>{selectedItem.imageUrl?<img src={selectedItem.imageUrl} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:(()=>{const Icon=categoryIcon(selectedItem.category);return <Icon size={21} color="#667085"/>})()}</span>
-          <span style={{minWidth:0,flex:1}}><strong style={{display:"block",fontSize:16,fontWeight:800}}>{selectedItem.name}</strong><span style={{display:"block",fontSize:11.5,color:"#8B95A1",marginTop:3}}>스캔 위치 {scanPoints.length}건</span></span>
+          <span style={{minWidth:0,flex:1}}><strong style={{display:"block",fontSize:16,fontWeight:800}}>{selectedItem.name}</strong><span style={{display:"block",fontSize:11.5,color:"#8B95A1",marginTop:3}}>전체 스캔 {scanPoints.length}건 · 지도 핀 {scanPoints.filter(point=>point.scan.latitude!=null&&point.scan.longitude!=null).length}개</span></span>
           {addressLoading&&<span style={{fontSize:10.5,color:"#8B95A1"}}>주소 확인 중</span>}
         </div>
         {scanPoints.length===0&&!loadingScans ? <div style={{padding:20,borderRadius:16,background:"#fff",textAlign:"center",fontSize:13,color:"#8B95A1"}}>이 물품에는 위치가 저장된 스캔 기록이 없습니다.</div> :
           <div style={{display:"flex",flexDirection:"column",gap:9}}>
             {scanPoints.slice().reverse().map((point,index)=>{const number=scanPoints.length-index;return <article key={point.scan.id} style={{display:"flex",gap:12,padding:"14px",borderRadius:16,background:"#fff",boxShadow:"0 1px 3px rgba(16,24,40,.04)"}}>
               <span style={{width:31,height:31,borderRadius:11,background:"#3182F6",color:"#fff",display:"grid",placeItems:"center",fontSize:13,fontWeight:800,flexShrink:0}}>{number}</span>
-              <span style={{minWidth:0,flex:1}}><strong style={{display:"block",fontSize:12.5,fontWeight:750,color:"#344054"}}>{fullTime(point.scan.created_at)}</strong><span style={{display:"flex",alignItems:"flex-start",gap:5,marginTop:6,fontSize:12,color:"#667085",lineHeight:1.45}}><MapPin size={14} style={{flexShrink:0,marginTop:1}}/>{point.address||"주소 확인 중"}</span><a href={`https://map.kakao.com/link/map/${encodeURIComponent(selectedItem.name)},${point.scan.latitude},${point.scan.longitude}`} target="_blank" rel="noopener noreferrer" style={{display:"inline-flex",alignItems:"center",gap:4,marginTop:7,fontSize:11.5,fontWeight:700,color:"#3182F6",textDecoration:"none"}}>이 위치 지도에서 보기 <ChevronRight size={13}/></a></span>
+              <span style={{minWidth:0,flex:1}}><strong style={{display:"block",fontSize:12.5,fontWeight:750,color:"#344054"}}>{fullTime(point.scan.created_at)}</strong><span style={{display:"flex",alignItems:"flex-start",gap:5,marginTop:6,fontSize:12,color:"#667085",lineHeight:1.45}}><MapPin size={14} style={{flexShrink:0,marginTop:1}}/>{point.address||"주소 정보 없음"}</span><a href={`https://map.kakao.com/link/map/${encodeURIComponent(selectedItem.name)},${point.scan.latitude},${point.scan.longitude}`} target="_blank" rel="noopener noreferrer" style={{display:"inline-flex",alignItems:"center",gap:4,marginTop:7,fontSize:11.5,fontWeight:700,color:"#3182F6",textDecoration:"none"}}>이 위치 지도에서 보기 <ChevronRight size={13}/></a></span>
             </article>})}
           </div>}
       </>}
