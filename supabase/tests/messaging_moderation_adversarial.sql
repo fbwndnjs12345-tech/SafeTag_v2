@@ -28,7 +28,7 @@ begin
 
   v_definition := pg_get_functiondef('public.send_finder_message(uuid,uuid,text)'::regprocedure);
   if position('CONVERSATION_BLOCKED' in v_definition) = 0
-     or position('FOR UPDATE OF s' in upper(v_definition)) = 0
+     or position('FOR UPDATE OF S' in upper(v_definition)) = 0
      or position('is_blocked' in v_definition) = 0 then
     raise exception 'FAIL: finder send is missing locked server-side block enforcement';
   end if;
