@@ -36,12 +36,11 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
   const [preview, setPreview] = useState<string | null>(null)
   const [photoError, setPhotoError] = useState("")
   const [submitError, setSubmitError] = useState("")
-  const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<FormData>({
+  const { register, handleSubmit, reset, setValue, watch, formState: { errors, isDirty } } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: { name: "", brand: "", color: "", description: "", category: "other", status: "active" },
   })
   const category = watch("category")
-  const status = watch("status")
 
   useEffect(() => {
     if (!item) return
@@ -52,6 +51,11 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
     setPreview(item.imageUrl ?? null)
     setPhoto(null)
   }, [item, reset])
+
+  const handleClose = () => {
+    if ((isDirty || !!photo) && !window.confirm("변경사항이 저장되지 않았습니다. 이 화면에서 나가시겠습니까?")) return
+    navigate("/items")
+  }
 
   const choosePhoto = (file?: File) => {
     if (!file) return
@@ -81,7 +85,7 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
   return (
     <div style={{ minHeight: "100dvh", backgroundColor: C.page, color: C.ink, fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased", paddingBottom: "110px", boxSizing: "border-box" }}>
       <header style={{ height: 56, padding: "0 20px", display: "flex", flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.page, boxSizing: "border-box" }}>
-        <button type="button" onClick={() => navigate("/items")} aria-label="뒤로가기" style={{ width: 36, height: 36, border: 0, borderRadius: 12, backgroundColor: C.white, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><ArrowLeft size={19}/></button>
+        <button type="button" onClick={handleClose} aria-label="뒤로가기" style={{ width: 36, height: 36, border: 0, borderRadius: 12, backgroundColor: C.white, color: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><ArrowLeft size={19}/></button>
         <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>소지품 수정</h1>
       </header>
       <form onSubmit={handleSubmit(submit)} style={{ maxWidth: 480, width: "100%", margin: "0 auto", padding: "12px 20px 28px", boxSizing: "border-box" }}>
@@ -106,13 +110,15 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
           </div>
           <div style={{ marginTop: 16 }}><label htmlFor="edit-brand" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>브랜드</label><input id="edit-brand" maxLength={50} placeholder="예: Apple, Samsung" {...register("brand")} style={input}/></div>
           <div style={{ marginTop: 16 }}><label htmlFor="edit-color" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>색상</label><input id="edit-color" maxLength={20} placeholder="예: 검정, 실버" {...register("color")} style={input}/></div>
-          <div style={{ marginTop: 18 }}><label htmlFor="edit-description" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>반환 메모</label><textarea id="edit-description" rows={3} maxLength={300} placeholder="습득자에게 보여줄 안내를 적어주세요." {...register("description")} style={{ ...input, height: "auto", minHeight: 88, padding: "13px 16px", resize: "vertical", lineHeight: 1.55 }}/></div><div style={{display:"flex",gap:7,overflowX:"auto",paddingBottom:3,marginTop:9}}>{getQuickMemos(category).map(memo=><button key={memo} type="button" onClick={()=>setValue("description",memo,{shouldDirty:true,shouldValidate:true})} style={{flexShrink:0,border:"1px solid #DCEBFF",background:"#F4F8FF",color:C.blue,borderRadius:10,padding:"7px 9px",fontSize:11.5,fontWeight:600,textAlign:"left"}}>{memo}</button>)}</div>
+          <div style={{ marginTop: 18 }}><label htmlFor="edit-description" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>반환 메모</label><textarea id="edit-description" rows={3} maxLength={300} placeholder="습득자에게 보여줄 안내를 적어주세요." {...register("description")} style={{ ...input, height: "auto", minHeight: 88, padding: "13px 16px", resize: "none", lineHeight: 1.55 }}/></div><div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:8,marginTop:10}}>{getQuickMemos(category).map(memo=><button key={memo} type="button" onClick={()=>setValue("description",memo,{shouldDirty:true,shouldValidate:true})} style={{minHeight:42,border:"1px solid #DCEBFF",background:"#F4F8FF",color:C.blue,borderRadius:10,padding:"8px 10px",fontSize:11.5,fontWeight:600,textAlign:"left",lineHeight:1.45}}>{memo}</button>)}</div>
         </section>
         {submitError && <p role="alert" style={{ color: C.red, fontSize: 12, margin: "12px 2px" }}>{submitError}</p>}
       </form>
       <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 60, padding: "12px 20px calc(16px + env(safe-area-inset-bottom))", backgroundColor: C.white, borderTop: "1px solid " + C.line, boxSizing: "border-box" }}>
         <button type="button" disabled={updateItem.isPending || deleting} onClick={handleSubmit(submit)} style={{ width: "100%", maxWidth: 440, height: 54, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "center", border: 0, borderRadius: 16, backgroundColor: C.blue, color: C.white, fontSize: 16, fontWeight: 700, opacity: updateItem.isPending ? .65 : 1 }}>{updateItem.isPending ? "저장 중..." : "변경사항 저장하기"}</button>
-        <button type="button" disabled={deleteItem.isPending || deleting} onClick={async () => { if (!item || !window.confirm("정말 삭제할까요? 연결된 QR 스티커도 즉시 무효화됩니다.")) return; setDeleting(true); try { await deleteItem.mutateAsync(item.id); navigate("/items"); } catch { /* mutation hook reports the deletion error */ } finally { setDeleting(false); } }} style={{ display: "block", margin: "36px auto 0", border: 0, background: "transparent", color: "#8B95A1", fontSize: 13, cursor: deleting ? "wait" : "pointer" }}>{deleting ? "삭제 중..." : "소지품 삭제하기"}</button>
+        <div style={{maxWidth:440,margin:"14px auto 0",paddingTop:12,borderTop:"1px solid "+C.line}}>
+          <button type="button" disabled={deleteItem.isPending || deleting} onClick={async () => { if (!item || !window.confirm("정말 삭제할까요? 연결된 QR 스티커도 즉시 무효화됩니다.")) return; setDeleting(true); try { await deleteItem.mutateAsync(item.id); navigate("/items"); } catch { /* mutation hook reports the deletion error */ } finally { setDeleting(false); } }} style={{ display: "block", width:"100%",minHeight:44,border:0,borderRadius:12,background:"transparent",color:C.red,fontSize:13,fontWeight:650,cursor:deleting?"wait":"pointer" }}>{deleting ? "삭제 중..." : "소지품 삭제하기"}</button>
+        </div>
       </div>
     </div>
   )
