@@ -5,6 +5,7 @@ import { useItems } from "@/hooks/use-items"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import { fetchItemScans, type ScanRecord } from "@/lib/scans"
 import type { Item } from "@/types"
+import { formatDateTime } from "@/lib/date-format"
 
 declare global { interface Window { kakao?: any } }
 
@@ -44,7 +45,7 @@ const categoryIcon = (category: string) => {
   if (/sports|bicycle/.test(value)) return Trophy
   return Tag
 }
-const fullTime = (value: string) => { const date = new Date(value); return date.getFullYear()+"."+String(date.getMonth()+1).padStart(2,"0")+"."+String(date.getDate()).padStart(2,"0")+" "+String(date.getHours()).padStart(2,"0")+":"+String(date.getMinutes()).padStart(2,"0") }
+const fullTime = formatDateTime
 type ScanPoint = { scan: ScanRecord; address: string }
 
 export default function DashboardMapPage() {
