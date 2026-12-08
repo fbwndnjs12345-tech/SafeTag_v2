@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useTheme } from "next-themes"
+import { formatDateTime } from "@/lib/date-format"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import {
   ArrowLeft, BriefcaseBusiness, CheckCheck, MoreVertical, Flag, Ban, ChevronRight,
@@ -286,7 +287,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
         </span>
       </div>
       <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
-        <button type="button" onClick={() => setConfirmReturn(true)} disabled={updateStatus.isPending || item?.status === "active"} style={{ ...S.reset, height: 32, padding: "7px 12px", borderRadius: 9999, backgroundColor: C.ink, color: C.white, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", opacity: item?.status === "active" ? .55 : 1 }}>반환 완료</button>
+        <button type="button" onClick={() => setConfirmReturn(true)} disabled={updateStatus.isPending || item?.status === "active"} style={{ ...S.reset, height: 36, padding: "7px 12px", borderRadius: 9, backgroundColor: "transparent", color: C.blue, border: "1px solid "+C.blue, fontSize: 12, fontWeight: 650, whiteSpace: "nowrap", opacity: item?.status === "active" ? .55 : 1 }}>반환 완료</button>
         <button type="button" aria-label="대화 메뉴" onClick={()=>setMenuOpen(value=>!value)} style={{...S.reset,width:34,height:34,borderRadius:9999,backgroundColor:isDark?"#25252D":"#F2F4F6",color:C.ink,display:"flex",alignItems:"center",justifyContent:"center"}}><MoreVertical style={{width:19,height:19}}/></button>
       </div>
     </header>
@@ -299,11 +300,11 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
       : <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>{groupedTimeline.map((entry,index) => Array.isArray(entry) ? <LocationEventGroup key={entry[0].id} events={entry} isDark={isDark}/> : <div key={entry.id}><MessageBubble message={entry} previousMessage={index>0 && !Array.isArray(groupedTimeline[index-1]) ? groupedTimeline[index-1] as TimelineEntry : undefined} isDark={isDark}/></div>)}</div>}
     </main>
     <div style={{ flexShrink: 0, backgroundColor: C.white, borderTop: "1px solid #F2F4F6" }}>
-      <div aria-label="빠른 답변" style={{ overflowX: "auto", display: "flex", flexDirection: "row", gap: 6, padding: "8px 16px", scrollbarWidth: "none", whiteSpace: "nowrap" }}>
-        {QUICK_REPLIES.map(reply => <button key={reply} type="button" onClick={() => setDraft(reply)} style={{ ...S.reset, border: "none", borderRadius: 9999, backgroundColor: C.page, color: "#333D4B", padding: "8px 14px", fontSize: 13, fontWeight: 500, flexShrink: 0, whiteSpace: "nowrap" }}>{reply}</button>)}
-      </div>
+      {item?.status === "active" ? <div role="status" style={{padding:"14px 16px",backgroundColor:isDark?"#183528":"#EAF8F1",color:isDark?"#86E0B0":"#087443",fontSize:13,fontWeight:650,textAlign:"center"}}>반환 완료된 대화입니다. 메시지 전송이 종료되었습니다.</div> : <div aria-label="빠른 답변" style={{ overflowX: "auto", display: "flex", flexDirection: "row", gap: 6, padding: "8px 16px", paddingRight:24, scrollbarWidth: "none", whiteSpace: "nowrap" }}>
+        {QUICK_REPLIES.map(reply => <button key={reply} type="button" onClick={() => setDraft(reply)} style={{ ...S.reset, borderRadius: 9999, backgroundColor: C.page, color: "#333D4B", border: "1px solid #E5E8EB", padding: "8px 14px", fontSize: 12, fontWeight: 500, flexShrink: 0, whiteSpace: "nowrap" }}>{reply}</button>)}
+      </div>}
       <div style={{ padding: "8px 16px calc(10px + env(safe-area-inset-bottom))", backgroundColor: C.white, borderTop: "1px solid #F2F4F6", display: "flex", flexDirection: "row", alignItems: "center", gap: 8, boxSizing: "border-box" }}>
-        <input value={draft} maxLength={500} onChange={event => setDraft(event.target.value)} onFocus={event=>event.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})} onKeyDown={event => { if(event.key==="Enter" && !event.nativeEvent.isComposing) void handleSend() }} placeholder="메시지를 입력하세요" aria-label="메시지 입력" disabled={send.isPending || sending} style={{ flex: 1, minWidth: 0, height: 42, borderRadius: 9999, backgroundColor: C.page, padding: "0 16px", fontSize: 16, border: "none", outline: "none", color: C.ink, boxSizing: "border-box" }} />
+        <input value={draft} maxLength={500} onChange={event => setDraft(event.target.value)} onFocus={event=>event.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})} onKeyDown={event => { if(event.key==="Enter" && !event.nativeEvent.isComposing) void handleSend() }} placeholder={item?.status === "active" ? "반환 완료된 대화입니다" : "메시지를 입력하세요"} aria-label="메시지 입력" disabled={send.isPending || sending || item?.status === "active"} style={{ flex: 1, minWidth: 0, height: 42, borderRadius: 9999, backgroundColor: C.page, padding: "0 16px", fontSize: 16, border: "none", outline: "none", color: C.ink, boxSizing: "border-box" }} />
         {send.isError && <button type="button" onClick={() => void handleSend()} disabled={!draft.trim() || sending} style={{...S.reset,padding:"6px 8px",fontSize:11,fontWeight:700,color:C.red,whiteSpace:"nowrap"}}>[재전송]</button>}
         <button type="button" aria-label="메시지 전송" disabled={!draft.trim() || send.isPending || sending} onClick={() => void handleSend()} style={{ ...S.reset, width: 42, height: 42, borderRadius: 9999, backgroundColor: C.blue, color: C.white, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, opacity: !draft.trim() || send.isPending || sending ? .45 : 1 }}><Send style={{ width: 18, height: 18 }} /></button>
       </div>
