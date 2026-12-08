@@ -205,17 +205,17 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
     let active=true
     setLocationEvents([])
     const loadScanLocations=async()=>{
-      const {data,error}=await supabase.from("scans").select("id,location,latitude,longitude,accuracy,created_at").eq("item_id",conversation.itemId).not("latitude","is",null).not("longitude","is",null).order("created_at",{ascending:true})
+      const {data,error}=await supabase.from("scans").select("id,location,latitude,longitude,accuracy,created_at").eq("id",conversation.conversationId).not("latitude","is",null).not("longitude","is",null).order("created_at",{ascending:true})
       if(!active)return
       if(error){console.error("[SafeTag] Failed to load item location scan events",error);return}
       setLocationEvents((data??[]).map(row=>({id:"scan-location-"+row.id,createdAt:row.created_at,latitude:Number(row.latitude),longitude:Number(row.longitude),accuracy:row.accuracy==null?null:Number(row.accuracy),location:row.location??null,eventType:"location" as const})).filter(row=>Number.isFinite(row.latitude)&&Number.isFinite(row.longitude)))
     }
     void loadScanLocations()
-    const channel=supabase.channel("owner-scan-locations-"+conversation.itemId)
-      .on("postgres_changes",{event:"*",schema:"public",table:"scans",filter:"item_id=eq."+conversation.itemId},()=>{void loadScanLocations()})
+    const channel=supabase.channel("owner-scan-locations-"+conversation.conversationId)
+      .on("postgres_changes",{event:"*",schema:"public",table:"scans",filter:"id=eq."+conversation.conversationId},()=>{void loadScanLocations()})
       .subscribe()
     return()=>{active=false;void supabase.removeChannel(channel)}
-  },[conversation.itemId])
+  },[conversation.conversationId])
 
   useEffect(() => {
     if (!isLoading) messageScrollRef.current?.scrollTo({ top: messageScrollRef.current.scrollHeight, behavior: "smooth" })
