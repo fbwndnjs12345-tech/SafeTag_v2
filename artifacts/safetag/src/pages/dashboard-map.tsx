@@ -154,7 +154,7 @@ export default function DashboardMapPage() {
       const position = new maps.LatLng(point.scan.latitude, point.scan.longitude)
       bounds.extend(position)
       const content = document.createElement("div")
-      content.style.cssText = "width:34px;height:42px;display:flex;align-items:flex-start;justify-content:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.24));"
+      content.style.cssText = "width:46px;height:54px;display:flex;align-items:flex-start;justify-content:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.24));" + (index === 0 ? "animation:safetag-map-pulse 1.8s ease-out infinite;" : "")
       content.innerHTML = `<div style="width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#3182F6;border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font:800 12px Pretendard,Arial,sans-serif"><span style="transform:rotate(45deg)">${index+1}</span></div>`
       const overlay = new maps.CustomOverlay({ map, position, content, yAnchor:1, zIndex:100+index })
       markerOverlays.current.push(overlay)
@@ -176,7 +176,7 @@ export default function DashboardMapPage() {
     }
   }
 
-  return <><main style={{minHeight:"100dvh",background:"#F2F4F6",paddingBottom:"calc(84px + env(safe-area-inset-bottom))",fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",color:"#191F28"}}>
+  return <><style>{`@keyframes safetag-map-pulse{0%{transform:scale(.9);opacity:1}50%{transform:scale(1.08);opacity:1}100%{transform:scale(.9);opacity:1}}`}</style><main style={{minHeight:"100dvh",background:"#F2F4F6",paddingBottom:"calc(84px + env(safe-area-inset-bottom))",fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",color:"#191F28"}}>
     <header style={{maxWidth:480,margin:"0 auto",padding:"12px 20px 14px",display:"flex",alignItems:"center",gap:12}}>
       <div style={{flex:1,minWidth:0}}><h1 style={{margin:0,fontSize:22,fontWeight:750}}>위치</h1><p style={{margin:"3px 0 0",fontSize:11.5,color:"#8B95A1"}}>최근 스캔 위치와 기록을 확인합니다</p></div>
     </header>
