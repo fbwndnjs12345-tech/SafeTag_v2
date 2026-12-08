@@ -9,6 +9,42 @@ if (!supabaseUrl || !serviceKey) throw new Error("Supabase server configuration 
 const admin = createClient(supabaseUrl, serviceKey, { auth:{persistSession:false,autoRefreshToken:false} });
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json"}});
 
+// Subscription endpoints are untrusted database input. Restrict server-side
+// delivery to the HTTPS origins used by major browser push providers.
+function isAllowedPushEndpoint(value:string):boolean {
+  try {
+    const url=new URL(value);
+    if(url.protocol!=="https:" || url.port!=="" || url.username || url.password) return false;
+    const host=url.hostname.toLowerCase();
+    if(host==="localhost" || host.endsWith(".localhost") || host.endsWith(".local")) return false;
+    if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":")) return false;
+    const allowedDomains=["fcm.googleapis.com","push.services.mozilla.com","push.apple.com","notify.windows.com"];
+    return allowedDomains.some(domain=>host===domain || host.endsWith("."+domain));
+  } catch {
+    return false;
+  }
+}
+
+function safeActionPath(value:unknown):string|null {
+  if(typeof value!=="string" || !value.startsWith("/") || value.startsWith("//") || value.includes("\\") || /[\r\n\u0000-\u001f]/.test(value)) return null;
+  try {
+    const url=new URL(value,"https://safetag.kr");
+    if(url.origin!=="https://safetag.kr") return null;
+    return url.pathname+url.search+url.hash;
+  } catch {
+    return null;
+  }
+}
+
+async function removeSubscription(id:string):Promise<boolean> {
+  const {error}=await admin.rpc("delete_web_push_subscription",{p_subscription_id:id});
+  if(error) {
+    console.error("SafeTag push subscription cleanup failed",JSON.stringify({code:error.code||"RPC_ERROR"}));
+    return false;
+  }
+  return true;
+}
+
 async function getSecret(name:string){
   const {data,error}=await admin.rpc("get_safetag_web_push_secret",{p_name:name});
   if(error) throw new Error(error.message);
@@ -54,13 +90,13 @@ Deno.serve(async req=>{
         delivered++;
       }catch(error){
         const statusCode=Number((error as {statusCode?:number})?.statusCode||0);
-        if(statusCode===404||statusCode===410){await admin.from("push_subscriptions").delete().eq("id",sub.id);removed++;}
-        else console.error("SafeTag web push delivery failed",JSON.stringify({statusCode,error:String(error)}));
+        if(statusCode===404||statusCode===410){if(await removeSubscription(sub.id)) removed++;}
+        else console.error("SafeTag web push delivery failed",JSON.stringify({statusCode,errorName:error instanceof Error?error.name:"PushError"}));
       }
     }
     return json({delivered,removed});
   }catch(error){
-    console.error("SafeTag web push function error",String(error));
+    console.error("SafeTag web push function error",error instanceof Error?error.name:"UnknownError");
     return json({error:"internal_error"},500);
   }
 });
