@@ -247,7 +247,8 @@ returns table(
   resolved_at timestamptz,
   conversation_id uuid,
   reporter_user_id uuid,
-  report_reason text
+  report_reason text,
+  conversation_blocked boolean
 )
 language sql
 stable
@@ -255,7 +256,8 @@ security definer
 set search_path = ''
 as $function$
   select r.id,r.report_type,r.email,r.message,r.page_url,r.status,r.admin_note,
-         r.created_at,r.updated_at,r.resolved_at,r.conversation_id,r.reporter_user_id,r.report_reason
+         r.created_at,r.updated_at,r.resolved_at,r.conversation_id,r.reporter_user_id,r.report_reason,
+         coalesce((select s.is_blocked from public.scans s where s.id=r.conversation_id),false)
   from public.admin_reports r
   where public.is_safetag_admin()
     and public.admin_has_permission('reports.view')
