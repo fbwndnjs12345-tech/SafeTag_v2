@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { useLocation } from "wouter"
-import { ArrowLeft, Briefcase, Smartphone, Wallet, Key, Trophy, Tag } from "lucide-react"
+import { useTheme } from "next-themes"
+import { ArrowLeft } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { ITEM_CATEGORIES, ACCEPTED_IMAGE_TYPES, type ItemCategory, type ItemStatus } from "@/constants"
+import { ITEM_CATEGORIES, type ItemCategory, type ItemStatus } from "@/constants"
 import { validateImageFile } from "@/lib/image"
 import { useItem, useUpdateItem, useDeleteItem } from "@/hooks/use-items"
+import { ItemPhotoField } from "@/components/items/item-photo-field"
 
 const schema = z.object({
   name: z.string().min(1, "물건 이름을 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
@@ -22,16 +24,16 @@ const input: CSSProperties = { width: "100%", height: 48, border: 0, outline: "n
 const card: CSSProperties = { backgroundColor: C.white, borderRadius: 22, padding: 20, boxSizing: "border-box", boxShadow: "0 1px 3px rgba(0,0,0,.025)" }
 const categories = [{ value: "bag", label: "가방" }, { value: "electronics", label: "전자기기" }, { value: "wallet", label: "지갑·카드" }, { value: "keys", label: "열쇠·차키" }, { value: "sports", label: "스포츠 용품" }, { value: "other", label: "기타" }]
 
-const CategoryIcon = ({category}:{category:string}) => { const Icon = category === "electronics" ? Smartphone : category === "bag" ? Briefcase : category === "wallet" ? Wallet : category === "keys" ? Key : category === "sports" ? Trophy : Tag; return <Icon size={32} strokeWidth={1.7}/> };
 const getQuickMemos = (category:string) => category === "electronics" ? ["잠금화면에 비상 연락처가 있어요","가까운 매장·안내데스크에 맡겨주세요","찾아주시면 꼭 사례하겠습니다"] : category === "wallet" || category === "bag" ? ["신분증·카드가 들어있어 꼭 찾아야 합니다","근처 지구대·파출소에 맡겨주시면 감사하겠습니다"] : ["습득 시 메시지 남겨주시면 즉시 달려가겠습니다","안전하게 보관해 주시면 사례하겠습니다"];
 export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }) {
   const [, navigate] = useLocation()
+  const { resolvedTheme, theme } = useTheme()
+  const isDark = (resolvedTheme ?? theme) === "dark"
   const itemId = itemIdProp ?? new URLSearchParams(window.location.search).get("edit") ?? undefined
   const { data: item, isLoading, isError } = useItem(itemId)
   const updateItem = useUpdateItem()
   const deleteItem = useDeleteItem()
   const [deleting, setDeleting] = useState(false)
-  const fileInput = useRef<HTMLInputElement>(null)
   const [photo, setPhoto] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
   const [photoError, setPhotoError] = useState("")
@@ -89,15 +91,15 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
         <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>소지품 수정</h1>
       </header>
       <form onSubmit={handleSubmit(submit)} style={{ maxWidth: 480, width: "100%", margin: "0 auto", padding: "12px 20px 28px", boxSizing: "border-box" }}>
-        <section style={{ ...card, padding: 24, textAlign: "center" }}>
-          <input ref={fileInput} type="file" accept={ACCEPTED_IMAGE_TYPES.join(",")} onChange={(event) => choosePhoto(event.target.files?.[0])} style={{ display: "none" }}/>
-          <button type="button" onClick={() => fileInput.current?.click()} aria-label="사진 변경" style={{ width: 100, height: 100, border: 0, borderRadius: 24, padding: 0, overflow: "hidden", backgroundColor: C.page, color: C.muted, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-            {preview ? <img src={preview} alt="물건 사진" style={{ width: "100%", height: "100%", objectFit: "cover" }}/> : <CategoryIcon category={category}/>}
-          </button>
-          <div><button type="button" onClick={() => fileInput.current?.click()} style={{ marginTop: 12, border: 0, borderRadius: 10, backgroundColor: C.page, color: C.ink, padding: "8px 14px", fontSize: 13, fontWeight: 600 }}>사진 변경</button></div>
-          <p style={{margin:"7px 0 0",fontSize:12,color:C.subtle}}>PNG, JPG, WEBP · 최대 5MB</p>
-          {preview && <button type="button" onClick={()=>{setPhoto(null);setPreview(null);if(fileInput.current)fileInput.current.value=""}} style={{marginTop:8,border:0,background:"transparent",color:C.red,fontSize:12,fontWeight:650}}>사진 삭제</button>}
-          {photoError && <p role="alert" style={{ margin: "8px 0 0", color: C.red, fontSize: 12 }}>{photoError}</p>}
+        <section style={{ ...card, padding: 24, textAlign: "center", backgroundColor: isDark ? "#1C1C22" : C.white }}>
+          <ItemPhotoField
+            preview={preview}
+            category={category}
+            isDark={isDark}
+            error={photoError || undefined}
+            onFile={choosePhoto}
+            onRemove={() => { setPhoto(null); setPreview(null); setPhotoError("") }}
+          />
         </section>
         <section style={{ ...card, marginTop: 12 }}>
           <h2 style={{ margin: "0 0 17px", fontSize: 15, fontWeight: 800 }}>기본 정보</h2>
