@@ -4,6 +4,7 @@ import { Resend } from "npm:resend@^6";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY") ?? "");
 const from = Deno.env.get("RESEND_FROM_EMAIL") ?? "SafeTag <noreply@safetag.kr>";
+const MAX_QR_BYTES = 1_000_000
 const corsHeaders = () => ({
   "Access-Control-Allow-Origin": "https://safetag.kr",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -16,21 +17,47 @@ export default {
     if (req.method !== "POST") return Response.json({ error: "METHOD_NOT_ALLOWED" }, { status: 405, headers: corsHeaders() });
 
     try {
-      const body = await req.json();
-      const stickerId = String(body.stickerId ?? "");
-      const qrDataUrl = String(body.qrDataUrl ?? "");
-      const registrationUrl = String(body.registrationUrl ?? "");
-
-      if (!stickerId || !qrDataUrl.startsWith("data:image/png;base64,") || !registrationUrl) {
+      const raw = await req.text();
+      if (new TextEncoder().encode(raw).byteLength > 1_500_000) {
+        return Response.json({ error: "PAYLOAD_TOO_LARGE" }, { status: 413, headers: corsHeaders() });
+      }
+      const body = JSON.parse(raw) as Record<string, unknown>;
+      const stickerId = typeof body.stickerId === "string" ? body.stickerId : "";
+      const qrDataUrl = typeof body.qrDataUrl === "string" ? body.qrDataUrl : "";
+      const stickerIdIsUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(stickerId);
+      const pngMatch = /^data:image\/png;base64,([A-Za-z0-9+/]+={0,2})$/.exec(qrDataUrl);
+      if (!stickerIdIsUuid || !pngMatch || pngMatch[1].length > Math.ceil(MAX_QR_BYTES * 4 / 3)) {
         return Response.json({ error: "INVALID_INPUT" }, { status: 400, headers: corsHeaders() });
       }
 
-      const { data: sticker, error: stickerError } = await ctx.supabase.rpc("admin_get_qr_sticker", { p_id: stickerId });
-      if (stickerError || !sticker || !sticker.user_email) {
+      let pngBytes: Uint8Array;
+      try {
+        const binary = atob(pngMatch[1]);
+        pngBytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+      } catch {
+        return Response.json({ error: "INVALID_PNG" }, { status: 400, headers: corsHeaders() });
+      }
+      const pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
+      if (pngBytes.length < 24 || pngBytes.length > MAX_QR_BYTES ||
+          !pngSignature.every((byte, index) => pngBytes[index] === byte)) {
+        return Response.json({ error: "INVALID_PNG" }, { status: 400, headers: corsHeaders() });
+      }
+      const pngView = new DataView(pngBytes.buffer, pngBytes.byteOffset, pngBytes.byteLength);
+      const width = pngView.getUint32(16);
+      const height = pngView.getUint32(20);
+      if (width < 1 || height < 1 || width > 1024 || height > 1024) {
+        return Response.json({ error: "INVALID_PNG_DIMENSIONS" }, { status: 400, headers: corsHeaders() });
+      }
+
+      // This RPC checks qr.manage before exposing the recipient email or QR token.
+      const { data: sticker, error: stickerError } = await ctx.supabase.rpc("admin_get_qr_sticker_for_email", { p_id: stickerId });
+      if (stickerError || !sticker || !sticker.user_email || !sticker.qr_token) {
         return Response.json({ error: "QR_NOT_FOUND_OR_NOT_AUTHORIZED" }, { status: 403, headers: corsHeaders() });
       }
 
-      const base64 = qrDataUrl.slice("data:image/png;base64,".length);
+      const base64 = pngMatch[1];
+      const registrationTarget = "/register?qr=" + encodeURIComponent(sticker.qr_token);
+      const registrationUrl = "https://safetag.kr/login?redirect=" + encodeURIComponent(registrationTarget);
       const productType = sticker.product_type === "png" ? "PNG QR 파일" : "QR 스티커";
 
       const { data, error } = await resend.emails.send({
@@ -104,14 +131,15 @@ export default {
         attachments: [{ filename: "safetag-qr.png", content: base64, contentId: "safetag-qr" }],
       });
 
-      if (error) return Response.json({ error: error.message ?? "EMAIL_SEND_FAILED" }, { status: 502, headers: corsHeaders() });
+      if (error) return Response.json({ error: "EMAIL_SEND_FAILED" }, { status: 502, headers: corsHeaders() });
 
       const { error: markError } = await ctx.supabase.rpc("admin_mark_qr_asset_email_sent", { p_id: stickerId });
-      if (markError) return Response.json({ error: "EMAIL_SENT_BUT_STATUS_UPDATE_FAILED", emailId: data?.id ?? null }, { status: 502, headers: corsHeaders() });
+      if (markError) return Response.json({ ok: true, warning: "EMAIL_SENT_BUT_STATUS_UPDATE_FAILED", emailId: data?.id ?? null }, { headers: corsHeaders() });
 
       return Response.json({ ok: true, emailId: data?.id ?? null }, { headers: corsHeaders() });
     } catch (error) {
-      return Response.json({ error: error instanceof Error ? error.message : "EMAIL_SEND_FAILED" }, { status: 500, headers: corsHeaders() });
+      console.error("SafeTag QR asset email failed", error instanceof Error ? error.name : "UnknownError");
+      return Response.json({ error: "EMAIL_SEND_FAILED" }, { status: 500, headers: corsHeaders() });
     }
   }),
 };
