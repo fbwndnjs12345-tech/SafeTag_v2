@@ -255,12 +255,12 @@ export default function ScanPage() {
 
   return (
     <ScanShell>
-      <main style={{ width: "100%", maxWidth: 448, margin: "0 auto", padding: "20px 20px 260px", boxSizing: "border-box", overflowX: "hidden" }}>
+      <main style={{ width: "100%", maxWidth: 448, margin: "0 auto", padding: "14px 20px 176px", boxSizing: "border-box", overflowX: "hidden" }}>
         {isOwnerPreview && <div role="status" style={{marginBottom:14,padding:"12px 14px",borderRadius:12,backgroundColor:"#EFF6FF",color:"#245EA8",fontSize:13,fontWeight:650,lineHeight:1.5}}>내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
-        {isLost && <div role="alert" style={{marginBottom:14,padding:"14px 15px",borderRadius:14,backgroundColor:"#FFF0F1",border:"1px solid #FFC9CE",color:"#E03131",fontSize:14,fontWeight:750,lineHeight:1.55}}>주인이 이 물건을 애타게 찾고 있습니다 · 발견 시 즉시 연락 부탁드립니다</div>}
+        {isLost && <div role="alert" style={{marginBottom:14,padding:"14px 15px",borderRadius:14,backgroundColor:"#FFF0F1",border:"1px solid #FFC9CE",color:"#E03131",fontSize:14,fontWeight:750,lineHeight:1.55}}>분실 신고된 물건입니다 · 발견 시 즉시 연락해 주세요</div>}
         <section aria-label="분실물 정보">
           {item.imageUrl && (
-            <div className="h-[220px] w-full overflow-hidden rounded-2xl border border-[#F2F4F6] bg-[#F8FAFC] p-4">
+            <div className="h-24 w-full overflow-hidden rounded-2xl border border-[#F2F4F6] bg-[#F8FAFC] p-3">
               <img
                 src={item.imageUrl}
                 alt={item.name}
@@ -270,65 +270,40 @@ export default function ScanPage() {
               />
             </div>
           )}
+          {!item.imageUrl && (
+            <div className="flex h-24 w-full items-center justify-center rounded-2xl bg-[#F2F4F6] text-[#8B95A1]" aria-label="등록된 물품 사진 없음">
+              <Package className="h-9 w-9" />
+            </div>
+          )}
 
-          <div className={item.imageUrl ? "mt-5" : "mt-1"}>
+          <div className="mt-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[13px] font-semibold text-[#6B7684]">
                 {categoryLabel(item.category)}
               </span>
-              {isLost ? (
-                <span className="inline-flex min-h-7 items-center rounded-full bg-[#FFF0F1] px-3 text-[12px] font-semibold text-[#F04452]">
-                  주인이 애타게 찾고 있는 물건이에요
-                </span>
-              ) : (
-                <span className="text-[13px] font-medium text-[#6B7684]">
-                  · 소유자 보호 중
-                </span>
-              )}
+              <span className={isLost ? "inline-flex min-h-7 items-center rounded-full bg-[#FFF0F1] px-3 text-[12px] font-semibold text-[#F04452]" : "inline-flex min-h-7 items-center rounded-full bg-[#EAF8F1] px-3 text-[12px] font-semibold text-[#07834D]"}>
+                {isLost ? "분실 중" : "보호 중"}
+              </span>
             </div>
             <h1 className="mt-1 break-words text-[26px] font-bold leading-[1.3] tracking-[-0.045em] text-[#191F28]">
               {item.name}
             </h1>
           </div>
 
-          <section
-            className="mt-4 rounded-2xl bg-[#F8FAFC] p-[18px]"
-            aria-label="습득자 안내 요약"
-          >
-            <ul className="space-y-3">
-              <li className="flex items-start gap-2.5">
-                <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#3182F6]" strokeWidth={2.5} />
-                <span className="text-[14px] leading-[1.55] text-[#333D4B]">
-                  별도 앱 설치나 회원가입이 필요 없어요
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#3182F6]" strokeWidth={2.5} />
-                <span className="text-[14px] leading-[1.55] text-[#333D4B]">
-                  주인과 습득자 서로의 전화번호·개인정보는 절대 공개되지 않아요
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#3182F6]" strokeWidth={2.5} />
-                <span className="text-[14px] leading-[1.55] text-[#333D4B]">
-                  메시지를 남기면 주인에게 즉시 알림이 전송돼요
-                </span>
-              </li>
-            </ul>
-          </section>
-
           {item.description?.trim() && item.description.trim() !== item.name?.trim() && (
             <section
-              style={isLost?{marginTop:12,borderRadius:16,border:"1px solid #FFC9CE",backgroundColor:"#FFF7F7",padding:16,boxSizing:"border-box"}:undefined}
-              className="mt-3 rounded-2xl border border-[#F2F4F6] bg-white px-4 py-3.5"
+              className="mt-3 rounded-2xl border border-[#F2F4F6] bg-[#F8FAFC] px-4 py-3.5"
               aria-label="주인의 메모"
             >
               <p className="text-[12px] font-semibold text-[#6B7684]">주인의 메모</p>
-              <p className="mt-1.5 whitespace-pre-line break-words text-[14px] leading-[1.6] text-[#4E5968]">
+              <p className="mt-1 whitespace-pre-line break-words text-[14px] leading-[1.6] text-[#4E5968]">
                 {item.description}
               </p>
             </section>
           )}
+          <div className="mt-3 flex min-h-9 items-center justify-center rounded-full bg-[#F2F4F6] px-3 text-center text-[12px] font-medium text-[#4E5968]">
+            앱 설치 없이 10초 만에 익명 연락 · 전화번호 비공개
+          </div>
         </section>
 
         {locationStatus === "denied" && !isOwnerPreview && <section style={{marginTop:14,padding:14,borderRadius:14,backgroundColor:"#FFF7E8",border:"1px solid #F5D99B"}}><p style={{margin:0,fontSize:13,lineHeight:1.55,color:"#8A5A00"}}>위치 권한이 차단되어 있어요. 발견 장소를 직접 입력해 주시면 소유자에게 전달됩니다</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder="예: 서울역 2층 대합실 안내데스크" style={{width:"100%",marginTop:10,height:46,padding:"0 12px",border:"1px solid #E5C77A",borderRadius:10,boxSizing:"border-box",fontSize:16,color:"#191F28",backgroundColor:"#FFFFFF"}}/><Button type="button" disabled={!manualLocation.trim()||manualLocationSaving||!scanToken} onClick={()=>{if(!scanToken)return;setManualLocationSaving(true);void sendFinderMessage(qrToken,scanToken,"발견 장소: "+manualLocation.trim()).then(()=>{setLocationMessage("입력한 발견 장소를 소유자에게 전달했습니다.");setManualLocation("");setLocationStatus("saved")}).catch(()=>setLocationMessage("발견 장소를 전달하지 못했습니다. 메시지로 다시 시도해 주세요.")).finally(()=>setManualLocationSaving(false))}} className="mt-2 h-11 w-full rounded-xl bg-[#3182F6] text-white">{manualLocationSaving?"전달 중...":"발견 장소 전달하기"}</Button></section>}
