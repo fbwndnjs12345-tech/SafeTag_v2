@@ -89,14 +89,10 @@ function PageFrame({
           익명 보안 채팅
         </span>
       </header>
-      {qrToken && <div style={{ minHeight: 48, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "8px 16px", background: isDark ? "#172A40" : "#E8F3FF", color: isDark ? "#A9CEFF" : "#1B64DA", boxSizing: "border-box" }}>
-        <span style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.4 }}>창을 닫아도 QR을 다시 스캔하면 대화가 이어져요</span>
+      {qrToken && <div style={{ minHeight: 40, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "6px 12px", background: isDark ? "#172A40" : "#E8F3FF", color: isDark ? "#A9CEFF" : "#1B64DA", boxSizing: "border-box" }}>
+        <span style={{ fontSize: 11.5, fontWeight: 600, lineHeight: 1.35 }}>창을 닫아도 QR을 다시 스캔하면 대화가 이어져요</span>
         <button type="button" onClick={() => { void navigator.clipboard.writeText(window.location.origin + "/scan/" + encodeURIComponent(qrToken) + "/chat").then(() => setLinkCopied(true)).catch(() => setLinkCopied(false)) }} style={{ border: 0, borderRadius: 8, padding: "7px 9px", background: isDark ? "#24456A" : "#D7E9FF", color: "inherit", fontSize: 11, fontWeight: 750, whiteSpace: "nowrap" }}>{linkCopied ? "복사됨" : "대화 링크 복사"}</button>
       </div>}
-      <div className="flex min-h-9 shrink-0 items-center gap-2 bg-[#F8FAFC] px-5 py-2 text-[13px] leading-5 text-[#6B7684] dark:bg-[#1C1C22] dark:text-[#9E9EA8]">
-        <ShieldCheck className="h-4 w-4 shrink-0 text-[#3182F6]" />
-        내 전화번호와 프로필은 주인에게 공개되지 않아요.
-      </div>
       {children}
     </div>
   )
@@ -321,7 +317,7 @@ export default function ScanContactPage() {
                   주인에게 발견 알림이 전달되었습니다.
                 </p>
                 <p className="mt-1 text-[13px] leading-[1.6] text-[#6B7684]">
-                  아래 버튼을 눌러 물건 상태를 알려주세요.
+                  아래 버튼을 눌러 물건 상태를 알려주세요. 전화번호와 프로필은 공개되지 않습니다.
                 </p>
               </section>
             )}
