@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useTheme } from "next-themes"
 import { Link, useLocation, useParams } from "wouter"
 import {
   Loader2,
@@ -27,11 +28,13 @@ const categoryLabel = (category: string) =>
 type LocationStatus = "idle" | "requesting" | "saved" | "denied" | "error"
 
 function ScanHeader() {
+  const { resolvedTheme } = useTheme()
+  const isDark = resolvedTheme === "dark"
   return (
-    <header style={{ height: 52, flexShrink: 0, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #F2F4F6", padding: "0 20px", boxSizing: "border-box", maxWidth: "100%" }}>
+    <header style={{ height: 52, flexShrink: 0, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottom: `1px solid ${isDark ? "#2C2C35" : "#F2F4F6"}`, backgroundColor: isDark ? "#101013" : "#FFFFFF", padding: "0 20px", boxSizing: "border-box", maxWidth: "100%" }}>
       <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0 }}>
         <SafeTagLogo className="h-6 w-6" />
-        <span className="text-[16px] font-bold tracking-[-0.04em] text-[#191F28]">SafeTag</span>
+        <span className={`text-[16px] font-bold tracking-[-0.04em] ${isDark ? "text-[#F4F4F6]" : "text-foreground"}`}>SafeTag</span>
       </div>
       <div style={{ display: "inline-flex", height: 28, alignItems: "center", gap: 6, borderRadius: 9999, backgroundColor: "#EFF6FF", padding: "0 10px", color: "#3182F6", fontSize: 12, fontWeight: 600, flexShrink: 0 }}>
         <ShieldCheck className="h-3.5 w-3.5" />
@@ -42,8 +45,10 @@ function ScanHeader() {
 }
 
 function ScanShell({ children }: { children: React.ReactNode }) {
+  const { resolvedTheme } = useTheme()
+  const isDark = resolvedTheme === "dark"
   return (
-    <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: "#FFFFFF", color: "#191F28", paddingTop: "env(safe-area-inset-top, 0px)" }}>
+    <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: isDark ? "#101013" : "#FFFFFF", color: isDark ? "#F4F4F6" : "#191F28", paddingTop: "env(safe-area-inset-top, 0px)" }}>
       <ScanHeader />
       {children}
     </div>
@@ -54,13 +59,13 @@ function LoadingState() {
   return (
     <ScanShell>
       <main aria-label="물건 정보 불러오는 중" style={{ width: "100%", maxWidth: 448, margin: "0 auto", padding: "20px 20px 192px", boxSizing: "border-box" }}>
-        <div className="h-[220px] animate-pulse rounded-2xl bg-[#F2F4F6]" />
-        <div className="mt-6 h-4 w-24 animate-pulse rounded bg-[#F2F4F6]" />
-        <div className="mt-3 h-8 w-2/3 animate-pulse rounded bg-[#F2F4F6]" />
-        <div className="mt-8 h-16 animate-pulse rounded-xl bg-[#F2F4F6]" />
+        <div className="h-[220px] animate-pulse rounded-2xl bg-muted" />
+        <div className="mt-6 h-4 w-24 animate-pulse rounded bg-muted" />
+        <div className="mt-3 h-8 w-2/3 animate-pulse rounded bg-muted" />
+        <div className="mt-8 h-16 animate-pulse rounded-xl bg-muted" />
       </main>
-      <div className="fixed inset-x-0 bottom-0 border-t border-[#F2F4F6] bg-white/95 px-5 pt-4 backdrop-blur">
-        <div className="mx-auto h-14 max-w-md animate-pulse rounded-[14px] bg-[#F2F4F6]" />
+      <div className="fixed inset-x-0 bottom-0 border-t border-border bg-white/95 px-5 pt-4 backdrop-blur">
+        <div className="mx-auto h-14 max-w-md animate-pulse rounded-[14px] bg-muted" />
         <div style={{ height: "max(env(safe-area-inset-bottom), 12px)" }} />
       </div>
     </ScanShell>
@@ -79,11 +84,11 @@ function MessageState({
   return (
     <ScanShell>
       <main className="mx-auto flex min-h-[calc(100svh-52px)] w-full max-w-md flex-col items-center justify-center px-6 pb-12 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F2F4F6]">
-          <Package className="h-7 w-7 text-[#6B7684]" />
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-muted">
+          <Package className="h-7 w-7 text-muted-foreground" />
         </div>
         <h1 className="mt-6 text-[22px] font-bold leading-[1.35] tracking-[-0.04em]">{title}</h1>
-        <p className="mt-2 max-w-[280px] text-[15px] leading-6 text-[#6B7684]">{description}</p>
+        <p className="mt-2 max-w-[280px] text-[15px] leading-6 text-muted-foreground">{description}</p>
         {action && <div className="mt-7 w-full">{action}</div>}
       </main>
     </ScanShell>
@@ -107,7 +112,7 @@ function LocationOnlyAction({
         type="button"
         onClick={onShare}
         disabled={disabled || status === "requesting" || status === "saved"}
-        className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-3 text-[14px] font-semibold text-[#6B7684] transition-colors hover:bg-[#F7F8FA] hover:text-[#3182F6] disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-3 text-[14px] font-semibold text-muted-foreground transition-colors hover:bg-[#F7F8FA] hover:text-[#3182F6] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {status === "requesting" ? (
           <Loader2 className="h-4 w-4 animate-spin" />
@@ -123,7 +128,7 @@ function LocationOnlyAction({
             : "현재 발견 위치만 빠르게 공유하기"}
       </button>
       {message && (
-        <p className="px-2 pb-1 text-center text-[12px] leading-5 text-[#6B7684]" role="status" aria-live="polite">
+        <p className="px-2 pb-1 text-center text-[12px] leading-5 text-muted-foreground" role="status" aria-live="polite">
           {message}
         </p>
       )}
@@ -199,11 +204,11 @@ export default function ScanPage() {
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#3182F6]">
               <Package className="h-7 w-7" />
             </div>
-            <p className="mt-7 text-[12px] font-semibold tracking-[0.08em] text-[#6B7684]">SAFETAG QR</p>
+            <p className="mt-7 text-[12px] font-semibold tracking-[0.08em] text-muted-foreground">SAFETAG QR</p>
             <h1 className="mt-2 text-[24px] font-bold leading-[1.35] tracking-[-0.04em]">
               아직 물건에 연결되지 않은 QR입니다.
             </h1>
-            <p className="mt-3 text-[15px] leading-6 text-[#6B7684]">
+            <p className="mt-3 text-[15px] leading-6 text-muted-foreground">
               QR을 물건에 등록하면 발견한 사람이 주인에게 연락할 수 있습니다.
             </p>
           </div>
@@ -259,7 +264,7 @@ export default function ScanPage() {
         {isLost && <div role="alert" style={{marginBottom:14,padding:"14px 15px",borderRadius:14,backgroundColor:"#FFF0F1",border:"1px solid #FFC9CE",color:"#E03131",fontSize:14,fontWeight:750,lineHeight:1.55}}>분실 신고된 물건입니다 · 발견 시 즉시 연락해 주세요</div>}
         <section aria-label="분실물 정보">
           {item.imageUrl && (
-            <div className="h-24 w-full overflow-hidden rounded-2xl border border-[#F2F4F6] bg-[#F8FAFC] p-3">
+            <div className="h-24 w-full overflow-hidden rounded-2xl border border-border bg-card p-3">
               <img
                 src={item.imageUrl}
                 alt={item.name}
@@ -270,37 +275,37 @@ export default function ScanPage() {
             </div>
           )}
           {!item.imageUrl && (
-            <div className="flex h-24 w-full items-center justify-center rounded-2xl bg-[#F2F4F6] text-[#8B95A1]" aria-label="등록된 물품 사진 없음">
+            <div className="flex h-24 w-full items-center justify-center rounded-2xl bg-muted text-[#8B95A1]" aria-label="등록된 물품 사진 없음">
               <Package className="h-9 w-9" />
             </div>
           )}
 
           <div className="mt-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[13px] font-semibold text-[#6B7684]">
+              <span className="text-[13px] font-semibold text-muted-foreground">
                 {categoryLabel(item.category)}
               </span>
               <span className={isLost ? "inline-flex min-h-7 items-center rounded-full bg-[#FFF0F1] px-3 text-[12px] font-semibold text-[#F04452]" : "inline-flex min-h-7 items-center rounded-full bg-[#EAF8F1] px-3 text-[12px] font-semibold text-[#07834D]"}>
                 {isLost ? "분실 중" : "보호 중"}
               </span>
             </div>
-            <h1 className="mt-1 break-words text-[26px] font-bold leading-[1.3] tracking-[-0.045em] text-[#191F28]">
+            <h1 className="mt-1 break-words text-[26px] font-bold leading-[1.3] tracking-[-0.045em] text-foreground">
               {item.name}
             </h1>
           </div>
 
           {item.description?.trim() && item.description.trim() !== item.name?.trim() && (
             <section
-              className="mt-3 rounded-2xl border border-[#F2F4F6] bg-[#F8FAFC] px-4 py-3.5"
+              className="mt-3 rounded-2xl border border-border bg-card px-4 py-3.5"
               aria-label="주인의 메모"
             >
-              <p className="text-[12px] font-semibold text-[#6B7684]">주인의 메모</p>
+              <p className="text-[12px] font-semibold text-muted-foreground">주인의 메모</p>
               <p className="mt-1 whitespace-pre-line break-words text-[14px] leading-[1.6] text-[#4E5968]">
                 {item.description}
               </p>
             </section>
           )}
-          <div className="mt-3 flex min-h-9 items-center justify-center rounded-full bg-[#F2F4F6] px-3 text-center text-[12px] font-medium text-[#4E5968]">
+          <div className="mt-3 flex min-h-9 items-center justify-center rounded-full bg-muted px-3 text-center text-[12px] font-medium text-[#4E5968]">
             앱 설치 없이 10초 만에 익명 연락 · 전화번호 비공개
           </div>
         </section>
