@@ -81,4 +81,75 @@ begin
 end;
 $test$;
 
+do $functional$
+declare
+  v_user uuid;
+  v_admin uuid;
+  v_item uuid;
+  v_qr uuid;
+  v_scan uuid;
+  v_conversation uuid;
+  v_report text;
+begin
+  select id into v_user from public.users order by created_at limit 1;
+  if v_user is null then raise exception 'TEST_SETUP: no user available'; end if;
+
+  insert into public.items(user_id,name)
+  values(v_user,'__safetag_moderation_test_item__')
+  returning id,qr_token into v_item,v_qr;
+  insert into public.scans(item_id)
+  values(v_item)
+  returning id,conversation_token into v_scan,v_conversation;
+
+  perform set_config('request.jwt.claim.sub',v_user::text,true);
+  if public.block_owner_scan_conversation(v_scan) is not true then
+    raise exception 'FAIL: owner block did not return true';
+  end if;
+  if not exists(select 1 from public.scans where id=v_scan and is_blocked) then
+    raise exception 'FAIL: block status not persisted';
+  end if;
+
+  v_report:=public.submit_conversation_report(v_scan,'기타 안전 문제');
+  if not exists(select 1 from public.admin_reports where id=v_report
+      and conversation_id=v_scan and reporter_user_id=v_user
+      and report_reason='기타 안전 문제') then
+    raise exception 'FAIL: report metadata was not persisted';
+  end if;
+
+  perform set_config('request.jwt.claim.sub','',true);
+  begin
+    perform * from public.send_finder_message(v_qr,v_conversation,'blocked send test');
+    raise exception 'FAIL: blocked finder send unexpectedly succeeded';
+  exception when others then
+    if position('CONVERSATION_BLOCKED' in sqlerrm)=0 then raise; end if;
+  end;
+  begin
+    perform public.update_finder_scan_location(v_qr,v_conversation,37.5665,126.9780,10);
+    raise exception 'FAIL: blocked finder location update unexpectedly succeeded';
+  exception when others then
+    if position('CONVERSATION_BLOCKED' in sqlerrm)=0 then raise; end if;
+  end;
+  begin
+    perform public.mark_finder_scan_location_unavailable(v_qr,v_conversation);
+    raise exception 'FAIL: blocked finder location status update unexpectedly succeeded';
+  exception when others then
+    if position('CONVERSATION_BLOCKED' in sqlerrm)=0 then raise; end if;
+  end;
+  perform set_config('request.jwt.claim.sub',v_user::text,true);
+  begin
+    perform public.submit_conversation_report(v_scan,'임의로 조작한 사유');
+    raise exception 'FAIL: invalid report reason unexpectedly succeeded';
+  exception when others then
+    if position('INVALID_REPORT_REASON' in sqlerrm)=0 then raise; end if;
+  end;
+
+  select user_id into v_admin from public.admins order by created_at limit 1;
+  if v_admin is not null then
+    perform set_config('request.jwt.claim.sub',v_admin::text,true);
+    perform * from public.admin_list_message_sender_groups('',null,5,0);
+    perform * from public.admin_list_reports('', '', 5, 0);
+  end if;
+end;
+$functional$;
+
 rollback;
