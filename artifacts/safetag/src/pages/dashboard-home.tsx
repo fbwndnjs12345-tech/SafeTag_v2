@@ -66,7 +66,7 @@ function ItemRow({ item, isLast, isDark }: { item: Item; isLast: boolean; isDark
           </span>
         </span>
       </Link>
-      <ChevronRight aria-hidden="true" size={20} style={{ flexShrink: 0, color: isDark ? "#8E8E98" : "#B0B8C1" }} />    </div>
+      <Link href={`/items?item=${encodeURIComponent(item.id)}`} aria-label={`${item.name} 상세 화면 열기`} tabIndex={0} style={{ width: 44, height: 44, minWidth: 44, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 12, color: isDark ? "#8E8E98" : "#B0B8C1", textDecoration: "none" }}><ChevronRight aria-hidden="true" size={20} /></Link>    </div>
   )
 }
 
