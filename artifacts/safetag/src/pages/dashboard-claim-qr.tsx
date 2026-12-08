@@ -83,7 +83,7 @@ export default function ClaimQrPage() {
     const track = streamRef.current?.getVideoTracks()[0]
     if (!track) { setError("현재 카메라에서는 플래시를 사용할 수 없습니다."); return }
     try {
-      await track.applyConstraints({ advanced: [{ torch: !flashEnabled } as MediaTrackConstraintSet] })
+      await track.applyConstraints({ advanced: [{ torch: !flashEnabled } as unknown as MediaTrackConstraintSet] })
       setFlashEnabled(value => !value)
       setError("")
     } catch {
