@@ -17,6 +17,7 @@ type LegalDocumentRow = {
   effective_date: string
   updated_at: string
 }
+type LegalVersionRow = { title: string; description: string; content: string; version: string; effective_date: string; archived_at: string }
 
 function InlineText({ text }: { text: string }) {
   const email = "support@safetag.kr"
@@ -95,6 +96,9 @@ function withScanLocationSection(legalDocument: LegalDocument, language: "ko" | 
 export function LegalDocumentPage({ documentType }: { documentType: "terms" | "privacy" }) {
   const [, setLocation] = useLocation()
   const [document, setDocument] = useState<LegalDocument | null>(null)
+  const [currentDocument, setCurrentDocument] = useState<LegalDocument | null>(null)
+  const [versions, setVersions] = useState<LegalVersionRow[]>([])
+  const [selectedVersion, setSelectedVersion] = useState("current")
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const { language } = useLanguage()
@@ -123,14 +127,19 @@ export function LegalDocumentPage({ documentType }: { documentType: "terms" | "p
       }
 
       const row = data as LegalDocumentRow
-      setDocument({
+      const current = {
         title: row.title,
         description: row.description,
         version: row.version,
         effectiveDate: formatDate(row.effective_date),
         updatedDate: formatDate(row.updated_at),
         sections: parseContent(row.content),
-      })
+      }
+      setDocument(current)
+      setCurrentDocument(current)
+      setSelectedVersion("current")
+      const { data: history } = await supabase.from("legal_document_versions").select("title,description,content,version,effective_date,archived_at").eq("document_type", documentType).order("effective_date", { ascending: false })
+      if (mounted) setVersions((history || []) as LegalVersionRow[])
       setLoading(false)
     }
     void load()
@@ -138,6 +147,13 @@ export function LegalDocumentPage({ documentType }: { documentType: "terms" | "p
   }, [documentType])
 
   const renderedDocument = useMemo(() => language === "en" ? withScanLocationSection(documentType === "terms" ? termsDocumentEn : privacyDocumentEn, "en") : document ? withScanLocationSection(document, "ko") : null, [document, documentType, language])
+  const chooseVersion = (value: string) => {
+    setSelectedVersion(value)
+    if (value === "current") { setDocument(currentDocument); return }
+    const previous = versions.find(entry => entry.version === value)
+    if (!previous) return
+    setDocument({ title: previous.title, description: previous.description, version: previous.version, effectiveDate: formatDate(previous.effective_date), updatedDate: formatDate(previous.archived_at), sections: parseContent(previous.content) })
+  }
 
   useEffect(() => {
     if (renderedDocument) window.document.title = renderedDocument.title
