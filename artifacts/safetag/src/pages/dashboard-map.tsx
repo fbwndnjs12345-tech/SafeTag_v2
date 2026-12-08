@@ -150,6 +150,7 @@ export default function DashboardMapPage() {
     markerOverlays.current.forEach(overlay => overlay.setMap(null))
     markerOverlays.current = []
     if (!selectedItem || !scanPoints.length) return
+    map.relayout?.()
     const bounds = new maps.LatLngBounds()
     scanPoints.forEach((point,index) => {
       const latitude = point.scan.latitude
