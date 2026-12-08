@@ -59,7 +59,7 @@ async function listOwnedFiles(
     });
     if (error) throw new Error("STORAGE_LIST_FAILED");
     for (const entry of data ?? []) {
-      const path = \`\${folder}/\${entry.name}\`;
+      const path = `${folder}/${entry.name}`;
       if (entry.id === null) paths.push(...await listOwnedFiles(admin, bucket, path, depth + 1));
       else paths.push(path);
     }
@@ -91,7 +91,7 @@ Deno.serve(async (request) => {
   if (!isAllowedOrigin(origin)) return json(request, { error: "ORIGIN_NOT_ALLOWED" }, 403);
 
   const authorization = request.headers.get("Authorization");
-  const token = authorization?.replace(/^Bearer\\s+/i, "").trim();
+  const token = authorization?.replace(/^Bearer\s+/i, "").trim();
   if (!token) return json(request, { error: "AUTHENTICATION_REQUIRED" }, 401);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -109,7 +109,7 @@ Deno.serve(async (request) => {
   }
 
   const userClient = createClient(supabaseUrl, anonKey, {
-    global: { headers: { Authorization: \`Bearer \${token}\` } },
+    global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
   const { data: userData, error: userError } = await userClient.auth.getUser(token);
