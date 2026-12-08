@@ -104,6 +104,7 @@ function LocationOnlyAction({
 }) {
   return (
     <div className="mt-1">
+      <p className="px-2 pb-2 text-center text-[11px] leading-5 text-[#7B8491]">위치 공유를 선택하면 현재 위도·경도와 위치 정확도, QR 스캔 시각이 1회 전송되어 물품 소유자에게 전달됩니다. 상시 위치 추적은 하지 않으며, 동의하지 않아도 메시지로 발견 장소를 알릴 수 있습니다.</p>
       <button
         type="button"
         onClick={onShare}
@@ -121,7 +122,7 @@ function LocationOnlyAction({
           ? "발견 위치 공유 중"
           : status === "saved"
             ? "발견 위치를 공유했습니다"
-            : "현재 발견 위치만 빠르게 공유하기"}
+            : "위치정보 1회 제공에 동의하고 공유하기"}
       </button>
       {message && (
         <p className="px-2 pb-1 text-center text-[12px] leading-5 text-[#6B7684]" role="status" aria-live="polite">
@@ -357,7 +358,7 @@ export default function ScanPage() {
             onShare={requestLocation}
           />}
           {!isOwnerPreview && <p style={{margin:"4px 0 0",textAlign:"center",fontSize:11.5,color:"#6B7684"}}>위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
-          <div style={{marginTop:12,textAlign:"center",fontSize:11.5,lineHeight:1.6,color:"#6B7684"}}><p style={{margin:0}}>SafeTag 공식 분실물 보호 태그 · 습득자의 개인정보는 수집되지 않습니다</p><Link href="/register" style={{display:"inline-block",marginTop:5,color:"#3182F6",fontWeight:700,textDecoration:"none"}}>내 소지품도 SafeTag로 무료로 보호해 보세요 &gt;</Link></div>
+          <div style={{marginTop:12,textAlign:"center",fontSize:11.5,lineHeight:1.6,color:"#6B7684"}}><p style={{margin:0}}>SafeTag 공식 분실물 보호 태그 · 위치 공유는 선택 사항이며 메시지 내용은 반환 지원을 위해 처리됩니다</p><Link href="/register" style={{display:"inline-block",marginTop:5,color:"#3182F6",fontWeight:700,textDecoration:"none"}}>내 소지품도 SafeTag로 무료로 보호해 보세요 &gt;</Link></div>
         </div>
       </div>
     </ScanShell>
