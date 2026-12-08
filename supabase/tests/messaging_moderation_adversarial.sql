@@ -52,9 +52,11 @@ begin
     where schemaname='public'
       and tablename='admin_reports'
       and cmd in ('INSERT','UPDATE','DELETE','ALL')
-      and ('anon'=any(roles) or 'public'=any(roles))
+      and ('anon'=any(roles) or 'authenticated'=any(roles) or 'public'=any(roles))
+      and coalesce(qual,'true') <> 'false'
+      and coalesce(with_check,'true') <> 'false'
   ) then
-    raise exception 'FAIL: anonymous/public write policy exists on admin_reports';
+    raise exception 'FAIL: an unsafe client write policy exists on admin_reports';
   end if;
 
   if not exists (
