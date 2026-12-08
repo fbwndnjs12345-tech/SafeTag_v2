@@ -373,7 +373,7 @@ export default function ScanContactPage() {
               type="button"
               onClick={shareLocation}
               disabled={conversationBlocked || !conversation.conversationToken || locationState === "requesting" || locationState === "saved"}
-              aria-label="현재 위치 첨부"
+              aria-label="위치 공유" title="위치 공유"
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F2F4F6] text-[#4E5968] transition-colors hover:bg-[#E9EDF2] disabled:opacity-100"
             >
               {locationState === "requesting" ? (
