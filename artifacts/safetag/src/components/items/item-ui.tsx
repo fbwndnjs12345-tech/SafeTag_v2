@@ -1,11 +1,11 @@
-import { BriefcaseBusiness, KeyRound, Smartphone, WalletCards, Dumbbell, Package, type LucideIcon } from "lucide-react"
+import { Briefcase, Key, Smartphone, Wallet, Trophy, Package, type LucideIcon } from "lucide-react"
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  bag: BriefcaseBusiness,
+  bag: Briefcase,
   electronics: Smartphone,
-  wallet: WalletCards,
-  keys: KeyRound,
-  sports: Dumbbell,
+  wallet: Wallet,
+  keys: Key,
+  sports: Trophy,
   bicycle: Dumbbell,
   other: Package,
   clothing: Package,
