@@ -35,14 +35,16 @@ function CategoryIcon({ category, size = 21 }: { category: string; size?: number
     : /key/.test(value) ? Key
     : /wallet/.test(value) ? Wallet
     : /sports|bicycle/.test(value) ? Trophy
-    : Tag
+    : Package
   return <Icon aria-hidden="true" style={{ width: size, height: size, display: "block", flexShrink: 0 }} strokeWidth={1.8} />
 }
 
 function ItemThumbnail({ item, isDark }: { item: Item; isDark: boolean }) {
   const [failed, setFailed] = useState(false)
+  const category = item.category.toLowerCase()
+  const tone = /electronics/.test(category) ? ["#E0F2FE","#0369A1"] : /bag/.test(category) ? ["#FEF3C7","#92400E"] : /wallet/.test(category) ? ["#EDE9FE","#6D28D9"] : /key/.test(category) ? ["#FFEDD5","#C2410C"] : /sports|bicycle/.test(category) ? ["#D1FAE5","#047857"] : ["#E5E7EB","#4B5563"]
   return (
-    <span style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: isDark ? "#26262E" : colors.page, border: "1px solid rgba(229,232,235,.65)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, overflow: "hidden", color: "#4E5968" }}>
+    <span style={{ width: 48, height: 48, borderRadius: 12, backgroundColor: isDark ? "#26262E" : tone[0], border: "1px solid rgba(229,232,235,.65)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, overflow: "hidden", color: isDark ? "#D1D1D8" : tone[1] }}>
       {item.imageUrl && !failed
         ? <img src={item.imageUrl} alt="" loading="lazy" onError={() => setFailed(true)} style={{ width: "100%", height: "100%", objectFit: "contain", padding: 4, boxSizing: "border-box" }} />
         : <CategoryIcon category={item.category} />}
