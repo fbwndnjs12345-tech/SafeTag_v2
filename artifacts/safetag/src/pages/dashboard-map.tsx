@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "wouter"
-import { Briefcase, Smartphone, Wallet, Key, Trophy, Tag, MapPin, Clock3, ChevronRight, Loader2, ArrowLeft, X } from "lucide-react"
+import { Briefcase, Smartphone, Wallet, Key, Trophy, Tag, MapPin, Clock3, ChevronRight, Loader2, LocateFixed, Plus, Minus } from "lucide-react"
 import { useItems } from "@/hooks/use-items"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import { fetchItemScans, type ScanRecord } from "@/lib/scans"
@@ -44,7 +44,7 @@ const categoryIcon = (category: string) => {
   if (/sports|bicycle/.test(value)) return Trophy
   return Tag
 }
-const fullTime = (value: string) => new Date(value).toLocaleString("ko-KR", { year:"numeric", month:"long", day:"numeric", weekday:"short", hour:"2-digit", minute:"2-digit" })
+const fullTime = (value: string) => { const date = new Date(value); return date.getFullYear()+"."+String(date.getMonth()+1).padStart(2,"0")+"."+String(date.getDate()).padStart(2,"0")+" "+String(date.getHours()).padStart(2,"0")+":"+String(date.getMinutes()).padStart(2,"0") }
 type ScanPoint = { scan: ScanRecord; address: string }
 
 export default function DashboardMapPage() {
@@ -60,6 +60,24 @@ export default function DashboardMapPage() {
   const markerOverlays = useRef<any[]>([])
   const selectedItemId = selectedItem?.id ?? ""
   const itemKey = useMemo(() => items.map(item => item.id).sort().join("|"), [items])
+
+  useEffect(() => {
+    if (itemsLoading || selectedItem || items.length === 0) return
+    let active = true
+    void Promise.all(items.map(async item => {
+      try {
+        const scans = await fetchItemScans(item.id)
+        const latest = scans.reduce<ScanRecord | null>((best, scan) => !best || scan.created_at > best.created_at ? scan : best, null)
+        return { item, latest }
+      } catch { return { item, latest: null } }
+    })).then(results => {
+      if (!active) return
+      const candidates = results.filter((entry): entry is { item: Item; latest: ScanRecord } => !!entry.latest)
+      candidates.sort((a,b)=>b.latest.created_at.localeCompare(a.latest.created_at))
+      setSelectedItem(candidates[0]?.item ?? items[0])
+    })
+    return () => { active = false }
+  }, [items, itemsLoading, selectedItem])
 
   // Entering the location session always starts with a clean map: no selected item and no pins.
   useEffect(() => {
@@ -157,9 +175,7 @@ export default function DashboardMapPage() {
 
   return <><main style={{minHeight:"100dvh",background:"#F2F4F6",paddingBottom:"calc(84px + env(safe-area-inset-bottom))",fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",color:"#191F28"}}>
     <header style={{maxWidth:480,margin:"0 auto",padding:"12px 20px 14px",display:"flex",alignItems:"center",gap:12}}>
-      <Link href="/dashboard" aria-label="홈으로" style={{width:38,height:38,borderRadius:12,display:"grid",placeItems:"center",background:"#fff",color:"#344054"}}><ArrowLeft size={19}/></Link>
-      <div style={{flex:1,minWidth:0}}><h1 style={{margin:0,fontSize:21,fontWeight:800}}>위치 세션</h1><p style={{margin:"3px 0 0",fontSize:11.5,color:"#8B95A1"}}>확인할 소지품을 선택하면 스캔 위치가 표시됩니다</p></div>
-      {selectedItem && <button type="button" onClick={clearSelection} aria-label="선택 해제" style={{width:36,height:36,border:0,borderRadius:11,background:"#fff",color:"#667085",display:"grid",placeItems:"center"}}><X size={17}/></button>}
+      <div style={{flex:1,minWidth:0}}><h1 style={{margin:0,fontSize:22,fontWeight:750}}>위치</h1><p style={{margin:"3px 0 0",fontSize:11.5,color:"#8B95A1"}}>최근 스캔 위치와 기록을 확인합니다</p></div>
     </header>
 
     <section style={{maxWidth:480,margin:"0 auto",padding:"0 16px 14px"}}>
