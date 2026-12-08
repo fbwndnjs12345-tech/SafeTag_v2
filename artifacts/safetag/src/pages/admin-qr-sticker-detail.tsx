@@ -4,7 +4,7 @@ import { Download, RefreshCw, Copy, Mail } from "lucide-react"
 import AdminLayout from "@/components/admin/admin-layout"
 import { supabase } from "@/lib/supabase"
 import { useAdminPermissions } from "@/hooks/use-admin-permissions"
-import { generateQrDataUrl, qrTokenToUrl, qrTokenToRegistrationUrl } from "@/lib/qr"
+import { generateQrDataUrl, qrTokenToUrl } from "@/lib/qr"
 
 type Row={id:string;qr_token:string;status:string;product_type:"sticker"|"png";item_id:string|null;user_id:string|null;created_at:string;assigned_at:string|null;registered_at:string|null;asset_email_sent_at:string|null;item_name:string|null;user_email:string|null;user_name:string|null}
 const labels:Record<string,string>={available:"미판매",reserved:"예약",delivered:"배송됨",registered:"등록됨",retired:"폐기"}
@@ -23,7 +23,7 @@ export default function AdminQrStickerDetailPage(){
  useEffect(()=>{void load()},[id])
  useEffect(()=>{if(!row)return;let live=true;(async()=>{try{const data=await generateQrDataUrl(row.qr_token,640,"basic");if(live)setQr(data)}catch(e){if(live)setError(e instanceof Error?e.message:"QR 생성에 실패했습니다.")}})();return()=>{live=false}},[row?.qr_token])
  const assignQr=async()=>{if(!canManage||!row||assigning||!email.trim())return;setAssigning(true);setError("");setMessage("");const {data,error}=await supabase.rpc("admin_assign_qr_sticker_for_sale",{p_id:row.id,p_email:email.trim(),p_product_type:productType});setAssigning(false);if(error){setError(error.message.includes("USER_NOT_FOUND")?"가입된 사용자를 찾을 수 없습니다.":error.message);return}setRow(data as Row);setMessage(`${productLabels[productType]}로 판매 처리되었습니다.`)}
- const sendAssetEmail=async()=>{if(!canManage||!row||!qr||sending||!row.user_email)return;setSending(true);setError("");setMessage("");const {data,error}=await supabase.functions.invoke("send-qr-assets",{body:{stickerId:row.id,qrDataUrl:qr,registrationUrl:qrTokenToRegistrationUrl(row.qr_token)}});setSending(false);if(error){setError(error.message);return}if(data?.error){setError(String(data.error));return}setMessage(`${row.user_email}로 QR PNG와 등록 링크를 보냈습니다.`);await load()}
+ const sendAssetEmail=async()=>{if(!canManage||!row||!qr||sending||!row.user_email)return;setSending(true);setError("");setMessage("");const {data,error}=await supabase.functions.invoke("send-qr-assets",{body:{stickerId:row.id,qrDataUrl:qr}});setSending(false);if(error){setError(error.message);return}if(data?.error){setError(String(data.error));return}if(data?.warning==="EMAIL_SENT_BUT_STATUS_UPDATE_FAILED"){setError("메일은 발송됐지만 발송 기록 저장에 실패했습니다. 중복 발송하지 말고 관리자에게 문의해주세요.");await load();return}setMessage(`${row.user_email}로 QR PNG와 등록 링크를 보냈습니다.`);await load()}
  const resetQr=async()=>{if(!canManage||!row||resetting)return;if(!window.confirm("이 QR의 토큰을 새로 발급할까요? 기존 QR은 더 이상 사용할 수 없습니다."))return;setResetting(true);setError("");const {data,error}=await supabase.rpc("admin_reset_qr_sticker",{p_id:row.id});setResetting(false);if(error){setError(error.message);return}setRow({...row,...(data as Partial<Row>)});setQr("");setMessage("QR 토큰을 새로 발급했습니다. 기존 인쇄물은 폐기해야 합니다.")}
  const download=()=>{if(!qr||!row)return;const a=document.createElement("a");a.href=qr;a.download=`safetag-qr-${row.qr_token}.png`;document.body.appendChild(a);a.click();a.remove()}
  const copyTokenLink=async()=>{if(!row)return;try{await copyText(qrTokenToUrl(row.qr_token));setMessage("QR 스캔 링크를 복사했습니다.")}catch(e){setError(e instanceof Error?e.message:"QR 링크 복사에 실패했습니다.")}}
