@@ -23,7 +23,8 @@ export function MobileNav() {
   const activeFor = (href: string) => href === "/home"
     ? pathname === "/dashboard" || pathname === "/home" || pathname.startsWith("/items") || pathname === "/register"
     : pathname === href || pathname.startsWith(href + "/")
-  const rootTabs = new Set(["/dashboard", "/home", "/map", "/messages", "/settings"])\n  if (!rootTabs.has(pathname)) return null
+  const rootTabs = new Set(["/dashboard", "/home", "/map", "/messages", "/settings"])
+  if (!rootTabs.has(pathname)) return null
   return <>
     <nav aria-label={language === "en" ? "Main navigation" : "주요 메뉴"} style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 50, backgroundColor: isDark ? "#17171C" : "#FFFFFF", borderTop: isDark ? "1px solid #2C2C35" : "1px solid #E5E8EB", paddingBottom: "calc(12px + env(safe-area-inset-bottom))", boxSizing: "border-box" }}>
       <div style={{ maxWidth: 480, width: "100%", margin: "0 auto", height: 64, display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr 1fr", alignItems: "center", padding: "0 8px", boxSizing: "border-box" }}>
