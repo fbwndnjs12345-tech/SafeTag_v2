@@ -305,7 +305,8 @@ as $function$
            ) as has_report,
            i.name as item_name,
            u.full_name as sender_name,
-           u.email as sender_email
+           u.email as sender_email,
+           case when m.sender_id is null then 'guest:'||s.id::text else m.sender_id::text end as group_key
     from public.messages m
     join public.scans s on s.id=m.scan_id
     join public.items i on i.id=s.item_id
@@ -326,7 +327,7 @@ as $function$
   ),
   grouped as (
     select
-      case when f.sender_id is null then 'guest:'||f.scan_id::text else f.sender_id::text end as group_key,
+      f.group_key,
       f.sender_id,
       max(f.sender_name) as sender_name,
       max(f.sender_email) as sender_email,
@@ -347,7 +348,7 @@ as $function$
         ) order by f.created_at desc,f.id desc
       ) as messages
     from filtered f
-    group by f.sender_id,case when f.sender_id is null then f.scan_id end
+    group by f.group_key,f.sender_id
   )
   select g.group_key,g.sender_id,g.sender_name,g.sender_email,g.message_count,
          g.latest_message_id,g.latest_message_at,g.messages,count(*) over() as total_count
