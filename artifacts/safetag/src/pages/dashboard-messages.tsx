@@ -306,7 +306,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
           {showDate && <div style={{display:"flex",justifyContent:"center",padding:"14px 0 4px"}}><span style={{padding:"5px 11px",borderRadius:9999,backgroundColor:isDark?"#25252D":"#E9EDF2",color:C.muted,fontSize:11,fontWeight:600}}>{formatChatDateDivider(current.createdAt)}</span></div>}
           {Array.isArray(entry) ? <LocationEventGroup events={entry} isDark={isDark}/> : <MessageBubble message={entry} previousMessage={previous && !isLocationEvent(previous) ? previous : undefined} isDark={isDark}/>}
         </div>
-      })}</div>}}
+      })}</div>}
     </main>
     <div style={{ flexShrink: 0, backgroundColor: C.white, borderTop: "1px solid #F2F4F6" }}>
       {item?.status === "active" ? <div role="status" style={{padding:"14px 16px",backgroundColor:isDark?"#183528":"#EAF8F1",color:isDark?"#86E0B0":"#087443",fontSize:13,fontWeight:650,textAlign:"center"}}>반환 완료된 대화입니다. 메시지 전송이 종료되었습니다.</div> : <div aria-label="빠른 답변" style={{ overflowX: "auto", display: "flex", flexDirection: "row", gap: 6, padding: "8px 16px", paddingRight:24, scrollbarWidth: "none", whiteSpace: "nowrap" }}>
