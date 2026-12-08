@@ -161,7 +161,7 @@ export default function ScanContactPage() {
   const sendLockRef = useRef(false)
 
   useEffect(() => {
-    if (!qrToken || !conversation.conversationToken || isOwnerPreview) return
+    if (!qrToken || !conversation.conversationToken || isOwnerPreview || conversationBlocked) return
     let active = true
     const checkStatus = async () => {
       const { data, error } = await supabase.rpc("get_public_conversation_status", {
@@ -173,7 +173,7 @@ export default function ScanContactPage() {
     void checkStatus()
     const timer = window.setInterval(() => void checkStatus(), 5000)
     return () => { active = false; window.clearInterval(timer) }
-  }, [qrToken, conversation.conversationToken, isOwnerPreview])
+  }, [qrToken, conversation.conversationToken, isOwnerPreview, conversationBlocked])
 
   const handleMessageScroll = () => {
     const element = messageListRef.current
@@ -243,7 +243,7 @@ export default function ScanContactPage() {
     } finally {
       sendLockRef.current = false
     }
-  }, [draft, sendMutation, conversation.conversationToken])
+  }, [draft, sendMutation, conversation.conversationToken, conversationBlocked])
 
   const shareLocation = useCallback(async () => {
     const token = conversation.conversationToken
