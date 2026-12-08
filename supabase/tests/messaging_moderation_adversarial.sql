@@ -39,6 +39,18 @@ begin
     raise exception 'FAIL: owner block RPC is missing item ownership verification';
   end if;
 
+  v_definition := pg_get_functiondef('public.update_finder_scan_location(uuid,uuid,double precision,double precision,double precision)'::regprocedure);
+  if position('CONVERSATION_BLOCKED' in v_definition) = 0
+     or position('is_blocked' in v_definition) = 0 then
+    raise exception 'FAIL: blocked conversations can still write finder locations';
+  end if;
+
+  v_definition := pg_get_functiondef('public.mark_finder_scan_location_unavailable(uuid,uuid)'::regprocedure);
+  if position('CONVERSATION_BLOCKED' in v_definition) = 0
+     or position('is_blocked' in v_definition) = 0 then
+    raise exception 'FAIL: blocked conversations can still update location status';
+  end if;
+
   select c.relrowsecurity into v_rls
   from pg_class c
   join pg_namespace n on n.oid=c.relnamespace
