@@ -17,6 +17,7 @@ import { MAX_MESSAGE_LENGTH, getFinderCurrentLocation, markFinderScanLocationUna
 import { supabase } from "@/lib/supabase"
 import type { Message } from "@/types"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
+import { formatChatDateDivider, formatChatTime, isSameLocalDate } from "@/lib/date-format"
 
 const QUICK_MESSAGES = [
   "지금 물건을 보관하고 있어요",
@@ -28,12 +29,7 @@ const QUICK_MESSAGES = [
 type LocationState = "idle" | "requesting" | "saved" | "error" | "denied"
 
 function formatMessageDate(dateString: string) {
-  return new Date(dateString).toLocaleString("ko-KR", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  })
+  return formatChatTime(dateString)
 }
 
 function FinderMessageBubble({ message }: { message: Message }) {
@@ -329,9 +325,22 @@ export default function ScanContactPage() {
                 </p>
               </section>
             )}
-            {messages.map((message) => (
-              <FinderMessageBubble key={message.id} message={message} />
-            ))}
+            {messages.map((message, index) => {
+              const previous = messages[index - 1]
+              const showDateDivider = !previous || !isSameLocalDate(previous.createdAt, message.createdAt)
+              return (
+                <div key={message.id} className="contents">
+                  {showDateDivider && (
+                    <div className="flex justify-center py-1">
+                      <span className="rounded-full bg-[#F2F4F6] px-3 py-1 text-[11px] font-medium text-[#6B7684]">
+                        {formatChatDateDivider(message.createdAt)}
+                      </span>
+                    </div>
+                  )}
+                  <FinderMessageBubble message={message} />
+                </div>
+              )
+            })}
             {sharedLocation && <div style={{alignSelf:"flex-end",width:260,maxWidth:"88%",borderRadius:16,border:"1px solid "+(isDark?"#2C2C35":"#DCE8F8"),backgroundColor:isDark?"#1C1C22":"#F4F8FF",padding:14,boxSizing:"border-box"}}>
               <div style={{display:"flex",alignItems:"center",gap:9}}>
                 <div style={{width:38,height:38,flexShrink:0,borderRadius:12,display:"grid",placeItems:"center",backgroundColor:isDark?"#203B5B":"#E1EEFF",color:"#3182F6"}}><MapPin size={19}/></div>
