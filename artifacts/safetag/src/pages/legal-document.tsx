@@ -72,11 +72,11 @@ function withScanLocationSection(legalDocument: LegalDocument, language: "ko" | 
   const locationSection: LegalSection = language === "en"
     ? isPrivacy
       ? section("qr-scan-location", "Processing QR Scan Location Information", [
-          "If a user permits location access in the browser during a QR scan, SafeTag may process the location available at the time of the scan.",
+          "Location sharing is optional. Only after the user selects the one-time location-sharing action and grants browser permission may SafeTag process the location available at that scan.",
           "Categories: latitude, longitude, and, where necessary, location accuracy and scan time.",
           "Purpose: to support lost-item returns and allow the item owner to review where a QR code was scanned.",
-          "A user may continue to scan QR codes and use basic SafeTag features even if location access is denied.",
-          "Stored location data is managed with the related scan record and deleted according to the applicable data deletion policy.",
+          "Location is sent once to support the return process; SafeTag does not continuously track the finder. QR scanning, item details and messaging remain available if location sharing is declined.",
+          "Location data is retained only for the return-support purpose and deleted when that purpose is fulfilled. Where separate consent to retain location information is obtained, it is retained for no more than one year; statutory location-record confirmation data is kept only for the period required by law. Users may withdraw location permission in browser settings.",
         ])
       : section("qr-scan-location", "QR Scan Location Information", [
           "If a user permits location access during a QR scan, location information available at the time of the scan may be stored.",
