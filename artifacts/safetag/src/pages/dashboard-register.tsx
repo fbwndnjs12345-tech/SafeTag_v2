@@ -4,8 +4,8 @@ import { useLocation } from "wouter"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { X, Briefcase, Smartphone, Wallet, Key, Trophy, Tag } from "lucide-react"
-import { ACCEPTED_IMAGE_TYPES, type ItemCategory } from "@/constants"
+import { X } from "lucide-react"
+import { type ItemCategory } from "@/constants"
 import { validateImageFile } from "@/lib/image"
 import { compressImageFile } from "@/lib/format-utils"
 import { useCreateItem, useUpdateItem } from "@/hooks/use-items"
@@ -25,7 +25,6 @@ const quickCategories: Array<{value:ItemCategory;label:string}> = [
 ]
 const getQuickMemos = (category?: ItemCategory) => category === "electronics" ? ["잠금화면에 비상 연락처가 있어요","가까운 매장·안내데스크에 맡겨주세요","찾아주시면 꼭 사례하겠습니다"] : category === "wallet" || category === "bag" ? ["신분증·카드가 들어있어 꼭 찾아야 합니다","근처 지구대·파출소에 맡겨주시면 감사하겠습니다"] : ["습득 시 메시지 남겨주시면 즉시 달려가겠습니다","안전하게 보관해 주시면 사례하겠습니다"]
 
-const CategoryIcon = ({category}:{category?:ItemCategory}) => { const Icon = category === "electronics" ? Smartphone : category === "bag" ? Briefcase : category === "wallet" ? Wallet : category === "keys" ? Key : category === "sports" ? Trophy : Tag; return <Icon size={32} strokeWidth={1.7}/> };
 export default function RegisterPage() {
   const { resolvedTheme, theme } = useTheme()
   const isDark = (resolvedTheme ?? theme) === "dark"
