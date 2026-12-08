@@ -13,7 +13,7 @@ begin
   if v_original is null then raise exception 'Current privacy document not found'; end if;
   v_privacy := v_original;
 
-  if position('5. 서비스 운영 및 보안' in v_privacy)=0
+  if position('6. 서비스 운영 및 보안' in v_privacy)=0
      or position('현재 메시지 기능은 비회원도 이용할 수 있으며, 비회원에게 이름이나 이메일 주소의 입력을 요구하지 않습니다.' in v_privacy)=0
      or position('5. 메시지' in v_privacy)=0
      or position('7. 외부 인프라 제공자의 보안 기능 활용' in v_privacy)=0 then
@@ -22,8 +22,8 @@ begin
 
   v_privacy := replace(
     v_privacy,
-    '5. 서비스 운영 및 보안' || E'\n서비스의 정상적인 운영' || E'\n비정상적인 이용 및 서비스 악용 방지' || E'\n오류 및 장애 대응' || E'\n서비스 보안 관리',
-    '5. 서비스 운영 및 보안' || E'\n서비스의 정상적인 운영' || E'\n비정상적인 이용 및 서비스 악용 방지' || E'\n오류 및 장애 대응' || E'\n서비스 보안 관리' || E'\n6. 신고 및 악용 방지' || E'\n대화 및 메시지 관련 신고 접수, 검토, 처리와 부정 이용 방지'
+    '6. 서비스 운영 및 보안' || E'\n서비스의 정상적인 운영' || E'\n비정상적인 이용 및 서비스 악용 방지' || E'\n오류 및 장애 대응' || E'\n서비스 보안 관리',
+    '6. 서비스 운영 및 보안' || E'\n서비스의 정상적인 운영' || E'\n비정상적인 이용 및 서비스 악용 방지' || E'\n오류 및 장애 대응' || E'\n서비스 보안 관리' || E'\n7. 신고 및 악용 방지' || E'\n대화 및 메시지 관련 신고 접수, 검토, 처리와 부정 이용 방지'
   );
   v_privacy := replace(
     v_privacy,
