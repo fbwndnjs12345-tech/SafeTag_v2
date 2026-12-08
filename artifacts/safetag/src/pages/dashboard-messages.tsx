@@ -93,7 +93,7 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
         <ItemImage item={item} size={46}/>
         <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
           <span style={{ fontSize: 16, fontWeight: 700, color: C.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{latest.itemName}</span>
-          <span style={{ fontSize: 12.5, color: C.muted, marginTop: 3 }}>{"습득 제보 " + group.length + "건 · 최근 " + timeAgo(latest.latestMessageAt)}</span>
+          <span style={{ fontSize: 12.5, color: C.muted, marginTop: 3 }}>{"발견자 제보 · " + formatDateTime(latest.latestMessageAt)}</span>
         </span>
       </span>
       <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 10, flexShrink: 0 }}>
@@ -102,12 +102,12 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
       </span>
     </button>
     {expanded && <>{visibleGroup.map((conversation,index)=><div key={conversation.conversationId} style={{padding:"13px 16px",backgroundColor:isDark?"#1C1C22":"#FFFFFF",borderTop:"1px solid "+(isDark?"#30303A":"#F2F4F6"),display:"flex",flexDirection:"row",alignItems:"center",gap:11,boxSizing:"border-box"}}>
-      {editMode && <input aria-label={"습득 제보 #"+(index+1)+" 선택"} type="checkbox" checked={selectedIds.includes(conversation.conversationId)} onChange={()=>onSelect(conversation.conversationId)} style={{width:17,height:17,accentColor:"#3182F6",flexShrink:0}}/>}
+      {editMode && <input aria-label="발견자 제보 선택" type="checkbox" checked={selectedIds.includes(conversation.conversationId)} onChange={()=>onSelect(conversation.conversationId)} style={{width:17,height:17,accentColor:"#3182F6",flexShrink:0}}/>}
       <button type="button" onClick={()=>!editMode&&onOpen(conversation.conversationId)} style={{...S.reset,flex:1,minWidth:0,display:"flex",flexDirection:"row",alignItems:"center",gap:11,textAlign:"left",backgroundColor:"transparent"}}>
-        <span style={{width:42,height:42,borderRadius:"9999px",backgroundColor:"#EDF4FF",color:"#3182F6",display:"flex",alignItems:"center",justifyContent:"center",fontSize:15,fontWeight:750,flexShrink:0}}>{index+1}</span>
+        
         <span style={{display:"flex",flexDirection:"column",gap:4,minWidth:0,flex:1}}>
           <span style={{display:"flex",alignItems:"center",gap:5,minWidth:0}}>
-            <span style={{fontSize:13.5,fontWeight:750,color:isDark?"#F4F4F6":"#191F28",whiteSpace:"nowrap"}}>{"습득 제보 #"+(index+1)}</span>
+            <span style={{fontSize:13.5,fontWeight:750,color:isDark?"#F4F4F6":"#191F28",whiteSpace:"nowrap"}}>{"발견자 제보 · "+formatDateTime(conversation.latestMessageAt)}</span>
             {hasLocation(conversation.conversationId)&&<span style={{fontSize:10.5,fontWeight:650,color:"#3182F6",whiteSpace:"nowrap"}}>· 위치 공유됨</span>}
           </span>
           <span style={{fontSize:12.5,color:isDark?"#A1A1AA":"#6B7684",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{conversation.latestMessage}</span>
