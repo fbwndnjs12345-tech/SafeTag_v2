@@ -167,7 +167,7 @@ export default function DashboardMapPage() {
       const overlay = new maps.CustomOverlay({ map, position, content, yAnchor:1, zIndex:100+index })
       markerOverlays.current.push(overlay)
     })
-    const locatedPoints = scanPoints.filter(point => point.scan.latitude != null && point.scan.longitude != null)
+    const locatedPoints = scanPoints.flatMap(point => { const latitude = point.scan.latitude; const longitude = point.scan.longitude; return latitude == null || longitude == null ? [] : [{ ...point, scan: { ...point.scan, latitude, longitude } }] })
     if (locatedPoints.length === 1) { map.setCenter(new maps.LatLng(locatedPoints[0].scan.latitude,locatedPoints[0].scan.longitude)); map.setLevel(5) }
     else if (locatedPoints.length > 1) map.setBounds(bounds, 64, 44, 190, 44)
   }, [selectedItemId, scanPoints, selectedItem, mapReady])
