@@ -5,7 +5,6 @@ import { useAuth } from "@/hooks/use-auth"
 import { updateCurrentProfile } from "@/lib/profile"
 import { useToast } from "@/hooks/use-toast"
 import { getUserDisplayName } from "@/lib/user-display"
-import { deleteCurrentAccount } from "@/lib/account"
 
 export default function ProfileEditPage() {
   const { user } = useAuth()
@@ -13,7 +12,6 @@ export default function ProfileEditPage() {
   const { toast } = useToast()
   const [name, setName] = useState(() => getUserDisplayName(user) || "")
   const [saving, setSaving] = useState(false)
-  const [deleting, setDeleting] = useState(false)
   const email = user?.email ?? ""
   const provider = user?.app_metadata?.provider ?? "google"
   const save = async () => {
@@ -26,16 +24,6 @@ export default function ProfileEditPage() {
     } catch (error) {
       toast({ title: "프로필을 저장하지 못했습니다.", description: error instanceof Error ? error.message : "잠시 후 다시 시도해 주세요.", variant: "destructive" })
     } finally { setSaving(false) }
-  }
-  const withdraw = async () => {
-    if (!window.confirm("회원 탈퇴를 진행할까요? 등록한 소지품, QR 코드, 스캔 기록, 메시지와 저장된 이미지가 영구 삭제되며 복구할 수 없습니다.")) return
-    setDeleting(true)
-    try {
-      await deleteCurrentAccount()
-      navigate("/")
-    } catch (error) {
-      toast({ title: "회원 탈퇴를 완료하지 못했습니다.", description: error instanceof Error ? error.message : "잠시 후 다시 시도해 주세요.", variant: "destructive" })
-    } finally { setDeleting(false) }
   }
   return <main style={{ minHeight: "100dvh", background: "#F2F4F6", color: "#191F28", fontFamily: "Pretendard, -apple-system, BlinkMacSystemFont, sans-serif", paddingBottom: "24px" }}>
     <header style={{ height: 60, display: "flex", alignItems: "center", gap: 12, padding: "0 20px" }}>
@@ -52,9 +40,6 @@ export default function ProfileEditPage() {
     </section>
     <div style={{ maxWidth: 480, margin: "0 auto", padding: "0 20px" }}>
       <button type="button" onClick={() => void save()} disabled={saving || !name.trim()} style={{ width: "100%", height: 52, display: "block", margin: "4px auto 0", border: 0, borderRadius: 14, background: "#3182F6", color: "#FFFFFF", fontSize: 15, fontWeight: 750, opacity: saving || !name.trim() ? .55 : 1 }}>{saving ? "저장 중..." : "변경사항 저장하기"}</button>
-      <div style={{ padding: "64px 20px calc(36px + env(safe-area-inset-bottom))", textAlign: "center" }}>
-        <button type="button" onClick={() => void withdraw()} disabled={deleting} style={{ border: 0, background: "transparent", color: "#8B95A1", fontSize: 12, cursor: deleting ? "wait" : "pointer" }}>{deleting ? "탈퇴 처리 중..." : "회원 탈퇴"}</button>
-      </div>
     </div>
   </main>
 }
