@@ -6,7 +6,7 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   wallet: Wallet,
   keys: Key,
   sports: Trophy,
-  bicycle: Dumbbell,
+  bicycle: Trophy,
   other: Package,
   clothing: Package,
   accessories: Package,
