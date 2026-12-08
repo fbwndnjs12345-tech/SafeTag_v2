@@ -348,34 +348,31 @@ begin
      set version='v1.4',
          effective_date='2026-12-08',
          updated_at=now(),
-         content=replace(
+         content=case when version='v1.3' then replace(
            content,
            '7. 물품 반환 과정에서 이용자 사이에 발생하는 분쟁은 원칙적으로 당사자 사이에서 해결하여야 합니다.',
            '7. 물품 반환 과정에서 이용자 사이에 발생하는 분쟁은 원칙적으로 당사자 사이에서 해결하여야 합니다.' || E'\n8. 소유자는 원치 않는 대화를 차단할 수 있으며, 차단 후 해당 대화의 습득자는 새 메시지를 보낼 수 없습니다.' || E'\n9. 이용자는 대화 또는 메시지와 관련된 부적절한 행위를 신고할 수 있으며, 운영자는 신고를 검토하고 관련 법령과 운영 기준에 따라 필요한 조치를 할 수 있습니다.'
-         )
-   where document_type='terms' and version='v1.3';
+         ) else content end
+   where document_type='terms' and version in ('v1.3','v1.4');
   get diagnostics v_count = row_count;
-  if v_count <> 1 then raise exception 'Expected one v1.3 terms document; updated %',v_count; end if;
+  if v_count <> 1 then raise exception 'Expected one current terms document; updated %',v_count; end if;
 
   update public.legal_documents
      set version='v1.06',
          effective_date='2026-12-08',
          updated_at=now(),
-         content=replace(
+         content=case when version='v1.05' then replace(
            replace(
-             replace(content,
-               '현재 메시지 기능은 비회원도 이용할 수 있으며, 비회원에게 이름이나 이메일 주소의 입력을 요구하지 않습니다.',
-               '현재 메시지 기능은 비회원도 이용할 수 있으며, 비회원에게 이름이나 이메일 주소의 입력을 요구하지 않습니다.' || E'\n대화 신고가 접수된 경우 신고 사유, 신고한 회원 식별정보, 신고 대상 대화 식별정보 및 접수 시각을 신고 검토와 악용 방지 목적으로 처리할 수 있습니다. 대화 차단 상태와 차단 시각 및 사유도 메시지 보안과 분쟁 대응을 위해 처리할 수 있습니다.'
-             ),
-             '5. 메시지',
-             '5. 메시지 및 신고·차단 관련 정보'
+             content,
+             '현재 메시지 기능은 비회원도 이용할 수 있으며, 비회원에게 이름이나 이메일 주소의 입력을 요구하지 않습니다.',
+             '현재 메시지 기능은 비회원도 이용할 수 있으며, 비회원에게 이름이나 이메일 주소의 입력을 요구하지 않습니다.' || E'\n대화 신고가 접수된 경우 신고 사유, 신고한 회원 식별정보, 신고 대상 대화 식별정보 및 접수 시각을 신고 검토와 악용 방지 목적으로 처리할 수 있습니다. 대화 차단 상태와 차단 시각 및 사유도 메시지 보안과 분쟁 대응을 위해 처리할 수 있습니다.'
            ),
-           '5. 메시지' || E'\n메시지 기능 제공, 분실물 반환 지원 및 서비스 운영에 필요한 기간 동안 보유합니다.',
-           '5. 메시지 및 신고·차단 기록' || E'\n메시지는 분실물 반환 지원과 서비스 운영에 필요한 기간 동안 보유합니다. 신고·차단 기록은 신고 검토, 분쟁 대응, 악용 방지에 필요한 기간 동안 보유하며, 목적 달성 또는 관계 법령상 보존기간 종료 후 지체 없이 파기하거나 식별할 수 없도록 처리합니다.'
-         )
-   where document_type='privacy' and version='v1.05';
+           '5. 메시지\n메시지 기능 제공, 분실물 반환 지원 및 서비스 운영에 필요한 기간 동안 보유합니다.',
+           '5. 메시지 및 신고·차단 기록\n메시지는 분실물 반환 지원과 서비스 운영에 필요한 기간 동안 보유합니다. 신고·차단 기록은 신고 검토, 분쟁 대응, 악용 방지에 필요한 기간 동안 보유하며, 목적 달성 또는 관계 법령상 보존기간 종료 후 지체 없이 파기하거나 식별할 수 없도록 처리합니다.'
+         ) else content end
+   where document_type='privacy' and version in ('v1.05','v1.06');
   get diagnostics v_count = row_count;
-  if v_count <> 1 then raise exception 'Expected one v1.05 privacy document; updated %',v_count; end if;
+  if v_count <> 1 then raise exception 'Expected one current privacy document; updated %',v_count; end if;
 end;
 $legal$;
 
