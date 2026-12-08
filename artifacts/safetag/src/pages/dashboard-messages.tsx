@@ -205,17 +205,17 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
     let active=true
     setLocationEvents([])
     const loadScanLocations=async()=>{
-      const {data,error}=await supabase.from("scans").select("id,location,latitude,longitude,accuracy,created_at").eq("item_id",conversation.itemId).not("latitude","is",null).not("longitude","is",null).order("created_at",{ascending:true})
+      const {data,error}=await supabase.from("scans").select("id,location,latitude,longitude,accuracy,created_at").eq("id",conversation.conversationId).not("latitude","is",null).not("longitude","is",null).order("created_at",{ascending:true})
       if(!active)return
       if(error){console.error("[SafeTag] Failed to load item location scan events",error);return}
       setLocationEvents((data??[]).map(row=>({id:"scan-location-"+row.id,createdAt:row.created_at,latitude:Number(row.latitude),longitude:Number(row.longitude),accuracy:row.accuracy==null?null:Number(row.accuracy),location:row.location??null,eventType:"location" as const})).filter(row=>Number.isFinite(row.latitude)&&Number.isFinite(row.longitude)))
     }
     void loadScanLocations()
-    const channel=supabase.channel("owner-scan-locations-"+conversation.itemId)
-      .on("postgres_changes",{event:"*",schema:"public",table:"scans",filter:"item_id=eq."+conversation.itemId},()=>{void loadScanLocations()})
+    const channel=supabase.channel("owner-scan-locations-"+conversation.conversationId)
+      .on("postgres_changes",{event:"*",schema:"public",table:"scans",filter:"id=eq."+conversation.conversationId},()=>{void loadScanLocations()})
       .subscribe()
     return()=>{active=false;void supabase.removeChannel(channel)}
-  },[conversation.itemId])
+  },[conversation.conversationId])
 
   useEffect(() => {
     if (!isLoading) messageScrollRef.current?.scrollTo({ top: messageScrollRef.current.scrollHeight, behavior: "smooth" })
@@ -252,13 +252,10 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
     if (actionBusy || !window.confirm("이 대화를 차단할까요? 차단하면 습득자는 더 이상 메시지를 보낼 수 없습니다.")) return
     setActionBusy(true)
     try {
-      const { data, error } = await supabase.from("scans").update({
-        is_blocked: true,
-        blocked_at: new Date().toISOString(),
-        blocked_reason: "소유자 요청으로 대화 차단",
-      }).eq("id", conversation.conversationId).select("id").maybeSingle()
+      const { error } = await supabase.rpc("block_owner_scan_conversation", {
+        p_conversation_id: conversation.conversationId,
+      })
       if (error) throw error
-      if (!data) throw new Error("대화 차단 권한이 없거나 대화방을 찾을 수 없습니다.")
       toast({ title: "대화가 차단되었습니다." })
       setMenuOpen(false)
       onBlocked()
@@ -318,10 +315,10 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
       </div>
     </div>}
     {reportOpen && <div role="presentation" onClick={()=>setReportOpen(false)} style={{position:"fixed",inset:0,zIndex:110,backgroundColor:"rgba(25,31,40,.48)",display:"flex",alignItems:"center",justifyContent:"center",padding:24,boxSizing:"border-box"}}>
-      <div role="dialog" aria-modal="true" aria-labelledby="report-title" onClick={event=>event.stopPropagation()} style={{width:"100%",maxWidth:360,borderRadius:20,padding:22,backgroundColor:isDark?"#1C1C22":"#FFFFFF",boxSizing:"border-box"}}>
+      <div role="dialog" aria-modal="true" aria-labelledby="report-title" onClick={event=>event.stopPropagation()} style={{width:"100%",maxWidth:380,maxHeight:"min(80dvh,560px)",overflowY:"auto",borderRadius:20,padding:20,backgroundColor:isDark?"#1C1C22":"#FFFFFF",boxSizing:"border-box"}}>
         <h2 id="report-title" style={{margin:0,fontSize:17,fontWeight:750,color:C.ink}}>대화 신고하기</h2>
         <p style={{margin:"8px 0 14px",fontSize:13,lineHeight:1.55,color:C.muted}}>신고 사유를 선택해 주세요.</p>
-        {["부적절한 메시지 또는 행동","사기 또는 금전 요구","개인정보 노출 또는 악용","기타 안전 문제"].map(reason=><label key={reason} style={{display:"flex",alignItems:"center",gap:9,padding:"10px 0",fontSize:13,color:C.ink}}><input type="radio" name="report-reason" checked={reportReason===reason} onChange={()=>setReportReason(reason)}/>{reason}</label>)}
+        <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr)",gap:8,marginTop:6}}>{["부적절한 메시지 또는 행동","사기 또는 금전 요구","개인정보 노출 또는 악용","기타 안전 문제"].map(reason=><label key={reason} style={{display:"flex",alignItems:"center",gap:12,minHeight:48,padding:"10px 12px",borderRadius:12,border:"1px solid "+(reportReason===reason?C.blue:(isDark?"#3A3A46":"#E5E8EB")),backgroundColor:reportReason===reason?(isDark?"rgba(49,130,246,.14)":"#F0F6FF"):"transparent",fontSize:14,lineHeight:1.45,color:C.ink,cursor:"pointer",boxSizing:"border-box",width:"100%"}}><input type="radio" name="report-reason" value={reason} checked={reportReason===reason} onChange={()=>setReportReason(reason)} style={{width:18,height:18,margin:0,flexShrink:0,accentColor:C.blue}}/><span style={{minWidth:0,flex:1,overflowWrap:"anywhere"}}>{reason}</span></label>)}</div>
         <div style={{display:"flex",gap:8,marginTop:14}}>
           <button type="button" onClick={()=>setReportOpen(false)} style={{...S.reset,flex:1,height:42,borderRadius:11,backgroundColor:isDark?"#30303A":"#F2F4F6",color:C.ink,fontSize:13,fontWeight:600}}>취소</button>
           <button type="button" onClick={()=>void handleReport()} disabled={actionBusy} style={{...S.reset,flex:1,height:42,borderRadius:11,backgroundColor:C.blue,color:"#FFFFFF",fontSize:13,fontWeight:700,opacity:actionBusy ? 0.6 : 1}}>{actionBusy?"접수 중":"신고 접수"}</button>

@@ -16,6 +16,7 @@ export type AdminMessageSenderMessage = {
 }
 
 export type AdminMessageGroup = {
+  group_key: string
   sender_id: string | null
   sender_name: string | null
   sender_email: string | null
@@ -73,7 +74,8 @@ export function useAdminMessageGroups(page: number, search: string, dateRange: s
       })
       if (rpcError) throw new Error(rpcError.message)
       const groups = (rows ?? []) as Array<AdminMessageGroup & { total_count?: number }>
-      const normalizedGroups = groups.map(({ total_count: _total, sender_id, latest_message_id, messages, ...group }) => ({
+      const normalizedGroups = groups.map(({ total_count: _total, group_key, sender_id, latest_message_id, messages, ...group }) => ({
+        group_key: typeof group_key === "string" ? group_key : (isUuid(sender_id) ? sender_id : "guest:unknown"),
         ...group,
         sender_id: isUuid(sender_id) ? sender_id : null,
         latest_message_id: isUuid(latest_message_id) ? latest_message_id : null,

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
 
-export type AdminReport = { id:string; report_type:string; email:string; message:string; page_url:string|null; conversation_id:string|null; status:string; admin_note:string|null; created_at:string; updated_at:string; resolved_at:string|null }
+export type AdminReport = { id:string; report_type:string; email:string; message:string; page_url:string|null; conversation_id:string|null; conversation_blocked:boolean; status:string; admin_note:string|null; created_at:string; updated_at:string; resolved_at:string|null }
 export type AuditLog = { id:number; actor_id:string|null; actor_email:string|null; action:string; target_type:string|null; target_id:string|null; summary:string; metadata:Record<string,unknown>; created_at:string }
 
 async function rpc<T>(name:string,args:Record<string,unknown>={}){const {data,error}=await supabase.rpc(name,args);if(error)throw new Error(error.message);return (data??[]) as T}

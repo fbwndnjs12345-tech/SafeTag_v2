@@ -146,7 +146,7 @@ export default function DashboardHomePage() {
         <section aria-label="내 소지품 목록" style={{ padding: "26px 20px 24px" }}>
           <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12, gap: 8 }}>
             <h1 style={{ fontSize: 18, fontWeight: 700, color: colors.ink, letterSpacing: "-.025em", margin: 0, whiteSpace: "nowrap" }}>내 소지품</h1>
-            <Link href="/items" aria-label="내 소지품 크게 보기" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",gap:5,minHeight:34,padding:"0 11px",borderRadius:10,backgroundColor:isDark?"#243B5B":"#E8F3FF",color:"#3182F6",fontSize:12,fontWeight:750,textDecoration:"none",flexShrink:0}}>크게 보기 <ChevronRight size={16}/></Link>
+            <Link href="/items" aria-label="내 소지품 전체 보기" title="내 소지품 전체 보기" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:44,height:44,borderRadius:12,backgroundColor:isDark?"#243B5B":"#E8F3FF",color:"#3182F6",textDecoration:"none",flexShrink:0}}><ChevronRight size={20} aria-hidden="true"/></Link>
             <div role="group" aria-label="소지품 필터" style={{ display: "flex", flexDirection: "row", backgroundColor: isDark ? "#26262E" : "#E5E8EB", padding: 3, borderRadius: 10, gap: 2, flexShrink: 0 }}>
               {([["all", "전체"], ["safe", "보호 중"], ["lost", "분실 신고됨"]] as const).map(([value, label]) => {
                 const active = filter === value
