@@ -238,7 +238,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (ensureError) throw ensureError
 
       const { data: profile, error: profileError } = await withTimeout(
-        supabase.from("users").select("onboarding_completed,is_active").eq("id", nextSession.user.id).maybeSingle(),
+        supabase.from("users").select("onboarding_completed,is_active,terms_version,privacy_version").eq("id", nextSession.user.id).maybeSingle(),
         "회원 정보 조회"
       )
       if (profileError) throw profileError
