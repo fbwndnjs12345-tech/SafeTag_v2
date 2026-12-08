@@ -66,7 +66,9 @@ function formatDate(value: string) {
 }
 
 function withScanLocationSection(legalDocument: LegalDocument, language: "ko" | "en"): LegalDocument {
-  const isPrivacy = legalDocument.title.toLowerCase().includes("privacy")
+  const isPrivacy = legalDocument.title.toLowerCase().includes("privacy") || legalDocument.title.includes("개인정보")
+  if (!isPrivacy) return legalDocument
+  if (legalDocument.sections.some(item => item.title.includes("QR 스캔 위치정보") || item.title.toLowerCase().includes("qr scan location"))) return legalDocument
   const locationSection: LegalSection = language === "en"
     ? isPrivacy
       ? section("qr-scan-location", "Processing QR Scan Location Information", [
