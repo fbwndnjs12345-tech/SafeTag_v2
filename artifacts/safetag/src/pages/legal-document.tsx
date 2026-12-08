@@ -54,7 +54,7 @@ function parseContent(content: string): LegalSection[] {
 }
 
 function sectionSummary(section: LegalSection, language: "ko" | "en") {
-  const first = section.content.find(line => line.trim() && !line.startsWith("### ") && !line.startsWith("|"))?.replace(/^\\d+\\.\\s*/, "").trim() || section.title
+  const first = section.content.find(line => line.trim() && !line.startsWith("### ") && !line.startsWith("|"))?.replace(/^[0-9]+[.][ ]*/, "").trim() || section.title
   const summary = first.length > 150 ? first.slice(0, 147) + "…" : first
   return language === "ko" ? "쉽게 설명하면 · " + summary : "In plain language · " + summary
 }
