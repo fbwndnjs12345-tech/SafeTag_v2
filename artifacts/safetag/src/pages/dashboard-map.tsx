@@ -151,11 +151,13 @@ export default function DashboardMapPage() {
     if (!selectedItem || !scanPoints.length) return
     const bounds = new maps.LatLngBounds()
     scanPoints.forEach((point,index) => {
-      if (point.scan.latitude == null || point.scan.longitude == null) return
-      const duplicateIndex = scanPoints.slice(0,index).filter(previous => previous.scan.latitude != null && previous.scan.longitude != null && Math.abs(previous.scan.latitude-point.scan.latitude!) < 0.000001 && Math.abs(previous.scan.longitude-point.scan.longitude!) < 0.000001).length
+      const latitude = point.scan.latitude
+      const longitude = point.scan.longitude
+      if (latitude == null || longitude == null) return
+      const duplicateIndex = scanPoints.slice(0,index).filter(previous => previous.scan.latitude != null && previous.scan.longitude != null && Math.abs(previous.scan.latitude-latitude) < 0.000001 && Math.abs(previous.scan.longitude-longitude) < 0.000001).length
       const offsetRadius = duplicateIndex === 0 ? 0 : 0.00008 * Math.ceil(duplicateIndex / 6)
       const offsetAngle = duplicateIndex * 2.399963
-      const position = new maps.LatLng(point.scan.latitude + Math.sin(offsetAngle)*offsetRadius, point.scan.longitude + Math.cos(offsetAngle)*offsetRadius)
+      const position = new maps.LatLng(latitude + Math.sin(offsetAngle)*offsetRadius, longitude + Math.cos(offsetAngle)*offsetRadius)
       bounds.extend(position)
       const content = document.createElement("div")
       content.style.cssText = (index===0?"width:86px;height:68px;":"width:46px;height:54px;") + "display:flex;flex-direction:column;align-items:center;justify-content:flex-start;filter:drop-shadow(0 2px 4px rgba(0,0,0,.24));" + (index === 0 ? "animation:safetag-map-pulse 1.8s ease-out infinite;" : "")
