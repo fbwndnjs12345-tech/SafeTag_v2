@@ -252,13 +252,10 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
     if (actionBusy || !window.confirm("이 대화를 차단할까요? 차단하면 습득자는 더 이상 메시지를 보낼 수 없습니다.")) return
     setActionBusy(true)
     try {
-      const { data, error } = await supabase.from("scans").update({
-        is_blocked: true,
-        blocked_at: new Date().toISOString(),
-        blocked_reason: "소유자 요청으로 대화 차단",
-      }).eq("id", conversation.conversationId).select("id").maybeSingle()
+      const { error } = await supabase.rpc("block_owner_scan_conversation", {
+        p_conversation_id: conversation.conversationId,
+      })
       if (error) throw error
-      if (!data) throw new Error("대화 차단 권한이 없거나 대화방을 찾을 수 없습니다.")
       toast({ title: "대화가 차단되었습니다." })
       setMenuOpen(false)
       onBlocked()
