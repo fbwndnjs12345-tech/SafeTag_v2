@@ -34,7 +34,7 @@ export const termsDocument: LegalDocument = {
 export const privacyDocument: LegalDocument = {
   title: "SafeTag 개인정보 처리방침",
   description: "SafeTag가 이용자의 개인정보를 어떻게 처리하는지 안내합니다.",
-  version: "v1.09",
+  version: "v1.10",
   effectiveDate: "2026년 12월 9일",
   updatedDate: "2026년 12월 9일",
   sections: [
