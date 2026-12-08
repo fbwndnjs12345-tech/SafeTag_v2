@@ -269,6 +269,94 @@ as $function$
   offset greatest(p_offset,0);
 $function$;
 
+-- Correct the admin sender-group payload and enforce the granular messages.view permission.
+drop function if exists public.admin_list_message_sender_groups(text, timestamptz, integer, integer);
+create function public.admin_list_message_sender_groups(
+  p_search text default '',
+  p_since timestamptz default null,
+  p_limit integer default 20,
+  p_offset integer default 0
+)
+returns table(
+  group_key text,
+  sender_id uuid,
+  sender_name text,
+  sender_email text,
+  message_count bigint,
+  latest_message_id uuid,
+  latest_message_at timestamptz,
+  messages jsonb,
+  total_count bigint
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  with filtered as (
+    select m.id,m.scan_id,m.sender_id,m.content,m.created_at,
+           s.item_id,s.is_blocked,
+           (s.latitude is not null and s.longitude is not null or nullif(s.location,'') is not null) as has_location,
+           exists(
+             select 1 from public.admin_reports r
+             where r.conversation_id=s.id and r.status <> 'dismissed'
+           ) as has_report,
+           i.name as item_name,
+           u.full_name as sender_name,
+           u.email as sender_email
+    from public.messages m
+    join public.scans s on s.id=m.scan_id
+    join public.items i on i.id=s.item_id
+    left join public.users u on u.id=m.sender_id
+    where public.is_safetag_admin()
+      and public.admin_has_permission('messages.view')
+      and (p_since is null or m.created_at>=p_since)
+      and (
+        nullif(btrim(p_search),'') is null
+        or m.content ilike '%'||btrim(p_search)||'%'
+        or m.id::text ilike '%'||btrim(p_search)||'%'
+        or m.scan_id::text ilike '%'||btrim(p_search)||'%'
+        or i.id::text ilike '%'||btrim(p_search)||'%'
+        or i.name ilike '%'||btrim(p_search)||'%'
+        or coalesce(u.full_name,'') ilike '%'||btrim(p_search)||'%'
+        or coalesce(u.email,'') ilike '%'||btrim(p_search)||'%'
+      )
+  ),
+  grouped as (
+    select
+      case when f.sender_id is null then 'guest:'||f.scan_id::text else f.sender_id::text end as group_key,
+      f.sender_id,
+      max(f.sender_name) as sender_name,
+      max(f.sender_email) as sender_email,
+      count(*) as message_count,
+      (array_agg(f.id order by f.created_at desc,f.id desc))[1] as latest_message_id,
+      max(f.created_at) as latest_message_at,
+      jsonb_agg(
+        jsonb_build_object(
+          'id',f.id,
+          'item_id',f.item_id,
+          'scan_id',f.scan_id,
+          'is_blocked',f.is_blocked,
+          'has_report',f.has_report,
+          'has_location',f.has_location,
+          'item_name',f.item_name,
+          'content',f.content,
+          'created_at',f.created_at
+        ) order by f.created_at desc,f.id desc
+      ) as messages
+    from filtered f
+    group by f.sender_id,case when f.sender_id is null then f.scan_id end
+  )
+  select g.group_key,g.sender_id,g.sender_name,g.sender_email,g.message_count,
+         g.latest_message_id,g.latest_message_at,g.messages,count(*) over() as total_count
+  from grouped g
+  order by g.latest_message_at desc,coalesce(g.sender_name,g.sender_email,'비회원'),g.group_key
+  limit greatest(1,least(coalesce(p_limit,20),100))
+  offset greatest(coalesce(p_offset,0),0);
+$function$;
+revoke all on function public.admin_list_message_sender_groups(text,timestamptz,integer,integer) from public,anon,authenticated;
+grant execute on function public.admin_list_message_sender_groups(text,timestamptz,integer,integer) to authenticated;
+
 -- Serialize finder sends per scan and enforce the block at the database boundary.
 create or replace function public.send_finder_message(
   p_qr_token uuid,
