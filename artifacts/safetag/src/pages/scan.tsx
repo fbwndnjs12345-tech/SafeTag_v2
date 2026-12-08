@@ -66,7 +66,7 @@ function LoadingState() {
       </main>
       <div className="fixed inset-x-0 bottom-0 border-t border-border bg-white/95 px-5 pt-4 backdrop-blur">
         <div className="mx-auto h-14 max-w-md animate-pulse rounded-[14px] bg-muted" />
-        <div style={{ height: "max(env(safe-area-inset-bottom), 12px)" }} />
+        <div style={{ height: "calc(12px + env(safe-area-inset-bottom))" }} />
       </div>
     </ScanShell>
   )
@@ -318,7 +318,7 @@ export default function ScanPage() {
         )}
       </main>
 
-      <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 40, borderTop: "1px solid #F2F4F6", backgroundColor: "rgba(255,255,255,.95)", padding: "12px 20px max(env(safe-area-inset-bottom), 12px)", backdropFilter: "blur(12px)", boxSizing: "border-box", width: "100%", maxWidth: "100%" }}>
+      <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 40, borderTop: "1px solid #F2F4F6", backgroundColor: "rgba(255,255,255,.95)", padding: "12px 20px calc(12px + env(safe-area-inset-bottom))", backdropFilter: "blur(12px)", boxSizing: "border-box", width: "100%", maxWidth: "100%" }}>
         <div style={{ width: "100%", maxWidth: 448, margin: "0 auto", boxSizing: "border-box" }}>
           {!isOwnerPreview && <Button
             type="button"
