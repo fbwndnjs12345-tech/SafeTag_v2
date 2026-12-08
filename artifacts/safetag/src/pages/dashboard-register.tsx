@@ -36,7 +36,6 @@ export default function RegisterPage() {
   const [progress,setProgress] = useState(0)
   const [stage,setStage] = useState<string|null>(null)
   const [submitError,setSubmitError] = useState<string|null>(null)
-  const fileInputRef = useRef<HTMLInputElement>(null)
   const submitLockRef = useRef(false)
   const createItem = useCreateItem()
   const updateItem = useUpdateItem()
@@ -86,14 +85,14 @@ export default function RegisterPage() {
     <header style={{position:"sticky",top:0,zIndex:30,minHeight:"64px",padding:"calc(12px + env(safe-area-inset-top)) 20px 10px",backgroundColor:isDark?"rgba(16, 16, 19, 0.92)":"rgba(242, 244, 246, 0.92)",backdropFilter:"blur(12px)",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",boxSizing:"border-box"}}><h1 style={{fontSize:"21px",fontWeight:800,color:isDark?"#F4F4F6":"#191F28",letterSpacing:"-0.02em",lineHeight:1.3,margin:0}}>{tagId ? "실물 SafeTag 연결" : "새 소지품 등록"}</h1><button type="button" aria-label="닫기" onClick={handleClose} style={{width:"36px",height:"36px",borderRadius:"9999px",backgroundColor:isDark?"#25252D":"#F2F4F6",color:isDark?"#F4F4F6":"#191F28",border:"none",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}><X size={18}/></button></header>
     <form onSubmit={handleSubmit(onSubmit)} style={{maxWidth:480,width:"100%",margin:"0 auto",padding:"12px 20px 96px",boxSizing:"border-box"}}>
       <section style={{...cardStyle,padding:24,textAlign:"center"}}>
-        <input ref={fileInputRef} type="file" accept={ACCEPTED_IMAGE_TYPES.join(",")} onChange={e=>{const file=e.target.files?.[0];if(file)applyPhoto(file)}} style={{display:"none",fontSize:16}}/>
-        <button type="button" onClick={()=>fileInputRef.current?.click()} aria-label="물건 사진 선택" style={{width:96,height:96,borderRadius:24,backgroundColor:palette.page,border:"1px dashed #D5DAE0",padding:0,overflow:"hidden",display:"inline-flex",alignItems:"center",justifyContent:"center",position:"relative",color:palette.muted}}>
-          {photoPreview ? <img src={photoPreview} alt="물건 사진 미리보기" style={{width:"100%",height:"100%",objectFit:"cover"}}/> : <CategoryIcon category={selectedCategory}/>}
-        </button>
-        <div style={{marginTop:12,fontSize:14,fontWeight:700}}>물건 사진 추가 <span style={{fontSize:12,fontWeight:500,color:palette.subtle}}>(선택)</span></div>
-        <p style={{fontSize:12,color:palette.subtle,margin:"5px 0 0"}}>PNG, JPG, WEBP · 최대 5MB</p>
-        {photoPreview && <button type="button" onClick={()=>{setPhotoFile(null);setPhotoPreview(null);if(fileInputRef.current)fileInputRef.current.value=""}} style={{marginTop:10,border:0,background:"transparent",color:palette.red,fontSize:12,fontWeight:700}}>사진 삭제</button>}
-        {photoError && <p role="alert" style={{fontSize:12,color:palette.red,margin:"10px 0 0"}}>{photoError}</p>}
+        <ItemPhotoField
+          preview={photoPreview}
+          category={selectedCategory ?? "other"}
+          isDark={isDark}
+          error={photoError ?? undefined}
+          onFile={file => { if (file) applyPhoto(file) }}
+          onRemove={() => { setPhotoFile(null); setPhotoPreview(null) }}
+        />
       </section>
       <section style={{...cardStyle,padding:20,marginTop:14}}>
         <h2 style={{fontSize:15,fontWeight:800,color:isDark?"#F4F4F6":"#191F28",margin:"0 0 18px"}}>기본 정보</h2>
