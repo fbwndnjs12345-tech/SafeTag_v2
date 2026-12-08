@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react"
 import { useTheme } from "next-themes"
 import { Link, useLocation } from "wouter"
 import { useSearch as useBrowserSearch } from "wouter/use-browser-location"
-import { ChevronRight, Briefcase, Smartphone, Wallet, Key, Trophy, Tag, QrCode, Pencil, MapPin, UsersRound, X, Search, Copy, SlidersHorizontal, type LucideIcon } from "lucide-react"
+import { ChevronRight, Briefcase, Smartphone, Wallet, Key, Trophy, Tag, Package, QrCode, Pencil, MapPin, UsersRound, X, Search, Copy, SlidersHorizontal, type LucideIcon } from "lucide-react"
 import { ITEM_CATEGORIES, type ItemStatus } from "@/constants"
 import { useItems, useDeleteItem, useUpdateItemStatus, useUpdateItem, useSetQrActive } from "@/hooks/use-items"
 import { useMySharedItems } from "@/hooks/use-item-sharing"
@@ -21,7 +21,7 @@ const resetButton:CSSProperties={border:0,cursor:"pointer",fontFamily:"inherit"}
 const card:CSSProperties={backgroundColor:colors.white,borderRadius:22,boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
 const lostMarker="\n\n[SafeTag 분실 안내] "
 function readLostNote(description:string){const index=description.lastIndexOf(lostMarker);return index<0?{base:description,note:""}:{base:description.slice(0,index),note:description.slice(index+lostMarker.length)}}
-function CategoryGlyph({category,size=20}:{category:string;size?:number}){const value=category.toLowerCase();const Icon=/electronics|phone|tablet/.test(value)?Smartphone:/bag|backpack/.test(value)?Briefcase:/wallet/.test(value)?Wallet:/key/.test(value)?Key:/sports|bicycle/.test(value)?Trophy:Tag;return <Icon size={size}/>}
+function CategoryGlyph({category,size=20}:{category:string;size?:number}){const value=category.toLowerCase();const Icon=/electronics|phone|tablet/.test(value)?Smartphone:/bag|backpack/.test(value)?Briefcase:/wallet/.test(value)?Wallet:/key/.test(value)?Key:/sports|bicycle/.test(value)?Trophy:Package;return <Icon size={size}/>}
 function ItemPhoto({item,size=44,isDark=false}:{item:DisplayItem;size?:number;isDark?:boolean}){const [failed,setFailed]=useState(false);return <span style={{width:size,height:size,borderRadius:12,backgroundColor:isDark?"#25252D":colors.page,border:isDark?"1px solid #2C2C35":"1px solid #F2F4F6",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",flexShrink:0,color:colors.muted}}>{item.imageUrl&&!failed?<img src={item.imageUrl} alt="" loading="lazy" onError={()=>setFailed(true)} style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<CategoryGlyph category={item.category} size={size*.42}/>}</span>}
 function ItemRow({item,onOpen,isDark=false}:{item:DisplayItem;onOpen:()=>void;isDark?:boolean}){
  const lost=item.status==="lost";const category=ITEM_CATEGORIES.find(c=>c.value===item.category)?.label??item.category
