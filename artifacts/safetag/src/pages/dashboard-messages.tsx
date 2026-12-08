@@ -129,12 +129,12 @@ function TrashGroupedCard({ group, item, onOpen, onRestore, onDelete, isDark }: 
       <ItemImage item={item} size={44}/>
       <span style={{ flex:1, minWidth:0 }}>
         <span style={{ display:"block", fontSize:15, fontWeight:700, color:C.ink, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{latest.itemName}</span>
-        <span style={{ display:"block", marginTop:3, fontSize:12, color:C.muted }}>습득 제보 {group.length}건 · 최근 {timeAgo(latest.latestMessageAt)}</span>
+        <span style={{ display:"block", marginTop:3, fontSize:12, color:C.muted }}>발견자 제보 {group.length}건 · 최근 {formatDateTime(latest.latestMessageAt)}</span>
       </span>
     </div>
-    {group.map((conversation,index)=><div key={conversation.conversationId} style={{ padding:"12px 16px 12px 22px", borderTop:"1px solid #F2F4F6", display:"flex", flexDirection:"row", alignItems:"center", gap:9, backgroundColor:"#F8FAFC" }}>
+    {group.map((conversation)=><div key={conversation.conversationId} style={{ padding:"12px 16px 12px 22px", borderTop:"1px solid #F2F4F6", display:"flex", flexDirection:"row", alignItems:"center", gap:9, backgroundColor:"#F8FAFC" }}>
       <button type="button" onClick={()=>onOpen(conversation.conversationId)} style={{ ...S.reset, flex:1, minWidth:0, textAlign:"left", background:"transparent", display:"flex", flexDirection:"column", gap:4 }}>
-        <span style={{ fontSize:12.5, fontWeight:700, color:"#333D4B" }}>습득 제보 #{index+1} · {timeAgo(conversation.latestMessageAt)}</span>
+        <span style={{ fontSize:12.5, fontWeight:700, color:"#333D4B" }}>{"발견자 제보 · "+formatDateTime(conversation.latestMessageAt)}</span>
         <span style={{ fontSize:13, color:C.muted, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{conversation.latestMessage}</span>
       </button>
       <div style={{ display:"flex", flexDirection:"row", alignItems:"center", gap:6, flexShrink:0 }}>
