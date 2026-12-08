@@ -361,7 +361,7 @@ export default function ScanContactPage() {
                 type="button"
                 onClick={() => void handleSend(message)}
                 disabled={conversationBlocked || sendMutation.isPending || !conversation.conversationToken}
-                className="flex min-h-9 items-center rounded-full border border-[#E5E8EB] bg-[#F2F4F6] px-3.5 py-2 text-[12px] font-medium text-[#191F28] transition-colors hover:bg-[#E9EDF2] disabled:opacity-50"
+                className="flex min-h-9 items-center rounded-full border border-[#E5E8EB] bg-[#F2F4F6] px-3.5 py-2 text-[12px] font-medium text-[#191F28] transition-colors hover:bg-[#E9EDF2] disabled:opacity-100"
               >
                 {message}
               </button>
@@ -374,7 +374,7 @@ export default function ScanContactPage() {
               onClick={shareLocation}
               disabled={conversationBlocked || !conversation.conversationToken || locationState === "requesting" || locationState === "saved"}
               aria-label="현재 위치 첨부"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F2F4F6] text-[#4E5968] transition-colors hover:bg-[#E9EDF2] disabled:opacity-60"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F2F4F6] text-[#4E5968] transition-colors hover:bg-[#E9EDF2] disabled:opacity-100"
             >
               {locationState === "requesting" ? (
                 <Loader2 className="h-[18px] w-[18px] animate-spin" />
@@ -449,9 +449,9 @@ export default function ScanContactPage() {
               메시지가 주인에게 전송되었습니다.
             </div>
           )}
-          <p className="mt-1 px-1 text-right text-[10px] tabular-nums text-[#6B7684]">
+          {draft.length >= 800 && <p className="mt-1 px-1 text-right text-[10px] tabular-nums text-[#6B7684]" aria-live="polite">
             {draft.length}/{MAX_MESSAGE_LENGTH}
-          </p>
+          </p>}
           {!isOwnerPreview && <p style={{marginTop:8,textAlign:"center",fontSize:11.5,color:isDark?"#9E9EA8":"#6B7684"}}>위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
           
         </div>
