@@ -32,7 +32,7 @@ export function formatDateTime(value: string | number | Date | null | undefined)
 export function formatChatTime(value: string | number | Date | null | undefined): string {
   if (value == null || value === "") return ""
   const date = toValidDate(value)
-  return date ? CHAT_TIME_FORMATTER.format(date).replace(/\\s/g, " ") : ""
+  return date ? CHAT_TIME_FORMATTER.format(date).replace(/\s+/g, " ") : ""
 }
 
 /** 날짜가 바뀌었을 때 채팅 날짜 구분선에 사용할 YYYY.MM.DD */
