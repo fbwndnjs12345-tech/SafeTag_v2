@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Link, useLocation, useParams } from "wouter"
 import {
-  Check,
   Loader2,
   MapPin,
   MessageCircle,
