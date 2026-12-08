@@ -105,4 +105,47 @@ set version='v1.5',
     )
 where document_type='terms' and version='v1.4';
 
+
+create or replace function public.complete_signup(p_terms_version text,p_privacy_version text)
+returns void
+language plpgsql
+security definer
+set search_path=''
+as $function$
+declare
+  v_user_id uuid := (select auth.uid());
+  v_terms_version text;
+  v_privacy_version text;
+begin
+  if v_user_id is null then raise exception 'AUTHENTICATION_REQUIRED'; end if;
+
+  select version into v_terms_version
+  from public.legal_documents where document_type='terms'
+  order by updated_at desc limit 1;
+  select version into v_privacy_version
+  from public.legal_documents where document_type='privacy'
+  order by updated_at desc limit 1;
+
+  if v_terms_version is null or v_privacy_version is null
+     or p_terms_version is distinct from v_terms_version
+     or p_privacy_version is distinct from v_privacy_version then
+    raise exception 'LEGAL_VERSION_OUTDATED';
+  end if;
+
+  perform set_config('safetag.internal_signup','1',true);
+  update public.users
+  set onboarding_completed=true,
+      terms_agreed_at=now(),
+      privacy_agreed_at=now(),
+      terms_version=v_terms_version,
+      privacy_version=v_privacy_version,
+      updated_at=now()
+  where id=v_user_id;
+  if not found then raise exception 'USER_PROFILE_NOT_FOUND'; end if;
+end;
+$function$;
+
+revoke all on function public.complete_signup(text,text) from public,anon;
+grant execute on function public.complete_signup(text,text) to authenticated;
+
 commit;
