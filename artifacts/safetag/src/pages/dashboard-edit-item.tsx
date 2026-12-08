@@ -94,7 +94,7 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
           <button type="button" onClick={() => fileInput.current?.click()} aria-label="사진 변경" style={{ width: 100, height: 100, border: 0, borderRadius: 24, padding: 0, overflow: "hidden", backgroundColor: C.page, color: C.muted, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
             {preview ? <img src={preview} alt="물건 사진" style={{ width: "100%", height: "100%", objectFit: "cover" }}/> : <CategoryIcon category={category}/>}
           </button>
-          <div><button type="button" onClick={() => fileInput.current?.click()} style={{ marginTop: 12, border: 0, borderRadius: 10, backgroundColor: C.page, color: C.ink, padding: "8px 14px", fontSize: 13, fontWeight: 600 }}>사진 변경</button></div>
+          <div><button type="button" onClick={() => fileInput.current?.click()} style={{ marginTop: 12, border: 0, borderRadius: 10, backgroundColor: C.page, color: C.ink, padding: "8px 14px", fontSize: 13, fontWeight: 600 }}>사진 변경</button></div>\n          <p style={{margin:"7px 0 0",fontSize:12,color:C.subtle}}>PNG, JPG, WEBP · 최대 5MB</p>\n          {preview && <button type="button" onClick={()=>{setPhoto(null);setPreview(null);if(fileInput.current)fileInput.current.value=""}} style={{marginTop:8,border:0,background:"transparent",color:C.red,fontSize:12,fontWeight:650}}>사진 삭제</button>}
           {photoError && <p role="alert" style={{ margin: "8px 0 0", color: C.red, fontSize: 12 }}>{photoError}</p>}
         </section>
         <section style={{ ...card, marginTop: 12 }}>
