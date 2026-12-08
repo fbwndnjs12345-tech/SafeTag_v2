@@ -152,11 +152,14 @@ export default function DashboardMapPage() {
     const bounds = new maps.LatLngBounds()
     scanPoints.forEach((point,index) => {
       if (point.scan.latitude == null || point.scan.longitude == null) return
-      const position = new maps.LatLng(point.scan.latitude, point.scan.longitude)
+      const duplicateIndex = scanPoints.slice(0,index).filter(previous => previous.scan.latitude != null && previous.scan.longitude != null && Math.abs(previous.scan.latitude-point.scan.latitude!) < 0.000001 && Math.abs(previous.scan.longitude-point.scan.longitude!) < 0.000001).length
+      const offsetRadius = duplicateIndex === 0 ? 0 : 0.00008 * Math.ceil(duplicateIndex / 6)
+      const offsetAngle = duplicateIndex * 2.399963
+      const position = new maps.LatLng(point.scan.latitude + Math.sin(offsetAngle)*offsetRadius, point.scan.longitude + Math.cos(offsetAngle)*offsetRadius)
       bounds.extend(position)
       const content = document.createElement("div")
-      content.style.cssText = "width:46px;height:54px;display:flex;align-items:flex-start;justify-content:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.24));" + (index === 0 ? "animation:safetag-map-pulse 1.8s ease-out infinite;" : "")
-      content.innerHTML = `<div style="width:${index===0?40:30}px;height:${index===0?40:30}px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#3182F6;border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font:800 12px Pretendard,Arial,sans-serif"><span style="transform:rotate(45deg)">${index+1}</span></div>`
+      content.style.cssText = (index===0?"width:86px;height:68px;":"width:46px;height:54px;") + "display:flex;flex-direction:column;align-items:center;justify-content:flex-start;filter:drop-shadow(0 2px 4px rgba(0,0,0,.24));" + (index === 0 ? "animation:safetag-map-pulse 1.8s ease-out infinite;" : "")
+      content.innerHTML = `${index===0?'<span style="margin-bottom:3px;padding:3px 7px;border-radius:999px;background:#155EEF;color:#fff;font:700 10px Pretendard,Arial,sans-serif;white-space:nowrap">최근 스캔</span>':""}<div style="width:${index===0?40:30}px;height:${index===0?40:30}px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#3182F6;border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font:800 12px Pretendard,Arial,sans-serif"><span style="transform:rotate(45deg)">${index+1}</span></div>`
       const overlay = new maps.CustomOverlay({ map, position, content, yAnchor:1, zIndex:100+index })
       markerOverlays.current.push(overlay)
     })
