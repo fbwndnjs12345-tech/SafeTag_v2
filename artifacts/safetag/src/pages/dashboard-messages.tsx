@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useTheme } from "next-themes"
-import { formatDateTime } from "@/lib/date-format"
+import { formatDateTime, formatChatTime, formatChatDateDivider, isSameLocalDate } from "@/lib/date-format"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import {
   ArrowLeft, BriefcaseBusiness, CheckCheck, MoreVertical, Flag, Ban, ChevronRight,
@@ -171,7 +171,7 @@ function MessageBubble({ message, previousMessage, isDark }: { message: Timeline
   const sameSender = previousMessage && !isLocationEvent(previousMessage) && previousMessage.senderType === message.senderType
   return <div style={{ width: "100%", display: "flex", flexDirection: "row", justifyContent: mine ? "flex-end" : "flex-start", marginTop: sameSender ? 4 : 14 }}>
     <div style={{ maxWidth: "88%", display: "flex", flexDirection: "row", alignItems: "flex-end", gap: 6 }}>
-      {mine && <span style={{ fontSize: 11, color: C.subtle, marginBottom: 2, flexShrink: 0, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 3 }}>{new Date(message.createdAt).toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}<CheckCheck style={{ width: 13, height: 13, display: "block" }} /></span>}
+      {mine && <span style={{ fontSize: 11, color: C.subtle, marginBottom: 2, flexShrink: 0, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 3 }}>{formatChatTime(message.createdAt)}<CheckCheck style={{ width: 13, height: 13, display: "block" }} /></span>}
       <div style={{ minWidth: 0, display: "flex", flexDirection: "column", alignItems: mine ? "flex-end" : "flex-start", gap: 3 }}>
         
         <div style={{ backgroundColor: mine ? C.blue : C.white, color: mine ? C.white : C.ink, boxShadow: mine ? "none" : "0 1px 2px rgba(0,0,0,0.04)", borderRadius: mine ? "18px 18px 4px 18px" : "18px 18px 18px 4px", padding: "11px 15px", fontSize: 14.5, lineHeight: 1.45, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{message.message}</div>
@@ -297,7 +297,16 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
       {isLoading ? <div aria-label="대화 내용 불러오는 중" style={{ display: "flex", flexDirection: "column", gap: 14, paddingTop: 12 }}><style>{`@keyframes safetagMessageShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}@media(prefers-reduced-motion:reduce){.safetag-message-shimmer{animation:none!important}}`}</style>{["72%","66%","55%"].map((width,index)=><span key={width} className="safetag-message-shimmer" style={{ width, height: 54, borderRadius: 20, background: isDark ? "linear-gradient(90deg,#1C1C22 25%,#26262E 50%,#1C1C22 75%)" : "linear-gradient(90deg,#EAECEF 25%,#F5F6F8 50%,#EAECEF 75%)", backgroundSize: "200% 100%", animation: "safetagMessageShimmer 1.35s ease-in-out infinite", alignSelf: index === 1 ? "flex-end" : "flex-start" }} />)}</div>
       : isError && timeline.length === 0 ? <ErrorDiagnosticView error={messagesError} onRetry={() => window.location.reload()} />
       : timeline.length === 0 ? <div style={{ height: "100%", minHeight: 220, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", gap: 8, color: C.subtle }}><MessageCircle style={{ width: 30, height: 30 }} /><strong style={{ fontSize: 14, color: C.ink }}>아직 메시지가 없습니다.</strong><span style={{ fontSize: 12 }}>습득자에게 첫 메시지를 보내보세요.</span></div>
-      : <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>{groupedTimeline.map((entry,index) => Array.isArray(entry) ? <LocationEventGroup key={entry[0].id} events={entry} isDark={isDark}/> : <div key={entry.id}><MessageBubble message={entry} previousMessage={index>0 && !Array.isArray(groupedTimeline[index-1]) ? groupedTimeline[index-1] as TimelineEntry : undefined} isDark={isDark}/></div>)}</div>}
+      : <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>{groupedTimeline.map((entry,index) => {
+        const current = Array.isArray(entry) ? entry[0] : entry
+        const previousGroup = index > 0 ? groupedTimeline[index-1] : null
+        const previous = Array.isArray(previousGroup) ? previousGroup[previousGroup.length-1] : previousGroup
+        const showDate = !previous || !isSameLocalDate(previous.createdAt,current.createdAt)
+        return <div key={current.id}>
+          {showDate && <div style={{display:"flex",justifyContent:"center",padding:"14px 0 4px"}}><span style={{padding:"5px 11px",borderRadius:9999,backgroundColor:isDark?"#25252D":"#E9EDF2",color:C.muted,fontSize:11,fontWeight:600}}>{formatChatDateDivider(current.createdAt)}</span></div>}
+          {Array.isArray(entry) ? <LocationEventGroup events={entry} isDark={isDark}/> : <MessageBubble message={entry} previousMessage={previous && !isLocationEvent(previous) ? previous : undefined} isDark={isDark}/>}
+        </div>
+      })}</div>}}
     </main>
     <div style={{ flexShrink: 0, backgroundColor: C.white, borderTop: "1px solid #F2F4F6" }}>
       {item?.status === "active" ? <div role="status" style={{padding:"14px 16px",backgroundColor:isDark?"#183528":"#EAF8F1",color:isDark?"#86E0B0":"#087443",fontSize:13,fontWeight:650,textAlign:"center"}}>반환 완료된 대화입니다. 메시지 전송이 종료되었습니다.</div> : <div aria-label="빠른 답변" style={{ overflowX: "auto", display: "flex", flexDirection: "row", gap: 6, padding: "8px 16px", paddingRight:24, scrollbarWidth: "none", whiteSpace: "nowrap" }}>
