@@ -155,7 +155,7 @@ export default function DashboardMapPage() {
       bounds.extend(position)
       const content = document.createElement("div")
       content.style.cssText = "width:46px;height:54px;display:flex;align-items:flex-start;justify-content:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.24));" + (index === 0 ? "animation:safetag-map-pulse 1.8s ease-out infinite;" : "")
-      content.innerHTML = `<div style="width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#3182F6;border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font:800 12px Pretendard,Arial,sans-serif"><span style="transform:rotate(45deg)">${index+1}</span></div>`
+      content.innerHTML = `<div style="width:${index===0?40:30}px;height:${index===0?40:30}px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#3182F6;border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font:800 12px Pretendard,Arial,sans-serif"><span style="transform:rotate(45deg)">${index+1}</span></div>`
       const overlay = new maps.CustomOverlay({ map, position, content, yAnchor:1, zIndex:100+index })
       markerOverlays.current.push(overlay)
     })
