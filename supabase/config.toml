@@ -16,9 +16,6 @@ verify_jwt = false
 [functions.safetag-password]
 verify_jwt = true
 
-[functions.delete-account]
-verify_jwt = true
-
 [functions.confirm-qr-payment]
 verify_jwt = true
 
