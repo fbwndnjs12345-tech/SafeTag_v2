@@ -4,7 +4,7 @@ begin;
 -- failing with permission denied because authenticated had no SELECT grant
 -- on organization_lost_found_items despite an appropriate row policy.
 grant select on public.organizations to authenticated;
-grant update (name,description,logo_url,settings,updated_at) on public.organizations to authenticated;
+grant update (name,branding,settings,updated_at) on public.organizations to authenticated;
 
 grant select on public.organization_members to authenticated;
 
