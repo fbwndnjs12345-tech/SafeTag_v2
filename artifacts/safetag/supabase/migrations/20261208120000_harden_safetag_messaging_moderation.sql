@@ -120,7 +120,7 @@ declare
   v_email text;
 begin
   if (select auth.uid()) is null then raise exception 'AUTH_REQUIRED'; end if;
-  if p_reason not in (
+  if p_reason is null or p_reason not in (
     '부적절한 메시지 또는 행동',
     '사기 또는 금전 요구',
     '개인정보 노출 또는 악용',
