@@ -57,7 +57,7 @@ export const termsDocumentEn: LegalDocument = {
 export const privacyDocumentEn: LegalDocument = {
   title: "SafeTag Privacy Policy",
   description: "How SafeTag processes personal information.",
-  version: "v1.09",
+  version: "v1.10",
   effectiveDate: "December 9, 2026",
   updatedDate: "December 9, 2026",
   sections: privacySections,
