@@ -228,9 +228,9 @@ export default function OrganizationWorkspacePage() {
       if (itemFile) {
         const extension = itemFile.type === "image/png" ? "png" : itemFile.type === "image/webp" ? "webp" : "jpg";
         const objectPath = orgId + "/items/" + crypto.randomUUID() + "." + extension;
-        const uploaded = await supabase.storage.from("organization-branding").upload(objectPath, itemFile, { upsert: false, contentType: itemFile.type });
+        const uploaded = await supabase.storage.from("organization-item-photos").upload(objectPath, itemFile, { upsert: false, contentType: itemFile.type });
         if (uploaded.error) throw uploaded.error;
-        imagePaths = [supabase.storage.from("organization-branding").getPublicUrl(objectPath).data.publicUrl];
+        imagePaths = [objectPath];
       }
       if (qrStickerToken) {
         const { error } = await supabase.rpc("organization_register_lost_found_item_with_sticker", {
@@ -417,10 +417,16 @@ export default function OrganizationWorkspacePage() {
     setDeactivationReason("");
   };
 
+  const selectItemPhoto = (file?: File) => {
+    if (!file) return;
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) { notify("error", "PNG, JPG, WEBP 이미지 파일만 등록할 수 있습니다."); return; }
+    if (file.size > 2 * 1024 * 1024) { notify("error", "이미지는 2MB 이하로 등록해 주세요."); return; }
+    setItemFile(file);
+    setItemPreview(URL.createObjectURL(file));
+  };
   const onDropItem = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
-    const file = event.dataTransfer.files?.[0];
-    if (file && file.type.startsWith("image/")) { setItemFile(file); setItemPreview(URL.createObjectURL(file)); }
+    selectItemPhoto(event.dataTransfer.files?.[0]);
   };
   const onDropLogo = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
@@ -567,7 +573,7 @@ export default function OrganizationWorkspacePage() {
              </div>
              {qrStickerToken && <div className="mt-3 flex items-center justify-between rounded-lg border border-[#DCE8FA] bg-white px-3 py-2"><span className="font-mono text-xs font-semibold text-[#344054]">ST-QR-{qrStickerToken.replace(/-/g, "").slice(0, 8).toUpperCase()}</span><button type="button" onClick={() => setQrStickerToken("")} className="text-xs font-semibold text-[#B42318]">연결 해제</button></div>}
            </section>
-          <div><label className="text-sm font-semibold">물품 사진</label><div onDragOver={event => event.preventDefault()} onDrop={onDropItem} onClick={() => document.getElementById("item-photo-input")?.click()} className="mt-2 cursor-pointer rounded-2xl border-2 border-dashed border-[#D0D5DD] bg-[#FAFBFC] p-5 text-center">{itemPreview ? <img src={itemPreview} alt="업로드 미리보기" className="mx-auto max-h-48 rounded-xl object-contain" /> : <><FileImage className="mx-auto h-8 w-8 text-[#98A2B3]" /><p className="mt-2 text-sm font-semibold">사진을 끌어 놓거나 클릭해 업로드</p><p className="mt-1 text-xs text-[#98A2B3]">PNG, JPG, WEBP</p></>}<input id="item-photo-input" hidden type="file" accept="image/*" onChange={event => { const file = event.target.files?.[0]; if (file) { setItemFile(file); setItemPreview(URL.createObjectURL(file)); } }} /></div></div>
+          <div><label className="text-sm font-semibold">물품 사진</label><div onDragOver={event => event.preventDefault()} onDrop={onDropItem} onClick={() => document.getElementById("item-photo-input")?.click()} className="mt-2 cursor-pointer rounded-2xl border-2 border-dashed border-[#D0D5DD] bg-[#FAFBFC] p-5 text-center">{itemPreview ? <img src={itemPreview} alt="업로드 미리보기" className="mx-auto max-h-48 rounded-xl object-contain" /> : <><FileImage className="mx-auto h-8 w-8 text-[#98A2B3]" /><p className="mt-2 text-sm font-semibold">사진을 끌어 놓거나 클릭해 업로드</p><p className="mt-1 text-xs text-[#98A2B3]">PNG, JPG, WEBP</p></>}<input id="item-photo-input" hidden type="file" accept="image/*" onChange={event => selectItemPhoto(event.target.files?.[0])} /></div></div>
           <label className="block text-sm font-semibold">접수 유형<select className={field} value={itemDraft.record_type} onChange={event => setItemDraft({ ...itemDraft, record_type: event.target.value })}><option value="found">습득물</option><option value="lost">분실 신고</option></select></label>
           <label className="block text-sm font-semibold">물품명<input required maxLength={160} className={field} value={itemDraft.title} onChange={event => setItemDraft({ ...itemDraft, title: event.target.value })} placeholder="예: 검은색 무선 이어폰" /></label>
           <label className="block text-sm font-semibold">분류<select className={field} value={itemDraft.category} onChange={event => setItemDraft({ ...itemDraft, category: event.target.value })}>{["전자기기", "지갑/카드", "가방", "의류", "기타"].map(value => <option key={value}>{value}</option>)}</select></label>
@@ -595,7 +601,17 @@ function StatusPill({ label, tone = "default" }: { label: string; tone?: "defaul
   return <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold ${style}`}>{label}</span>;
 }
 function ItemThumb({ item }: { item: any }) {
-  const image = Array.isArray(item.image_paths) ? item.image_paths[0] : "";
+  const imagePath = Array.isArray(item.image_paths) ? item.image_paths[0] : "";
+  const [image, setImage] = useState("");
+  useEffect(() => {
+    let active = true;
+    if (!imagePath) { setImage(""); return; }
+    if (imagePath.startsWith("http://") || imagePath.startsWith("https://")) { setImage(imagePath); return; }
+    void supabase.storage.from("organization-item-photos").createSignedUrl(imagePath, 300)
+      .then(({ data, error }) => { if (active) setImage(error ? "" : data.signedUrl); })
+      .catch(() => { if (active) setImage(""); });
+    return () => { active = false; };
+  }, [imagePath]);
   return <div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#F2F4F7] text-[#98A2B3]">{image ? <img src={image} alt="" className="h-full w-full object-cover" /> : <Package className="h-5 w-5" />}</div>;
 }
 function QrCard({ qr, targetName, image, onImage, onDownload, onPrint, onToggle }: { qr: any; targetName?: string; image?: string; onImage: () => void; onDownload: () => void; onPrint: () => void; onToggle: () => void }) {
