@@ -168,7 +168,7 @@ function MessageBubble({ message, previousMessage, isDark }: { message: Timeline
     <a href={"https://www.google.com/maps?q="+message.latitude+","+message.longitude} target="_blank" rel="noopener noreferrer" style={{display:"block",borderTop:"1px solid "+(isDark?"#2C2C35":"#F2F4F6"),padding:11,textAlign:"center",fontSize:13.5,fontWeight:700,color:"#3182F6",textDecoration:"none"}}>지도에서 위치 보기 &gt;</a>
   </div>
   const mine = message.senderType === "owner"
-  const sharedLocationUrl = message.message.match(/^내 위치: (https:\/\/www\\.google\\.com\/maps\\?q=[0-9.,-]+)$/)?.[1]
+  const sharedLocationUrl = message.message.match(/^내 위치: (https:\/\/www\.google\\.com\/maps\?q=[0-9.,-]+)$/)?.[1]
   const sameSender = previousMessage && !isLocationEvent(previousMessage) && previousMessage.senderType === message.senderType
   return <div style={{ width: "100%", display: "flex", flexDirection: "row", justifyContent: mine ? "flex-end" : "flex-start", marginTop: sameSender ? 4 : 14 }}>
     <div style={{ maxWidth: "88%", display: "flex", flexDirection: "row", alignItems: "flex-end", gap: 6 }}>
