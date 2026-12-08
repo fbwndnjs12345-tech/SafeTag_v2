@@ -233,6 +233,28 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
     catch (error) { toast({ title: "메시지를 보내지 못했습니다.", description: error instanceof Error ? error.message : "잠시 후 다시 시도해주세요.", variant: "destructive" }) }
     finally { sendLockRef.current = false; setSending(false) }
   }
+  const handleShareOwnerLocation = async () => {
+    if (item?.status === "active" || send.isPending || sending || sendLockRef.current) return
+    if (!navigator.geolocation) {
+      toast({ title: "위치 공유를 사용할 수 없습니다.", description: "이 브라우저에서는 위치 기능을 지원하지 않습니다.", variant: "destructive" })
+      return
+    }
+    sendLockRef.current = true
+    setSending(true)
+    try {
+      const position = await new Promise<GeolocationPosition>((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }))
+      const latitude = position.coords.latitude
+      const longitude = position.coords.longitude
+      await send.mutateAsync("내 위치: https://www.google.com/maps?q=" + latitude + "," + longitude)
+      toast({ title: "내 위치를 공유했습니다." })
+    } catch (error) {
+      const denied = (error as { code?: number })?.code === 1
+      toast({ title: "위치를 공유하지 못했습니다.", description: denied ? "위치 권한을 허용한 뒤 다시 시도해 주세요." : error instanceof Error ? error.message : "잠시 후 다시 시도해 주세요.", variant: "destructive" })
+    } finally {
+      sendLockRef.current = false
+      setSending(false)
+    }
+  }
   const handleReport = async () => {
     if (actionBusy) return
     setActionBusy(true)
@@ -313,6 +335,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
         {QUICK_REPLIES.map(reply => <button key={reply} type="button" onClick={() => setDraft(reply)} style={{ ...S.reset, borderRadius: 9999, backgroundColor: C.page, color: "#333D4B", border: "1px solid #E5E8EB", padding: "8px 14px", fontSize: 12, fontWeight: 500, flexShrink: 0, whiteSpace: "nowrap" }}>{reply}</button>)}
       </div>}
       <div style={{ padding: "8px 16px calc(10px + env(safe-area-inset-bottom))", backgroundColor: C.white, borderTop: "1px solid #F2F4F6", display: "flex", flexDirection: "row", alignItems: "center", gap: 8, boxSizing: "border-box" }}>
+        <button type="button" aria-label="내 위치 공유" title="내 위치 공유" onClick={()=>void handleShareOwnerLocation()} disabled={send.isPending || sending || item?.status === "active"} style={{...S.reset,width:44,height:44,minWidth:44,minHeight:44,borderRadius:9999,backgroundColor:C.page,color:C.muted,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><MapPin style={{width:18,height:18}}/></button>
         <input value={draft} maxLength={500} onChange={event => setDraft(event.target.value)} onFocus={event=>event.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})} onKeyDown={event => { if(event.key==="Enter" && !event.nativeEvent.isComposing) void handleSend() }} placeholder={item?.status === "active" ? "반환 완료된 대화입니다" : "메시지를 입력하세요"} aria-label="메시지 입력" disabled={send.isPending || sending || item?.status === "active"} style={{ flex: 1, minWidth: 0, height: 42, borderRadius: 9999, backgroundColor: C.page, padding: "0 16px", fontSize: 16, border: "none", outline: "none", color: C.ink, boxSizing: "border-box" }} />
         {send.isError && <button type="button" onClick={() => void handleSend()} disabled={!draft.trim() || sending} style={{...S.reset,padding:"6px 8px",fontSize:11,fontWeight:700,color:C.red,whiteSpace:"nowrap"}}>[재전송]</button>}
         <button type="button" aria-label="메시지 전송" disabled={!draft.trim() || send.isPending || sending} onClick={() => void handleSend()} style={{ ...S.reset, width: 42, height: 42, borderRadius: 9999, backgroundColor: C.blue, color: C.white, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, opacity: !draft.trim() || send.isPending || sending ? .45 : 1 }}><Send style={{ width: 18, height: 18 }} /></button>
