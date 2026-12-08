@@ -1,30 +1,10 @@
 import { supabase } from "@/lib/supabase"
 
-const STORAGE_BUCKETS = ["item-images", "avatars"] as const
-const PAGE_SIZE = 1000
-
-async function removeUserStorageFiles(userId: string) {
-  for (const bucket of STORAGE_BUCKETS) {
-    while (true) {
-      const { data, error } = await supabase.storage.from(bucket).list(userId, {
-        limit: PAGE_SIZE,
-        offset: 0,
-        sortBy: { column: "name", order: "asc" },
-      })
-      if (error) throw new Error(`${bucket} 파일을 삭제하지 못했습니다: ${error.message}`)
-
-      const paths = (data ?? [])
-        .filter((entry) => entry.name)
-        .map((entry) => `${userId}/${entry.name}`)
-
-      if (paths.length > 0) {
-        const { error: removeError } = await supabase.storage.from(bucket).remove(paths)
-        if (removeError) throw new Error(`${bucket} 파일을 삭제하지 못했습니다: ${removeError.message}`)
-      }
-
-      if (!data || data.length < PAGE_SIZE) break
-    }
-  }
+const ACCOUNT_DELETION_MESSAGES: Record<string, string> = {
+  RECENT_REAUTHENTICATION_REQUIRED: "보안을 위해 최근에 다시 로그인한 후 회원탈퇴를 진행해주세요.",
+  FINAL_ADMIN_CANNOT_DELETE_ACCOUNT: "최종 관리자 계정은 회원탈퇴할 수 없습니다.",
+  ORGANIZATION_OWNERSHIP_TRANSFER_REQUIRED: "조직 소유권을 다른 활성 회원에게 이전하거나 운영자에게 이전 절차를 요청한 후 탈퇴할 수 있습니다.",
+  STORAGE_CLEANUP_FAILED: "저장된 이미지 정리에 실패했습니다. 파일을 정리한 후 다시 시도해주세요.",
 }
 
 export async function deleteCurrentAccount(): Promise<void> {
@@ -33,11 +13,22 @@ export async function deleteCurrentAccount(): Promise<void> {
     throw new Error(authError?.message ?? "로그인이 필요합니다.")
   }
 
-  const userId = authData.user.id
-  await removeUserStorageFiles(userId)
+  const { data, error } = await supabase.functions.invoke("delete-account", { method: "POST" })
+  if (error) {
+    const context = (error as { context?: unknown }).context
+    if (context instanceof Response) {
+      const payload = await context.clone().json().catch(() => null) as { error?: string } | null
+      if (payload?.error && ACCOUNT_DELETION_MESSAGES[payload.error]) {
+        throw new Error(ACCOUNT_DELETION_MESSAGES[payload.error])
+      }
+    }
+    throw new Error(error.message)
+  }
 
-  const { error } = await supabase.rpc("delete_current_user_account")
-  if (error) throw new Error(error.message)
+  if (data?.ok !== true || data?.deleted !== true) {
+    const code = typeof data?.error === "string" ? data.error : "ACCOUNT_DELETION_FAILED"
+    throw new Error(ACCOUNT_DELETION_MESSAGES[code] ?? "회원탈퇴를 완료하지 못했습니다.")
+  }
 
   await supabase.auth.signOut({ scope: "local" })
 }
