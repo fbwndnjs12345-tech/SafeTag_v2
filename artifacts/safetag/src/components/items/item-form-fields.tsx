@@ -32,13 +32,13 @@ const quickMemos = (category: ItemCategory) =>
 
 export function ItemFormFields({ idPrefix, name, brand, color, description, category, isDark, errors = {}, onChange, onCategoryChange }: ItemFormFieldsProps) {
   const palette = {
-    page: isDark ? "#25252D" : "#F2F4F6",
-    surface: isDark ? "#1C1C22" : "#FFFFFF",
-    ink: isDark ? "#F4F4F6" : "#191F28",
-    muted: isDark ? "#A1A1AA" : "#6B7684",
-    line: isDark ? "#454552" : "#E5E8EB",
-    blue: isDark ? "#7AAEFF" : "#3182F6",
-    red: "#F04452",
+    page: "hsl(var(--muted))",
+    surface: "hsl(var(--card))",
+    ink: "hsl(var(--foreground))",
+    muted: "hsl(var(--muted-foreground))",
+    line: "hsl(var(--border))",
+    blue: "hsl(var(--primary))",
+    red: "hsl(var(--destructive))",
   }
   const inputStyle: CSSProperties = {
     width: "100%", minWidth: 0, minHeight: 48, border: "1px solid " + palette.line,
@@ -61,7 +61,7 @@ export function ItemFormFields({ idPrefix, name, brand, color, description, cate
         <div role="group" aria-label="카테고리 선택" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           {categories.map(entry => {
             const active = category === entry.value
-            return <button key={entry.value} type="button" aria-pressed={active} onClick={() => onCategoryChange(entry.value)} style={{ minHeight: 40, padding: "0 13px", borderRadius: 9999, border: "1px solid " + (active ? palette.blue : palette.line), backgroundColor: active ? (isDark ? "#19345B" : "#EAF2FF") : palette.surface, color: active ? palette.blue : palette.muted, fontSize: 13, fontWeight: active ? 700 : 600 }}>{entry.label}</button>
+            return <button key={entry.value} type="button" aria-pressed={active} onClick={() => onCategoryChange(entry.value)} style={{ minHeight: 40, padding: "0 13px", borderRadius: 9999, border: "1px solid " + (active ? palette.blue : palette.line), backgroundColor: active ? "hsl(var(--accent))" : palette.surface, color: active ? palette.blue : palette.muted, fontSize: 13, fontWeight: active ? 700 : 600 }}>{entry.label}</button>
           })}
         </div>
         {errorText(errors.category)}
@@ -80,7 +80,7 @@ export function ItemFormFields({ idPrefix, name, brand, color, description, cate
         <label htmlFor={idPrefix + "-description"} style={labelStyle}>습득자에게 보여줄 반환 메모 <span style={{ color: palette.muted, fontSize: 11, fontWeight: 500 }}>(선택)</span></label>
         <textarea id={idPrefix + "-description"} value={description} rows={3} maxLength={300} placeholder="물건의 특징이나 반환 방법을 적어주세요." onChange={event => onChange("description", event.target.value)} style={{ ...inputStyle, minHeight: 88, resize: "none", lineHeight: 1.55 }} />
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 8, marginTop: 10 }}>
-          {quickMemos(category ?? "other").map(memo => <button key={memo} type="button" onClick={() => onChange("description", memo)} style={{ minHeight: 44, border: "1px solid " + (isDark ? "#29466E" : "#DCEBFF"), backgroundColor: isDark ? "#17263A" : "#F4F8FF", color: palette.blue, borderRadius: 10, padding: "8px 10px", fontSize: 12, fontWeight: 600, textAlign: "left", lineHeight: 1.45 }}>{memo}</button>)}
+          {quickMemos(category ?? "other").map(memo => <button key={memo} type="button" onClick={() => onChange("description", memo)} style={{ minHeight: 44, border: "1px solid " + "hsl(var(--primary) / .24)", backgroundColor: "hsl(var(--accent))", color: palette.blue, borderRadius: 10, padding: "8px 10px", fontSize: 12, fontWeight: 600, textAlign: "left", lineHeight: 1.45 }}>{memo}</button>)}
         </div>
         {errorText(errors.description)}
         <p style={{ textAlign: "right", fontSize: 11, color: palette.muted, margin: "6px 0 0" }}>{description.length}/300</p>
