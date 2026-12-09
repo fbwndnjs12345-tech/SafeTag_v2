@@ -104,7 +104,7 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
     {expanded && <>{visibleGroup.map((conversation,index)=><div key={conversation.conversationId} style={{padding:"13px 16px",backgroundColor:isDark?"#1C1C22":"#FFFFFF",borderTop:"1px solid "+(isDark?"#30303A":"#F2F4F6"),display:"flex",flexDirection:"row",alignItems:"center",gap:11,boxSizing:"border-box"}}>
       {editMode && <input aria-label={"발견자 제보 "+formatFinderDate(conversation.latestMessageAt)+" 선택"} type="checkbox" checked={selectedIds.includes(conversation.conversationId)} onChange={()=>onSelect(conversation.conversationId)} style={{width:17,height:17,accentColor:"#3182F6",flexShrink:0}}/>}
       <button type="button" onClick={()=>!editMode&&onOpen(conversation.conversationId)} style={{...S.reset,flex:1,minWidth:0,display:"flex",flexDirection:"row",alignItems:"center",gap:11,textAlign:"left",backgroundColor:"transparent"}}>
-        <span style={{width:42,height:42,borderRadius:"9999px",backgroundColor:"#EDF4FF",color:"#3182F6",display:"flex",alignItems:"center",justifyContent:"center",fontSize:15,fontWeight:750,flexShrink:0}}>{index+1}</span>
+        <span style={{width:42,height:42,borderRadius:"9999px",backgroundColor:"#EDF4FF",color:"#3182F6",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>{hasLocation(conversation.conversationId)?<MapPin size={18}/>:<MessageCircle size={18}/>}</span>
         <span style={{display:"flex",flexDirection:"column",gap:4,minWidth:0,flex:1}}>
           <span style={{display:"flex",alignItems:"center",gap:5,minWidth:0}}>
             <span style={{fontSize:13.5,fontWeight:750,color:isDark?"#F4F4F6":"#191F28",whiteSpace:"nowrap"}}>{"발견자 제보 · "+formatFinderDate(conversation.latestMessageAt)}</span>
@@ -283,7 +283,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
         <ItemImage item={item} size={32} round />
         <span style={{ display: "flex", flexDirection: "column", minWidth: 0, gap: 2 }}>
           <span style={{ fontSize: 16, fontWeight: 700, color: isDark ? "#F4F4F6" : C.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{conversation.itemName}</span>
-          <span style={{ fontSize: 12, color: C.green }}>익명 보호 중</span>
+          <span style={{ fontSize: 12, color: item?.status === "active" ? C.muted : C.green }}>{item?.status === "active" ? "반환 완료됨" : "익명 보호 중"}</span>
         </span>
       </div>
       <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>

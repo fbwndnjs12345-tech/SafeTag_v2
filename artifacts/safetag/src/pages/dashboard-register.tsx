@@ -9,7 +9,7 @@ import { ACCEPTED_IMAGE_TYPES, type ItemCategory } from "@/constants"
 import { validateImageFile } from "@/lib/image"
 import { compressImageFile } from "@/lib/format-utils"
 import { useCreateItem, useUpdateItem } from "@/hooks/use-items"
-import { registerItemWithSticker } from "@/lib/stickers"
+import { claimPhysicalQrSticker } from "@/lib/stickers"
 import { fetchItemQuota, type ItemQuota } from "@/lib/items"
 
 const formSchema = z.object({
@@ -75,7 +75,7 @@ export default function RegisterPage() {
       const optimizedPhoto = photoFile ? await compressImageFile(photoFile, 1200, 0.82) : null
       const onProgress = (nextStage: "compressing" | "uploading" | "saving", percent: number) => { setStage(nextStage); setProgress(percent) }
       const item = tagId
-        ? await registerItemWithSticker({ qrToken: tagId, name: data.name.trim(), description: data.description, category: data.category, color: data.color })
+        ? await claimPhysicalQrSticker({ code: tagId, name: data.name.trim(), description: data.description, category: data.category, brand: data.brand, color: data.color })
         : await createItem.mutateAsync({ name: data.name.trim(), description: data.description, brand: data.brand, category: data.category, color: data.color, photo: optimizedPhoto, onProgress })
       const savedItem = tagId && (data.brand?.trim() || optimizedPhoto)
         ? await updateItem.mutateAsync({ id: item.id, name: item.name, description: item.description, category: item.category, brand: data.brand, color: data.color, status: item.status, photo: optimizedPhoto })
@@ -91,7 +91,7 @@ export default function RegisterPage() {
   return <div style={{minHeight:"100dvh",backgroundColor:palette.page,color:palette.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"calc(120px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
     <header style={{position:"sticky",top:0,zIndex:30,minHeight:"64px",padding:"calc(12px + env(safe-area-inset-top)) 20px 10px",backgroundColor:isDark?"rgba(16, 16, 19, 0.92)":"rgba(242, 244, 246, 0.92)",backdropFilter:"blur(12px)",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",boxSizing:"border-box"}}><h1 style={{fontSize:"21px",fontWeight:800,color:isDark?"#F4F4F6":"#191F28",letterSpacing:"-0.02em",lineHeight:1.3,margin:0}}>{tagId ? "실물 SafeTag 연결" : "새 소지품 등록"}</h1><button type="button" aria-label="닫기" onClick={handleClose} style={{width:"36px",height:"36px",borderRadius:"9999px",backgroundColor:isDark?"#25252D":"#F2F4F6",color:isDark?"#F4F4F6":"#191F28",border:"none",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}><X size={18}/></button></header>
     <form onSubmit={handleSubmit(onSubmit)} style={{maxWidth:480,width:"100%",margin:"0 auto",padding:"12px 20px 96px",boxSizing:"border-box"}}>
-      {!tagId && quota && <div style={{ marginBottom: 12, padding: "11px 14px", borderRadius: 12, background: quota.itemCount >= quota.itemLimit ? "#FFF0F0" : "#E8F3FF", color: quota.itemCount >= quota.itemLimit ? "#D92D20" : "#175CD3", fontSize: 13, fontWeight: 750 }}>무료 등록 {quota.itemCount}/{quota.itemLimit}개 사용 중</div>}
+      {tagId ? <div style={{ marginBottom: 12, padding: "11px 14px", borderRadius: 12, background: "#E8F8F0", color: "#087443", fontSize: 13, fontWeight: 750 }}>실물 SafeTag 연결 · 무료 등록 한도와 별도</div> : quota && <div style={{ marginBottom: 12, padding: "11px 14px", borderRadius: 12, background: quota.itemCount >= quota.itemLimit ? "#FFF0F0" : "#E8F3FF", color: quota.itemCount >= quota.itemLimit ? "#D92D20" : "#175CD3", fontSize: 13, fontWeight: 750 }}>무료 등록 {quota.itemCount}/{quota.itemLimit}개 사용 중</div>}
       <section style={{...cardStyle,padding:24,textAlign:"center"}}>
         <input ref={fileInputRef} type="file" accept={ACCEPTED_IMAGE_TYPES.join(",")} onChange={e=>{const file=e.target.files?.[0];if(file)applyPhoto(file)}} style={{display:"none",fontSize:16}}/>
         <button type="button" onClick={()=>fileInputRef.current?.click()} aria-label="물건 사진 선택" style={{width:96,height:96,borderRadius:24,backgroundColor:palette.page,border:"1px dashed #D5DAE0",padding:0,overflow:"hidden",display:"inline-flex",alignItems:"center",justifyContent:"center",position:"relative",color:palette.muted}}>

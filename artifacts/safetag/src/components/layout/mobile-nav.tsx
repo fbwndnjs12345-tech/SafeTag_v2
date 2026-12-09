@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link, useLocation } from "wouter"
-import { House, Map, Plus, MessageCircle, UserRound, QrCode, PenLine, X } from "lucide-react"
+import { House, Package, Plus, MessageCircle, UserRound, QrCode, PenLine, X } from "lucide-react"
 import { useTheme } from "next-themes"
 import { useOwnerMessageConversations } from "@/hooks/use-items"
 import { useLanguage } from "@/lib/language"
@@ -16,14 +16,14 @@ export function MobileNav() {
   const unreadCount = conversations.reduce((total, conversation) => total + conversation.unreadCount, 0)
   const tabs = [
     { href: "/home", label: language === "en" ? "Home" : "홈", Icon: House },
-    { href: "/map", label: language === "en" ? "Map" : "위치", Icon: Map },
+    { href: "/items", label: language === "en" ? "My items" : "내 물건", Icon: Package },
     { href: "/messages", label: language === "en" ? "Messages" : "메시지", Icon: MessageCircle },
     { href: "/settings", label: language === "en" ? "My" : "마이", Icon: UserRound },
   ]
   const activeFor = (href: string) => href === "/home"
     ? pathname === "/dashboard" || pathname === "/home" || pathname.startsWith("/items") || pathname === "/register"
     : pathname === href || pathname.startsWith(href + "/")
-  const rootTabPaths = new Set(["/home", "/dashboard", "/map", "/messages", "/settings"])
+  const rootTabPaths = new Set(["/home", "/dashboard", "/items", "/messages", "/settings"])
   if (!rootTabPaths.has(pathname) || pathname === "/activity") return null
   return <>
     <nav aria-label={language === "en" ? "Main navigation" : "주요 메뉴"} style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 50, backgroundColor: isDark ? "#17171C" : "#FFFFFF", borderTop: isDark ? "1px solid #2C2C35" : "1px solid #E5E8EB", paddingBottom: "calc(8px + env(safe-area-inset-bottom))", boxSizing: "border-box" }}>
