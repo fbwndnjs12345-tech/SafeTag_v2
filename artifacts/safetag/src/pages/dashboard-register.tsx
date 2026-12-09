@@ -82,7 +82,7 @@ export default function RegisterPage() {
       <section style={{...cardStyle,padding:24,textAlign:"center"}}>
         <ItemPhotoField
           preview={photoPreview}
-          category={selectedCategory ?? "other"}
+          category={selectedCategory}
           isDark={isDark}
           error={photoError ?? undefined}
           onFile={file => { if (file) applyPhoto(file) }}
