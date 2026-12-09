@@ -1,7 +1,5 @@
-import type { LegalDocument } from "./legal-document"
-
 export type LegalSection = { id: string; title: string; summary: string; content: string[] }
-export type { LegalDocument }
+export type LegalDocument = { title: string; description: string; version: string; effectiveDate: string; updatedDate: string; sections: LegalSection[] }
 
 export const section = (id: string, title: string, content: string[], summary = ""): LegalSection => ({ id, title, summary, content })
 
