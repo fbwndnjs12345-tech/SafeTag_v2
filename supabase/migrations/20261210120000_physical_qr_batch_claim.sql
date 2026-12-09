@@ -2,7 +2,6 @@
 -- Additive only: preserves existing qr_stickers columns, statuses, RPCs, and RLS.
 begin;
 
-alter table public.qr_stickers add column if not exists serial_code text;
 alter table public.qr_stickers add column if not exists product_variant text not null default 'sticker';
 alter table public.qr_stickers add column if not exists batch_note text;
 
@@ -14,8 +13,6 @@ set product_variant = case
 end
 where product_variant = 'sticker';
 
-create unique index if not exists qr_stickers_serial_code_uidx
-  on public.qr_stickers(serial_code) where serial_code is not null;
 create index if not exists qr_stickers_product_variant_idx
   on public.qr_stickers(product_variant);
 
