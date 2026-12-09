@@ -21,7 +21,6 @@ const schema = z.object({
 })
 type FormData = z.infer<typeof schema>
 const C = { page: "#F2F4F6", white: "#FFFFFF", ink: "#191F28", blue: "#3182F6", muted: "#6B7684", subtle: "#8B95A1", line: "#E5E8EB", red: "#F04438", green: "#00B06B" }
-const input: CSSProperties = { width: "100%", height: 48, border: 0, outline: "none", borderRadius: 14, backgroundColor: C.page, padding: "0 16px", fontSize: 15, color: C.ink, boxSizing: "border-box", fontFamily: "inherit" }
 const card: CSSProperties = { backgroundColor: C.white, borderRadius: 22, padding: 20, boxSizing: "border-box", boxShadow: "0 1px 3px rgba(0,0,0,.025)" }
 export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }) {
   const [, navigate] = useLocation()
