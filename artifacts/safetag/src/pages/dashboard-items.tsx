@@ -110,7 +110,7 @@ export default function ItemsPage(){
      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:24}}><strong style={{fontSize:18,fontWeight:700}}>필터</strong><button type="button" onClick={resetDraftFilters} style={{...resetButton,background:"transparent",color:"#3182F6",fontSize:13,fontWeight:700}}>초기화</button></div>
      <div style={{fontSize:14,fontWeight:700,marginBottom:10}}>보호 상태</div>
      <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
-      {([["all","전체"],["safe","보호 중"],["lost","분실"]] as const).map(([key,label])=><button key={key} type="button" aria-pressed={draftStatus===key} onClick={()=>setDraftStatus(key)} style={{...resetButton,padding:"9px 15px",borderRadius:9999,backgroundColor:draftStatus===key?(isDark?"#F4F4F6":"#191F28"):(isDark?"#25252D":"#F2F4F6"),color:draftStatus===key?(isDark?"#191F28":"#FFFFFF"):(isDark?"#D1D1D8":"#4E5968"),fontSize:13,fontWeight:700}}>{label}</button>)}
+      {([["all","전체"],["safe","보호 중"],["lost","분실"]] as const).map(([key,label])=><button key={key} type="button" aria-pressed={draftStatus===key} onClick={()=>setDraftStatus(key)} style={{...resetButton,padding:"9px 15px",borderRadius:9999,backgroundColor:draftStatus===key?"#3182F6":(isDark?"#25252D":"#F2F4F6"),color:draftStatus===key?"#FFFFFF":(isDark?"#D1D1D8":"#4E5968"),fontSize:13,fontWeight:700}}>{label}</button>)}
      </div>
      <div style={{fontSize:14,fontWeight:700,margin:"20px 0 10px"}}>카테고리</div>
      <div style={{display:"flex",flexWrap:"wrap",gap:8}}>

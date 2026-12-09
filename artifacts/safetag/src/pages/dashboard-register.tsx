@@ -141,7 +141,7 @@ export default function RegisterPage() {
         <p style={{margin:"0 0 18px",fontSize:13,lineHeight:1.6,color:isDark?"#B5B5BE":"#6B7684"}}>무료 직접 등록은 {quota?.itemLimit ?? 3}개까지 가능합니다. 실물 SafeTag QR을 구매하거나 이미 보유한 실물 QR을 스캔해 등록하면 추가 한도 없이 이용할 수 있습니다.</p>
         <div style={{display:"flex",gap:8}}>
           <button type="button" onClick={()=>{setShowQuotaDialog(false);navigate("/scan")}} style={{flex:1,height:44,border:0,borderRadius:11,background:"#3182F6",color:"#FFFFFF",fontWeight:700}}>실물 QR 스캔</button>
-          <button type="button" onClick={()=>{setShowQuotaDialog(false);navigate("/support")}} style={{flex:1,height:44,border:"1px solid #D0D5DD",borderRadius:11,background:"transparent",color:isDark?"#F4F4F6":"#344054",fontWeight:700}}>구매 안내</button>
+          <button type="button" onClick={()=>{setShowQuotaDialog(false);navigate("/qr-order")}} style={{flex:1,height:44,border:"1px solid #D0D5DD",borderRadius:11,background:"transparent",color:isDark?"#F4F4F6":"#344054",fontWeight:700}}>구매 안내</button>
         </div>
         <button type="button" onClick={()=>setShowQuotaDialog(false)} style={{width:"100%",marginTop:10,height:40,border:0,background:"transparent",color:"#8B95A1"}}>닫기</button>
       </section>
