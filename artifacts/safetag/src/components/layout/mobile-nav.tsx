@@ -21,10 +21,10 @@ export function MobileNav() {
     { href: "/settings", label: language === "en" ? "My" : "마이", Icon: UserRound },
   ]
   const activeFor = (href: string) => href === "/home"
-    ? pathname === "/dashboard" || pathname === "/home" || pathname.startsWith("/items") || pathname === "/register"
+    ? pathname === "/dashboard" || pathname === "/home"
     : pathname === href || pathname.startsWith(href + "/")
   const rootTabPaths = new Set(["/home", "/dashboard", "/items", "/messages", "/settings"])
-  if (!rootTabPaths.has(pathname) || pathname === "/activity") return null
+  if (!rootTabPaths.has(pathname) || pathname === "/activity" || (pathname === "/items" && (new URLSearchParams(window.location.search).has("item") || new URLSearchParams(window.location.search).has("edit") || new URLSearchParams(window.location.search).has("view")))) return null
   return <>
     <nav aria-label={language === "en" ? "Main navigation" : "주요 메뉴"} style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 50, backgroundColor: isDark ? "#17171C" : "#FFFFFF", borderTop: isDark ? "1px solid #2C2C35" : "1px solid #E5E8EB", paddingBottom: "calc(8px + env(safe-area-inset-bottom))", boxSizing: "border-box" }}>
       <div style={{ maxWidth: 480, width: "100%", margin: "0 auto", height: 64, display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr 1fr", alignItems: "center", padding: "0 8px", boxSizing: "border-box" }}>

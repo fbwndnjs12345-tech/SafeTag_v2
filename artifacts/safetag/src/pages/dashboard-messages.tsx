@@ -54,7 +54,7 @@ function ItemImage({ item, size = 48, round = false }: { item?: Item; size?: num
 }
 function Segmented({ value, onChange, options, isDark }: { value: string; onChange: (value: any) => void; options: Array<[string,string]>; isDark: boolean }) {
   return <div role="group" style={{ display: "inline-flex", flexDirection: "row", backgroundColor: isDark ? "#25252D" : "#E2E5E9", padding: "3px", borderRadius: "10px", gap: "2px" }}>
-    {options.map(([key,label]) => <button key={key} type="button" aria-pressed={value===key} onClick={() => onChange(key)} style={value===key?{backgroundColor:isDark?"#3A3A46":"#FFFFFF",color:isDark?"#FFFFFF":"#191F28",fontWeight:700,fontSize:"13px",padding:"6px 12px",borderRadius:"8px",border:"none",boxShadow:"0 1px 3px rgba(0, 0, 0, 0.16)",cursor:"pointer",transition:"all 0.18s ease"}:{backgroundColor:"transparent",color:isDark?"#8E8E98":"#6B7684",fontWeight:500,fontSize:"13px",padding:"6px 12px",borderRadius:"8px",border:"none",cursor:"pointer"}}>{label}</button>)}
+    {options.map(([key,label]) => <button key={key} type="button" aria-pressed={value===key} onClick={() => onChange(key)} style={value===key?{backgroundColor:isDark?"#3A3A46":"#FFFFFF",color:isDark?"#FFFFFF":"#191F28",fontWeight:700,fontSize:"13px",padding:"6px 12px",minHeight:"32px",borderRadius:"8px",border:"none",boxShadow:"0 1px 3px rgba(0, 0, 0, 0.16)",cursor:"pointer",transition:"all 0.18s ease"}:{backgroundColor:"transparent",color:isDark?"#8E8E98":"#6B7684",fontWeight:500,fontSize:"13px",padding:"6px 12px",borderRadius:"8px",border:"none",cursor:"pointer"}}>{label}</button>)}
   </div>
 }
 function UnreadBadge({ count }: { count: number }) {
@@ -114,7 +114,7 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
         </span>
       </button>
       <span style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:7,flexShrink:0}}>
-        <span style={{fontSize:11,color:isDark?"#9E9EA8":"#8B95A1"}}>{timeAgo(conversation.latestMessageAt)}</span>
+        
         {conversation.unreadCount>0&&<span aria-label="읽지 않은 메시지" style={{width:8,height:8,borderRadius:9999,backgroundColor:"#F04452"}}/>}
       </span>
     </div>)}    {group.length>4 && <button type="button" onClick={()=>setShowAllReports(value=>!value)} style={{...S.reset,width:"100%",padding:"12px",minHeight:36,fontSize:"13px",fontWeight:600,color:"#3182F6",backgroundColor:"transparent"}}>{showAllReports?"이전 제보 접기":`이전 제보 ${group.length-4}건 더보기`}</button>}
@@ -496,7 +496,7 @@ export default function DashboardMessagesPage() {
       </header>
       <div style={{ padding:"8px 20px 12px", display:"flex", flexDirection:"row", alignItems:"center", justifyContent:"space-between", gap:8, boxSizing:"border-box", width:"100%" }}>
         <div style={{display:"flex",alignItems:"center",gap:5,flexShrink:0}}>
-          {([["all","전체"],["unread","안 읽음"],["trash",`휴지통${trashed.length ? " "+trashed.length : ""}`]] as Array<[Filter,string]>).map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)} style={{ ...S.reset, padding:"7px 9px", borderRadius:9999, backgroundColor:filter===key ? C.ink : C.white, color:filter===key ? C.white : C.muted, fontSize:11.5, fontWeight:filter===key ? 700 : 500, whiteSpace:"nowrap" }}>{label}</button>)}
+          {([["all","전체"],["unread","안 읽음"],["trash",`휴지통${trashed.length ? " "+trashed.length : ""}`]] as Array<[Filter,string]>).map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)} style={{ ...S.reset, padding:"7px 9px", borderRadius:9999, backgroundColor:filter===key ? C.ink : C.white, color:filter===key ? C.white : C.muted, minHeight:32, fontSize:11.5, fontWeight:filter===key ? 700 : 500, whiteSpace:"nowrap" }}>{label}</button>)}
         </div>
         <Segmented isDark={isDark} value={viewMode} onChange={setViewMode} options={[["grouped","물건별 묶음"],["timeline","전체 시간순"]]} />
       </div>

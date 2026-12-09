@@ -119,10 +119,10 @@ export default function DashboardHomePage() {
             <div aria-hidden="true" style={{ position: "absolute", width: 150, height: 150, borderRadius: 9999, right: -46, top: -88, background: isDark ? "rgba(49,130,246,.10)" : "rgba(49,130,246,.055)" }} />
             <div style={{ position: "relative", zIndex: 1, flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", color: "#3182F6", marginBottom: 8 }}>SAFETAG PROTECTION</div>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, lineHeight: 1.38, letterSpacing: "-0.025em", color: lostCount > 0 ? "#F04438" : (isDark ? "#F4F4F6" : "#191F28"), wordBreak: "keep-all" }}>{isLoading ? "" : lostCount > 0 ? "분실된 소지품 " + lostCount + "개를 찾고 있어요" : "소지품 " + items.length + "개를 안전하게 지키고 있어요"}</h2>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, lineHeight: 1.38, letterSpacing: "-0.025em", color: lostCount > 0 ? "#F04438" : (isDark ? "#F4F4F6" : "#191F28"), wordBreak: "keep-all" }}>{isLoading ? "" : "소지품 " + safeCount + "개를 안전하게 지키고 있어요"}</h2>
               <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, marginTop: 13, flexWrap: "wrap" }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 24, padding: "0 8px", borderRadius: 6, backgroundColor: isDark ? "rgba(0,176,107,.16)" : "#E8F8F0", color: "#00A854", fontSize: 12, fontWeight: 700 }}><span style={{ width: 6, height: 6, borderRadius: 9999, backgroundColor: "#00A854" }} />보호 중 {isLoading ? "—" : safeCount}</span>
-                {lostCount > 0 && <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 24, padding: "0 8px", borderRadius: 6, backgroundColor: "#FFECEC", color: "#F04438", fontSize: 12, fontWeight: 700 }}>분실 신고됨 {lostCount}</span>}
+                {lostCount > 0 && <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 24, padding: "0 8px", borderRadius: 6, backgroundColor: "#FFECEC", color: "#F04438", fontSize: 12, fontWeight: 700 }}>분실 중 {lostCount}</span>}
               </div>
             </div>
             <div aria-hidden="true" style={{ position: "relative", zIndex: 1, width: 88, height: 88, borderRadius: 9999, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, backgroundColor: isDark ? "rgba(49,130,246,.10)" : "rgba(49,130,246,.055)" }}>
@@ -137,7 +137,7 @@ export default function DashboardHomePage() {
             <Link href="/messages" style={{ marginTop: 12, backgroundColor: colors.ink, color: colors.white, borderRadius: 16, padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, cursor: "pointer", textDecoration: "none", boxShadow: "0 4px 12px rgba(25,31,40,.12)" }}>
               <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 10, minWidth: 0 }}>
                 <span style={{ width: 8, height: 8, borderRadius: 9999, backgroundColor: colors.red, flexShrink: 0 }} />
-                <span style={{ fontSize: 14, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>새 습득 메시지 {unreadCount}건 도착</span>
+                <span style={{ fontSize: 14, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{lostCount > 0 ? "분실 중인 물건 " + lostCount + "개가 있어요" : "새 습득 메시지 " + unreadCount + "건 도착"}</span>
               </span>
               <span style={{ fontSize: 13, fontWeight: 700, color: colors.blue, flexShrink: 0 }}>확인하기 &gt;</span>
             </Link>
@@ -147,9 +147,9 @@ export default function DashboardHomePage() {
         <section aria-label="내 소지품 목록" style={{ padding: "26px 20px 24px" }}>
           <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12, gap: 8 }}>
             <h1 style={{ fontSize: 18, fontWeight: 700, color: colors.ink, letterSpacing: "-.025em", margin: 0, whiteSpace: "nowrap" }}>내 소지품</h1>
-            <Link href="/items" aria-label="내 소지품 전체 보기" title="내 소지품 전체 보기" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:44,height:44,borderRadius:12,backgroundColor:isDark?"#243B5B":"#E8F3FF",color:"#3182F6",textDecoration:"none",flexShrink:0}}><ChevronRight size={20} aria-hidden="true"/></Link>
+            <Link href="/items" aria-label="내 물건 전체 보기" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",height:36,padding:"0 10px",borderRadius:10,backgroundColor:isDark?"#243B5B":"#E8F3FF",color:"#3182F6",textDecoration:"none",flexShrink:0,fontSize:12,fontWeight:700}}>전체 보기 ›</Link>
             <div role="group" aria-label="소지품 필터" style={{ display: "flex", flexDirection: "row", backgroundColor: isDark ? "#26262E" : "#E5E8EB", padding: 3, borderRadius: 10, gap: 2, flexShrink: 0 }}>
-              {([["all", "전체"], ["safe", "보호 중"], ["lost", "분실 신고됨"]] as const).map(([value, label]) => {
+              {([["all", "전체"], ["safe", "보호 중"], ["lost", "분실 중"]] as const).map(([value, label]) => {
                 const active = filter === value
                 return <button key={value} type="button" aria-pressed={active} onClick={() => setFilter(value)} style={{ ...styles.buttonReset, padding: "6px 9px", borderRadius: 8, backgroundColor: active ? (isDark ? "#1C1C22" : colors.white) : "transparent", color: active ? (isDark ? "#F4F4F6" : colors.ink) : (isDark ? "#9E9EA8" : colors.muted), boxShadow: active ? "0 1px 2px rgba(0,0,0,.06)" : "none", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>{label}</button>
               })}
