@@ -255,11 +255,11 @@ export default function ScanPage() {
 
   return (
     <ScanShell>
-      <main style={{ width: "100%", maxWidth: 448, margin: "0 auto", padding: "20px 20px 260px", boxSizing: "border-box", overflowX: "hidden" }}>
+      <main style={{ width: "100%", maxWidth: 448, margin: "0 auto", padding: "12px 20px 220px", boxSizing: "border-box", overflowX: "hidden" }}>
         {isOwnerPreview && <div role="status" style={{marginBottom:14,padding:"12px 14px",borderRadius:12,backgroundColor:"#EFF6FF",color:"#245EA8",fontSize:13,fontWeight:650,lineHeight:1.5}}>내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
-        {isLost && <div role="alert" style={{marginBottom:14,padding:"14px 15px",borderRadius:14,backgroundColor:"#FFF0F1",border:"1px solid #FFC9CE",color:"#E03131",fontSize:14,fontWeight:750,lineHeight:1.55}}>주인이 이 물건을 애타게 찾고 있습니다 · 발견 시 즉시 연락 부탁드립니다</div>}
+        {isLost && <div role="alert" style={{marginBottom:10,padding:"9px 12px",borderRadius:11,backgroundColor:"#FFF0F1",border:"1px solid #FFC9CE",color:"#E03131",fontSize:14,fontWeight:750,lineHeight:1.55}}>🚨 분실 신고된 물건입니다 · 발견 시 즉시 연락해 주세요</div>}
         <section aria-label="분실물 정보">
-          {item.imageUrl && (
+          {item.imageUrl ? (
             <div className="h-[220px] w-full overflow-hidden rounded-2xl border border-[#F2F4F6] bg-[#F8FAFC] p-4">
               <img
                 src={item.imageUrl}
@@ -269,36 +269,41 @@ export default function ScanPage() {
                 decoding="async"
               />
             </div>
+          ) : (
+            <div aria-hidden="true" className="flex h-24 w-full items-center justify-center rounded-2xl bg-[#F2F4F6] text-[#98A2B3]"><Package className="h-10 w-10" /></div>
           )}
 
-          <div className={item.imageUrl ? "mt-5" : "mt-1"}>
+          <div className={item.imageUrl ? "mt-3" : "mt-2"}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[13px] font-semibold text-[#6B7684]">
-                {categoryLabel(item.category)}
-              </span>
-              {isLost ? (
-                <span className="inline-flex min-h-7 items-center rounded-full bg-[#FFF0F1] px-3 text-[12px] font-semibold text-[#F04452]">
-                  주인이 애타게 찾고 있는 물건이에요
-                </span>
-              ) : (
-                <span className="text-[13px] font-medium text-[#6B7684]">
-                  · 소유자 보호 중
-                </span>
-              )}
+              <span className="text-[12px] font-semibold text-[#6B7684]">{categoryLabel(item.category)}</span>
+              <span className={`inline-flex min-h-6 items-center rounded-full px-2.5 text-[11px] font-bold ${isLost ? "bg-[#FFF0F1] text-[#D93645]" : "bg-[#EAF7EF] text-[#16834A]"}`}>{isLost ? "분실 중" : "보호 중"}</span>
             </div>
             <h1 className="mt-1 break-words text-[26px] font-bold leading-[1.3] tracking-[-0.045em] text-[#191F28]">
               {item.name}
             </h1>
           </div>
 
+          {item.description?.trim() && item.description.trim() !== item.name?.trim() && (
+            <section
+              style={isLost?{marginTop:12,borderRadius:16,border:"1px solid #FFC9CE",backgroundColor:"#FFF7F7",padding:16,boxSizing:"border-box"}:undefined}
+              className="mt-3 rounded-2xl border border-[#F2F4F6] bg-white px-4 py-3.5"
+              aria-label="주인의 메모"
+            >
+              <p className="text-[12px] font-semibold text-[#6B7684]">주인의 메모</p>
+              <p className="mt-1.5 whitespace-pre-line break-words text-[14px] leading-[1.6] text-[#4E5968]">
+                {item.description}
+              </p>
+            </section>
+          )
+
           <section
-            className="mt-4 rounded-2xl bg-[#F8FAFC] p-[18px]"
+            className="mt-3 rounded-2xl bg-[#F8FAFC] p-3.5"
             aria-label="습득자 안내 요약"
           >
-            <ul className="space-y-3">
+            <ul className="space-y-2">
               <li className="flex items-start gap-2.5">
                 <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#3182F6]" strokeWidth={2.5} />
-                <span className="text-[14px] leading-[1.55] text-[#333D4B]">
+                <span className="text-[12.5px] leading-[1.45] text-[#333D4B]">
                   별도 앱 설치나 회원가입이 필요 없어요
                 </span>
               </li>
@@ -357,7 +362,7 @@ export default function ScanPage() {
             onShare={requestLocation}
           />}
           {!isOwnerPreview && <p style={{margin:"4px 0 0",textAlign:"center",fontSize:11.5,color:"#6B7684"}}>위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
-          <div style={{marginTop:12,textAlign:"center",fontSize:11.5,lineHeight:1.6,color:"#6B7684"}}><p style={{margin:0}}>SafeTag 공식 분실물 보호 태그 · 습득자의 개인정보는 수집되지 않습니다</p><Link href="/register" style={{display:"inline-block",marginTop:5,color:"#3182F6",fontWeight:700,textDecoration:"none"}}>내 소지품도 SafeTag로 무료로 보호해 보세요 &gt;</Link></div>
+          <div style={{marginTop:12,textAlign:"center",fontSize:11.5,lineHeight:1.6,color:"#6B7684"}}><p style={{margin:0}}>SafeTag 공식 분실물 보호 태그 · 습득자의 개인정보는 수집하지 않습니다</p><Link href="/register" style={{display:"inline-block",marginTop:5,color:"#3182F6",fontWeight:700,textDecoration:"none"}}>내 소지품도 SafeTag로 무료로 보호해 보세요 &gt;</Link></div>
         </div>
       </div>
     </ScanShell>

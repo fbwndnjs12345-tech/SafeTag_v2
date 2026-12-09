@@ -81,12 +81,13 @@ function ConversationRow({ conversation, item, isLast, hasLocation, onClick, edi
     <UnreadBadge count={conversation.unreadCount}/>
   </div>
 }
+function formatFinderDate(value: string) { const date = new Date(value); const pad = (part: number) => String(part).padStart(2, "0"); return `${date.getFullYear()}.${pad(date.getMonth()+1)}.${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}` }
 function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen, isDark, editMode, selectedIds, onSelect }: { group: MessageConversation[]; item?: Item; expanded: boolean; hasLocation: (id:string)=>boolean; onToggle:()=>void; onOpen:(id:string)=>void; isDark:boolean; editMode:boolean; selectedIds:string[]; onSelect:(id:string)=>void }) {
   const [showAllReports,setShowAllReports] = useState(false)
   const visibleGroup = showAllReports ? group : group.slice(0,4)
   const unreadSum = group.reduce((sum,c)=>sum+c.unreadCount,0)
   const latest = group[0]
-  return <div style={{ backgroundColor: isDark ? "#1C1C22" : "#FFFFFF", borderRadius: 20, marginBottom: 8, overflow: "hidden" }}>
+  return <div style={{ backgroundColor: isDark ? "#1C1C22" : "#FFFFFF", borderRadius: 20, marginBottom: 14, overflow: "hidden" }}>
     <button type="button" onClick={onToggle} aria-expanded={expanded} style={{ ...S.reset, width: "100%", padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, backgroundColor: isDark ? "#1C1C22" : "#FFFFFF", textAlign: "left", boxSizing: "border-box" }}>
       <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
         <ItemImage item={item} size={46}/>
@@ -101,12 +102,12 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
       </span>
     </button>
     {expanded && <>{visibleGroup.map((conversation,index)=><div key={conversation.conversationId} style={{padding:"13px 16px",backgroundColor:isDark?"#1C1C22":"#FFFFFF",borderTop:"1px solid "+(isDark?"#30303A":"#F2F4F6"),display:"flex",flexDirection:"row",alignItems:"center",gap:11,boxSizing:"border-box"}}>
-      {editMode && <input aria-label={"습득 제보 #"+(index+1)+" 선택"} type="checkbox" checked={selectedIds.includes(conversation.conversationId)} onChange={()=>onSelect(conversation.conversationId)} style={{width:17,height:17,accentColor:"#3182F6",flexShrink:0}}/>}
+      {editMode && <input aria-label={"발견자 제보 "+formatFinderDate(conversation.latestMessageAt)+" 선택"} type="checkbox" checked={selectedIds.includes(conversation.conversationId)} onChange={()=>onSelect(conversation.conversationId)} style={{width:17,height:17,accentColor:"#3182F6",flexShrink:0}}/>}
       <button type="button" onClick={()=>!editMode&&onOpen(conversation.conversationId)} style={{...S.reset,flex:1,minWidth:0,display:"flex",flexDirection:"row",alignItems:"center",gap:11,textAlign:"left",backgroundColor:"transparent"}}>
         <span style={{width:42,height:42,borderRadius:"9999px",backgroundColor:"#EDF4FF",color:"#3182F6",display:"flex",alignItems:"center",justifyContent:"center",fontSize:15,fontWeight:750,flexShrink:0}}>{index+1}</span>
         <span style={{display:"flex",flexDirection:"column",gap:4,minWidth:0,flex:1}}>
           <span style={{display:"flex",alignItems:"center",gap:5,minWidth:0}}>
-            <span style={{fontSize:13.5,fontWeight:750,color:isDark?"#F4F4F6":"#191F28",whiteSpace:"nowrap"}}>{"습득 제보 #"+(index+1)}</span>
+            <span style={{fontSize:13.5,fontWeight:750,color:isDark?"#F4F4F6":"#191F28",whiteSpace:"nowrap"}}>{"발견자 제보 · "+formatFinderDate(conversation.latestMessageAt)}</span>
             {hasLocation(conversation.conversationId)&&<span style={{fontSize:10.5,fontWeight:650,color:"#3182F6",whiteSpace:"nowrap"}}>· 위치 공유됨</span>}
           </span>
           <span style={{fontSize:12.5,color:isDark?"#A1A1AA":"#6B7684",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{conversation.latestMessage}</span>
@@ -133,7 +134,7 @@ function TrashGroupedCard({ group, item, onOpen, onRestore, onDelete, isDark }: 
     </div>
     {group.map((conversation,index)=><div key={conversation.conversationId} style={{ padding:"12px 16px 12px 22px", borderTop:"1px solid #F2F4F6", display:"flex", flexDirection:"row", alignItems:"center", gap:9, backgroundColor:"#F8FAFC" }}>
       <button type="button" onClick={()=>onOpen(conversation.conversationId)} style={{ ...S.reset, flex:1, minWidth:0, textAlign:"left", background:"transparent", display:"flex", flexDirection:"column", gap:4 }}>
-        <span style={{ fontSize:12.5, fontWeight:700, color:"#333D4B" }}>습득 제보 #{index+1} · {timeAgo(conversation.latestMessageAt)}</span>
+        <span style={{ fontSize:12.5, fontWeight:700, color:"#333D4B" }}>발견자 제보 · {formatFinderDate(conversation.latestMessageAt)}</span>
         <span style={{ fontSize:13, color:C.muted, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{conversation.latestMessage}</span>
       </button>
       <div style={{ display:"flex", flexDirection:"row", alignItems:"center", gap:6, flexShrink:0 }}>
@@ -286,7 +287,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
         </span>
       </div>
       <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
-        <button type="button" onClick={() => setConfirmReturn(true)} disabled={updateStatus.isPending || item?.status === "active"} style={{ ...S.reset, height: 32, padding: "7px 12px", borderRadius: 9999, backgroundColor: C.ink, color: C.white, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", opacity: item?.status === "active" ? .55 : 1 }}>반환 완료</button>
+        <button type="button" onClick={() => setConfirmReturn(true)} disabled={updateStatus.isPending || item?.status === "active"} style={{ ...S.reset, minHeight: 36, padding: "7px 12px", border: "1px solid "+C.blue, borderRadius: 8, backgroundColor: "transparent", color: C.blue, fontSize: 12, fontWeight: 700, whiteSpace: "nowrap", opacity: item?.status === "active" ? .55 : 1 }}>{item?.status === "active" ? "반환 완료됨" : "반환 완료"}</button>
         <button type="button" aria-label="대화 메뉴" onClick={()=>setMenuOpen(value=>!value)} style={{...S.reset,width:34,height:34,borderRadius:9999,backgroundColor:isDark?"#25252D":"#F2F4F6",color:C.ink,display:"flex",alignItems:"center",justifyContent:"center"}}><MoreVertical style={{width:19,height:19}}/></button>
       </div>
     </header>
@@ -299,14 +300,16 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
       : <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>{groupedTimeline.map((entry,index) => Array.isArray(entry) ? <LocationEventGroup key={entry[0].id} events={entry} isDark={isDark}/> : <div key={entry.id}><MessageBubble message={entry} previousMessage={index>0 && !Array.isArray(groupedTimeline[index-1]) ? groupedTimeline[index-1] as TimelineEntry : undefined} isDark={isDark}/></div>)}</div>}
     </main>
     <div style={{ flexShrink: 0, backgroundColor: C.white, borderTop: "1px solid #F2F4F6" }}>
-      <div aria-label="빠른 답변" style={{ overflowX: "auto", display: "flex", flexDirection: "row", gap: 6, padding: "8px 16px", scrollbarWidth: "none", whiteSpace: "nowrap" }}>
-        {QUICK_REPLIES.map(reply => <button key={reply} type="button" onClick={() => setDraft(reply)} style={{ ...S.reset, border: "none", borderRadius: 9999, backgroundColor: C.page, color: "#333D4B", padding: "8px 14px", fontSize: 13, fontWeight: 500, flexShrink: 0, whiteSpace: "nowrap" }}>{reply}</button>)}
+      {item?.status === "active" ? <div role="status" style={{padding:"16px",textAlign:"center",fontSize:13,fontWeight:650,color:C.green,backgroundColor:isDark?"#17251F":"#EFFAF3"}}>반환 완료된 대화입니다. 메시지 전송이 잠겨 있습니다.</div> : <>
+      <div aria-label="빠른 답변" style={{ display: "flex", flexWrap: "wrap", gap: 7, padding: "10px 16px 8px" }}>
+        {QUICK_REPLIES.map(reply => <button key={reply} type="button" onClick={() => setDraft(reply)} style={{ ...S.reset, border: "1px solid "+(isDark?"#3A3A46":"#E1E5EA"), borderRadius: 9999, backgroundColor: isDark?"#25252D":"#FFFFFF", color: C.ink, padding: "8px 14px", fontSize: 12, fontWeight: 550 }}>{reply}</button>)}
       </div>
       <div style={{ padding: "8px 16px calc(10px + env(safe-area-inset-bottom))", backgroundColor: C.white, borderTop: "1px solid #F2F4F6", display: "flex", flexDirection: "row", alignItems: "center", gap: 8, boxSizing: "border-box" }}>
         <input value={draft} maxLength={500} onChange={event => setDraft(event.target.value)} onFocus={event=>event.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})} onKeyDown={event => { if(event.key==="Enter" && !event.nativeEvent.isComposing) void handleSend() }} placeholder="메시지를 입력하세요" aria-label="메시지 입력" disabled={send.isPending || sending} style={{ flex: 1, minWidth: 0, height: 42, borderRadius: 9999, backgroundColor: C.page, padding: "0 16px", fontSize: 16, border: "none", outline: "none", color: C.ink, boxSizing: "border-box" }} />
         {send.isError && <button type="button" onClick={() => void handleSend()} disabled={!draft.trim() || sending} style={{...S.reset,padding:"6px 8px",fontSize:11,fontWeight:700,color:C.red,whiteSpace:"nowrap"}}>[재전송]</button>}
         <button type="button" aria-label="메시지 전송" disabled={!draft.trim() || send.isPending || sending} onClick={() => void handleSend()} style={{ ...S.reset, width: 42, height: 42, borderRadius: 9999, backgroundColor: C.blue, color: C.white, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, opacity: !draft.trim() || send.isPending || sending ? .45 : 1 }}><Send style={{ width: 18, height: 18 }} /></button>
       </div>
+      </>}
     </div>
     {menuOpen && <div role="presentation" onClick={()=>setMenuOpen(false)} style={{position:"fixed",inset:0,zIndex:80,backgroundColor:"rgba(0,0,0,.12)"}}>
       <div role="menu" onClick={event=>event.stopPropagation()} style={{position:"absolute",top:"calc(env(safe-area-inset-top) + 62px)",right:"max(16px, calc((100vw - 480px)/2 + 16px))",width:210,padding:6,borderRadius:14,backgroundColor:isDark?"#25252D":"#FFFFFF",boxShadow:"0 8px 28px rgba(0,0,0,.18)"}}>
