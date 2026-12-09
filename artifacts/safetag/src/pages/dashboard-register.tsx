@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { useTheme } from "next-themes"
 import { useLocation } from "wouter"
 import { useForm } from "react-hook-form"
@@ -10,6 +10,7 @@ import { validateImageFile } from "@/lib/image"
 import { compressImageFile } from "@/lib/format-utils"
 import { useCreateItem, useUpdateItem } from "@/hooks/use-items"
 import { registerItemWithSticker } from "@/lib/stickers"
+import { fetchItemQuota, type ItemQuota } from "@/lib/items"
 
 const formSchema = z.object({
   name: z.string().trim().min(1, "물건 이름을 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
@@ -36,11 +37,15 @@ export default function RegisterPage() {
   const [progress,setProgress] = useState(0)
   const [stage,setStage] = useState<string|null>(null)
   const [submitError,setSubmitError] = useState<string|null>(null)
+  const tagId = new URLSearchParams(window.location.search).get("tagId")
+  const [quota,setQuota] = useState<ItemQuota|null>(null)
+  const [quotaLoading,setQuotaLoading] = useState(true)
+  const [showQuotaDialog,setShowQuotaDialog] = useState(false)
+  useEffect(() => { if (tagId) { setQuotaLoading(false); return } let active = true; fetchItemQuota().then(value => { if(active) setQuota(value) }).catch(error => { if(active) setSubmitError(error instanceof Error ? error.message : "무료 등록 한도를 확인하지 못했습니다.") }).finally(() => { if(active) setQuotaLoading(false) }); return () => { active = false } }, [tagId])
   const fileInputRef = useRef<HTMLInputElement>(null)
   const submitLockRef = useRef(false)
   const createItem = useCreateItem()
   const updateItem = useUpdateItem()
-  const tagId = new URLSearchParams(window.location.search).get("tagId")
   const {register,handleSubmit,watch,setValue,formState:{errors}} = useForm<FormData>({
     resolver:zodResolver(formSchema),
     defaultValues:{name:"",description:"",brand:"",category:undefined,color:""},
@@ -76,6 +81,7 @@ export default function RegisterPage() {
         ? await updateItem.mutateAsync({ id: item.id, name: item.name, description: item.description, category: item.category, brand: data.brand, color: data.color, status: item.status, photo: optimizedPhoto })
         : item
       navigate("/items?item=" + encodeURIComponent(savedItem.id) + "&view=qr")
+      if (!tagId) void fetchItemQuota().then(setQuota).catch(() => undefined)
     } catch(error) {
       setSubmitError(error instanceof Error ? error.message : "물건 등록에 실패했습니다. 잠시 후 다시 시도해주세요.")
     } finally {submitLockRef.current = false;setStage(null)}
@@ -85,6 +91,7 @@ export default function RegisterPage() {
   return <div style={{minHeight:"100dvh",backgroundColor:palette.page,color:palette.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"calc(120px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
     <header style={{position:"sticky",top:0,zIndex:30,minHeight:"64px",padding:"calc(12px + env(safe-area-inset-top)) 20px 10px",backgroundColor:isDark?"rgba(16, 16, 19, 0.92)":"rgba(242, 244, 246, 0.92)",backdropFilter:"blur(12px)",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",boxSizing:"border-box"}}><h1 style={{fontSize:"21px",fontWeight:800,color:isDark?"#F4F4F6":"#191F28",letterSpacing:"-0.02em",lineHeight:1.3,margin:0}}>{tagId ? "실물 SafeTag 연결" : "새 소지품 등록"}</h1><button type="button" aria-label="닫기" onClick={handleClose} style={{width:"36px",height:"36px",borderRadius:"9999px",backgroundColor:isDark?"#25252D":"#F2F4F6",color:isDark?"#F4F4F6":"#191F28",border:"none",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}><X size={18}/></button></header>
     <form onSubmit={handleSubmit(onSubmit)} style={{maxWidth:480,width:"100%",margin:"0 auto",padding:"12px 20px 96px",boxSizing:"border-box"}}>
+      {!tagId && quota && <div style={{ marginBottom: 12, padding: "11px 14px", borderRadius: 12, background: quota.itemCount >= quota.itemLimit ? "#FFF0F0" : "#E8F3FF", color: quota.itemCount >= quota.itemLimit ? "#D92D20" : "#175CD3", fontSize: 13, fontWeight: 750 }}>무료 등록 {quota.itemCount}/{quota.itemLimit}개 사용 중</div>}
       <section style={{...cardStyle,padding:24,textAlign:"center"}}>
         <input ref={fileInputRef} type="file" accept={ACCEPTED_IMAGE_TYPES.join(",")} onChange={e=>{const file=e.target.files?.[0];if(file)applyPhoto(file)}} style={{display:"none",fontSize:16}}/>
         <button type="button" onClick={()=>fileInputRef.current?.click()} aria-label="물건 사진 선택" style={{width:96,height:96,borderRadius:24,backgroundColor:palette.page,border:"1px dashed #D5DAE0",padding:0,overflow:"hidden",display:"inline-flex",alignItems:"center",justifyContent:"center",position:"relative",color:palette.muted}}>
@@ -128,6 +135,17 @@ export default function RegisterPage() {
       {isSubmitting && <div style={{marginTop:14,padding:14,borderRadius:14,backgroundColor:palette.white}}><div style={{display:"flex",justifyContent:"space-between",fontSize:12,color:palette.muted,marginBottom:8}}><span>{stage==="compressing"?"사진 최적화 중...":stage==="uploading"?"사진 업로드 중...":"물건 정보 저장 중..."}</span><strong>{progress}%</strong></div><div style={{height:6,borderRadius:99,backgroundColor:palette.page,overflow:"hidden"}}><div style={{width:progress+"%",height:"100%",backgroundColor:palette.blue,transition:"width .2s"}}/></div></div>}
       <div style={{fontSize:11.5,color:palette.subtle,lineHeight:1.6,margin:"14px 2px 0"}}>등록과 동시에 전용 QR 코드가 자동 발급됩니다. 스캔한 사람은 이 메모를 확인하고 소유자에게 연락할 수 있습니다.</div>
     </form>
-    <div style={{position:"fixed",bottom:0,left:0,right:0,zIndex:40,backgroundColor:isDark?"#101013":"#FFFFFF",borderTop:isDark?"1px solid #26262E":"1px solid #F2F4F6",padding:"12px 20px calc(16px + env(safe-area-inset-bottom))"}}><div style={{maxWidth:"480px",margin:"0 auto"}}><button type="button" onClick={handleSubmit(onSubmit)} disabled={!canSubmit||isSubmitting} style={{width:"100%",height:52,border:0,borderRadius:14,backgroundColor:!canSubmit||isSubmitting?(isDark?"#2C2C35":"#D1D6DB"):"#3182F6",color:"#FFFFFF",fontSize:16,fontWeight:700,cursor:!canSubmit||isSubmitting?"not-allowed":"pointer"}}>{isSubmitting?"등록 중...":"등록하고 QR 코드 받기"}</button></div></div>
+    {showQuotaDialog && <div role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setShowQuotaDialog(false)}} style={{position:"fixed",inset:0,zIndex:100,background:"rgba(16,24,40,.48)",display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+      <section role="dialog" aria-modal="true" aria-labelledby="quota-title" style={{width:"100%",maxWidth:380,borderRadius:22,background:isDark?"#1C1C22":"#FFFFFF",color:isDark?"#F4F4F6":"#191F28",padding:22,boxSizing:"border-box"}}>
+        <h2 id="quota-title" style={{margin:"0 0 10px",fontSize:18,fontWeight:800}}>무료 등록 한도에 도달했어요</h2>
+        <p style={{margin:"0 0 18px",fontSize:13,lineHeight:1.6,color:isDark?"#B5B5BE":"#6B7684"}}>무료 직접 등록은 {quota?.itemLimit ?? 3}개까지 가능합니다. 실물 SafeTag QR을 구매하거나 이미 보유한 실물 QR을 스캔해 등록하면 추가 한도 없이 이용할 수 있습니다.</p>
+        <div style={{display:"flex",gap:8}}>
+          <button type="button" onClick={()=>{setShowQuotaDialog(false);navigate("/scan")}} style={{flex:1,height:44,border:0,borderRadius:11,background:"#3182F6",color:"#FFFFFF",fontWeight:700}}>실물 QR 스캔</button>
+          <button type="button" onClick={()=>{setShowQuotaDialog(false);navigate("/qr-order")}} style={{flex:1,height:44,border:"1px solid #D0D5DD",borderRadius:11,background:"transparent",color:isDark?"#F4F4F6":"#344054",fontWeight:700}}>구매 안내</button>
+        </div>
+        <button type="button" onClick={()=>setShowQuotaDialog(false)} style={{width:"100%",marginTop:10,height:40,border:0,background:"transparent",color:"#8B95A1"}}>닫기</button>
+      </section>
+    </div>}
+    <div style={{position:"fixed",bottom:0,left:0,right:0,zIndex:40,backgroundColor:isDark?"#101013":"#FFFFFF",borderTop:isDark?"1px solid #26262E":"1px solid #F2F4F6",padding:"12px 20px calc(16px + env(safe-area-inset-bottom))"}}><div style={{maxWidth:"480px",margin:"0 auto"}}><button type="button" onClick={handleSubmit(onSubmit)} disabled={!canSubmit||isSubmitting||(!tagId&&(quotaLoading||!quota||quota.itemCount>=quota.itemLimit))} style={{width:"100%",height:52,border:0,borderRadius:14,backgroundColor:!canSubmit||isSubmitting?(isDark?"#2C2C35":"#D1D6DB"):"#3182F6",color:"#FFFFFF",fontSize:16,fontWeight:700,cursor:!canSubmit||isSubmitting?"not-allowed":"pointer"}}>{isSubmitting?"등록 중...":!tagId&&quota&&quota.itemCount>=quota.itemLimit?"무료 등록 한도 도달":"등록하고 QR 코드 받기"}</button></div></div>
   </div>
 }

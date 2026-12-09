@@ -89,6 +89,9 @@ export default function ItemsPage(){
     <h1 style={{fontSize:"24px",fontWeight:800,color:isDark?"#F4F4F6":"#191F28",letterSpacing:"-0.02em",lineHeight:1.2,margin:0}}>소지품</h1>
    </header>
    <main style={{padding:"0 20px 30px",width:"100%",boxSizing:"border-box"}}>
+    <div role="group" aria-label="소지품 상태 빠른 필터" style={{display:"flex",gap:7,padding:"12px 0 10px",overflowX:"auto"}}>
+     {([["all","전체"],["safe","보호 중"],["lost","분실 중"]] as const).map(([value,label])=><button key={value} type="button" aria-pressed={statusFilter===value} onClick={()=>setStatusFilter(value)} style={{...resetButton,flexShrink:0,padding:"8px 14px",borderRadius:9999,backgroundColor:statusFilter===value?"#3182F6":isDark?"#1C1C22":"#FFFFFF",color:statusFilter===value?"#FFFFFF":isDark?"#A6A6B0":"#475467",fontSize:12.5,fontWeight:700}}>{label}</button>)}
+    </div>
     <div style={{padding:"4px 0 14px",width:"100%",boxSizing:"border-box",display:"flex",alignItems:"center",gap:"8px"}}>
      <div style={{flex:1,minWidth:0,height:"44px",borderRadius:"14px",backgroundColor:isDark?"#1C1C22":"#FFFFFF",padding:"0 14px",display:"flex",alignItems:"center",boxSizing:"border-box",boxShadow:isDark?"none":"0 1px 3px rgba(0,0,0,0.05)"}}>
       <Search size={17} color="#8B95A1" style={{marginRight:8,flexShrink:0}}/>
@@ -107,7 +110,7 @@ export default function ItemsPage(){
      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:24}}><strong style={{fontSize:18,fontWeight:700}}>필터</strong><button type="button" onClick={resetDraftFilters} style={{...resetButton,background:"transparent",color:"#3182F6",fontSize:13,fontWeight:700}}>초기화</button></div>
      <div style={{fontSize:14,fontWeight:700,marginBottom:10}}>보호 상태</div>
      <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
-      {([["all","전체"],["safe","보호 중"],["lost","분실"]] as const).map(([key,label])=><button key={key} type="button" aria-pressed={draftStatus===key} onClick={()=>setDraftStatus(key)} style={{...resetButton,padding:"9px 15px",borderRadius:9999,backgroundColor:draftStatus===key?(isDark?"#F4F4F6":"#191F28"):(isDark?"#25252D":"#F2F4F6"),color:draftStatus===key?(isDark?"#191F28":"#FFFFFF"):(isDark?"#D1D1D8":"#4E5968"),fontSize:13,fontWeight:700}}>{label}</button>)}
+      {([["all","전체"],["safe","보호 중"],["lost","분실"]] as const).map(([key,label])=><button key={key} type="button" aria-pressed={draftStatus===key} onClick={()=>setDraftStatus(key)} style={{...resetButton,padding:"9px 15px",borderRadius:9999,backgroundColor:draftStatus===key?"#3182F6":(isDark?"#25252D":"#F2F4F6"),color:draftStatus===key?"#FFFFFF":(isDark?"#D1D1D8":"#4E5968"),fontSize:13,fontWeight:700}}>{label}</button>)}
      </div>
      <div style={{fontSize:14,fontWeight:700,margin:"20px 0 10px"}}>카테고리</div>
      <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
