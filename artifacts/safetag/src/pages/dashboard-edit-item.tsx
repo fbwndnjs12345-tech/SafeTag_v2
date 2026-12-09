@@ -20,7 +20,7 @@ const schema = z.object({
   status: z.enum(["active", "lost", "recovered"]),
 })
 type FormData = z.infer<typeof schema>
-const C = { page: "#F2F4F6", white: "#FFFFFF", ink: "#191F28", blue: "#3182F6", muted: "#6B7684", subtle: "#8B95A1", line: "#E5E8EB", red: "#F04438", green: "#00B06B" }
+const C = { page: "hsl(var(--background))", white: "hsl(var(--card))", ink: "hsl(var(--foreground))", blue: "hsl(var(--primary))", muted: "hsl(var(--muted-foreground))", subtle: "hsl(var(--muted-foreground))", line: "hsl(var(--border))", red: "hsl(var(--destructive))", green: "hsl(var(--success))" }
 const card: CSSProperties = { backgroundColor: C.white, borderRadius: 22, padding: 20, boxSizing: "border-box", boxShadow: "0 1px 3px rgba(0,0,0,.025)" }
 export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }) {
   const [, navigate] = useLocation()
@@ -78,13 +78,13 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
     }
   }
 
-  if (!itemId || isError || (!isLoading && !item)) return <main style={{ minHeight: "100dvh", padding: 24, backgroundColor: isDark ? "#101014" : C.page, color: isDark ? "#F4F4F6" : C.ink }}>물건 정보를 불러오지 못했습니다.</main>
-  if (isLoading || !item) return <main style={{ minHeight: "100dvh", padding: 24, backgroundColor: isDark ? "#101014" : C.page, color: isDark ? "#A1A1AA" : C.muted }}>물건 정보를 불러오는 중...</main>
+  if (!itemId || isError || (!isLoading && !item)) return <main style={{ minHeight: "100dvh", padding: 24, backgroundColor: C.page, color: C.ink }}>물건 정보를 불러오지 못했습니다.</main>
+  if (isLoading || !item) return <main style={{ minHeight: "100dvh", padding: 24, backgroundColor: C.page, color: C.muted }}>물건 정보를 불러오는 중...</main>
 
   return (
-    <div style={{ minHeight: "100dvh", backgroundColor: isDark ? "#101014" : C.page, color: isDark ? "#F4F4F6" : C.ink, fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased", paddingBottom: "110px", boxSizing: "border-box" }}>
+    <div style={{ minHeight: "100dvh", backgroundColor: C.page, color: C.ink, fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased", paddingBottom: "110px", boxSizing: "border-box" }}>
       <header style={{ height: 56, padding: "0 20px", display: "flex", flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: isDark ? "#101014" : C.page, boxSizing: "border-box" }}>
-        <button type="button" onClick={handleClose} aria-label="뒤로가기" style={{ width: 44, height: 44, minWidth:44, minHeight:44, border: 0, borderRadius: 12, backgroundColor: isDark ? "#25252D" : C.white, color: isDark ? "#F4F4F6" : C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><ArrowLeft size={19}/></button>
+        <button type="button" onClick={handleClose} aria-label="뒤로가기" style={{ width: 44, height: 44, minWidth:44, minHeight:44, border: 0, borderRadius: 12, backgroundColor: "hsl(var(--muted))", color: C.ink, display: "flex", alignItems: "center", justifyContent: "center" }}><ArrowLeft size={19}/></button>
         <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>소지품 수정</h1>
       </header>
       <form onSubmit={handleSubmit(submit)} style={{ maxWidth: 480, width: "100%", margin: "0 auto", padding: "12px 20px 28px", boxSizing: "border-box" }}>
@@ -114,7 +114,7 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
         </section>
         {submitError && <p role="alert" style={{ color: C.red, fontSize: 12, margin: "12px 2px" }}>{submitError}</p>}
       </form>
-      <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 60, padding: "12px 20px calc(16px + env(safe-area-inset-bottom))", backgroundColor: isDark ? "#1C1C22" : C.white, borderTop: "1px solid " + (isDark ? "#353540" : C.line), boxSizing: "border-box" }}>
+      <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 60, padding: "12px 20px calc(16px + env(safe-area-inset-bottom))", backgroundColor: C.white, borderTop: "1px solid " + C.line, boxSizing: "border-box" }}>
         <button type="button" disabled={updateItem.isPending || deleting} onClick={handleSubmit(submit)} style={{ width: "100%", maxWidth: 440, height: 54, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "center", border: 0, borderRadius: 16, backgroundColor: C.blue, color: C.white, fontSize: 16, fontWeight: 700, opacity: updateItem.isPending ? .65 : 1 }}>{updateItem.isPending ? "저장 중..." : "변경사항 저장하기"}</button>
         <div style={{maxWidth:440,margin:"14px auto 0",paddingTop:12,borderTop:"1px solid "+C.line}}>
           <button type="button" disabled={deleteItem.isPending || deleting} onClick={async () => { if (!item || !window.confirm("정말 삭제할까요? 연결된 QR 스티커도 즉시 무효화됩니다.")) return; setDeleting(true); try { await deleteItem.mutateAsync(item.id); navigate("/items"); } catch { /* mutation hook reports the deletion error */ } finally { setDeleting(false); } }} style={{ display: "block", width:"100%",minHeight:44,border:0,borderRadius:12,background:"transparent",color:C.red,fontSize:13,fontWeight:650,cursor:deleting?"wait":"pointer" }}>{deleting ? "삭제 중..." : "소지품 삭제하기"}</button>
