@@ -294,7 +294,7 @@ export default function ScanPage() {
                 {item.description}
               </p>
             </section>
-          )
+          )}
 
           <section
             className="mt-3 rounded-2xl bg-[#F8FAFC] p-3.5"
