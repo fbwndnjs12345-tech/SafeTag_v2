@@ -5,17 +5,16 @@ import { ItemCategoryIcon } from "@/components/items/item-ui"
 type ItemPhotoFieldProps = {
   preview: string | null
   category: string
-  isDark: boolean
   error?: string
   onFile: (file?: File) => void
   onRemove: () => void
 }
 
-export function ItemPhotoField({ preview, category, isDark, error, onFile, onRemove }: ItemPhotoFieldProps) {
+export function ItemPhotoField({ preview, category, error, onFile, onRemove }: ItemPhotoFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null)
-  const surface = isDark ? "#25252D" : "#F2F4F6"
-  const foreground = isDark ? "#F4F4F6" : "#191F28"
-  const muted = isDark ? "#A1A1AA" : "#6B7684"
+  const surface = "hsl(var(--muted))"
+  const foreground = "hsl(var(--foreground))"
+  const muted = "hsl(var(--muted-foreground))"
 
   const removePhoto = () => {
     onRemove()
@@ -35,7 +34,7 @@ export function ItemPhotoField({ preview, category, isDark, error, onFile, onRem
         type="button"
         onClick={() => inputRef.current?.click()}
         aria-label="물건 사진 선택"
-        style={{ width: 96, height: 96, minWidth: 96, minHeight: 96, borderRadius: 20, backgroundColor: surface, border: "1px dashed " + (isDark ? "#454552" : "#D5DAE0"), padding: 0, overflow: "hidden", display: "inline-flex", alignItems: "center", justifyContent: "center", color: muted }}
+        style={{ width: 96, height: 96, minWidth: 96, minHeight: 96, borderRadius: 20, backgroundColor: surface, border: "1px dashed hsl(var(--border))", padding: 0, overflow: "hidden", display: "inline-flex", alignItems: "center", justifyContent: "center", color: muted }}
       >
         {preview
           ? <img src={preview} alt="물건 사진 미리보기" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
