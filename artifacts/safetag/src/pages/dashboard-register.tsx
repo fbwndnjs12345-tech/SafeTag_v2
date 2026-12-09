@@ -10,6 +10,7 @@ import { validateImageFile } from "@/lib/image"
 import { compressImageFile } from "@/lib/format-utils"
 import { useCreateItem, useUpdateItem } from "@/hooks/use-items"
 import { registerItemWithSticker } from "@/lib/stickers"
+import { ItemPhotoField } from "@/components/items/item-photo-field"
 
 const formSchema = z.object({
   name: z.string().trim().min(1, "물건 이름을 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
