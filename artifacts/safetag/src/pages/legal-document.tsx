@@ -25,6 +25,23 @@ export function LegalDocumentPage({ documentType }: { documentType: "terms" | "p
     setActiveSection(document.sections[0]?.id ?? "")
   }, [document])
 
+  useEffect(() => {
+    const targets = document.sections
+      .map((section) => window.document.getElementById(section.id))
+      .filter((element): element is HTMLElement => element instanceof HTMLElement)
+    if (!targets.length) return
+
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+      if (visible[0]?.target.id) setActiveSection(visible[0].target.id)
+    }, { rootMargin: "-18% 0px -68% 0px", threshold: [0, 0.1, 0.5] })
+
+    targets.forEach((target) => observer.observe(target))
+    return () => observer.disconnect()
+  }, [document])
+
   const goToSection = (section: LegalSection) => {
     setActiveSection(section.id)
     window.document.getElementById(section.id)?.scrollIntoView({ behavior: "smooth", block: "start" })
@@ -35,7 +52,7 @@ export function LegalDocumentPage({ documentType }: { documentType: "terms" | "p
       {document.sections.map((section, index) => (
         <button key={section.id} type="button" onClick={() => goToSection(section)}
           className={compact
-            ? "shrink-0 rounded-full border border-border bg-card px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+            ? "shrink-0 rounded-full border px-3 py-2 text-xs font-medium transition-colors " + (activeSection === section.id ? "border-[#3182F6] bg-[#EAF2FF] text-[#2463C7]" : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground")
             : "flex w-full items-start gap-2 rounded-xl px-3 py-2.5 text-left text-sm transition-colors hover:bg-muted " + (activeSection === section.id ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground")}>
           {!compact && <span className="mt-0.5 text-xs tabular-nums opacity-60">{String(index + 1).padStart(2, "0")}</span>}
           <span className={compact ? "whitespace-nowrap" : "leading-5"}>{section.title}</span>
@@ -90,14 +107,14 @@ export function LegalDocumentPage({ documentType }: { documentType: "terms" | "p
               {nav(false)}
             </aside>
 
-            <article className="min-w-0 space-y-4">
+            <article className="min-w-0 overflow-hidden rounded-2xl border border-[#E5E8EB] bg-white p-6 shadow-[0_4px_20px_rgba(25,31,40,0.025)] md:p-10">
               {document.sections.map((section, index) => (
-                <section id={section.id} key={section.id} onMouseEnter={() => setActiveSection(section.id)} className="scroll-mt-24 rounded-2xl border border-[#E5E8EB] bg-white p-5 md:p-7">
+                <section id={section.id} key={section.id} className={"scroll-mt-24 py-7 first:pt-0 last:pb-0 " + (index < document.sections.length - 1 ? "border-b border-[#EEF0F2]" : "")}>
                   <div className="mb-4 flex items-start gap-3">
-                    <span className="flex h-8 min-w-8 items-center justify-center rounded-xl bg-[#F2F4F6] px-2 text-xs font-bold tabular-nums text-[#6B7684]">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="flex h-8 min-w-8 items-center justify-center rounded-lg bg-[#F2F4F6] px-2 text-xs font-bold tabular-nums text-[#6B7684]">{String(index + 1).padStart(2, "0")}</span>
                     <div className="min-w-0 flex-1">
                       <h2 className="break-words text-lg font-bold leading-7 md:text-xl">{section.title}</h2>
-                      {section.summary && <p className="mt-2 rounded-xl bg-[#F5F8FF] px-3.5 py-3 text-sm leading-6 text-[#315B91]"><strong className="mr-1">쉽게 말하면</strong>{section.summary}</p>}
+                      {section.summary && <p className="mt-1.5 text-sm leading-6 text-[#8B95A1]">{section.summary}</p>}
                     </div>
                   </div>
                   <div className="space-y-3 pl-0 text-[14px] leading-[1.85] text-[#4E5968] md:pl-11 md:text-[15px]">
