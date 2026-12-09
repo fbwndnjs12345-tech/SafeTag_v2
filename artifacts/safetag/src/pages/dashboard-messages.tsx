@@ -496,7 +496,7 @@ export default function DashboardMessagesPage() {
       </header>
       <div style={{ padding:"8px 20px 12px", display:"flex", flexDirection:"row", alignItems:"center", justifyContent:"space-between", gap:8, boxSizing:"border-box", width:"100%" }}>
         <div style={{display:"flex",alignItems:"center",gap:5,flexShrink:0}}>
-          {([["all","전체"],["unread","안 읽음"],["trash",`휴지통${trashed.length ? " "+trashed.length : ""}`]] as Array<[Filter,string]>).map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)} style={{ ...S.reset, padding:"7px 9px", borderRadius:9999, backgroundColor:filter===key ? C.ink : C.white, color:filter===key ? C.white : C.muted, minHeight:32, fontSize:11.5, fontWeight:filter===key ? 700 : 500, whiteSpace:"nowrap" }}>{label}</button>)}
+          {([["all","전체"],["unread","안 읽음"],["trash",`휴지통${trashed.length ? " "+trashed.length : ""}`]] as Array<[Filter,string]>).map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)} style={{ ...S.reset, padding:"7px 9px", minHeight:32, borderRadius:9999, backgroundColor:filter===key ? C.ink : C.white, color:filter===key ? C.white : C.muted, minHeight:32, fontSize:11.5, fontWeight:filter===key ? 700 : 500, whiteSpace:"nowrap" }}>{label}</button>)}
         </div>
         <Segmented isDark={isDark} value={viewMode} onChange={setViewMode} options={[["grouped","물건별 묶음"],["timeline","전체 시간순"]]} />
       </div>

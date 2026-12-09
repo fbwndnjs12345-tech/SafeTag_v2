@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { useLocation } from "wouter"
-import { ArrowLeft, Camera, Loader2, QrCode, X, Zap, ZapOff, ImagePlus } from "lucide-react"
+import { ArrowLeft, Loader2, QrCode, Zap, ZapOff, ImagePlus } from "lucide-react"
 import { resolvePhysicalQrCode } from "@/lib/stickers"
 
 type DetectorResult = { rawValue?: string }
@@ -43,7 +43,6 @@ export default function ClaimQrPage() {
   const [status, setStatus] = useState<"starting" | "ready" | "checking" | "unsupported">("starting")
   const [alreadyRegistered, setAlreadyRegistered] = useState(false)
   const [flashOn, setFlashOn] = useState(false)
-  const [albumFile, setAlbumFile] = useState<File | null>(null)
   const albumInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -122,14 +121,13 @@ export default function ClaimQrPage() {
     const track = streamRef.current?.getVideoTracks()[0]
     if (!track) { setError("현재 카메라에서는 플래시를 사용할 수 없습니다."); return }
     try {
-      await track.applyConstraints({ advanced: [{ torch: !flashOn } as MediaTrackConstraintSet] })
+      await track.applyConstraints({ advanced: [{ torch: !flashOn } as unknown as MediaTrackConstraintSet] })
       setFlashOn(value => !value)
       setError("")
     } catch { setError("기기 또는 브라우저가 플래시를 지원하지 않습니다.") }
   }
 
   const readAlbumQr = async (file: File) => {
-    setAlbumFile(file)
     const BarcodeDetectorCtor = (window as Window & { BarcodeDetector?: BarcodeDetectorConstructor }).BarcodeDetector
     if (!BarcodeDetectorCtor) { setError("이 브라우저는 이미지 QR 인식을 지원하지 않습니다. 카메라 또는 코드 입력을 이용해주세요."); return }
     try {
