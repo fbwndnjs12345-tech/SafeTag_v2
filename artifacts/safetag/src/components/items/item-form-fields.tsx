@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react"
-import type { ItemCategory } from "@/constants"
+import { ITEM_CATEGORIES, type ItemCategory } from "@/constants"
 
 type FieldName = "name" | "brand" | "color" | "description"
 type ItemFormFieldsProps = {
@@ -14,14 +14,7 @@ type ItemFormFieldsProps = {
   onCategoryChange: (value: ItemCategory) => void
 }
 
-const categories: Array<{ value: ItemCategory; label: string }> = [
-  { value: "bag", label: "가방" },
-  { value: "electronics", label: "전자기기" },
-  { value: "wallet", label: "지갑·카드" },
-  { value: "keys", label: "열쇠·차키" },
-  { value: "sports", label: "스포츠 용품" },
-  { value: "other", label: "기타" },
-]
+const categories = ITEM_CATEGORIES
 const quickMemos = (category: ItemCategory) =>
   category === "electronics"
     ? ["잠금화면에 비상 연락처가 있어요", "가까운 매장·안내데스크에 맡겨주세요", "찾아주시면 꼭 사례하겠습니다"]
