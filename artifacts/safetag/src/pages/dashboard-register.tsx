@@ -83,7 +83,6 @@ export default function RegisterPage() {
         <ItemPhotoField
           preview={photoPreview}
           category={selectedCategory}
-          isDark={isDark}
           error={photoError ?? undefined}
           onFile={file => { if (file) applyPhoto(file) }}
           onRemove={() => { setPhotoFile(null); setPhotoPreview(null) }}
