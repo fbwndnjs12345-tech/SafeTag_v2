@@ -107,7 +107,7 @@ export default function ClaimQrPage() {
         return
       }
       if (sticker.status === "retired") throw new Error("사용이 종료된 QR 태그입니다. 새 SafeTag를 사용해주세요.")
-      if (!["available", "reserved", "delivered"].includes(sticker.status)) throw new Error("현재 등록할 수 없는 QR 태그입니다. 구매·배송 상태를 확인해주세요.")
+      if (!["available", "delivered"].includes(sticker.status)) throw new Error("현재 등록할 수 없는 QR 태그입니다. 구매·배송 상태를 확인해주세요.")
       streamRef.current?.getTracks().forEach(track => track.stop())
       navigate("/register?mode=claim&tagId=" + encodeURIComponent(sticker.qrToken))
     } catch (cause) {

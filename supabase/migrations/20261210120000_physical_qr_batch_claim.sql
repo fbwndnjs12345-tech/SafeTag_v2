@@ -122,7 +122,7 @@ begin
   if v_sticker.status = 'registered' or v_sticker.item_id is not null then raise exception 'QR_STICKER_ALREADY_REGISTERED'; end if;
   if v_sticker.status = 'retired' then raise exception 'QR_STICKER_RETIRED'; end if;
   if v_sticker.status = 'delivered' and v_sticker.user_id is distinct from v_uid then raise exception 'QR_STICKER_ASSIGNED_TO_OTHER_USER'; end if;
-  if v_sticker.status not in ('available','reserved','delivered') then raise exception 'QR_STICKER_NOT_CLAIMABLE'; end if;
+  if v_sticker.status not in ('available','delivered') then raise exception 'QR_STICKER_NOT_CLAIMABLE'; end if;
 
   insert into public.items(user_id,name,description,category,brand,color,image_url,qr_token,qr_active,qr_design)
   values(v_uid,btrim(p_name),nullif(btrim(coalesce(p_description,'')),''),v_category,
