@@ -20,7 +20,7 @@ const formSchema = z.object({
   color: z.string().trim().max(20).optional(),
 })
 type FormData = z.infer<typeof formSchema>
-const palette = { page:"#F2F4F6", white:"#FFFFFF", ink:"#191F28", blue:"#3182F6", muted:"#6B7684", subtle:"#6B7684", line:"#E5E8EB", red:"#F04452" }
+const palette = { page:"hsl(var(--background))", white:"hsl(var(--card))", ink:"hsl(var(--foreground))", blue:"hsl(var(--primary))", muted:"hsl(var(--muted-foreground))", subtle:"hsl(var(--muted-foreground))", line:"hsl(var(--border))", red:"hsl(var(--destructive))" }
 export default function RegisterPage() {
   const { resolvedTheme, theme } = useTheme()
   const isDark = (resolvedTheme ?? theme) === "dark"
@@ -76,7 +76,7 @@ export default function RegisterPage() {
   }
   const cardStyle:CSSProperties = {backgroundColor:isDark?"#1C1C22":palette.white,borderRadius:22,boxSizing:"border-box",boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
   const inputStyle:CSSProperties = {width:"100%",height:48,border:0,outline:"none",borderRadius:14,backgroundColor:palette.page,padding:"0 16px",fontSize:16,color:palette.ink,boxSizing:"border-box",fontFamily:"inherit"}
-  return <div style={{minHeight:"100dvh",backgroundColor:isDark?"#101014":palette.page,color:isDark?"#F4F4F6":palette.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"calc(120px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
+  return <div style={{minHeight:"100dvh",backgroundColor:palette.page,color:palette.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"calc(120px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
     <header style={{position:"sticky",top:0,zIndex:30,minHeight:"64px",padding:"calc(12px + env(safe-area-inset-top)) 20px 10px",backgroundColor:isDark?"rgba(16, 16, 19, 0.92)":"rgba(242, 244, 246, 0.92)",backdropFilter:"blur(12px)",display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",boxSizing:"border-box"}}><h1 style={{fontSize:"21px",fontWeight:800,color:isDark?"#F4F4F6":"#191F28",letterSpacing:"-0.02em",lineHeight:1.3,margin:0}}>{tagId ? "실물 SafeTag 연결" : "새 소지품 등록"}</h1><button type="button" aria-label="닫기" onClick={handleClose} style={{width:"36px",height:"36px",borderRadius:"9999px",backgroundColor:isDark?"#25252D":"#F2F4F6",color:isDark?"#F4F4F6":"#191F28",border:"none",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}><X size={18}/></button></header>
     <form onSubmit={handleSubmit(onSubmit)} style={{maxWidth:480,width:"100%",margin:"0 auto",padding:"12px 20px 96px",boxSizing:"border-box"}}>
       <section style={{...cardStyle,padding:24,textAlign:"center"}}>
