@@ -185,7 +185,7 @@ export default function SettingsPage() {
                 </div>
               </div>
             </div>
-            <Link href="/settings/profile" style={{ ...resetButton, flexShrink: 0, padding: "7px 12px", borderRadius: 10, backgroundColor: C.page, color: C.ink, fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", textDecoration: "none" }}>프로필 수정 ›</Link>
+            <Link href="/settings/profile" style={{ ...resetButton, flexShrink: 0, padding: "8px 12px", minHeight: 40, borderRadius: 10, backgroundColor: C.page, color: C.ink, fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", textDecoration: "none" }}>프로필 수정 ›</Link>
           </div>
 
         </section>
@@ -226,10 +226,10 @@ export default function SettingsPage() {
 
         <section aria-label="계정" style={{ padding: "24px 20px 0", boxSizing: "border-box" }}>
           <button type="button" onClick={() => void signOut()} style={{ ...resetButton, width: "100%", height: 52, borderRadius: 18, backgroundColor: C.white, color: C.ink, fontSize: 15, fontWeight: 600 }}>로그아웃</button>
-          <div style={{ marginTop: 18, padding: "16px", borderRadius: 16, border: isDark ? "1px solid #3A2529" : "1px solid #F3D2D5", backgroundColor: isDark ? "#21191C" : "#FFF8F8" }}>
+          <div style={{ marginTop: 18, padding: "12px 16px", borderRadius: 16, border: isDark ? "1px solid #3A2529" : "1px solid #F3D2D5", backgroundColor: isDark ? "#21191C" : "#FFF8F8" }}>
             <h2 style={{ margin: 0, fontSize: 13, fontWeight: 750, color: isDark ? "#FCA5A5" : "#B42318" }}>계정 관리</h2>
-            <p style={{ margin: "5px 0 12px", fontSize: 12, color: C.subtle }}>계정과 연결된 데이터 삭제 등 계정 관련 작업을 관리합니다.</p>
-            <button type="button" onClick={() => setShowDeleteAccount(true)} style={{ ...resetButton, padding: "9px 12px", borderRadius: 10, border: "1px solid #F0B9BE", backgroundColor: "transparent", color: "#D92D20", fontSize: 13, fontWeight: 700 }}>회원 탈퇴</button>
+            <p style={{ margin: "4px 0 8px", fontSize: 12, color: C.subtle }}>계정과 연결된 데이터 삭제 등 계정 관련 작업을 관리합니다.</p>
+            <button type="button" onClick={() => setShowDeleteAccount(true)} style={{ ...resetButton, padding: "8px 12px", borderRadius: 10, border: "1px solid #F0B9BE", backgroundColor: "transparent", color: "#D92D20", fontSize: 13, fontWeight: 700 }}>회원 탈퇴</button>
           </div>
           <div style={{ marginTop: 20, textAlign: "center" }}>
             <p style={{ margin: 0, fontSize: 12, color: C.subtle }}>SafeTag v{appVersion || "1.3.1"} · © 2026 SafeTag</p>
