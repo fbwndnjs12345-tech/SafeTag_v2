@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter"
-import { LayoutDashboard, Users, Package, ScanLine, MessageSquare, Settings, LogOut, Menu, X, ShieldCheck, Wrench, Flag, ScrollText, Bell, ChevronLeft, ChevronRight, Search, Command, Building2 } from "lucide-react"
+import { LayoutDashboard, Users, Package, QrCode, ScanLine, MessageSquare, Settings, LogOut, Menu, X, ShieldCheck, Wrench, Flag, ScrollText, Bell, ChevronLeft, ChevronRight, Search, Command, Building2 } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
@@ -17,6 +17,7 @@ const navGroups = [
   { label:"회원 · 자산", items:[
     {href:"/admin/users",label:"사용자 관리",icon:Users,permission:"users.view" as AdminPermission},
     {href:"/admin/items",label:"등록 물건",icon:Package,permission:"items.view" as AdminPermission},
+    {href:"/admin/qr-stickers",label:"QR 스티커 관리",icon:QrCode,permission:"qr.view" as AdminPermission},
   ]},
   { label:"활동 · 지원", items:[
     {href:"/admin/scans",label:"스캔 기록",icon:ScanLine,permission:"scans.view" as AdminPermission},
