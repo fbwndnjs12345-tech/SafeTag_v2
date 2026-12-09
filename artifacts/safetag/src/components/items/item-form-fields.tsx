@@ -9,7 +9,6 @@ type ItemFormFieldsProps = {
   color: string
   description: string
   category?: ItemCategory
-  isDark: boolean
   errors?: Partial<Record<FieldName | "category", string>>
   onChange: (field: FieldName, value: string) => void
   onCategoryChange: (value: ItemCategory) => void
@@ -30,7 +29,7 @@ const quickMemos = (category: ItemCategory) =>
       ? ["신분증·카드가 들어있어 꼭 찾아야 합니다", "근처 지구대·파출소에 맡겨주시면 감사하겠습니다"]
       : ["습득 시 메시지 남겨주시면 즉시 달려가겠습니다", "안전하게 보관해 주시면 사례하겠습니다"]
 
-export function ItemFormFields({ idPrefix, name, brand, color, description, category, isDark, errors = {}, onChange, onCategoryChange }: ItemFormFieldsProps) {
+export function ItemFormFields({ idPrefix, name, brand, color, description, category, errors = {}, onChange, onCategoryChange }: ItemFormFieldsProps) {
   const palette = {
     page: "hsl(var(--muted))",
     surface: "hsl(var(--card))",
