@@ -92,7 +92,6 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
           <ItemPhotoField
             preview={preview}
             category={category}
-            isDark={isDark}
             error={photoError || undefined}
             onFile={choosePhoto}
             onRemove={() => { setPhoto(null); setPreview(null); setPhotoError("") }}
