@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import AdminLayout from "@/components/admin/admin-layout"
 import { Link } from "wouter"
-import { Copy, Plus, Download, Printer, X, MoreVertical, ChevronLeft, ChevronRight, Check } from "lucide-react"
+import { Copy, Plus, Download, Printer, X, MoreVertical, ChevronLeft, ChevronRight } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { useAdminPermissions } from "@/hooks/use-admin-permissions"
 import { qrTokenToUrl, qrTokenToRegistrationUrl, generateQrDataUrl } from "@/lib/qr"
@@ -14,6 +14,7 @@ export default function AdminQrStickersPage(){
  const [rows,setRows]=useState<Row[]>([]),[total,setTotal]=useState(0),[page,setPage]=useState(0),[search,setSearch]=useState(""),[input,setInput]=useState(""),[status,setStatus]=useState(""),[loading,setLoading]=useState(true),[error,setError]=useState(""),[generating,setGenerating]=useState(false),[issueOpen,setIssueOpen]=useState(false),[issueCount,setIssueCount]=useState("20"),[issueVariant,setIssueVariant]=useState("sticker"),[batchNote,setBatchNote]=useState(""),[issued,setIssued]=useState<Array<{id:string;qr_token:string;serial_code:string;qr:string;product_variant:string}>>([]),[selectedIssued,setSelectedIssued]=useState<string[]>([]),[selectedRows,setSelectedRows]=useState<string[]>([]),[bulkWorking,setBulkWorking]=useState(false),[bulkPrintRows,setBulkPrintRows]=useState<Array<{id:string;serial_code:string;qr:string}>>([])
  const load=useCallback(async()=>{setLoading(true);setError("");const {data,error}=await supabase.rpc("admin_qr_stickers",{p_page:page,p_page_size:20,p_search:search,p_status:status});if(error){setError(error.message);setRows([]);setTotal(0)}else{const v=data as {rows:Row[];total:number};setRows(v.rows??[]);setTotal(v.total??0)}setLoading(false)},[page,search,status])
  useEffect(()=>{void load()},[load])
+ useEffect(()=>{setSelectedRows([])},[page,search,status])
  const changeStatus=async(id:string,next:string)=>{if(!canManage)return;const {error}=await supabase.rpc("admin_set_qr_sticker_status",{p_id:id,p_status:next});if(error){setError(error.message);return}await load()}
  const resetQr=async(id:string)=>{if(!canManage)return;if(!window.confirm("이 QR의 토큰을 새로 발급할까요? 기존 QR은 더 이상 사용할 수 없습니다."))return;const {error}=await supabase.rpc("admin_reset_qr_sticker",{p_id:id});if(error){setError(error.message);return}await load()}
  const pages=Math.max(1,Math.ceil(total/20))
@@ -47,9 +48,4 @@ function fmt(v:string){return new Date(v).toLocaleString("ko-KR")}
 async function copyText(value:string){
  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);return}
  const input=document.createElement("textarea");input.value=value;input.setAttribute("readonly","");input.style.position="fixed";input.style.opacity="0";document.body.appendChild(input);input.select();const copied=document.execCommand("copy");input.remove();if(!copied)throw new Error("클립보드를 사용할 수 없습니다.")
-}
-function QrQuickCopy({token}:{token:string}){
- const [copied,setCopied]=useState("")
- const copy=async(kind:"scan"|"register")=>{try{await copyText(kind==="scan"?qrTokenToUrl(token):qrTokenToRegistrationUrl(token));setCopied(kind==="scan"?"스캔 링크 복사 완료":"등록 링크 복사 완료")}catch(error){setCopied(error instanceof Error?error.message:"복사 실패")}}
- return <div className="flex flex-wrap gap-1.5"><button type="button" onClick={()=>void copy("scan")} title="QR 스캔 링크 복사" className="inline-flex min-h-8 items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium hover:bg-muted"><Copy className="h-3 w-3"/>스캔 링크</button><button type="button" onClick={()=>void copy("register")} title="소유자 등록 링크 복사" className="inline-flex min-h-8 items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium hover:bg-muted"><Copy className="h-3 w-3"/>등록 링크</button>{copied&&<span role="status" className="self-center text-[10px] text-muted-foreground">{copied}</span>}</div>
 }
