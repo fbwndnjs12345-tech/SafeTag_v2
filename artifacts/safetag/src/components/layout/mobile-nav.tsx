@@ -23,9 +23,10 @@ export function MobileNav() {
   const activeFor = (href: string) => href === "/home"
     ? pathname === "/dashboard" || pathname === "/home" || pathname.startsWith("/items") || pathname === "/register"
     : pathname === href || pathname.startsWith(href + "/")
-  if (pathname === "/activity") return null
+  const rootTabPaths = new Set(["/home", "/dashboard", "/map", "/messages", "/settings"])
+  if (!rootTabPaths.has(pathname) || pathname === "/activity") return null
   return <>
-    <nav aria-label={language === "en" ? "Main navigation" : "주요 메뉴"} style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 50, backgroundColor: isDark ? "#17171C" : "#FFFFFF", borderTop: isDark ? "1px solid #2C2C35" : "1px solid #E5E8EB", paddingBottom: "env(safe-area-inset-bottom)", boxSizing: "border-box" }}>
+    <nav aria-label={language === "en" ? "Main navigation" : "주요 메뉴"} style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 50, backgroundColor: isDark ? "#17171C" : "#FFFFFF", borderTop: isDark ? "1px solid #2C2C35" : "1px solid #E5E8EB", paddingBottom: "calc(8px + env(safe-area-inset-bottom))", boxSizing: "border-box" }}>
       <div style={{ maxWidth: 480, width: "100%", margin: "0 auto", height: 64, display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr 1fr", alignItems: "center", padding: "0 8px", boxSizing: "border-box" }}>
         {tabs.slice(0,2).map(({href,label,Icon}) => { const active=activeFor(href); return <Link key={href} href={href} aria-current={active?"page":undefined} style={{height:"100%",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:4,color:active?(isDark?"#F4F4F6":"#191F28"):(isDark?"#858590":"#8B95A1"),textDecoration:"none"}}><Icon size={21} strokeWidth={active?2.3:1.8}/><span style={{fontSize:10,lineHeight:1,fontWeight:active?700:500}}>{label}</span></Link> })}
         <button type="button" onClick={() => setAddSheetOpen(true)} aria-label={language === "en" ? "Add item" : "소지품 등록"} style={{height:"100%",border:0,background:"transparent",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}>
