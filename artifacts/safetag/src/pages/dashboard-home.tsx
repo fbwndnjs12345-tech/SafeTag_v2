@@ -14,8 +14,8 @@ import { ErrorDiagnosticView } from "@/components/error-diagnostic-view"
 
 type ItemFilter = "all" | "safe" | "lost"
 const colors = {
-  page: "#F2F4F6", ink: "#191F28", muted: "#6B7684", subtle: "#6B7684",
-  blue: "#3182F6", red: "#F04438", green: "#00B06B", line: "#E5E8EB", white: "#FFFFFF",
+  page: "hsl(var(--background))", ink: "hsl(var(--foreground))", muted: "hsl(var(--muted-foreground))", subtle: "hsl(var(--muted-foreground))",
+  blue: "hsl(var(--primary))", red: "hsl(var(--destructive))", green: "hsl(var(--success))", line: "hsl(var(--border))", white: "hsl(var(--card))",
 }
 const styles: { page: CSSProperties; content: CSSProperties; row: CSSProperties; card: CSSProperties; label: CSSProperties; count: CSSProperties; unit: CSSProperties; buttonReset: CSSProperties } = {
   page: { minHeight: "100dvh", width: "100%", backgroundColor: colors.page, color: colors.ink, paddingBottom: "calc(84px + env(safe-area-inset-bottom))", boxSizing: "border-box" as const, fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased" as const },
