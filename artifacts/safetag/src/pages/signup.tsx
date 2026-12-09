@@ -2,13 +2,12 @@ import { useRef, useState } from "react"
 import { Link, Redirect, useLocation } from "wouter"
 import { Bell, Check, Loader2 } from "lucide-react"
 import { useAuth } from "@/hooks/use-auth"
+import { CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION } from "@/lib/legal-versions"
 import { getUserDisplayName } from "@/lib/user-display"
 import { enableWebPush, isWebPushSupported } from "@/lib/web-push"
 import { consumePendingAuthRedirect } from "@/lib/auth-redirect"
 import { updateCurrentProfile } from "@/lib/profile"
 
-const TERMS_VERSION = "v1.3"
-const PRIVACY_VERSION = "v1.05"
 
 export default function SignupPage() {
   const { user, loading, onboardingCompleted, completeSignup } = useAuth()
@@ -38,7 +37,7 @@ export default function SignupPage() {
     setError(null)
     try {
       await updateCurrentProfile(name, null)
-      if (needsTerms) await completeSignup(TERMS_VERSION, PRIVACY_VERSION)
+      if (needsTerms) await completeSignup(CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION)
       if (pushEnabled && isWebPushSupported()) {
         try { await enableWebPush(user.id) } catch (pushError) { console.warn("SafeTag push opt-in was skipped", pushError) }
       }

@@ -22,6 +22,9 @@ export default function ClaimQrPage() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const scanningRef = useRef(false)
+  const query = new URLSearchParams(window.location.search)
+  const organizationMode = query.get("mode") === "organization"
+  const organizationId = query.get("organizationId") || ""
   const [manualCode, setManualCode] = useState("")
   const [error, setError] = useState("")
   const [status, setStatus] = useState<"starting" | "ready" | "checking" | "unsupported">("starting")
@@ -96,6 +99,11 @@ export default function ClaimQrPage() {
         return
       }
       streamRef.current?.getTracks().forEach(track => track.stop())
+      if (organizationMode) {
+        if (!organizationId) throw new Error("워크스페이스 정보가 없습니다. 분실물 등록 화면에서 다시 시작해 주세요.")
+        navigate("/organizations/" + encodeURIComponent(organizationId) + "/operations?qrStickerToken=" + encodeURIComponent(token))
+        return
+      }
       navigate("/register?mode=claim&tagId=" + encodeURIComponent(token))
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "SafeTag 상태를 확인하지 못했습니다.")
@@ -107,7 +115,7 @@ export default function ClaimQrPage() {
   return <main style={{ minHeight: "100dvh", background: "#101820", color: "#FFFFFF", display: "flex", flexDirection: "column", fontFamily: "Pretendard, -apple-system, BlinkMacSystemFont, sans-serif" }}>
     <header style={{ height: 60, display: "flex", alignItems: "center", gap: 12, padding: "0 20px" }}>
       <button type="button" onClick={() => navigate("/home")} aria-label="뒤로" style={{ border: 0, background: "transparent", color: "inherit", padding: 4 }}><ArrowLeft size={22}/></button>
-      <strong style={{ fontSize: 17 }}>실물 SafeTag 등록</strong>
+      <strong style={{ fontSize: 17 }}>{organizationMode ? "워크스페이스 분실물 QR 연결" : "실물 SafeTag 등록"}</strong>
     </header>
     <section style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 20, gap: 18 }}>
       <div style={{ width: "min( min(100%, 320px), 72vw)", aspectRatio: "1", position: "relative", borderRadius: 24, overflow: "hidden", background: "#202B36" }}>
@@ -118,7 +126,7 @@ export default function ClaimQrPage() {
       </div>
       <div style={{ textAlign: "center" }}>
         <h1 style={{ margin: 0, fontSize: 19, fontWeight: 800 }}>QR 코드를 사각형 안에 맞춰주세요</h1>
-        <p style={{ margin: "8px 0 0", color: "#B8C4D0", fontSize: 13, lineHeight: 1.6 }}>스티커 또는 키링에 부착된 SafeTag QR을 인식합니다.</p>
+        <p style={{ margin: "8px 0 0", color: "#B8C4D0", fontSize: 13, lineHeight: 1.6 }}>스티커 또는 키링의 SafeTag QR을 인식해 {organizationMode ? "워크스페이스 분실물 등록에 연결합니다." : "내 소지품에 연결합니다."}</p>
       </div>
       {status === "checking" && <p role="status" style={{ display: "flex", alignItems: "center", gap: 8, color: "#C8D9F5" }}><Loader2 className="animate-spin" size={17}/> SafeTag 확인 중</p>}
       {error && <p role="alert" style={{ width: "100%", maxWidth: 360, margin: 0, padding: 12, borderRadius: 12, background: "#3A2528", color: "#FFD7D9", fontSize: 13, lineHeight: 1.5 }}>{error}</p>}

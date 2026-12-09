@@ -1,2 +1,26 @@
 [functions.web-push]
 verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = true
+
+[functions.submit-report]
+verify_jwt = false
+
+[functions.password-reset-request]
+verify_jwt = false
+
+[functions.naver-userinfo]
+verify_jwt = false
+
+[functions.safetag-password]
+verify_jwt = true
+
+[functions.confirm-qr-payment]
+verify_jwt = true
+
+[functions.organization-invite-email]
+verify_jwt = true
+
+[functions.send-qr-assets]
+verify_jwt = true

@@ -17,6 +17,7 @@ type LegalDocumentRow = {
   effective_date: string
   updated_at: string
 }
+type LegalVersionRow = { title: string; description: string; content: string; version: string; effective_date: string; archived_at: string }
 
 function InlineText({ text }: { text: string }) {
   const email = "support@safetag.kr"
@@ -52,6 +53,12 @@ function parseContent(content: string): LegalSection[] {
   }))
 }
 
+function sectionSummary(section: LegalSection, language: "ko" | "en") {
+  const first = section.content.find(line => line.trim() && !line.startsWith("### ") && !line.startsWith("|"))?.replace(/^[0-9]+[.][ ]*/, "").trim() || section.title
+  const summary = first.length > 150 ? first.slice(0, 147) + "…" : first
+  return language === "ko" ? "쉽게 설명하면 · " + summary : "In plain language · " + summary
+}
+
 function formatDate(value: string) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
@@ -59,15 +66,17 @@ function formatDate(value: string) {
 }
 
 function withScanLocationSection(legalDocument: LegalDocument, language: "ko" | "en"): LegalDocument {
-  const isPrivacy = legalDocument.title.toLowerCase().includes("privacy")
+  const isPrivacy = legalDocument.title.toLowerCase().includes("privacy") || legalDocument.title.includes("개인정보")
+  if (!isPrivacy) return legalDocument
+  if (legalDocument.sections.some(item => item.title.includes("QR 스캔 위치정보") || item.title.toLowerCase().includes("qr scan location"))) return legalDocument
   const locationSection: LegalSection = language === "en"
     ? isPrivacy
       ? section("qr-scan-location", "Processing QR Scan Location Information", [
-          "If a user permits location access in the browser during a QR scan, SafeTag may process the location available at the time of the scan.",
+          "Location sharing is optional. Only after the user selects the one-time location-sharing action and grants browser permission may SafeTag process the location available at that scan.",
           "Categories: latitude, longitude, and, where necessary, location accuracy and scan time.",
           "Purpose: to support lost-item returns and allow the item owner to review where a QR code was scanned.",
-          "A user may continue to scan QR codes and use basic SafeTag features even if location access is denied.",
-          "Stored location data is managed with the related scan record and deleted according to the applicable data deletion policy.",
+          "Location is sent once to support the return process; SafeTag does not continuously track the finder. QR scanning, item details and messaging remain available if location sharing is declined.",
+          "Location data is retained only for the return-support purpose and deleted when that purpose is fulfilled. Where separate consent to retain location information is obtained, it is retained for no more than one year; statutory location-record confirmation data is kept only for the period required by law. Users may withdraw location permission in browser settings.",
         ])
       : section("qr-scan-location", "QR Scan Location Information", [
           "If a user permits location access during a QR scan, location information available at the time of the scan may be stored.",
@@ -95,6 +104,9 @@ function withScanLocationSection(legalDocument: LegalDocument, language: "ko" | 
 export function LegalDocumentPage({ documentType }: { documentType: "terms" | "privacy" }) {
   const [, setLocation] = useLocation()
   const [document, setDocument] = useState<LegalDocument | null>(null)
+  const [currentDocument, setCurrentDocument] = useState<LegalDocument | null>(null)
+  const [versions, setVersions] = useState<LegalVersionRow[]>([])
+  const [selectedVersion, setSelectedVersion] = useState("current")
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const { language } = useLanguage()
@@ -123,14 +135,19 @@ export function LegalDocumentPage({ documentType }: { documentType: "terms" | "p
       }
 
       const row = data as LegalDocumentRow
-      setDocument({
+      const current = {
         title: row.title,
         description: row.description,
         version: row.version,
         effectiveDate: formatDate(row.effective_date),
         updatedDate: formatDate(row.updated_at),
         sections: parseContent(row.content),
-      })
+      }
+      setDocument(current)
+      setCurrentDocument(current)
+      setSelectedVersion("current")
+      const { data: history } = await supabase.from("legal_document_versions").select("title,description,content,version,effective_date,archived_at").eq("document_type", documentType).order("effective_date", { ascending: false })
+      if (mounted) setVersions((history || []) as LegalVersionRow[])
       setLoading(false)
     }
     void load()
@@ -138,6 +155,19 @@ export function LegalDocumentPage({ documentType }: { documentType: "terms" | "p
   }, [documentType])
 
   const renderedDocument = useMemo(() => language === "en" ? withScanLocationSection(documentType === "terms" ? termsDocumentEn : privacyDocumentEn, "en") : document ? withScanLocationSection(document, "ko") : null, [document, documentType, language])
+  const chooseVersion = (value: string) => {
+    setSelectedVersion(value)
+    if (value === "current") { setDocument(currentDocument); return }
+    const previous = versions.find(entry => entry.version === value)
+    if (!previous) return
+    setDocument({ title: previous.title, description: previous.description, version: previous.version, effectiveDate: formatDate(previous.effective_date), updatedDate: formatDate(previous.archived_at), sections: parseContent(previous.content) })
+  }
+
+  useEffect(() => {
+    const previous = window.document.documentElement.style.scrollBehavior
+    window.document.documentElement.style.scrollBehavior = "smooth"
+    return () => { window.document.documentElement.style.scrollBehavior = previous }
+  }, [])
 
   useEffect(() => {
     if (renderedDocument) window.document.title = renderedDocument.title
@@ -150,10 +180,10 @@ export function LegalDocumentPage({ documentType }: { documentType: "terms" | "p
   return (
     <div className="min-h-screen bg-background">
       {backHeader}
-      <main className="container mx-auto max-w-4xl px-4 py-7 md:px-6 md:py-10"><div className="space-y-6">
-        <section className="space-y-5"><div className="space-y-3"><p className="text-sm font-semibold text-primary">SafeTag</p><h1 className="break-words text-3xl font-bold tracking-tight md:text-4xl">{renderedDocument.title}</h1><p className="max-w-2xl break-words text-base leading-7 text-muted-foreground">{renderedDocument.description}</p></div><div className="grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-3"><div><p className="text-xs text-muted-foreground">버전</p><p className="mt-1 font-semibold">{renderedDocument.version}</p></div><div><p className="text-xs text-muted-foreground">시행일</p><p className="mt-1 font-semibold">{renderedDocument.effectiveDate}</p></div><div><p className="text-xs text-muted-foreground">최종 업데이트</p><p className="mt-1 font-semibold">{renderedDocument.updatedDate}</p></div></div></section>
-        <nav aria-label="목차" className="rounded-2xl border border-border bg-muted/40 p-4 md:p-5"><h2 className="mb-4 text-lg font-bold">목차</h2><ol className="grid gap-x-8 gap-y-2 text-sm text-muted-foreground md:grid-cols-2">{renderedDocument.sections.map((s, i) => <li key={s.id}><a href={`#${s.id}`} className="break-words transition-colors hover:text-foreground">{i + 1}. {s.title}</a></li>)}</ol></nav>
-        <article className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card p-4 md:p-7">{renderedDocument.sections.map((s) => <section id={s.id} key={s.id} className="scroll-mt-6 [&+section]:mt-8"><h2 className="break-words text-xl font-bold tracking-tight md:text-2xl">{s.title}</h2><div className="mt-3 space-y-3 break-words text-[0.9375rem] leading-7 text-foreground/90 md:text-base">{s.content.map((line, i) => { if (!line) return <div key={i} className="h-1" />; if (line.startsWith("### ")) return <h3 key={i} className="break-words pt-2 text-base font-semibold md:text-lg">{line.slice(4)}</h3>; if (line.startsWith("- ")) return <li key={i} className="ml-5 list-disc break-words pl-1"><InlineText text={line.slice(2)} /></li>; if (/^\d+\. /.test(line)) return <li key={i} className="ml-5 list-decimal break-words pl-1"><InlineText text={line.replace(/^\d+\. /, "")} /></li>; if (line.startsWith("|")) return <p key={i} className="overflow-x-auto whitespace-pre-wrap rounded-xl bg-muted/50 p-3 text-sm font-mono">{line}</p>; return <p key={i}><InlineText text={line} /></p> })}</div></section>)}</article>
+      <main className="container mx-auto max-w-6xl px-4 py-7 md:px-6 md:py-10"><div className="space-y-6">
+        <section className="space-y-5"><div className="space-y-3"><p className="text-sm font-semibold text-primary">SafeTag</p><h1 className="break-words text-3xl font-bold tracking-tight md:text-4xl">{renderedDocument.title}</h1><p className="max-w-2xl break-words text-base leading-7 text-muted-foreground">{renderedDocument.description}</p></div><div className="grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-4"><div><label htmlFor="legal-version" className="text-xs text-muted-foreground">문서 버전 선택</label><select id="legal-version" value={language === "en" ? "current" : selectedVersion} disabled={language === "en"} onChange={event => chooseVersion(event.target.value)} className="mt-1 block h-10 w-full rounded-lg border border-border bg-background px-2 text-sm font-semibold"><option value="current">현재 시행본 · {currentDocument?.version || renderedDocument.version}</option>{versions.map(version => <option key={version.version} value={version.version}>{version.version} · {formatDate(version.effective_date)}</option>)}</select></div><div><p className="text-xs text-muted-foreground">표시 버전</p><p className="mt-1 font-semibold">{renderedDocument.version}</p></div><div><p className="text-xs text-muted-foreground">시행일</p><p className="mt-1 font-semibold">{renderedDocument.effectiveDate}</p></div><div><p className="text-xs text-muted-foreground">최종 업데이트</p><p className="mt-1 font-semibold">{renderedDocument.updatedDate}</p></div></div></section>
+        <div className="grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)]"><aside className="h-fit rounded-2xl border border-border bg-muted/40 p-4 md:p-5 lg:sticky lg:top-5"><nav aria-label="목차" className="max-h-[65vh] overflow-y-auto scroll-smooth"><h2 className="mb-4 text-lg font-bold">목차</h2><ol className="grid gap-x-8 gap-y-2 text-sm text-muted-foreground md:grid-cols-2">{renderedDocument.sections.map((s, i) => <li key={s.id}><a href={`#${s.id}`} className="break-words transition-colors hover:text-foreground">{i + 1}. {s.title}</a></li>)}</ol></nav></aside>
+        <article className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card p-4 md:p-7">{renderedDocument.sections.map((s) => <section id={s.id} key={s.id} className="scroll-mt-6 [&+section]:mt-8"><h2 className="break-words text-xl font-bold tracking-tight md:text-2xl">{s.title}</h2><div className="mt-3 rounded-xl border border-[#DCEBFF] bg-[#F4F8FF] px-4 py-3 text-sm leading-6 text-[#344054]"><strong className="mr-1 text-[#1769E8]">핵심 요약</strong>{sectionSummary(s, language)}</div><div className="mt-3 space-y-3 break-words text-[0.9375rem] leading-7 text-foreground/90 md:text-base">{s.content.map((line, i) => { if (!line) return <div key={i} className="h-1" />; if (line.startsWith("### ")) return <h3 key={i} className="break-words pt-2 text-base font-semibold md:text-lg">{line.slice(4)}</h3>; if (line.startsWith("- ")) return <li key={i} className="ml-5 list-disc break-words pl-1"><InlineText text={line.slice(2)} /></li>; if (/^\d+\. /.test(line)) return <li key={i} className="ml-5 list-decimal break-words pl-1"><InlineText text={line.replace(/^\d+\. /, "")} /></li>; if (line.startsWith("|")) { if (line.includes("---")) return null; const cells = line.split("|").slice(1, -1); return <div key={i} className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-muted/30 p-3 text-xs leading-5 md:grid-cols-4">{cells.map((cell, cellIndex) => <div key={cellIndex} className="break-words"><span className="font-semibold text-foreground">{cell.trim()}</span></div>)}</div>; } return <p key={i}><InlineText text={line} /></p> })}</div></section>)}</article></div>
       </div></main>
       <footer className="border-t border-border/60 py-10"><div className="container mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 md:flex-row md:px-6"><div className="flex items-center gap-2.5"><SafeTagLogo className="h-8 w-8 rounded-xl bg-background p-1 shadow-sm" /><span className="text-base font-bold">SafeTag</span></div><p className="text-center text-sm text-muted-foreground">© 2026 SafeTag. 소중한 물건을 안전하게 지켜드립니다.</p><div className="flex items-center gap-5 text-sm text-muted-foreground"><a href="/privacy" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-foreground">개인정보 처리방침</a><a href="/terms" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-foreground">이용약관</a></div></div></footer>
     </div>

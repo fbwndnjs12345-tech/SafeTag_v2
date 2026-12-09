@@ -34,13 +34,13 @@ export default defineConfig({
   },
   server: {
     host: '0.0.0.0',
-    allowedHosts: true,
+    allowedHosts: ['.safetag.kr'],
     fs: {
       strict: true,
     },
   },
   preview: {
     host: '0.0.0.0',
-    allowedHosts: true,
+    allowedHosts: ['.safetag.kr'],
   },
 });

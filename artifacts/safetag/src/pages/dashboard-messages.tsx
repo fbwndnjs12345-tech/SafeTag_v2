@@ -138,7 +138,7 @@ function TrashGroupedCard({ group, item, onOpen, onRestore, onDelete, isDark }: 
       </button>
       <div style={{ display:"flex", flexDirection:"row", alignItems:"center", gap:6, flexShrink:0 }}>
         <button type="button" onClick={()=>onRestore(conversation.conversationId)} style={{ ...S.reset, padding:"6px 11px", borderRadius:"8px", backgroundColor:isDark?"#25252D":"#F2F4F6", color:isDark?"#F4F4F6":"#191F28", fontSize:"12.5px", fontWeight:600, border:"none", cursor:"pointer" }}>복원</button>
-        <button type="button" onClick={()=>onDelete(conversation.conversationId)} style={{ ...S.reset, padding:"6px 11px", borderRadius:"8px", backgroundColor:"#FFF0F1", color:"#F04452", fontSize:"12.5px", fontWeight:700, border:"none", cursor:"pointer" }}>영구 삭제</button>
+        <button type="button" onClick={()=>onDelete(conversation.conversationId)} style={{ ...S.reset, padding:"6px 11px", borderRadius:"8px", backgroundColor:"#FFF0F1", color:"#F04452", fontSize:"12.5px", fontWeight:700, border:"none", cursor:"pointer" }}>이 기기에서 숨기기</button>
       </div>
     </div>)}
   </div>
@@ -442,23 +442,19 @@ export default function DashboardMessagesPage() {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
   }
   const permanentlyDeleteConversation = async (id:string) => {
-    if (!window.confirm("이 대화를 영구 삭제할까요? 삭제 후에는 복원할 수 없습니다.")) return
-    const { error } = await supabase.from("messages").delete().eq("scan_id", id)
-    if (error) console.error("[SafeTag] Message history deletion was blocked; hiding conversation locally.", error)
+    if (!window.confirm("이 대화를 이 기기에서 숨길까요? 서버에 저장된 메시지 기록은 신고 및 보안 검토를 위해 유지됩니다.")) return
     setPermanentlyDeletedIds(current => current.includes(id) ? current : [...current, id])
     setTrashedRecords(current => current.filter(record => record.id !== id))
-    setToastMessage({ id, text:"대화를 영구 삭제했어요" })
+    setToastMessage({ id, text:"이 기기에서 숨겼어요" })
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
     toastTimerRef.current = setTimeout(() => setToastMessage(null), 1800)
   }
   const permanentlyDeleteAll = async () => {
-    if (!trashed.length || !window.confirm("휴지통의 모든 대화를 영구 삭제할까요? 삭제 후에는 복원할 수 없습니다.")) return
+    if (!trashed.length || !window.confirm("휴지통의 대화를 이 기기에서 모두 숨길까요? 서버에 저장된 메시지 기록은 유지됩니다.")) return
     const ids = trashed.map(conversation => conversation.conversationId)
-    const { error } = await supabase.from("messages").delete().in("scan_id", ids)
-    if (error) console.error("[SafeTag] Bulk message history deletion was blocked; hiding conversations locally.", error)
     setPermanentlyDeletedIds(current => Array.from(new Set([...current, ...ids])))
     setTrashedRecords(current => current.filter(record => !ids.includes(record.id)))
-    setToastMessage({ id:"trash-all", text:"휴지통을 비웠어요" })
+    setToastMessage({ id:"trash-all", text:"이 기기에서 휴지통 대화를 숨겼어요" })
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
     toastTimerRef.current = setTimeout(() => setToastMessage(null), 1800)
   }
@@ -504,7 +500,7 @@ export default function DashboardMessagesPage() {
       {editMode && <div style={{margin:"0 20px 0",padding:"10px 12px",borderRadius:12,backgroundColor:isDark?"#1C1C22":"#FFFFFF",display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,boxSizing:"border-box"}}><span style={{fontSize:12,color:C.muted}}>선택한 대화를 한 번에 정리합니다 · {bulkSelectedIds.length}개 선택</span><button type="button" disabled={!bulkSelectedIds.length} onClick={()=>{bulkSelectedIds.forEach(moveToTrash);setBulkSelectedIds([]);setEditMode(false)}} style={{...S.reset,padding:"7px 11px",borderRadius:9,backgroundColor:C.blue,color:"#FFFFFF",fontSize:12,fontWeight:700,opacity:bulkSelectedIds.length?1:.45}}>선택 정리</button></div>}
       <section style={{ padding:"0 20px 24px", boxSizing:"border-box" }}>
         {filter === "trash" && <div style={{ marginBottom:12, padding:"12px 13px", borderRadius:14, backgroundColor:"#FFFFFF", display:"flex", flexDirection:"row", alignItems:"center", gap:10 }}>
-          <span style={{ flex:1, fontSize:12.5, lineHeight:1.5, color:"#6B7684" }}>휴지통으로 이동된 대화는 30일 후 자동으로 삭제돼요.</span>
+          <span style={{ flex:1, fontSize:12.5, lineHeight:1.5, color:"#6B7684" }}>휴지통 항목은 30일 후 이 기기에서 자동 정리돼요. 서버 기록은 유지됩니다.</span>
           <div style={{ display:"flex", flexDirection:"row", alignItems:"center", gap:10, flexShrink:0 }}>
             <button type="button" onClick={restoreAll} disabled={trashed.length===0} style={{ ...S.reset, padding:"7px 10px", borderRadius:8, backgroundColor:trashed.length ? "#E8F3FF" : "#F2F4F6", color:trashed.length ? C.blue : C.subtle, fontSize:12, fontWeight:700, whiteSpace:"nowrap" }}>전체 복원</button>
             {trashed.length>0 && <button type="button" onClick={()=>void permanentlyDeleteAll()} style={{ ...S.reset, padding:0, background:"transparent", color:"#F04452", fontSize:"13px", fontWeight:600, whiteSpace:"nowrap" }}>휴지통 비우기</button>}

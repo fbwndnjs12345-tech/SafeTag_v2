@@ -3,6 +3,7 @@ import type { Session, User as SupabaseUser } from "@supabase/supabase-js"
 import { supabase } from "@/lib/supabase"
 import { useToast } from "@/hooks/use-toast"
 import { assertServiceFeatureEnabled } from "@/lib/service-features"
+import { CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION } from "@/lib/legal-versions"
 
 interface SafeTagPasswordStatus {
   isSocialAccount: boolean
@@ -134,7 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Profile and fresh auth metadata are independent after profile creation;
       // fetch them concurrently to remove one full network round-trip from startup.
       const [profileResult, userResult] = await Promise.all([
-        withTimeout(supabase.from("users").select("onboarding_completed,is_active").eq("id", currentSession.user.id).maybeSingle(), "회원 정보 조회"),
+        withTimeout(supabase.from("users").select("onboarding_completed,is_active,terms_version,privacy_version").eq("id", currentSession.user.id).maybeSingle(), "회원 정보 조회"),
         withTimeout(supabase.auth.getUser(), "계정 정보 확인"),
       ])
       if (!mounted || loadVersion !== authLoadVersion.current) return
@@ -158,7 +159,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return
       }
       disabledRedirected.current = false
-      setOnboardingCompleted(data?.onboarding_completed ?? false)
+      setOnboardingCompleted(Boolean(data?.onboarding_completed && data.terms_version === CURRENT_TERMS_VERSION && data.privacy_version === CURRENT_PRIVACY_VERSION))
       // app_metadata is updated server-side when the SafeTag password is set.
       // Use the concurrently refreshed user record when available.
       setPasswordStatus(getVerifiedStatusFromSession(userResult.data.user ?? currentSession.user, currentSession))
@@ -237,7 +238,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (ensureError) throw ensureError
 
       const { data: profile, error: profileError } = await withTimeout(
-        supabase.from("users").select("onboarding_completed,is_active").eq("id", nextSession.user.id).maybeSingle(),
+        supabase.from("users").select("onboarding_completed,is_active,terms_version,privacy_version").eq("id", nextSession.user.id).maybeSingle(),
         "회원 정보 조회"
       )
       if (profileError) throw profileError
@@ -249,7 +250,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setPasswordStatus({ isSocialAccount: false, configured: false, verified: false })
         return null
       }
-      setOnboardingCompleted(profile?.onboarding_completed ?? false)
+      setOnboardingCompleted(Boolean(profile?.onboarding_completed && profile.terms_version === CURRENT_TERMS_VERSION && profile.privacy_version === CURRENT_PRIVACY_VERSION))
       setPasswordStatus(getVerifiedStatusFromSession(nextSession.user, nextSession))
       return nextSession
     } catch (error) {
