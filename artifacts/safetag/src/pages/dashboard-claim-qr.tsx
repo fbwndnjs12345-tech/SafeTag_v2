@@ -70,7 +70,7 @@ export default function ClaimQrPage() {
           try {
             const results = await detector.detect(videoRef.current)
             const raw = results.find(result => result.rawValue)?.rawValue
-            if (raw) { scanningRef.current = true; await resolveCode(raw); return }
+            if (raw) { scanningRef.current = true; await resolveCode(raw); if (active) frame = window.requestAnimationFrame(scan); return }
           } catch { /* ignore unreadable camera frames */ }
           frame = window.requestAnimationFrame(scan)
         }
