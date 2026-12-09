@@ -37,6 +37,7 @@ export default function RegisterPage() {
   const [progress,setProgress] = useState(0)
   const [stage,setStage] = useState<string|null>(null)
   const [submitError,setSubmitError] = useState<string|null>(null)
+  const tagId = new URLSearchParams(window.location.search).get("tagId")
   const [quota,setQuota] = useState<ItemQuota|null>(null)
   const [quotaLoading,setQuotaLoading] = useState(true)
   const [showQuotaDialog,setShowQuotaDialog] = useState(false)
@@ -45,7 +46,6 @@ export default function RegisterPage() {
   const submitLockRef = useRef(false)
   const createItem = useCreateItem()
   const updateItem = useUpdateItem()
-  const tagId = new URLSearchParams(window.location.search).get("tagId")
   const {register,handleSubmit,watch,setValue,formState:{errors}} = useForm<FormData>({
     resolver:zodResolver(formSchema),
     defaultValues:{name:"",description:"",brand:"",category:undefined,color:""},

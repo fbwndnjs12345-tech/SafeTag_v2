@@ -7,7 +7,7 @@ import {
   Bell, Briefcase, Key, Tag, Trophy, Wallet,
   MessageCircle, Package, ShieldCheck, Smartphone, ChevronRight,
 } from "lucide-react"
-import { useItems, useOwnerMessageConversations } from "@/hooks/use-items"
+import { useItems, useOwnerMessageConversations, useUpdateItemStatus } from "@/hooks/use-items"
 import { ITEM_CATEGORIES } from "@/constants"
 import type { Item } from "@/types"
 import { ErrorDiagnosticView } from "@/components/error-diagnostic-view"
@@ -51,6 +51,7 @@ function ItemThumbnail({ item, isDark }: { item: Item; isDark: boolean }) {
 }
 
 function ItemRow({ item, isLast, isDark }: { item: Item; isLast: boolean; isDark: boolean }) {
+  const updateStatus = useUpdateItemStatus()
   const lost = item.status === "lost"
   const category = ITEM_CATEGORIES.find((entry) => entry.value === item.category)?.label ?? item.category
   return (
@@ -66,11 +67,9 @@ function ItemRow({ item, isLast, isDark }: { item: Item; isLast: boolean; isDark
           </span>
         </span>
       </Link>
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-        <span style={{ padding: "6px 9px", borderRadius: 8, backgroundColor: lost ? (isDark ? "rgba(240,68,56,.16)" : "#FFF0F0") : (isDark ? "rgba(0,176,107,.16)" : "#E8F8F0"), color: lost ? "#F04438" : "#00A854", fontSize: 11.5, fontWeight: 750, whiteSpace: "nowrap" }}>{lost ? "분실 중" : "보호 중"}</span>
-        <ChevronRight size={18} color="#AAB2BC" aria-hidden="true" />
-      </span>
-    </div>
+      <button type="button" role="switch" aria-checked={lost} aria-label={item.name + (lost ? " 분실 신고 해제" : " 분실 신고")} onClick={() => { if (lost || window.confirm("이 소지품을 분실 신고할까요? 메시지와 스캔 기록을 통해 발견 소식을 받을 수 있어요.")) updateStatus.mutate({ id: item.id, status: lost ? "active" : "lost" }) }} disabled={updateStatus.isPending} style={{ width: 42, height: 26, padding: 3, border: 0, borderRadius: 99, background: lost ? "#F04438" : "#D0D5DD", display: "flex", alignItems: "center", justifyContent: lost ? "flex-end" : "flex-start", cursor: updateStatus.isPending ? "wait" : "pointer", flexShrink: 0 }}>
+        <span style={{ width: 20, height: 20, borderRadius: 99, background: "#FFFFFF", boxShadow: "0 1px 2px rgba(16,24,40,.2)" }} />
+      </button>    </div>
   )
 }
 
@@ -109,7 +108,7 @@ export default function DashboardHomePage() {
           <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8 }}>
             <Link href="/activity" aria-label={`알림 모음${notificationUnread ? `, 읽지 않은 알림 ${notificationUnread}건` : ""}`} style={{ ...styles.buttonReset, width: 36, height: 36, borderRadius: 9999, backgroundColor: isDark ? "#1C1C22" : "#FFFFFF", color: isDark ? "#F4F4F6" : colors.ink, display: "flex", alignItems: "center", justifyContent: "center", position: "relative", cursor: "pointer", boxShadow: "0 1px 3px rgba(0,0,0,.06)" }}>
               <Bell style={{ width: 18, height: 18, display: "block" }} />
-              {(notificationUnread + unreadCount) > 0 && <span style={{ minWidth: 16, height: 16, padding: "0 4px", borderRadius: 9999, backgroundColor: "#F04452", color: "#FFFFFF", position: "absolute", top: -2, right: -2, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 800 }}>{notificationUnread + unreadCount > 99 ? "99+" : notificationUnread + unreadCount}</span>}
+              {notificationUnread > 0 && <span style={{ minWidth: 16, height: 16, padding: "0 4px", borderRadius: 9999, backgroundColor: "#F04452", color: "#FFFFFF", position: "absolute", top: -2, right: -2, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 800 }}>{notificationUnread > 99 ? "99+" : notificationUnread}</span>}
             </Link>
           </div>
         </header>
@@ -119,7 +118,7 @@ export default function DashboardHomePage() {
             <div aria-hidden="true" style={{ position: "absolute", width: 150, height: 150, borderRadius: 9999, right: -46, top: -88, background: isDark ? "rgba(49,130,246,.10)" : "rgba(49,130,246,.055)" }} />
             <div style={{ position: "relative", zIndex: 1, flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", color: "#3182F6", marginBottom: 8 }}>SAFETAG PROTECTION</div>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, lineHeight: 1.38, letterSpacing: "-0.025em", color: lostCount > 0 ? "#F04438" : (isDark ? "#F4F4F6" : "#191F28"), wordBreak: "keep-all" }}>{isLoading ? "" : lostCount > 0 ? "분실된 소지품 " + lostCount + "개를 찾고 있어요" : "소지품 " + items.length + "개를 안전하게 지키고 있어요"}</h2>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, lineHeight: 1.38, letterSpacing: "-0.025em", color: lostCount > 0 ? "#F04438" : (isDark ? "#F4F4F6" : "#191F28") }}>{isLoading ? "" : lostCount > 0 ? "분실된 소지품 " + lostCount + "개를 찾고 있어요" : "소지품 " + items.length + "개를 안전하게 지키고 있어요"}</h2>
               <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, marginTop: 13, flexWrap: "wrap" }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 24, padding: "0 8px", borderRadius: 6, backgroundColor: isDark ? "rgba(0,176,107,.16)" : "#E8F8F0", color: "#00A854", fontSize: 12, fontWeight: 700 }}><span style={{ width: 6, height: 6, borderRadius: 9999, backgroundColor: "#00A854" }} />보호 중 {isLoading ? "—" : safeCount}</span>
                 {lostCount > 0 && <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 24, padding: "0 8px", borderRadius: 6, backgroundColor: "#FFECEC", color: "#F04438", fontSize: 12, fontWeight: 700 }}>분실 신고됨 {lostCount}</span>}

@@ -41,9 +41,6 @@ export default function ProfileEditPage() {
     </section>
     <div style={{ maxWidth: 480, margin: "0 auto", padding: "0 20px" }}>
       <button type="button" onClick={() => void save()} disabled={saving || !name.trim()} style={{ width: "100%", height: 52, display: "block", margin: "4px auto 0", border: 0, borderRadius: 14, background: "#3182F6", color: "#FFFFFF", fontSize: 15, fontWeight: 750, opacity: saving || !name.trim() ? .55 : 1 }}>{saving ? "저장 중..." : "변경사항 저장하기"}</button>
-      <div style={{ padding: "64px 20px calc(36px + env(safe-area-inset-bottom))", textAlign: "center" }}>
-        <button type="button" onClick={() => void withdraw()} disabled={deleting} style={{ border: 0, background: "transparent", color: "#8B95A1", fontSize: 12, cursor: deleting ? "wait" : "pointer" }}>{deleting ? "탈퇴 처리 중..." : "회원 탈퇴"}</button>
-      </div>
     </div>
   </main>
 }
