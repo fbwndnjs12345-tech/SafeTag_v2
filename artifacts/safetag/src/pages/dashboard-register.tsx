@@ -95,7 +95,7 @@ export default function RegisterPage() {
           brand={watch("brand") ?? ""}
           color={watch("color") ?? ""}
           description={watch("description") ?? ""}
-          category={selectedCategory ?? "other"}
+          category={selectedCategory}
           errors={{name:errors.name?.message,brand:errors.brand?.message,color:errors.color?.message,description:errors.description?.message,category:errors.category?.message}}
           onChange={(field,value)=>setValue(field,value,{shouldDirty:true,shouldValidate:true})}
           onCategoryChange={value=>setValue("category",value,{shouldValidate:true,shouldDirty:true})}
