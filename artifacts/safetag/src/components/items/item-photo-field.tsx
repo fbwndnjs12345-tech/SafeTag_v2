@@ -15,6 +15,7 @@ export function ItemPhotoField({ preview, category, error, onFile, onRemove }: I
   const surface = "hsl(var(--muted))"
   const foreground = "hsl(var(--foreground))"
   const muted = "hsl(var(--muted-foreground))"
+  const destructive = "hsl(var(--destructive))"
 
   const removePhoto = () => {
     onRemove()
@@ -44,8 +45,8 @@ export function ItemPhotoField({ preview, category, error, onFile, onRemove }: I
         물건 사진 추가 <span style={{ fontSize: 12, fontWeight: 500, color: muted }}>(선택)</span>
       </div>
       <p style={{ fontSize: 12, color: muted, margin: "5px 0 0" }}>PNG, JPG, WEBP · 최대 5MB</p>
-      {preview && <button type="button" onClick={removePhoto} style={{ marginTop: 9, minHeight: 36, border: 0, background: "transparent", color: "#D93645", fontSize: 12, fontWeight: 650 }}>사진 삭제</button>}
-      {error && <p role="alert" style={{ fontSize: 12, color: "#D93645", margin: "9px 0 0" }}>{error}</p>}
+      {preview && <button type="button" onClick={removePhoto} style={{ marginTop: 9, minHeight: 36, border: 0, background: "transparent", color: destructive, fontSize: 12, fontWeight: 650 }}>사진 삭제</button>}
+      {error && <p role="alert" style={{ fontSize: 12, color: destructive, margin: "9px 0 0" }}>{error}</p>}
     </>
   )
 }
