@@ -61,6 +61,11 @@ export default function OrganizationPortalPage() {
     if (user) void loadOrganizations();
   }, [user, loadOrganizations]);
 
+  useEffect(() => {
+    if (!successMessage) return;
+    const timer = window.setTimeout(() => setSuccessMessage(""), 3000);
+    return () => window.clearTimeout(timer);
+  }, [successMessage]);
 
 
   const createOrganization = async (event: FormEvent<HTMLFormElement>) => {
