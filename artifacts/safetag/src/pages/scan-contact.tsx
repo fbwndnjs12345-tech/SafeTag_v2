@@ -40,11 +40,11 @@ function FinderMessageBubble({ message }: { message: Message }) {
   return (
     <div className={`flex ${isOwner ? "justify-start" : "justify-end"}`}>
       <div className={`flex max-w-[84%] flex-col gap-1 ${isOwner ? "items-start" : "items-end"}`}>
-        <div className="px-1 text-[11px] font-medium text-[#6B7684]">
+        <div className="px-1 text-[11px] font-medium text-muted-foreground">
           {isOwner ? "주인" : "나"} · {formatMessageDate(message.createdAt)}
         </div>
         <p
-          style={{ maxWidth: "100%", borderRadius: isOwner ? "18px 18px 18px 4px" : "18px 18px 4px 18px", backgroundColor: isOwner ? (isDark ? "#26262E" : "#F2F4F6") : "#3182F6", color: isOwner ? (isDark ? "#F4F4F6" : "#191F28") : "#FFFFFF", padding: "12px 16px", fontSize: 14, lineHeight: 1.55, textAlign: "left", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+          style={{ maxWidth: "100%", borderRadius: isOwner ? "18px 18px 18px 4px" : "18px 18px 4px 18px", backgroundColor: isOwner ? "hsl(var(--muted))" : "hsl(var(--primary))", color: "hsl(var(--foreground))", padding: "12px 16px", fontSize: 14, lineHeight: 1.55, textAlign: "left", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
         >
           {message.message}
         </p>
@@ -66,8 +66,8 @@ function PageFrame({
   const isDark = resolvedTheme === "dark"
   const [linkCopied, setLinkCopied] = useState(false)
   return (
-    <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: isDark ? "#101013" : "#FFFFFF", color: isDark ? "#F4F4F6" : "#191F28", paddingTop: "env(safe-area-inset-top, 0px)" }}>
-      <header style={{ height: 56, flexShrink: 0, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottom: `1px solid ${isDark ? "#2C2C35" : "#F2F4F6"}`, backgroundColor: isDark ? "#101013" : "#FFFFFF", padding: "0 16px", boxSizing: "border-box", maxWidth: "100%" }}>
+    <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: "hsl(var(--background))", color: "hsl(var(--foreground))", paddingTop: "env(safe-area-inset-top, 0px)" }}>
+      <header style={{ height: 56, flexShrink: 0, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid hsl(var(--border))", backgroundColor: "hsl(var(--background))", padding: "0 16px", boxSizing: "border-box", maxWidth: "100%" }}>
         <div className="flex min-w-0 items-center gap-2.5">
           {qrToken ? (
             <Link
