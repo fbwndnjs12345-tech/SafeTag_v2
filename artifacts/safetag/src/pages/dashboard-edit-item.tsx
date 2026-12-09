@@ -9,6 +9,7 @@ import { ITEM_CATEGORIES, type ItemCategory, type ItemStatus } from "@/constants
 import { validateImageFile } from "@/lib/image"
 import { useItem, useUpdateItem, useDeleteItem } from "@/hooks/use-items"
 import { ItemPhotoField } from "@/components/items/item-photo-field"
+import { ItemFormFields } from "@/components/items/item-form-fields"
 
 const schema = z.object({
   name: z.string().min(1, "물건 이름을 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
@@ -22,9 +23,6 @@ type FormData = z.infer<typeof schema>
 const C = { page: "#F2F4F6", white: "#FFFFFF", ink: "#191F28", blue: "#3182F6", muted: "#6B7684", subtle: "#8B95A1", line: "#E5E8EB", red: "#F04438", green: "#00B06B" }
 const input: CSSProperties = { width: "100%", height: 48, border: 0, outline: "none", borderRadius: 14, backgroundColor: C.page, padding: "0 16px", fontSize: 15, color: C.ink, boxSizing: "border-box", fontFamily: "inherit" }
 const card: CSSProperties = { backgroundColor: C.white, borderRadius: 22, padding: 20, boxSizing: "border-box", boxShadow: "0 1px 3px rgba(0,0,0,.025)" }
-const categories = [{ value: "bag", label: "가방" }, { value: "electronics", label: "전자기기" }, { value: "wallet", label: "지갑·카드" }, { value: "keys", label: "열쇠·차키" }, { value: "sports", label: "스포츠 용품" }, { value: "other", label: "기타" }]
-
-const getQuickMemos = (category:string) => category === "electronics" ? ["잠금화면에 비상 연락처가 있어요","가까운 매장·안내데스크에 맡겨주세요","찾아주시면 꼭 사례하겠습니다"] : category === "wallet" || category === "bag" ? ["신분증·카드가 들어있어 꼭 찾아야 합니다","근처 지구대·파출소에 맡겨주시면 감사하겠습니다"] : ["습득 시 메시지 남겨주시면 즉시 달려가겠습니다","안전하게 보관해 주시면 사례하겠습니다"];
 export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }) {
   const [, navigate] = useLocation()
   const { resolvedTheme, theme } = useTheme()
@@ -38,7 +36,7 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
   const [preview, setPreview] = useState<string | null>(null)
   const [photoError, setPhotoError] = useState("")
   const [submitError, setSubmitError] = useState("")
-  const { register, handleSubmit, reset, setValue, watch, formState: { errors, isDirty } } = useForm<FormData>({
+  const { handleSubmit, reset, setValue, watch, formState: { errors, isDirty } } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: { name: "", brand: "", color: "", description: "", category: "other", status: "active" },
   })
@@ -101,20 +99,19 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
             onRemove={() => { setPhoto(null); setPreview(null); setPhotoError("") }}
           />
         </section>
-        <section style={{ ...card, marginTop: 12 }}>
-          <h2 style={{ margin: "0 0 17px", fontSize: 15, fontWeight: 800 }}>기본 정보</h2>
-          <label htmlFor="edit-name" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>물건 이름 *</label>
-          <input id="edit-name" maxLength={50} placeholder="예: 에어팟 프로, 검정 백팩" {...register("name")} style={input}/>
-          {errors.name && <p style={{ color: C.red, fontSize: 12, margin: "6px 0 0" }}>{errors.name.message}</p>}
-          <div style={{ marginTop: 18 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 9 }}>카테고리 <span style={{ color: C.red }}>*</span></div>
-            <div role="group" aria-label="카테고리 선택" style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 7 }}>
-              {categories.map((entry) => { const active = category === entry.value; return <button key={entry.value} type="button" aria-pressed={active} onClick={() => setValue("category", entry.value, { shouldDirty: true, shouldValidate: true })} style={{ height: 36, padding: "0 12px", borderRadius: 9999, border: "1px solid " + (active ? C.ink : C.line), backgroundColor: active ? C.ink : C.white, color: active ? C.white : C.muted, fontSize: 12.5, fontWeight: active ? 700 : 600 }}>{entry.label}</button> })}
-            </div>
-          </div>
-          <div style={{ marginTop: 16 }}><label htmlFor="edit-brand" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>브랜드</label><input id="edit-brand" maxLength={50} placeholder="예: Apple, Samsung" {...register("brand")} style={input}/></div>
-          <div style={{ marginTop: 16 }}><label htmlFor="edit-color" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>색상</label><input id="edit-color" maxLength={20} placeholder="예: 검정, 실버" {...register("color")} style={input}/></div>
-          <div style={{ marginTop: 18 }}><label htmlFor="edit-description" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>반환 메모</label><textarea id="edit-description" rows={3} maxLength={300} placeholder="습득자에게 보여줄 안내를 적어주세요." {...register("description")} style={{ ...input, height: "auto", minHeight: 88, padding: "13px 16px", resize: "none", lineHeight: 1.55 }}/></div><div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:8,marginTop:10}}>{getQuickMemos(category).map(memo=><button key={memo} type="button" onClick={()=>setValue("description",memo,{shouldDirty:true,shouldValidate:true})} style={{minHeight:42,border:"1px solid #DCEBFF",background:"#F4F8FF",color:C.blue,borderRadius:10,padding:"8px 10px",fontSize:11.5,fontWeight:600,textAlign:"left",lineHeight:1.45}}>{memo}</button>)}</div>
+        <section style={{ ...card, marginTop: 12, backgroundColor: isDark ? "#1C1C22" : C.white }}>
+          <ItemFormFields
+            idPrefix="edit-item"
+            name={watch("name") ?? ""}
+            brand={watch("brand") ?? ""}
+            color={watch("color") ?? ""}
+            description={watch("description") ?? ""}
+            category={category as ItemCategory}
+            isDark={isDark}
+            errors={{name:errors.name?.message,brand:errors.brand?.message,color:errors.color?.message,description:errors.description?.message,category:errors.category?.message}}
+            onChange={(field,value)=>setValue(field,value,{shouldDirty:true,shouldValidate:true})}
+            onCategoryChange={value=>setValue("category",value,{shouldDirty:true,shouldValidate:true})}
+          />
         </section>
         {submitError && <p role="alert" style={{ color: C.red, fontSize: 12, margin: "12px 2px" }}>{submitError}</p>}
       </form>
