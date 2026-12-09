@@ -37,7 +37,7 @@ export default function RegisterPage() {
   const [progress,setProgress] = useState(0)
   const [stage,setStage] = useState<string|null>(null)
   const [submitError,setSubmitError] = useState<string|null>(null)
-  const tagId = new URLSearchParams(window.location.search).get("tagId")
+  const registerParams = new URLSearchParams(window.location.search)\n  const tagId = registerParams.get("tagId") ?? registerParams.get("qr") ?? registerParams.get("token")
   const [quota,setQuota] = useState<ItemQuota|null>(null)
   const [quotaLoading,setQuotaLoading] = useState(true)
   const [showQuotaDialog,setShowQuotaDialog] = useState(false)
