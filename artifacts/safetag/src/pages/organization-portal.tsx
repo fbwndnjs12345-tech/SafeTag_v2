@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, Redirect } from "wouter";
 import {
-  ArrowRight, Building2, GraduationCap, Loader2, Plus, RefreshCw,
+  ArrowRight, Building2, GraduationCap, Loader2, Plus,
   ShieldCheck, Boxes
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
@@ -124,9 +124,6 @@ export default function OrganizationPortalPage() {
                 <h3 className="text-base font-bold">내 조직</h3>
                 <p className="mt-1 text-xs text-[#7B8798]">현재 계정에 연결된 조직 워크스페이스</p>
               </div>
-              <button type="button" onClick={() => void loadOrganizations()} disabled={loading} className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-[#667085] hover:bg-white disabled:opacity-50">
-                <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} /> 새로고침
-              </button>
             </div>
 
             {errorMessage && <div role="alert" className="rounded-xl border border-[#F2C6C6] bg-[#FFF5F5] px-4 py-3 text-sm text-[#B42318]">{errorMessage}</div>}
@@ -140,7 +137,7 @@ export default function OrganizationPortalPage() {
               <div className="rounded-2xl border border-dashed border-[#CDD6E2] bg-white/70 px-6 py-12 text-center">
                 <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#EEF4FF] text-[#1769E8]"><Building2 className="h-6 w-6" /></div>
                 <h3 className="mt-4 text-base font-bold">아직 연결된 조직이 없습니다.</h3>
-                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#7B8798]">새 조직을 생성하거나, 추후 관리자가 발급한 초대 링크로 조직에 참여할 수 있습니다.</p>
+                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#7B8798]">새 조직을 생성하거나 조직 관리자가 보낸 초대 링크로 참여할 수 있습니다.</p>
               </div>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
