@@ -31,12 +31,12 @@ function ScanHeader() {
   const { resolvedTheme } = useTheme()
   const isDark = resolvedTheme === "dark"
   return (
-    <header style={{ height: 52, flexShrink: 0, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottom: `1px solid ${isDark ? "#2C2C35" : "#F2F4F6"}`, backgroundColor: isDark ? "#101013" : "#FFFFFF", padding: "0 20px", boxSizing: "border-box", maxWidth: "100%" }}>
+    <header style={{ height: 52, flexShrink: 0, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid hsl(var(--border))", backgroundColor: "hsl(var(--background))", padding: "0 20px", boxSizing: "border-box", maxWidth: "100%" }}>
       <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0 }}>
         <SafeTagLogo className="h-6 w-6" />
         <span className={`text-[16px] font-bold tracking-[-0.04em] ${isDark ? "text-[#F4F4F6]" : "text-foreground"}`}>SafeTag</span>
       </div>
-      <div style={{ display: "inline-flex", height: 28, alignItems: "center", gap: 6, borderRadius: 9999, backgroundColor: "#EFF6FF", padding: "0 10px", color: "#3182F6", fontSize: 12, fontWeight: 600, flexShrink: 0 }}>
+      <div style={{ display: "inline-flex", height: 28, alignItems: "center", gap: 6, borderRadius: 9999, backgroundColor: "hsl(var(--accent))", padding: "0 10px", color: "hsl(var(--primary))", fontSize: 12, fontWeight: 600, flexShrink: 0 }}>
         <ShieldCheck className="h-3.5 w-3.5" />
         보안 연결됨
       </div>
@@ -48,7 +48,7 @@ function ScanShell({ children }: { children: React.ReactNode }) {
   const { resolvedTheme } = useTheme()
   const isDark = resolvedTheme === "dark"
   return (
-    <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: isDark ? "#101013" : "#FFFFFF", color: isDark ? "#F4F4F6" : "#191F28", paddingTop: "env(safe-area-inset-top, 0px)" }}>
+    <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: "hsl(var(--background))", color: "hsl(var(--foreground))", paddingTop: "env(safe-area-inset-top, 0px)" }}>
       <ScanHeader />
       {children}
     </div>
@@ -64,7 +64,7 @@ function LoadingState() {
         <div className="mt-3 h-8 w-2/3 animate-pulse rounded bg-muted" />
         <div className="mt-8 h-16 animate-pulse rounded-xl bg-muted" />
       </main>
-      <div className="fixed inset-x-0 bottom-0 border-t border-border bg-white/95 px-5 pt-4 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 border-t border-border bg-card/95 px-5 pt-4 backdrop-blur">
         <div className="mx-auto h-14 max-w-md animate-pulse rounded-[14px] bg-muted" />
         <div style={{ height: "calc(12px + env(safe-area-inset-bottom))" }} />
       </div>
