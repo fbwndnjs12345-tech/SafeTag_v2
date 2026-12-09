@@ -44,7 +44,7 @@ function FinderMessageBubble({ message }: { message: Message }) {
           {isOwner ? "주인" : "나"} · {formatMessageDate(message.createdAt)}
         </div>
         <p
-          style={{ maxWidth: "100%", borderRadius: isOwner ? "18px 18px 18px 4px" : "18px 18px 4px 18px", backgroundColor: isOwner ? "hsl(var(--muted))" : "hsl(var(--primary))", color: "hsl(var(--foreground))", padding: "12px 16px", fontSize: 14, lineHeight: 1.55, textAlign: "left", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+          style={{ maxWidth: "100%", borderRadius: isOwner ? "18px 18px 18px 4px" : "18px 18px 4px 18px", backgroundColor: isOwner ? "hsl(var(--muted))" : "hsl(var(--primary))", color: isOwner ? "hsl(var(--foreground))" : "hsl(var(--primary-foreground))", padding: "12px 16px", fontSize: 14, lineHeight: 1.55, textAlign: "left", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
         >
           {message.message}
         </p>
