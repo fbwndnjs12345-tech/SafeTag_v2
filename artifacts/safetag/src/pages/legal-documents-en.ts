@@ -21,9 +21,7 @@ const termsSections = [
   section("section-18", "Article 18. Minors", ["1. SafeTag processes minors' personal information in accordance with applicable law.", "2. Where parental consent is legally required for processing information of a child under 14, SafeTag follows the required process to obtain and verify that consent.", "3. SafeTag takes measures required by law to protect minors' personal information."]),
   section("section-19", "Article 19. Contact", ["For questions about the Service or these Terms, contact:", "Service: SafeTag", "Email: support@safetag.kr"]),
   section("section-20", "Article 20. Governing Law and Dispute Resolution", ["1. These Terms are interpreted under the laws of the Republic of Korea.", "2. SafeTag and users will make reasonable efforts to resolve disputes amicably.", "3. Jurisdiction is determined under applicable law."]),
-  section("section-22", "Article 22. Physical QR Products, Delivery, Returns and Refunds", ["1. Product descriptions, prices, delivery fees, estimated delivery dates and payment methods are disclosed before an order is confirmed.", "2. Consumers may exercise withdrawal rights within the periods provided by the Korean Act on Consumer Protection in Electronic Commerce, including the general seven-day period after receipt of goods and statutory periods for goods that differ from the description or contract.", "3. Return shipping costs for a change of mind may be borne by the consumer where permitted by law. The seller bears return costs for defective, incorrect or misdescribed goods.", "4. Exceptions for customized or specially produced goods apply only when statutory requirements are met and the consumer has received the required advance notice and consent process.", "5. Refunds are processed through the payment method or sales channel in accordance with statutory deadlines. Orders placed through an external marketplace are also subject to that marketplace's order and refund procedures."]),
-  section("section-23", "Article 23. Organization and School Workspaces", ["1. Organization and school customers must appoint workspace administrators and assign members only the minimum access needed for their duties.", "2. Organization customers are responsible for having a lawful basis and providing required notices for personal information they enter into their workspace.", "3. Organization customers must promptly remove access when a member leaves the organization or no longer needs access.", "4. SafeTag distinguishes processing performed under an organization's instructions from processing SafeTag performs independently for account security, Service operation and legal compliance."]),
-  section("section-24", "Supplementary Provision", ["These Terms take effect on December 9, 2026."]),
+  section("section-21", "Supplementary Provision", ["These Terms take effect on December 8, 2026."]),
 ]
 
 const privacySections = [
@@ -41,25 +39,23 @@ const privacySections = [
   section("section-12", "Article 12. Privacy Contact", ["SafeTag operates a contact channel for privacy-related questions and complaints.", "Contact: SafeTag Privacy Contact", "Email: support@safetag.kr", "Requests to access, correct, delete, or suspend processing of personal information may be submitted through this email."]),
   section("section-13", "Article 13. Privacy Complaint and Consultation", ["Users may contact the relevant Korean professional institutions for privacy breach reports, consultations, or dispute mediation, including the Personal Information Infringement Report and Consultation Center and the Personal Information Dispute Mediation Committee."]),
   section("section-14", "Article 14. Changes to this Privacy Policy", ["1. SafeTag may change this Privacy Policy due to changes in law, Service features, or processing practices.", "2. Changes and their effective date will be announced through the Service.", "3. The revised Privacy Policy applies from its effective date."]),
-  section("section-15", "Article 15. Privacy Contact and Data Subject Requests", ["SafeTag's privacy contact department is the SafeTag Privacy Team. Email: support@safetag.kr. A separate telephone support channel is not currently operated. Requests to access, correct, delete, or suspend processing, and privacy complaints, may be submitted by email and will be handled under applicable law.", "For privacy complaints or dispute mediation in Korea, users may contact the Personal Information Infringement Report and Consultation Center (118) or the Personal Information Dispute Mediation Committee (1833-6972)."]),
-  section("section-16", "Article 16. International Transfers", ["SafeTag may transfer or process personal information outside Korea where necessary to perform the Service contract. Primary Supabase database and backups are hosted in the Seoul, Republic of Korea region. Supabase Pte. Ltd. (Singapore) and Supabase, Inc. (United States) may process project metadata, operational logs, support requests and CDN delivery data in Singapore, the United States, the European Union and global CDN locations. Categories include account identifiers, email, profile information, items, QR scans, messages, optional location information, workspace data and images. Processing is continuous while the Service is used; retention follows the service and provider contracts.", "Vercel Inc. (United States) processes IP addresses, browser/device information, request metadata and runtime/security logs for hosting, deployment and service operation. Processing occurs when the Service is accessed and follows the provider's contract and log-retention policy.", "Plus Five Five, Inc. (Resend, United States) processes recipient email addresses, message content and delivery logs for authentication, password-reset, invitation and notification emails. Provider documentation states that email and log data may be retained for 30 days on Free, Pro and Scale plans; actual retention follows the account plan and contract.", "Google LLC (United States) receives authentication information and profile fields that users authorize when choosing Google sign-in. Transfers occur during the OAuth authentication process and are subject to Google's applicable service policies.", "The principal legal basis is Article 28-8(1)(3)(a) of the Korean Personal Information Protection Act, where outsourcing or storage abroad is necessary to perform the Service contract and the required details are disclosed in this Policy. Users may submit questions or objections to support@safetag.kr. Refusing processing necessary for hosting, authentication, data storage or email delivery may make account and related Service functions unavailable. SafeTag will update this disclosure and provide legally required notices when providers, locations, data categories or purposes change."]),
-  section("section-17", "Supplementary Provision", ["This Privacy Policy takes effect on December 9, 2026."]),
+  section("section-15", "Supplementary Provision", ["This Privacy Policy takes effect on December 8, 2026."]),
 ]
 
 export const termsDocumentEn: LegalDocument = {
   title: "SafeTag Terms of Service",
   description: "Terms governing use of the SafeTag Service.",
-  version: "v1.6",
-  effectiveDate: "December 9, 2026",
-  updatedDate: "December 9, 2026",
+  version: "v1.5",
+  effectiveDate: "December 8, 2026",
+  updatedDate: "December 8, 2026",
   sections: termsSections,
 }
 
 export const privacyDocumentEn: LegalDocument = {
   title: "SafeTag Privacy Policy",
   description: "How SafeTag processes personal information.",
-  version: "v1.10",
-  effectiveDate: "December 9, 2026",
-  updatedDate: "December 9, 2026",
+  version: "v1.07",
+  effectiveDate: "December 8, 2026",
+  updatedDate: "December 8, 2026",
   sections: privacySections,
 }

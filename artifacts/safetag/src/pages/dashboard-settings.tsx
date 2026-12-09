@@ -216,7 +216,7 @@ export default function SettingsPage() {
         <section aria-label="고객지원 및 약관" style={{ margin: "24px 20px 0" }}>
           <h2 style={{ ...sectionTitle, color: isDark ? "#9E9EA8" : "#6B7684" }}>고객지원 및 약관</h2>
           <div style={groupCard}>
-            <SettingLink href="/support" title="1:1 고객센터" description="자주 묻는 질문, 1:1 채팅 문의" isDark={isDark} />
+            <SettingLink href="/support" title="1:1 고객센터" description="도움말, 문의, 신고" isDark={isDark} />
             <SettingLink href="/terms" title="이용약관" isDark={isDark} />
             <SettingLink href="/privacy" title="개인정보처리방침" last isDark={isDark} />
           </div>
@@ -224,19 +224,12 @@ export default function SettingsPage() {
 
 
 
-        <section aria-label="계정 관리" style={{ padding: "24px 20px 0", boxSizing: "border-box" }}>
-          <h2 style={{ ...sectionTitle, color: isDark ? "#9E9EA8" : "#6B7684" }}>계정 관리</h2>
-          <div style={groupCard}>
-            <button type="button" onClick={() => void signOut()} style={{ ...resetButton, width: "100%", minHeight: 56, padding: "0 18px", textAlign: "left", backgroundColor: C.white, color: C.ink, fontSize: 14, fontWeight: 650, borderBottom: "1px solid #F2F4F6" }}>로그아웃</button>
-            <div style={{ padding: "15px 18px 16px" }}>
-              <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: C.red }}>위험 구역</p>
-              <p style={{ margin: "5px 0 12px", fontSize: 12, lineHeight: 1.55, color: C.subtle }}>계정을 삭제하면 등록 물건과 연결된 QR, 스캔 기록, 메시지 및 저장된 이미지가 영구 삭제됩니다.</p>
-              <button type="button" onClick={() => setShowDeleteAccount(true)} style={{ ...resetButton, minHeight: 40, padding: "0 13px", borderRadius: 10, border: "1px solid #FDA29B", backgroundColor: "#FFF7F6", color: "#B42318", fontSize: 13, fontWeight: 700 }}>계정 영구 삭제</button>
-            </div>
-          </div>
+        <section aria-label="계정" style={{ padding: "24px 20px 0", boxSizing: "border-box" }}>
+          <button type="button" onClick={() => void signOut()} style={{ ...resetButton, width: "100%", height: 52, borderRadius: 18, backgroundColor: C.white, color: C.ink, fontSize: 15, fontWeight: 600 }}>로그아웃</button>
           <div style={{ marginTop: 20, textAlign: "center" }}>
             <p style={{ margin: 0, fontSize: 12, color: C.subtle }}>SafeTag v{appVersion || "1.3.1"} · © 2026 SafeTag</p>
             <p style={{ margin: "3px 0 0", fontSize: 12, color: C.subtle }}>문의처 <a href="mailto:support@safetag.kr" style={{ color: "inherit", textDecoration: "none" }}>support@safetag.kr</a></p>
+
           </div>
         </section>
       </div>

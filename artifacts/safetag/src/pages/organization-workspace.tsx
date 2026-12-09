@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type DragEvent, type FormEve
 import { Link, Redirect, useLocation } from "wouter";
 import QRCode from "qrcode";
 import {
-  Activity, AlertCircle, Archive, ArrowDownToLine, ArrowLeft, BarChart3, Building2, Camera,
+  Activity, AlertCircle, Archive, ArrowDownToLine, ArrowLeft, BarChart3, Building2,
   CalendarClock, Check, CheckCircle2, ChevronDown, ChevronRight, Clock3, Download,
   FileImage, Filter, FolderTree, History, ImagePlus, LayoutDashboard, Loader2,
   Mail, MapPin, MoreHorizontal, Package, Plus, Printer, QrCode, RefreshCw,
@@ -116,7 +116,6 @@ export default function OrganizationWorkspacePage() {
   const [itemDraft, setItemDraft] = useState({ title: "", record_type: "found", category: "기타", description: "", location_id: "", storage_location: "", assigned_to: "" });
   const [itemFile, setItemFile] = useState<File | null>(null);
   const [itemPreview, setItemPreview] = useState("");
-  const [qrStickerToken, setQrStickerToken] = useState("");
   const [taskDraft, setTaskDraft] = useState({ title: "", description: "", priority: "normal", due_at: "", location_id: "", assigned_to: "" });
   const [locationDraft, setLocationDraft] = useState({ name: "", location_type: "building", parent_id: "", address: "", description: "" });
   const [inviteDraft, setInviteDraft] = useState({ email: "", role: "member", location_id: "" });
@@ -167,16 +166,6 @@ export default function OrganizationWorkspacePage() {
     setLoading(false);
   }, [user, orgId]);
   useEffect(() => { void load(); }, [load]);
-  useEffect(() => {
-    const scannedToken = new URLSearchParams(window.location.search).get("qrStickerToken");
-    if (!scannedToken) return;
-    setQrStickerToken(scannedToken);
-    setItemDraft(current => ({ ...current, record_type: "found" }));
-    setDrawer("item");
-    const nextUrl = new URL(window.location.href);
-    nextUrl.searchParams.delete("qrStickerToken");
-    window.history.replaceState({}, "", nextUrl.toString());
-  }, [orgId]);
 
   const admin = ["owner", "admin"].includes(role);
   const operator = ["owner", "admin", "manager", "staff"].includes(role);
@@ -227,32 +216,21 @@ export default function OrganizationWorkspacePage() {
       let imagePaths: string[] = [];
       if (itemFile) {
         const extension = itemFile.type === "image/png" ? "png" : itemFile.type === "image/webp" ? "webp" : "jpg";
-        const objectPath = orgId + "/items/" + crypto.randomUUID() + "." + extension;
-        const uploaded = await supabase.storage.from("organization-item-photos").upload(objectPath, itemFile, { upsert: false, contentType: itemFile.type });
+        const objectPath = `${orgId}/items/${crypto.randomUUID()}.${extension}`;
+        const uploaded = await supabase.storage.from("organization-branding").upload(objectPath, itemFile, { upsert: false, contentType: itemFile.type });
         if (uploaded.error) throw uploaded.error;
-        imagePaths = [objectPath];
+        imagePaths = [supabase.storage.from("organization-branding").getPublicUrl(objectPath).data.publicUrl];
       }
-      if (qrStickerToken) {
-        const { error } = await supabase.rpc("organization_register_lost_found_item_with_sticker", {
-          p_organization_id: orgId, p_qr_token: qrStickerToken, p_title: itemDraft.title.trim(),
-          p_record_type: itemDraft.record_type, p_category: itemDraft.category,
-          p_description: itemDraft.description || null, p_location_id: itemDraft.location_id || null,
-          p_storage_location: itemDraft.storage_location || null, p_assigned_to: itemDraft.assigned_to || null,
-          p_image_paths: imagePaths,
-        });
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.from("organization_lost_found_items").insert({
-          organization_id: orgId, title: itemDraft.title.trim(), record_type: itemDraft.record_type,
-          status: itemDraft.record_type === "found" ? "found" : "reported", category: itemDraft.category,
-          description: itemDraft.description || null, location_id: itemDraft.location_id || null,
-          storage_location: itemDraft.storage_location || null, assigned_to: itemDraft.assigned_to || null,
-          image_paths: imagePaths, reporter_id: user.id, found_at: itemDraft.record_type === "found" ? new Date().toISOString() : null
-        });
-        if (error) throw error;
-      }
-      notify("success", qrStickerToken ? "분실물과 실물 QR 태그를 연결해 등록했습니다." : "분실물 접수가 저장되었습니다.");
-      setDrawer(null); setQrStickerToken("");
+      const { error } = await supabase.from("organization_lost_found_items").insert({
+        organization_id: orgId, title: itemDraft.title.trim(), record_type: itemDraft.record_type,
+        status: itemDraft.record_type === "found" ? "found" : "reported", category: itemDraft.category,
+        description: itemDraft.description || null, location_id: itemDraft.location_id || null,
+        storage_location: itemDraft.storage_location || null, assigned_to: itemDraft.assigned_to || null,
+        image_paths: imagePaths, reporter_id: user.id, found_at: itemDraft.record_type === "found" ? new Date().toISOString() : null
+      });
+      if (error) throw error;
+      notify("success", "분실물 접수가 저장되었습니다.");
+      setDrawer(null);
       setItemDraft({ title: "", record_type: "found", category: "기타", description: "", location_id: "", storage_location: "", assigned_to: "" });
       setItemFile(null); setItemPreview("");
       await load();
@@ -417,16 +395,10 @@ export default function OrganizationWorkspacePage() {
     setDeactivationReason("");
   };
 
-  const selectItemPhoto = (file?: File) => {
-    if (!file) return;
-    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) { notify("error", "PNG, JPG, WEBP 이미지 파일만 등록할 수 있습니다."); return; }
-    if (file.size > 2 * 1024 * 1024) { notify("error", "이미지는 2MB 이하로 등록해 주세요."); return; }
-    setItemFile(file);
-    setItemPreview(URL.createObjectURL(file));
-  };
   const onDropItem = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
-    selectItemPhoto(event.dataTransfer.files?.[0]);
+    const file = event.dataTransfer.files?.[0];
+    if (file && file.type.startsWith("image/")) { setItemFile(file); setItemPreview(URL.createObjectURL(file)); }
   };
   const onDropLogo = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
@@ -566,14 +538,7 @@ export default function OrganizationWorkspacePage() {
     {drawer && <div className="fixed inset-0 z-50"><button type="button" aria-label="닫기" className="absolute inset-0 bg-[#101828]/40 backdrop-blur-[2px]" onClick={() => setDrawer(null)} /><aside role="dialog" aria-modal="true" className="absolute inset-y-0 right-0 flex w-full max-w-[520px] flex-col bg-white shadow-2xl"><div className="flex items-center justify-between border-b border-[#EEF1F5] px-6 py-5"><div><p className="text-[10px] font-bold tracking-widest text-[#1769E8]">SAFETAG WORKSPACE</p><h2 className="mt-1 text-lg font-bold">{drawer === "item" ? "습득물 / 분실 신고 등록" : drawer === "task" ? "운영 업무 등록" : drawer === "location" ? "공간 추가" : drawer === "invite" ? "구성원 초대" : "반환 요청 검토"}</h2></div><button type="button" onClick={() => setDrawer(null)} className="grid h-9 w-9 place-items-center rounded-xl hover:bg-[#F2F4F7]"><X className="h-5 w-5" /></button></div>
       <div className="flex-1 overflow-y-auto p-6">
         {drawer === "item" && <form id="item-form" onSubmit={saveItem} className="space-y-4">
-           <section className="rounded-xl border border-[#DCE8FA] bg-[#F4F8FF] p-3">
-             <div className="flex items-center justify-between gap-3">
-               <div className="min-w-0"><p className="text-sm font-semibold text-[#1849A9]">실물 SafeTag QR 연결</p><p className="mt-1 text-xs leading-5 text-[#526581]">{qrStickerToken ? "태그가 스캔되었습니다. 분실물 등록 시 자동 연결됩니다." : "실물 키링·스티커를 카메라로 스캔해 이 분실물에 연결할 수 있습니다."}</p></div>
-               <button type="button" onClick={() => setPath("/items/claim?mode=organization&organizationId=" + encodeURIComponent(orgId))} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-[#1769E8] px-3 text-xs font-semibold text-white"><Camera className="h-4 w-4" />{qrStickerToken ? "다시 스캔" : "QR 카메라 열기"}</button>
-             </div>
-             {qrStickerToken && <div className="mt-3 flex items-center justify-between rounded-lg border border-[#DCE8FA] bg-white px-3 py-2"><span className="font-mono text-xs font-semibold text-[#344054]">ST-QR-{qrStickerToken.replace(/-/g, "").slice(0, 8).toUpperCase()}</span><button type="button" onClick={() => setQrStickerToken("")} className="text-xs font-semibold text-[#B42318]">연결 해제</button></div>}
-           </section>
-          <div><label className="text-sm font-semibold">물품 사진</label><div onDragOver={event => event.preventDefault()} onDrop={onDropItem} onClick={() => document.getElementById("item-photo-input")?.click()} className="mt-2 cursor-pointer rounded-2xl border-2 border-dashed border-[#D0D5DD] bg-[#FAFBFC] p-5 text-center">{itemPreview ? <img src={itemPreview} alt="업로드 미리보기" className="mx-auto max-h-48 rounded-xl object-contain" /> : <><FileImage className="mx-auto h-8 w-8 text-[#98A2B3]" /><p className="mt-2 text-sm font-semibold">사진을 끌어 놓거나 클릭해 업로드</p><p className="mt-1 text-xs text-[#98A2B3]">PNG, JPG, WEBP</p></>}<input id="item-photo-input" hidden type="file" accept="image/*" onChange={event => selectItemPhoto(event.target.files?.[0])} /></div></div>
+          <div><label className="text-sm font-semibold">물품 사진</label><div onDragOver={event => event.preventDefault()} onDrop={onDropItem} onClick={() => document.getElementById("item-photo-input")?.click()} className="mt-2 cursor-pointer rounded-2xl border-2 border-dashed border-[#D0D5DD] bg-[#FAFBFC] p-5 text-center">{itemPreview ? <img src={itemPreview} alt="업로드 미리보기" className="mx-auto max-h-48 rounded-xl object-contain" /> : <><FileImage className="mx-auto h-8 w-8 text-[#98A2B3]" /><p className="mt-2 text-sm font-semibold">사진을 끌어 놓거나 클릭해 업로드</p><p className="mt-1 text-xs text-[#98A2B3]">PNG, JPG, WEBP</p></>}<input id="item-photo-input" hidden type="file" accept="image/*" onChange={event => { const file = event.target.files?.[0]; if (file) { setItemFile(file); setItemPreview(URL.createObjectURL(file)); } }} /></div></div>
           <label className="block text-sm font-semibold">접수 유형<select className={field} value={itemDraft.record_type} onChange={event => setItemDraft({ ...itemDraft, record_type: event.target.value })}><option value="found">습득물</option><option value="lost">분실 신고</option></select></label>
           <label className="block text-sm font-semibold">물품명<input required maxLength={160} className={field} value={itemDraft.title} onChange={event => setItemDraft({ ...itemDraft, title: event.target.value })} placeholder="예: 검은색 무선 이어폰" /></label>
           <label className="block text-sm font-semibold">분류<select className={field} value={itemDraft.category} onChange={event => setItemDraft({ ...itemDraft, category: event.target.value })}>{["전자기기", "지갑/카드", "가방", "의류", "기타"].map(value => <option key={value}>{value}</option>)}</select></label>
@@ -601,17 +566,7 @@ function StatusPill({ label, tone = "default" }: { label: string; tone?: "defaul
   return <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold ${style}`}>{label}</span>;
 }
 function ItemThumb({ item }: { item: any }) {
-  const imagePath = Array.isArray(item.image_paths) ? item.image_paths[0] : "";
-  const [image, setImage] = useState("");
-  useEffect(() => {
-    let active = true;
-    if (!imagePath) { setImage(""); return; }
-    if (imagePath.startsWith("http://") || imagePath.startsWith("https://")) { setImage(imagePath); return; }
-    void supabase.storage.from("organization-item-photos").createSignedUrl(imagePath, 300)
-      .then(({ data, error }) => { if (active) setImage(error ? "" : data.signedUrl); })
-      .catch(() => { if (active) setImage(""); });
-    return () => { active = false; };
-  }, [imagePath]);
+  const image = Array.isArray(item.image_paths) ? item.image_paths[0] : "";
   return <div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#F2F4F7] text-[#98A2B3]">{image ? <img src={image} alt="" className="h-full w-full object-cover" /> : <Package className="h-5 w-5" />}</div>;
 }
 function QrCard({ qr, targetName, image, onImage, onDownload, onPrint, onToggle }: { qr: any; targetName?: string; image?: string; onImage: () => void; onDownload: () => void; onPrint: () => void; onToggle: () => void }) {
