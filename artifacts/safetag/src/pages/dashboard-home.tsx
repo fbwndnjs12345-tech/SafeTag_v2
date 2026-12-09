@@ -133,8 +133,8 @@ export default function DashboardHomePage() {
               </div>
             </div>
           </div>}
-          {unreadCount > 0 && (
-            <Link href="/messages" style={{ marginTop: 12, backgroundColor: colors.ink, color: colors.white, borderRadius: 16, padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, cursor: "pointer", textDecoration: "none", boxShadow: "0 4px 12px rgba(25,31,40,.12)" }}>
+          {(unreadCount > 0 || lostCount > 0) && (
+            <Link href={lostCount > 0 ? "/items" : "/messages"} style={{ marginTop: 12, backgroundColor: colors.ink, color: colors.white, borderRadius: 16, padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, cursor: "pointer", textDecoration: "none", boxShadow: "0 4px 12px rgba(25,31,40,.12)" }}>
               <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 10, minWidth: 0 }}>
                 <span style={{ width: 8, height: 8, borderRadius: 9999, backgroundColor: colors.red, flexShrink: 0 }} />
                 <span style={{ fontSize: 14, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{lostCount > 0 ? "분실 중인 물건 " + lostCount + "개가 있어요" : "새 습득 메시지 " + unreadCount + "건 도착"}</span>
