@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "wouter"
-import { Briefcase, Smartphone, Wallet, Key, Trophy, Tag, MapPin, Clock3, ChevronRight, Loader2, LocateFixed, Plus, Minus } from "lucide-react"
+import { Briefcase, Smartphone, Wallet, Key, Trophy, Package, MapPin, Clock3, ChevronRight, Loader2, LocateFixed, Plus, Minus } from "lucide-react"
 import { useItems } from "@/hooks/use-items"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import { fetchItemScans, type ScanRecord } from "@/lib/scans"
@@ -43,7 +43,7 @@ const categoryIcon = (category: string) => {
   if (/wallet/.test(value)) return Wallet
   if (/key/.test(value)) return Key
   if (/sports|bicycle/.test(value)) return Trophy
-  return Tag
+  return Package
 }
 const fullTime = formatDateTime
 type ScanPoint = { scan: ScanRecord; address: string }
