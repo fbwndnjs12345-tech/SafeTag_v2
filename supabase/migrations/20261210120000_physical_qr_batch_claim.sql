@@ -5,6 +5,15 @@ begin;
 alter table public.qr_stickers add column if not exists serial_code text;
 alter table public.qr_stickers add column if not exists product_variant text not null default 'sticker';
 alter table public.qr_stickers add column if not exists batch_note text;
+
+update public.qr_stickers
+set product_variant = case
+  when product_type = 'keyring' then 'keyring'
+  when product_type = 'luggage' then 'luggage_tag'
+  else 'sticker'
+end
+where product_variant = 'sticker';
+
 create unique index if not exists qr_stickers_serial_code_uidx
   on public.qr_stickers(serial_code) where serial_code is not null;
 create index if not exists qr_stickers_product_variant_idx
@@ -18,7 +27,6 @@ create or replace function public.admin_issue_physical_qr_batch(
 language plpgsql security definer set search_path = ''
 as $$
 declare
-  v_uid uuid := auth.uid();
   v_count integer := coalesce(p_count, 0);
   v_variant text := coalesce(nullif(btrim(p_variant), ''), 'sticker');
   v_note text := left(btrim(coalesce(p_batch_note, '')), 500);
@@ -28,9 +36,8 @@ declare
   v_rows jsonb := '[]'::jsonb;
   i integer;
 begin
-  if not exists(select 1 from public.admin_permissions ap where ap.user_id=v_uid and ap.permission_key='qr.manage')
-     and v_uid <> '35d265d9-12e6-497c-bf5d-4ef389a94bfb'::uuid then
-    raise exception 'Not authorized';
+  if auth.uid() is null or not public.admin_has_permission('qr.manage') then
+    raise exception 'Not authorized' using errcode = '42501';
   end if;
   if v_count < 1 or v_count > 200 then raise exception 'INVALID_COUNT'; end if;
   if v_variant not in ('sticker','keyring','luggage_tag') then raise exception 'INVALID_PRODUCT_VARIANT'; end if;
@@ -61,6 +68,7 @@ language plpgsql security definer set search_path = '' stable
 as $$
 declare v_code text := upper(btrim(coalesce(p_code, ''))); v_row jsonb;
 begin
+  if auth.uid() is null then raise exception 'Not authenticated' using errcode = '28000'; end if;
   if v_code = '' then return null; end if;
   select jsonb_build_object(
     'id', s.id, 'qr_token', s.qr_token, 'serial_code', s.serial_code,
@@ -147,7 +155,6 @@ create or replace function public.admin_qr_stickers(
 language plpgsql security definer set search_path = '' stable
 as $$
 declare
-  v_uid uuid := auth.uid();
   v_offset integer := greatest(coalesce(p_page,0),0)*least(greatest(coalesce(p_page_size,25),1),100);
   v_size integer := least(greatest(coalesce(p_page_size,25),1),100);
   v_search text := lower(trim(coalesce(p_search,'')));
@@ -155,27 +162,35 @@ declare
   v_total bigint;
   v_rows jsonb;
 begin
-  if not exists(select 1 from public.admin_permissions ap where ap.user_id=v_uid and ap.permission_key='qr.view')
-     and v_uid <> '35d265d9-12e6-497c-bf5d-4ef389a94bfb'::uuid then raise exception 'Not authorized'; end if;
+  if auth.uid() is null or not public.admin_has_permission('qr.view') then
+    raise exception 'Not authorized' using errcode = '42501';
+  end if;
   select count(*) into v_total from public.qr_stickers s
-  left join public.items i on i.id=s.item_id left join public.users u on u.id=s.user_id
+  left join public.items i on i.id=s.item_id
+  left join public.users u on u.id=s.user_id
+  left join public.organizations o on o.id=s.organization_id
   where (v_status='' or s.status=v_status)
     and (v_search='' or lower(s.qr_token::text) like '%'||v_search||'%'
       or lower(coalesce(s.serial_code,'')) like '%'||v_search||'%'
       or lower(coalesce(i.name,'')) like '%'||v_search||'%'
-      or lower(coalesce(u.email,'')) like '%'||v_search||'%');
+      or lower(coalesce(u.email,'')) like '%'||v_search||'%'
+      or lower(coalesce(o.name,'')) like '%'||v_search||'%');
   select coalesce(jsonb_agg(to_jsonb(x) order by x.created_at desc),'[]'::jsonb) into v_rows
   from (
     select s.id,s.qr_token,s.serial_code,s.product_variant,s.batch_note,s.status,s.product_type,
-      s.item_id,s.user_id,s.created_at,s.assigned_at,s.registered_at,s.asset_email_sent_at,
-      i.name item_name,u.email user_email,u.full_name user_name
+      s.item_id,s.user_id,s.organization_id,s.organization_item_id,s.created_at,s.assigned_at,
+      s.registered_at,s.asset_email_sent_at,i.name item_name,u.email user_email,
+      u.full_name user_name,o.name organization_name
     from public.qr_stickers s
-    left join public.items i on i.id=s.item_id left join public.users u on u.id=s.user_id
+    left join public.items i on i.id=s.item_id
+    left join public.users u on u.id=s.user_id
+    left join public.organizations o on o.id=s.organization_id
     where (v_status='' or s.status=v_status)
       and (v_search='' or lower(s.qr_token::text) like '%'||v_search||'%'
         or lower(coalesce(s.serial_code,'')) like '%'||v_search||'%'
         or lower(coalesce(i.name,'')) like '%'||v_search||'%'
-        or lower(coalesce(u.email,'')) like '%'||v_search||'%')
+        or lower(coalesce(u.email,'')) like '%'||v_search||'%'
+        or lower(coalesce(o.name,'')) like '%'||v_search||'%')
     order by s.created_at desc offset v_offset limit v_size
   ) x;
   return jsonb_build_object('rows',v_rows,'total',v_total);
