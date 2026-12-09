@@ -8,7 +8,7 @@ type ItemFormFieldsProps = {
   brand: string
   color: string
   description: string
-  category: ItemCategory
+  category?: ItemCategory
   isDark: boolean
   errors?: Partial<Record<FieldName | "category", string>>
   onChange: (field: FieldName, value: string) => void
@@ -80,7 +80,7 @@ export function ItemFormFields({ idPrefix, name, brand, color, description, cate
         <label htmlFor={idPrefix + "-description"} style={labelStyle}>습득자에게 보여줄 반환 메모 <span style={{ color: palette.muted, fontSize: 11, fontWeight: 500 }}>(선택)</span></label>
         <textarea id={idPrefix + "-description"} value={description} rows={3} maxLength={300} placeholder="물건의 특징이나 반환 방법을 적어주세요." onChange={event => onChange("description", event.target.value)} style={{ ...inputStyle, minHeight: 88, resize: "none", lineHeight: 1.55 }} />
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 8, marginTop: 10 }}>
-          {quickMemos(category).map(memo => <button key={memo} type="button" onClick={() => onChange("description", memo)} style={{ minHeight: 44, border: "1px solid " + (isDark ? "#29466E" : "#DCEBFF"), backgroundColor: isDark ? "#17263A" : "#F4F8FF", color: palette.blue, borderRadius: 10, padding: "8px 10px", fontSize: 12, fontWeight: 600, textAlign: "left", lineHeight: 1.45 }}>{memo}</button>)}
+          {quickMemos(category ?? "other").map(memo => <button key={memo} type="button" onClick={() => onChange("description", memo)} style={{ minHeight: 44, border: "1px solid " + (isDark ? "#29466E" : "#DCEBFF"), backgroundColor: isDark ? "#17263A" : "#F4F8FF", color: palette.blue, borderRadius: 10, padding: "8px 10px", fontSize: 12, fontWeight: 600, textAlign: "left", lineHeight: 1.45 }}>{memo}</button>)}
         </div>
         {errorText(errors.description)}
         <p style={{ textAlign: "right", fontSize: 11, color: palette.muted, margin: "6px 0 0" }}>{description.length}/300</p>
