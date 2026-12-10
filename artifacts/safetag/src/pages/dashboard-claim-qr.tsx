@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { useLocation } from "wouter"
 import { ArrowLeft, Loader2, QrCode, Zap, ZapOff, ImagePlus } from "lucide-react"
 import { resolvePhysicalQrCode } from "@/lib/stickers"
+import jsQR from "jsqr"
 
 type DetectorResult = { rawValue?: string }
 type BarcodeDetectorLike = { detect: (source: HTMLVideoElement | HTMLImageElement) => Promise<DetectorResult[]> }
@@ -52,11 +53,17 @@ export default function ClaimQrPage() {
     const start = async () => {
       try {
         const BarcodeDetectorCtor = (window as Window & { BarcodeDetector?: BarcodeDetectorConstructor }).BarcodeDetector
-        if (!BarcodeDetectorCtor || !navigator.mediaDevices?.getUserMedia) {
-          if (active) setStatus("unsupported")
+        if (!navigator.mediaDevices?.getUserMedia) {
+          if (active) {
+            setStatus("unsupported")
+            setError("이 브라우저에서는 카메라 접근을 사용할 수 없습니다. 앨범 이미지 또는 QR 코드 수동 입력을 이용해주세요.")
+          }
           return
         }
-        detector = new BarcodeDetectorCtor({ formats: ["qr_code"] })
+        if (BarcodeDetectorCtor) detector = new BarcodeDetectorCtor({ formats: ["qr_code"] })
+        const canvas = document.createElement("canvas")
+        const context = canvas.getContext("2d", { willReadFrequently: true })
+        let lastScanAt = 0
         const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 1280 } } })
         if (!active) { stream.getTracks().forEach(track => track.stop()); return }
         streamRef.current = stream
@@ -66,12 +73,29 @@ export default function ClaimQrPage() {
         }
         setStatus("ready")
         const scan = async () => {
-          if (!active || scanningRef.current || !videoRef.current || !detector) return
-          try {
-            const results = await detector.detect(videoRef.current)
-            const raw = results.find(result => result.rawValue)?.rawValue
-            if (raw) { scanningRef.current = true; await resolveCode(raw); if (active) frame = window.requestAnimationFrame(scan); return }
-          } catch { /* ignore unreadable camera frames */ }
+          if (!active || scanningRef.current || !videoRef.current) return
+          if (Date.now() - lastScanAt >= 180 && videoRef.current.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+            lastScanAt = Date.now()
+            try {
+              let raw: string | undefined
+              if (detector) {
+                const results = await detector.detect(videoRef.current)
+                raw = results.find(result => result.rawValue)?.rawValue
+              } else if (context) {
+                canvas.width = videoRef.current.videoWidth
+                canvas.height = videoRef.current.videoHeight
+                context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height)
+                const frameData = context.getImageData(0, 0, canvas.width, canvas.height)
+                raw = jsQR(frameData.data, frameData.width, frameData.height, { inversionAttempts: "attemptBoth" })?.data
+              }
+              if (raw) {
+                scanningRef.current = true
+                await resolveCode(raw)
+                if (active) frame = window.requestAnimationFrame(scan)
+                return
+              }
+            } catch { /* ignore unreadable camera frames */ }
+          }
           frame = window.requestAnimationFrame(scan)
         }
         frame = window.requestAnimationFrame(scan)
@@ -128,20 +152,33 @@ export default function ClaimQrPage() {
   }
 
   const readAlbumQr = async (file: File) => {
-    const BarcodeDetectorCtor = (window as Window & { BarcodeDetector?: BarcodeDetectorConstructor }).BarcodeDetector
-    if (!BarcodeDetectorCtor) { setError("이 브라우저는 이미지 QR 인식을 지원하지 않습니다. 카메라 또는 코드 입력을 이용해주세요."); return }
+    let objectUrl = ""
     try {
       const image = new Image()
-      const objectUrl = URL.createObjectURL(file)
+      objectUrl = URL.createObjectURL(file)
       image.src = objectUrl
       await image.decode()
-      const detector = new BarcodeDetectorCtor({ formats: ["qr_code"] })
-      const result = (await detector.detect(image)).find(value => value.rawValue)?.rawValue
-      URL.revokeObjectURL(objectUrl)
+      const BarcodeDetectorCtor = (window as Window & { BarcodeDetector?: BarcodeDetectorConstructor }).BarcodeDetector
+      let result: string | undefined
+      if (BarcodeDetectorCtor) {
+        const detector = new BarcodeDetectorCtor({ formats: ["qr_code"] })
+        result = (await detector.detect(image)).find(value => value.rawValue)?.rawValue
+      } else {
+        const canvas = document.createElement("canvas")
+        canvas.width = image.naturalWidth
+        canvas.height = image.naturalHeight
+        const context = canvas.getContext("2d", { willReadFrequently: true })
+        if (!context) throw new Error("이미지 디코더를 초기화하지 못했습니다.")
+        context.drawImage(image, 0, 0, canvas.width, canvas.height)
+        const imageData = context.getImageData(0, 0, canvas.width, canvas.height)
+        result = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: "attemptBoth" })?.data
+      }
       if (!result) throw new Error("이미지에서 QR 코드를 찾지 못했습니다.")
       await resolveCode(result)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "이미지 QR을 읽지 못했습니다.")
+    } finally {
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
   }
 
