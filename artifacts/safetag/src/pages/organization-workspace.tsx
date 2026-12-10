@@ -209,7 +209,16 @@ export default function OrganizationWorkspacePage() {
       (operationTab === "returned" && item.status === "returned") ||
       (operationTab === "mine" && item.assigned_to === user?.id));
   const filteredAudit = audit.filter(entry => auditFilter === "all" || entry.action.toLowerCase().includes(auditFilter));
-  const visibleTasks = tasks.filter(task => operationTab !== "mine" || task.assigned_to === user?.id);
+  const visibleTasks = tasks.filter(task => {
+    if (operationTab === "all") return true;
+    if (operationTab === "mine") return task.assigned_to === user?.id;
+    const linkedItem = items.find(item => item.id === task.item_id);
+    if (!linkedItem) return false;
+    if (operationTab === "stored") return ["found", "stored", "owner_verification"].includes(linkedItem.status);
+    if (operationTab === "pending") return linkedItem.status === "return_pending" || returns.some(request => request.item_id === linkedItem.id && request.status === "pending");
+    if (operationTab === "returned") return linkedItem.status === "returned";
+    return false;
+  });
   const activeLocations = locations.filter(location => location.is_active);
   const isRetentionExpired = (item: any) => !["returned","donated","disposed","cancelled"].includes(item.status) && Date.now() > new Date(item.found_at || item.created_at).getTime() + retentionDays * 86400000;
   const selectedQrTarget = qrTargetType === "item" ? items.find(item => item.id === qrTargetId) : locations.find(location => location.id === qrTargetId);
