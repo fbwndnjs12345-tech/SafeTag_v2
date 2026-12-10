@@ -129,7 +129,9 @@ export default function ScanContactPage() {
   const { user } = useAuth()
   const { data: ownedItems = [] } = useItems()
   const isOwnerPreview = !!user && !!item && ownedItems.some(owned => owned.id === item.id)
-  const conversation = useFinderConversationToken(qrToken, !!qrToken && !!item && !itemLoading && !itemError && !isOwnerPreview)
+  const isReturned = item?.status === "recovered"
+  const conversationLocked = conversationBlocked || isReturned
+  const conversation = useFinderConversationToken(qrToken, !!qrToken && !!item && !itemLoading && !itemError && !isOwnerPreview && item.status !== "recovered")
   const {
     data: publicMessages,
     isLoading: messagesLoading,
@@ -154,7 +156,7 @@ export default function ScanContactPage() {
   const sendLockRef = useRef(false)
 
   useEffect(() => {
-    if (!qrToken || !conversation.conversationToken || isOwnerPreview || conversationBlocked) return
+    if (!qrToken || !conversation.conversationToken || isOwnerPreview || conversationLocked) return
     let active = true
     const checkStatus = async () => {
       const { data, error } = await supabase.rpc("get_public_conversation_status", {
@@ -166,7 +168,7 @@ export default function ScanContactPage() {
     void checkStatus()
     const timer = window.setInterval(() => void checkStatus(), 5000)
     return () => { active = false; window.clearInterval(timer) }
-  }, [qrToken, conversation.conversationToken, isOwnerPreview, conversationBlocked])
+  }, [qrToken, conversation.conversationToken, isOwnerPreview, conversationLocked])
 
   const handleMessageScroll = () => {
     const element = messageListRef.current
@@ -216,7 +218,7 @@ export default function ScanContactPage() {
 
   const handleSend = useCallback(async (message = draft) => {
     const trimmed = message.trim()
-    if (!trimmed || conversationBlocked || sendLockRef.current || sendMutation.isPending || !conversation.conversationToken) return
+    if (!trimmed || conversationLocked || sendLockRef.current || sendMutation.isPending || !conversation.conversationToken) return
     sendLockRef.current = true
     try {
       await sendMutation.mutateAsync(trimmed)
@@ -240,7 +242,7 @@ export default function ScanContactPage() {
 
   const shareLocation = useCallback(async () => {
     const token = conversation.conversationToken
-    if (!qrToken || !token || conversationBlocked || locationState === "requesting" || locationState === "saved") return
+    if (!qrToken || !token || conversationLocked || locationState === "requesting" || locationState === "saved") return
     setLocationState("requesting")
     setLocationMessage("기기의 현재 위치를 확인하고 있습니다.")
     try {
@@ -259,7 +261,7 @@ export default function ScanContactPage() {
       )
       void markFinderScanLocationUnavailable(qrToken, token).catch(() => undefined)
     }
-  }, [qrToken, conversation.conversationToken, locationState, conversationBlocked])
+  }, [qrToken, conversation.conversationToken, locationState, conversationLocked])
 
   if (itemLoading) {
     return (
@@ -292,7 +294,7 @@ export default function ScanContactPage() {
         {noticeExpanded && <p style={{margin:0,padding:"0 16px 12px",fontSize:13,lineHeight:1.55,color:isDark?"#D4D4D8":"#4E5968",whiteSpace:"pre-line"}}>{item.description}</p>}
       </section>}
       {isOwnerPreview && <div role="status" style={{margin:"12px 16px 0",padding:"12px 14px",borderRadius:12,backgroundColor:"#EFF6FF",color:"#245EA8",fontSize:13,fontWeight:650,lineHeight:1.5}}>내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
-      {conversationBlocked && <div role="status" style={{margin:"12px 16px 0",padding:"13px 15px",borderRadius:14,backgroundColor:isDark?"#302126":"#FFF0F1",border:"1px solid "+(isDark?"#60323A":"#FFC9CE"),color:isDark?"#FFC4CB":"#D93645",fontSize:13.5,fontWeight:750,lineHeight:1.55}}>소유자에 의해 대화가 종료되었습니다</div>}
+      {conversationLocked && <div role="status" style={{margin:"12px 16px 0",padding:"13px 15px",borderRadius:14,backgroundColor:isDark?"#302126":"#FFF0F1",border:"1px solid "+(isDark?"#60323A":"#FFC9CE"),color:isDark?"#FFC4CB":"#D93645",fontSize:13.5,fontWeight:750,lineHeight:1.55}}>{isReturned ? "반환 완료된 물품입니다. 추가 메시지와 위치 공유가 잠겨 있습니다." : "소유자에 의해 대화가 종료되었습니다"}</div>}
       {item.status === "lost" && <div role="alert" style={{margin:"8px 16px 0",padding:"8px 12px",borderRadius:10,backgroundColor:"#FFF0F1",border:"1px solid #FFC9CE",color:"#E03131",fontSize:14,fontWeight:750,lineHeight:1.55}}>🚨 분실 신고된 물건입니다 · 발견 시 즉시 연락해 주세요</div>}
       <main ref={messageListRef} onScroll={handleMessageScroll} style={{ width: "100%", maxWidth: 448, minWidth: 0, margin: "0 auto", flex: "1 1 auto", display: "flex", flexDirection: "column", gap: 16, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", padding: "12px 20px 16px", boxSizing: "border-box", touchAction: "pan-y" }}> 
         {!isOwnerPreview && <section style={{alignSelf:"center",maxWidth:"100%",display:"flex",alignItems:"center",gap:8,padding:"8px 11px",borderRadius:12,backgroundColor:isDark?"#1C1C22":"#F8FAFC",color:isDark?"#A1A1AA":"#6B7684",fontSize:11.5,lineHeight:1.45}}>
@@ -352,7 +354,7 @@ export default function ScanContactPage() {
                 key={message}
                 type="button"
                 onClick={() => void handleSend(message)}
-                disabled={conversationBlocked || sendMutation.isPending || !conversation.conversationToken}
+                disabled={conversationLocked || sendMutation.isPending || !conversation.conversationToken}
                 className="flex min-h-9 max-w-full items-center rounded-full bg-[#F2F4F6] px-3.5 py-2 text-[11.5px] font-medium leading-4 text-[#191F28] transition-colors hover:bg-[#E9EDF2] disabled:opacity-50"
               >
                 {message}
@@ -364,7 +366,7 @@ export default function ScanContactPage() {
             <button
               type="button"
               onClick={shareLocation}
-              disabled={conversationBlocked || !conversation.conversationToken || locationState === "requesting" || locationState === "saved"}
+              disabled={conversationLocked || !conversation.conversationToken || locationState === "requesting" || locationState === "saved"}
               aria-label="위치 공유" title="현재 발견 위치 공유"
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F2F4F6] text-[#4E5968] transition-colors hover:bg-[#E9EDF2] disabled:opacity-60"
             >
@@ -395,7 +397,7 @@ export default function ScanContactPage() {
                 }}
                 placeholder="메시지를 입력하세요"
                 aria-label="주인에게 보낼 메시지"
-                disabled={conversationBlocked || sendMutation.isPending}
+                disabled={conversationLocked || sendMutation.isPending}
                 rows={1}
                 style={{ width: "100%", maxWidth: "100%", minWidth: 0, minHeight: 30, maxHeight: 120, resize: "none", border: 0, background: "transparent", padding: "6px 0", fontSize: 16, lineHeight: "22px", color: isDark ? "#F4F4F6" : "#191F28", outline: "none", boxSizing: "border-box" }}
               />
@@ -405,19 +407,19 @@ export default function ScanContactPage() {
               type="button"
               aria-label="메시지 보내기"
               onClick={() => void handleSend()}
-              disabled={conversationBlocked || sendMutation.isPending || !draft.trim() || !conversation.conversationToken}
+              disabled={conversationLocked || sendMutation.isPending || !draft.trim() || !conversation.conversationToken}
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#3182F6] text-white transition-colors hover:bg-[#1B6FE5] disabled:cursor-not-allowed disabled:bg-[#A9C9F8]"
             >
               {sendMutation.isPending ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <Send className="h-[18px] w-[18px]" />}
             </button>
           </div>
 
-          {!conversationBlocked && locationMessage && (
+          {!conversationLocked && locationMessage && (
             <p className="mt-2 px-1 text-[12px] leading-5 text-[#6B7684]" role="status">
               {locationMessage}
             </p>
           )}
-          {!conversationBlocked && !isOwnerPreview && locationState === "denied" && <div style={{marginTop:10,padding:12,borderRadius:14,backgroundColor:isDark?"#302819":"#FFF7E8",border:"1px solid #E8D29C"}}><p style={{margin:0,fontSize:12.5,lineHeight:1.55,color:isDark?"#F2D89A":"#8A5A00"}}>위치 권한이 차단되어 있어요. 발견 장소를 직접 입력해 주시면 소유자에게 전달됩니다</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder="예: 서울역 2층 대합실 안내데스크" style={{width:"100%",height:44,marginTop:9,padding:"0 12px",border:"1px solid #D9C58D",borderRadius:10,boxSizing:"border-box",fontSize:16,color:isDark?"#F4F4F6":"#191F28",backgroundColor:isDark?"#1C1C22":"#FFFFFF"}}/><button type="button" disabled={conversationBlocked || !manualLocation.trim()||manualLocationSending} onClick={()=>{const place=manualLocation.trim();if(!place)return;setManualLocationSending(true);void handleSend("발견 장소: "+place).then(()=>setManualLocation("")).finally(()=>setManualLocationSending(false))}} style={{width:"100%",height:42,marginTop:8,border:0,borderRadius:10,backgroundColor:"#3182F6",color:"#FFFFFF",fontSize:13,fontWeight:700,opacity:!manualLocation.trim()||manualLocationSending ? 0.55 : 1}}>{manualLocationSending?"전달 중...":"발견 장소 전달하기"}</button></div>}
+          {!conversationLocked && !isOwnerPreview && locationState === "denied" && <div style={{marginTop:10,padding:12,borderRadius:14,backgroundColor:isDark?"#302819":"#FFF7E8",border:"1px solid #E8D29C"}}><p style={{margin:0,fontSize:12.5,lineHeight:1.55,color:isDark?"#F2D89A":"#8A5A00"}}>위치 권한이 차단되어 있어요. 발견 장소를 직접 입력해 주시면 소유자에게 전달됩니다</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder="예: 서울역 2층 대합실 안내데스크" style={{width:"100%",height:44,marginTop:9,padding:"0 12px",border:"1px solid #D9C58D",borderRadius:10,boxSizing:"border-box",fontSize:16,color:isDark?"#F4F4F6":"#191F28",backgroundColor:isDark?"#1C1C22":"#FFFFFF"}}/><button type="button" disabled={conversationLocked || !manualLocation.trim()||manualLocationSending} onClick={()=>{const place=manualLocation.trim();if(!place)return;setManualLocationSending(true);void handleSend("발견 장소: "+place).then(()=>setManualLocation("")).finally(()=>setManualLocationSending(false))}} style={{width:"100%",height:42,marginTop:8,border:0,borderRadius:10,backgroundColor:"#3182F6",color:"#FFFFFF",fontSize:13,fontWeight:700,opacity:!manualLocation.trim()||manualLocationSending ? 0.55 : 1}}>{manualLocationSending?"전달 중...":"발견 장소 전달하기"}</button></div>}
 
           {sendMutation.isError && (
             <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-[#FFF0F1] px-3 py-2.5" role="alert">
@@ -427,7 +429,7 @@ export default function ScanContactPage() {
               <button
                 type="button"
                 onClick={() => void handleSend()}
-                disabled={conversationBlocked || sendMutation.isPending || !draft.trim()}
+                disabled={conversationLocked || sendMutation.isPending || !draft.trim()}
                 className="min-h-9 shrink-0 text-[12px] font-bold text-[#D93645] underline underline-offset-2 disabled:opacity-50"
               >
                 재시도
