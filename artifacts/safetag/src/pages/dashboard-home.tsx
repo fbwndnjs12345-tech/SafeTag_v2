@@ -61,8 +61,6 @@ function ItemRow({ item, isLast, isDark }: { item: Item; isLast: boolean; isDark
           <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: isDark ? "#F4F4F6" : colors.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.name}</span>
           <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 6, marginTop: 3, fontSize: 12.5, minWidth: 0 }}>
             <span style={{ color: colors.subtle, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{category}</span>
-            <span style={{ color: "#6B7684", flexShrink: 0 }}>·</span>
-            <span style={{ color: lost ? colors.red : colors.green, fontWeight: lost ? 700 : 600, whiteSpace: "nowrap", flexShrink: 0 }}>{lost ? "분실 신고됨" : "보호 중"}</span>
           </span>
         </span>
       </Link>
@@ -119,7 +117,7 @@ export default function DashboardHomePage() {
             <div aria-hidden="true" style={{ position: "absolute", width: 150, height: 150, borderRadius: 9999, right: -46, top: -88, background: isDark ? "rgba(49,130,246,.10)" : "rgba(49,130,246,.055)" }} />
             <div style={{ position: "relative", zIndex: 1, flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", color: "#3182F6", marginBottom: 8 }}>SAFETAG PROTECTION</div>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, lineHeight: 1.38, letterSpacing: "-0.025em", color: lostCount > 0 ? "#F04438" : (isDark ? "#F4F4F6" : "#191F28"), wordBreak: "keep-all" }}>{isLoading ? "" : "소지품 " + safeCount + "개를 안전하게 지키고 있어요"}</h2>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, lineHeight: 1.38, letterSpacing: "-0.025em", color: lostCount > 0 ? "#F04438" : (isDark ? "#F4F4F6" : "#191F28"), wordBreak: "keep-all", flex: 1, minWidth: 0, paddingRight: 12 }}>{isLoading ? "" : "소지품 " + safeCount + "개를 안전하게 지키고 있어요"}</h2>
               <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, marginTop: 13, flexWrap: "wrap" }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 24, padding: "0 8px", borderRadius: 6, backgroundColor: isDark ? "rgba(0,176,107,.16)" : "#E8F8F0", color: "#00A854", fontSize: 12, fontWeight: 700 }}><span style={{ width: 6, height: 6, borderRadius: 9999, backgroundColor: "#00A854" }} />보호 중 {isLoading ? "—" : safeCount}</span>
                 {lostCount > 0 && <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 24, padding: "0 8px", borderRadius: 6, backgroundColor: "#FFECEC", color: "#F04438", fontSize: 12, fontWeight: 700 }}>분실 중 {lostCount}</span>}
