@@ -18,6 +18,8 @@ function AdminScansList() {
   const [sort, setSort] = useState<"desc" | "asc">("desc")
   const [page, setPage] = useState(0)
   const [locationOnly,setLocationOnly]=useState(false)
+  const [revealEmails,setRevealEmails]=useState(false)
+  useEffect(()=>{const handler=(event:Event)=>setRevealEmails((event as CustomEvent<boolean>).detail===true);window.addEventListener("safetag:admin-email-visibility",handler);return()=>window.removeEventListener("safetag:admin-email-visibility",handler)},[])
   
   const [, navigate] = useLocation()
   const { data, total, loading, error, reload } = useAdminScansPage(page, search, dateRange, sort, locationOnly)
