@@ -283,7 +283,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
         <ItemImage item={item} size={32} round />
         <span style={{ display: "flex", flexDirection: "column", minWidth: 0, gap: 2 }}>
           <span style={{ fontSize: 16, fontWeight: 700, color: isDark ? "#F4F4F6" : C.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{conversation.itemName}</span>
-          <span style={{ fontSize: 12, color: item?.status === "active" ? C.muted : C.green }}>{item?.status === "recovered" ? "반환 완료됨" : "익명 보호 중"}</span>
+          <span style={{ fontSize: 12, color: item?.status === "active" ? C.muted : C.green }}>{item?.status === "active" ? "반환 완료됨" : "익명 보호 중"}</span>
         </span>
       </div>
       <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
