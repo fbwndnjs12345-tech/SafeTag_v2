@@ -18,6 +18,8 @@ export default function AdminDashboardPage(){
   const [trend,setTrend]=useState<TrendPoint[]>([])
   const [categories,setCategories]=useState<Array<{name:string;count:number;percent:number}>>([])
   const [error,setError]=useState("")
+  const [revealEmails,setRevealEmails]=useState(false)
+  useEffect(()=>{const handler=(event:Event)=>setRevealEmails((event as CustomEvent<boolean>).detail===true);window.addEventListener("safetag:admin-email-visibility",handler);return()=>window.removeEventListener("safetag:admin-email-visibility",handler)},[])
   
   const [anomalies,setAnomalies]=useState<Array<{kind:string;item_id:string;count:number;scan_id?:string}>>([])
   const users=useAdminUsers(5),items=useAdminItems(5),scans=useAdminScans(5),messages=useAdminMessages(5),ops=useAdminOperationsSummary()
