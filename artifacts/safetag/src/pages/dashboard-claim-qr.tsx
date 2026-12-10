@@ -60,7 +60,10 @@ export default function ClaimQrPage() {
           }
           return
         }
-        if (BarcodeDetectorCtor) detector = new BarcodeDetectorCtor({ formats: ["qr_code"] })
+        if (BarcodeDetectorCtor) {
+          try { detector = new BarcodeDetectorCtor({ formats: ["qr_code"] }) }
+          catch { detector = null }
+        }
         const canvas = document.createElement("canvas")
         const context = canvas.getContext("2d", { willReadFrequently: true })
         let lastScanAt = 0
@@ -79,9 +82,16 @@ export default function ClaimQrPage() {
             try {
               let raw: string | undefined
               if (detector) {
-                const results = await detector.detect(videoRef.current)
-                raw = results.find(result => result.rawValue)?.rawValue
-              } else if (context) {
+                try {
+                  const results = await detector.detect(videoRef.current)
+                  raw = results.find(result => result.rawValue)?.rawValue
+                } catch {
+                  // Some mobile browsers expose BarcodeDetector but fail at runtime.
+                  // Disable it and decode the same frame with jsQR instead.
+                  detector = null
+                }
+              }
+              if (!raw && !detector && context) {
                 canvas.width = videoRef.current.videoWidth
                 canvas.height = videoRef.current.videoHeight
                 context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height)
@@ -100,6 +110,8 @@ export default function ClaimQrPage() {
         }
         frame = window.requestAnimationFrame(scan)
       } catch (cause) {
+        streamRef.current?.getTracks().forEach(track => track.stop())
+        streamRef.current = null
         if (active) {
           setStatus("unsupported")
           setError(cause instanceof Error && cause.name === "NotAllowedError" ? "카메라 권한을 허용해야 QR을 스캔할 수 있어요." : "카메라를 시작하지 못했습니다. 아래 입력창에 전체 QR 주소 또는 ST- 시리얼을 직접 입력해 주세요.")
@@ -161,12 +173,19 @@ export default function ClaimQrPage() {
       const BarcodeDetectorCtor = (window as Window & { BarcodeDetector?: BarcodeDetectorConstructor }).BarcodeDetector
       let result: string | undefined
       if (BarcodeDetectorCtor) {
-        const detector = new BarcodeDetectorCtor({ formats: ["qr_code"] })
-        result = (await detector.detect(image)).find(value => value.rawValue)?.rawValue
-      } else {
+        try {
+          const detector = new BarcodeDetectorCtor({ formats: ["qr_code"] })
+          result = (await detector.detect(image)).find(value => value.rawValue)?.rawValue
+        } catch {
+          // Continue with the standards-based pixel decoder below.
+          result = undefined
+        }
+      }
+      if (!result) {
         const canvas = document.createElement("canvas")
-        canvas.width = image.naturalWidth
-        canvas.height = image.naturalHeight
+        const scale = Math.min(1, 2048 / Math.max(image.naturalWidth, image.naturalHeight))
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
         const context = canvas.getContext("2d", { willReadFrequently: true })
         if (!context) throw new Error("이미지 디코더를 초기화하지 못했습니다.")
         context.drawImage(image, 0, 0, canvas.width, canvas.height)
