@@ -11,7 +11,6 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase";
 import { compressImage, validateImageFile } from "@/lib/image";
-import { compressImage, validateImageFile } from "@/lib/image";
 
 type ToastState = { id: number; kind: "success" | "error"; message: string } | null;
 type DrawerKind = "item" | "task" | "location" | "invite" | "return" | "settings" | null;
