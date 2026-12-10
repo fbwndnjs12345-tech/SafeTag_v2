@@ -50,6 +50,7 @@ export default function ClaimQrPage() {
     let active = true
     let frame = 0
     let detector: BarcodeDetectorLike | null = null
+    let nativeMisses = 0
     const start = async () => {
       try {
         const BarcodeDetectorCtor = (window as Window & { BarcodeDetector?: BarcodeDetectorConstructor }).BarcodeDetector
@@ -85,6 +86,8 @@ export default function ClaimQrPage() {
                 try {
                   const results = await detector.detect(videoRef.current)
                   raw = results.find(result => result.rawValue)?.rawValue
+                  nativeMisses = raw ? 0 : nativeMisses + 1
+                  if (nativeMisses >= 3) detector = null
                 } catch {
                   // Some mobile browsers expose BarcodeDetector but fail at runtime.
                   // Disable it and decode the same frame with jsQR instead.
