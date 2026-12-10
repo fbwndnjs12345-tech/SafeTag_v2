@@ -6,7 +6,7 @@ import {
   CalendarClock, Check, CheckCircle2, ChevronDown, ChevronRight, Clock3, Download,
   FileImage, Filter, FolderTree, History, ImagePlus, LayoutDashboard, Loader2,
   Mail, MapPin, MoreHorizontal, Package, Plus, Printer, QrCode,
-  Search, Settings2, ShieldCheck, Users, X, Ban
+  Search, Settings2, ShieldCheck, Users, X, Ban, Menu, Pencil, Trash2
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase";
@@ -105,6 +105,12 @@ export default function OrganizationWorkspacePage() {
   const [handoverName, setHandoverName] = useState("");
   const [handoverIdentifier, setHandoverIdentifier] = useState("");
   const [handoverNote, setHandoverNote] = useState("");
+  const [itemIntakeMode, setItemIntakeMode] = useState<"tagged" | "untagged">("untagged");
+  const [tagLookup, setTagLookup] = useState("");
+  const [taggedItem, setTaggedItem] = useState<any>(null);
+  const [tagLookupLoading, setTagLookupLoading] = useState(false);
+  const [retentionDays, setRetentionDays] = useState(30);
+  const [editingLocationId, setEditingLocationId] = useState<string | null>(null);
   const [drawer, setDrawer] = useState<DrawerKind>(null);
   const [search, setSearch] = useState("");
   const [operationTab, setOperationTab] = useState("all");
@@ -163,6 +169,7 @@ export default function OrganizationWorkspacePage() {
     if (o.data) {
       setOrg(o.data);
       setBrand({ name: o.data.name, color: o.data.branding?.primaryColor || "#1769E8", logoUrl: o.data.branding?.logoUrl || "" });
+      setRetentionDays([7,14,30,90].includes(Number(o.data.settings?.retentionDays)) ? Number(o.data.settings.retentionDays) : 30);
     }
     setItems(i.data || []);
     setLocations(l.data || []);
@@ -203,6 +210,7 @@ export default function OrganizationWorkspacePage() {
   const filteredAudit = audit.filter(entry => auditFilter === "all" || entry.action.toLowerCase().includes(auditFilter));
   const visibleTasks = tasks.filter(task => operationTab !== "mine" || task.assigned_to === user?.id);
   const activeLocations = locations.filter(location => location.is_active);
+  const isRetentionExpired = (item: any) => !["returned","donated","disposed","cancelled"].includes(item.status) && Date.now() > new Date(item.found_at || item.created_at).getTime() + retentionDays * 86400000;
   const selectedQrTarget = qrTargetType === "item" ? items.find(item => item.id === qrTargetId) : locations.find(location => location.id === qrTargetId);
   const qrRows = qrs.filter(qr => qr.qr_type === qrTargetType && (qrTargetType === "item" ? qr.item_id : qr.location_id) === qrTargetId);
 
@@ -220,9 +228,31 @@ export default function OrganizationWorkspacePage() {
     }
   };
 
+  const lookupTaggedItem = async () => {
+    const code = tagLookup.trim();
+    if (!code) { notify("error", "QR 토큰 또는 시리얼 코드를 입력해 주세요."); return; }
+    setTagLookupLoading(true); setTaggedItem(null);
+    try {
+      let token = code;
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(code)) {
+        const sticker = await supabase.rpc("get_public_qr_sticker_by_code", { p_code: code });
+        if (sticker.error) throw sticker.error;
+        token = sticker.data?.qr_token || "";
+        if (!token) throw new Error("등록된 QR 시리얼을 찾을 수 없습니다.");
+      }
+      const result = await supabase.rpc("get_public_item_by_qr_token", { p_qr_token: token });
+      if (result.error) throw result.error;
+      const item = Array.isArray(result.data) ? result.data[0] : result.data;
+      if (!item) throw new Error("이 QR은 아직 개인 물품에 연결되지 않았거나 비활성화되었습니다.");
+      setTaggedItem({ ...item, qr_token: token });
+      setItemDraft(current => ({ ...current, title: item.name || current.title, description: [current.description, item.description].filter(Boolean).join("\n") }));
+      notify("success", "SafeTag QR 물품을 확인했습니다. 접수 시 소유자에게 스캔 알림이 전달됩니다.");
+    } catch (error: any) { notify("error", error?.message || "QR 조회에 실패했습니다."); }
+    finally { setTagLookupLoading(false); }
+  };
   const saveItem = async (event: FormEvent) => {
     event.preventDefault();
-    if (!user || !itemDraft.title.trim()) return;
+    if (!user || !itemDraft.title.trim() || (itemIntakeMode === "tagged" && !taggedItem)) return;
     setBusy(true);
     try {
       let imagePaths: string[] = [];
@@ -241,10 +271,14 @@ export default function OrganizationWorkspacePage() {
         image_paths: imagePaths, reporter_id: user.id, found_at: itemDraft.record_type === "found" ? new Date().toISOString() : null
       });
       if (error) throw error;
-      notify("success", "분실물 접수가 저장되었습니다.");
+      if (itemIntakeMode === "tagged" && taggedItem?.qr_token) {
+        const scan = await supabase.rpc("start_finder_conversation", { p_qr_token: taggedItem.qr_token, p_latitude: null, p_longitude: null, p_accuracy: null });
+        if (scan.error) notify("error", "접수는 저장했지만 소유자 QR 알림을 전달하지 못했습니다: " + scan.error.message);
+        else notify("success", "QR 물품 접수 및 소유자 스캔 알림 전달을 요청했습니다.");
+      } else notify("success", "분실물 접수가 저장되었습니다.");
       setDrawer(null);
       setItemDraft({ title: "", record_type: "found", category: "기타", description: "", location_id: "", storage_location: "", assigned_to: "" });
-      setItemFile(null); setItemPreview("");
+      setItemFile(null); setItemPreview(""); setTaggedItem(null); setTagLookup(""); setItemIntakeMode("untagged");
       await load();
     } catch (error: any) { notify("error", error?.message || "분실물 저장에 실패했습니다."); }
     finally { setBusy(false); }
@@ -276,12 +310,24 @@ export default function OrganizationWorkspacePage() {
     event.preventDefault();
     if (!user || !locationDraft.name.trim()) return;
     await runAction(async () => {
-      const result = await supabase.from("organization_locations").insert({
-        ...locationDraft, parent_id: locationDraft.parent_id || null, organization_id: orgId, created_by: user.id
-      });
-      if (!result.error) { setDrawer(null); setLocationDraft({ name: "", location_type: "building", parent_id: "", address: "", description: "" }); }
+      const query = editingLocationId
+        ? supabase.from("organization_locations").update({ ...locationDraft, parent_id: locationDraft.parent_id || null }).eq("id", editingLocationId).eq("organization_id", orgId)
+        : supabase.from("organization_locations").insert({ ...locationDraft, parent_id: locationDraft.parent_id || null, organization_id: orgId, created_by: user.id });
+      const result = await query;
+      if (!result.error) { setDrawer(null); setEditingLocationId(null); setLocationDraft({ name: "", location_type: "building", parent_id: "", address: "", description: "" }); }
       return result;
-    }, "공간을 추가했습니다.");
+    }, editingLocationId ? "공간 정보를 수정했습니다." : "공간을 추가했습니다.");
+  };
+  const editLocation = (location: any) => {
+    setEditingLocationId(location.id);
+    setLocationDraft({ name: location.name || "", location_type: location.location_type || "room", parent_id: location.parent_id || "", address: location.address || "", description: location.description || "" });
+    setDrawer("location");
+  };
+  const deleteLocation = async (location: any) => {
+    if (!admin) return;
+    if (!window.confirm("‘" + location.name + "’ 공간을 삭제할까요? 연결된 장소 QR은 삭제되고 물품·하위 공간의 위치 연결은 해제될 수 있습니다.")) return;
+    await runAction(() => supabase.from("organization_locations").delete().eq("id", location.id).eq("organization_id", orgId), "공간을 삭제했습니다.");
+    if (selectedLocation === location.id) setSelectedLocation("");
   };
 
   const createQrBatch = async () => {
@@ -359,6 +405,20 @@ export default function OrganizationWorkspacePage() {
     } catch (error: any) { notify("error", error?.message || "초대 생성에 실패했습니다."); }
     finally { setBusy(false); }
   };
+  const copyFreshInviteLink = async (invite: any) => {
+    if (!admin || !invite.email) { notify("error", "이메일이 등록된 초대만 새 링크를 발급할 수 있습니다."); return; }
+    setBusy(true);
+    try {
+      const result = await supabase.functions.invoke("organization-invite-email", { body: { organization_id: orgId, email: invite.email, role: invite.role, scope_location_id: invite.scope_location_id || null, app_url: window.location.origin } });
+      if (result.error) throw result.error;
+      const url = result.data?.invite_url;
+      if (!url) throw new Error("새 초대 링크를 응답에서 확인하지 못했습니다.");
+      await navigator.clipboard.writeText(url);
+      notify("success", "새 초대 링크를 발급하고 클립보드에 복사했습니다.");
+      await load();
+    } catch (error: any) { notify("error", error?.message || "초대 링크 복사에 실패했습니다."); }
+    finally { setBusy(false); }
+  };
   const resendInvite = async (invite: any) => {
     if (!admin || !invite.email) return;
     setBusy(true);
@@ -372,14 +432,17 @@ export default function OrganizationWorkspacePage() {
     } catch (error: any) { notify("error", error?.message || "초대 재발송에 실패했습니다."); }
     finally { setBusy(false); }
   };
-  const updateRole = async (memberId: string, nextRole: string) => runAction(
-    () => supabase.rpc("organization_update_member_role", { p_member_id: memberId, p_role: nextRole }),
-    "구성원 역할을 변경했습니다."
-  );
-  const updateMemberStatus = async (memberId: string, status: string) => runAction(
-    () => supabase.rpc("organization_set_member_status", { p_member_id: memberId, p_status: status }),
-    status === "removed" ? "구성원을 제거했습니다." : status === "suspended" ? "구성원을 비활성화했습니다." : "구성원을 다시 활성화했습니다."
-  );
+  const updateRole = async (memberId: string, nextRole: string) => {
+    const member = members.find(entry => entry.id === memberId);
+    if (!member || member.role === "owner" || member.user_id === user?.id) { notify("error", "최고 관리자 또는 본인 권한은 이 화면에서 변경할 수 없습니다."); return; }
+    if (nextRole === "admin" && role !== "owner") { notify("error", "운영 관리자 지정은 최고 관리자만 할 수 있습니다."); return; }
+    await runAction(() => supabase.rpc("organization_update_member_role", { p_member_id: memberId, p_role: nextRole }), "구성원 역할을 변경했습니다.");
+  };
+  const updateMemberStatus = async (memberId: string, status: string) => {
+    const member = members.find(entry => entry.id === memberId);
+    if (!member || member.role === "owner" || member.user_id === user?.id) { notify("error", "최고 관리자 또는 본인 계정은 제거·비활성화할 수 없습니다."); return; }
+    await runAction(() => supabase.rpc("organization_set_member_status", { p_member_id: memberId, p_status: status }), status === "removed" ? "구성원을 제거했습니다." : status === "suspended" ? "구성원을 비활성화했습니다." : "구성원을 다시 활성화했습니다.");
+  };
   const uploadLogo = async (file: File) => {
     if (!admin) return;
     if (file.size > 2 * 1024 * 1024 || !["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
@@ -403,7 +466,7 @@ export default function OrganizationWorkspacePage() {
       notify("error", "조직 이름과 올바른 HEX 색상을 입력해 주세요."); return;
     }
     await runAction(() => supabase.from("organizations").update({
-      name: brand.name.trim(), branding: { ...(org.branding || {}), primaryColor: brand.color, logoUrl: brand.logoUrl || null }
+      name: brand.name.trim(), branding: { ...(org.branding || {}), primaryColor: brand.color, logoUrl: brand.logoUrl || null }, settings: { ...(org.settings || {}), retentionDays }
     }).eq("id", orgId), "조직 브랜드 설정을 저장했습니다.");
   };
   const requestDeactivation = async (event: FormEvent) => {
@@ -481,7 +544,7 @@ export default function OrganizationWorkspacePage() {
             <Link href="/organizations" className="mt-1 flex items-center gap-2 border-t border-[#EEF1F5] px-3 py-3 text-xs font-semibold text-[#1769E8]"><Plus className="h-4 w-4" /> 워크스페이스 허브</Link>
           </div>}
         </div>
-        <div className="flex items-center gap-2"><button type="button" onClick={() => setSidebarOpen(true)} className="grid h-10 w-10 place-items-center rounded-xl border border-[#E6EBF2] bg-white lg:hidden" aria-label="워크스페이스 메뉴 열기"><MoreHorizontal className="h-5 w-5" /></button><span className="hidden rounded-full bg-[#F2F4F7] px-3 py-2 text-xs font-semibold text-[#667085] sm:inline-flex">{roleLabels[role]}</span></div>
+        <div className="flex items-center gap-2"><button type="button" onClick={() => setSidebarOpen(true)} className="grid h-10 w-10 place-items-center rounded-xl border border-[#E6EBF2] bg-white lg:hidden" aria-label="워크스페이스 메뉴 열기"><Menu className="h-5 w-5" /></button><span className="hidden rounded-full bg-[#F2F4F7] px-3 py-2 text-xs font-semibold text-[#667085] sm:inline-flex">{roleLabels[role]}</span></div>
       </div>
     </header>
     <div className="mx-auto grid max-w-[1500px] gap-5 px-4 py-6 lg:grid-cols-[248px_minmax(0,1fr)]">
@@ -527,7 +590,7 @@ export default function OrganizationWorkspacePage() {
           <div className="overflow-x-auto"><table className="w-full min-w-[900px] text-left text-sm"><thead className="bg-[#FAFBFC] text-xs text-[#667085]"><tr>{["물품","분류","보관 공간","담당자","상태","연결 QR","처리"].map(label => <th key={label} className="px-4 py-3 font-semibold">{label}</th>)}</tr></thead><tbody className="divide-y divide-[#F0F2F5]">{filteredItems.map(item => {
             const qr = qrs.find(entry => entry.qr_type === "item" && entry.item_id === item.id && entry.status === "active");
             const pending = returns.find(request => request.item_id === item.id && ["pending", "approved"].includes(request.status));
-            return <tr key={item.id} className="hover:bg-[#FCFDFE]"><td className="px-4 py-3"><div className="flex items-center gap-3"><ItemThumb item={item} /><div><p className="font-semibold">{item.title}</p><p className="mt-1 text-[11px] text-[#98A2B3]">{item.record_type === "lost" ? "분실 신고" : "습득 접수"} · {dateTime(item.created_at)}</p></div></div></td><td className="px-4 py-3 text-[#667085]">{item.category || "기타"}</td><td className="px-4 py-3 text-[#667085]">{locationName(item.location_id)}</td><td className="px-4 py-3 text-[#667085]">{memberName(item.assigned_to)}</td><td className="px-4 py-3"><StatusPill label={pending ? "반환 요청" : statusLabels[item.status] || item.status} tone={pending ? "warning" : "default"} /></td><td className="px-4 py-3 font-mono text-xs text-[#667085]">{qr ? shortCode(qr.token) : "미발급"}</td><td className="px-4 py-3"><div className="flex items-center gap-2">{pending && <button type="button" onClick={() => { setReviewing(pending); setReviewNote(""); setDrawer("return"); }} className="rounded-lg bg-[#EEF4FF] px-3 py-2 text-xs font-semibold text-[#1769E8]">{pending.status === "approved" ? "인계 처리" : "요청 검토"}</button>}<select aria-label={item.title + " 상태"} value={item.status} onChange={event => void updateItemStatus(item.id, event.target.value)} disabled={!operator} className="h-9 max-w-32 rounded-lg border border-[#E6EBF2] bg-white px-2 text-xs disabled:opacity-60">{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div></td></tr>;
+            return <tr key={item.id} className="hover:bg-[#FCFDFE]"><td className="px-4 py-3"><div className="flex items-center gap-3"><ItemThumb item={item} /><div><p className="font-semibold">{item.title}</p><p className="mt-1 text-[11px] text-[#98A2B3]">{item.record_type === "lost" ? "분실 신고" : "습득 접수"} · {dateTime(item.created_at)}</p></div></div></td><td className="px-4 py-3 text-[#667085]">{item.category || "기타"}</td><td className="px-4 py-3 text-[#667085]">{locationName(item.location_id)}</td><td className="px-4 py-3 text-[#667085]">{memberName(item.assigned_to)}</td><td className="px-4 py-3"><div className="flex flex-wrap gap-1"><StatusPill label={pending ? "반환 요청" : statusLabels[item.status] || item.status} tone={pending ? "warning" : "default"} />{isRetentionExpired(item) && <StatusPill label="보관 기한 만료" tone="warning" />}</div></td><td className="px-4 py-3 font-mono text-xs text-[#667085]">{qr ? shortCode(qr.token) : "미발급"}</td><td className="px-4 py-3"><div className="flex items-center gap-2">{pending && <button type="button" onClick={() => { setReviewing(pending); setReviewNote(""); setDrawer("return"); }} className="rounded-lg bg-[#EEF4FF] px-3 py-2 text-xs font-semibold text-[#1769E8]">{pending.status === "approved" ? "인계 처리" : "요청 검토"}</button>}<select aria-label={item.title + " 상태"} value={item.status} onChange={event => void updateItemStatus(item.id, event.target.value)} disabled={!operator} className="h-9 max-w-32 rounded-lg border border-[#E6EBF2] bg-white px-2 text-xs disabled:opacity-60">{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div></td></tr>;
           })}</tbody></table></div>
           {filteredItems.length === 0 && <Empty icon={Package} title="조건에 맞는 항목이 없습니다" description="검색어나 상태 필터를 바꾸거나 새 습득물을 등록하세요." action={operator ? () => openDrawer("item") : undefined} actionLabel="습득물 등록" />}
           <div className="border-t border-[#EEF1F5] p-4"><h3 className="mb-3 text-sm font-bold">업무 처리 목록</h3>{visibleTasks.length === 0 ? <p className="py-4 text-center text-xs text-[#98A2B3]">{operationTab === "mine" ? "내게 배정된 업무가 없습니다." : "등록된 담당 업무가 없습니다."}</p> : visibleTasks.map(task => <div key={task.id} className="flex flex-wrap items-center gap-3 border-t border-[#F0F2F5] py-3"><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{task.title}</p><p className="mt-1 text-xs text-[#98A2B3]">{task.due_at ? "마감 " + dateTime(task.due_at) : "기한 미지정"} · {memberName(task.assigned_to)}</p></div><StatusPill label={taskLabels[task.status] || task.status} /><select aria-label={task.title + " 업무 상태"} value={task.status} onChange={event => void updateTaskStatus(task.id, event.target.value)} disabled={!operator} className="h-9 rounded-lg border border-[#E6EBF2] px-2 text-xs">{Object.entries(taskLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>)}</div>
@@ -560,7 +623,7 @@ export default function OrganizationWorkspacePage() {
 
         {section === "settings" && <section className={panel + " overflow-hidden"}>
           <div className="flex gap-1 border-b border-[#EEF1F5] px-5 pt-4"><button type="button" onClick={() => setSettingsTab("brand")} className={`border-b-2 px-3 py-3 text-sm font-semibold ${settingsTab === "brand" ? "border-[#1769E8] text-[#1769E8]" : "border-transparent text-[#667085]"}`}>일반 및 브랜딩</button><button type="button" onClick={() => setSettingsTab("audit")} className={`border-b-2 px-3 py-3 text-sm font-semibold ${settingsTab === "audit" ? "border-[#1769E8] text-[#1769E8]" : "border-transparent text-[#667085]"}`}>감사 로그</button></div>
-          {settingsTab === "brand" ? admin ? <form onSubmit={saveBrand} className="grid gap-5 p-5 lg:grid-cols-2"><div className="space-y-4"><label className="block text-sm font-semibold">조직명<input className={field} value={brand.name} onChange={event => setBrand({ ...brand, name: event.target.value })} maxLength={120} required /></label><div><p className="text-sm font-semibold">브랜드 컬러</p><div className="mt-2 flex flex-wrap items-center gap-2"><input type="color" value={brand.color} onChange={event => setBrand({ ...brand, color: event.target.value })} className="h-11 w-14 rounded-lg border p-1" /><input value={brand.color} onChange={event => setBrand({ ...brand, color: event.target.value })} className={field + " max-w-36 font-mono uppercase"} />{["#1769E8","#6941C6","#0E9384","#D97706","#344054"].map(color => <button type="button" key={color} onClick={() => setBrand({ ...brand, color })} className="h-8 w-8 rounded-full border" style={{background:color}} aria-label={color} />)}</div></div><div onDragOver={event => event.preventDefault()} onDrop={onDropLogo} className="rounded-2xl border-2 border-dashed border-[#D0D5DD] p-5"><p className="text-sm font-semibold">로고 드래그 앤 드롭 또는 파일 선택</p><input type="file" accept="image/png,image/jpeg,image/webp" onChange={event => {const file=event.target.files?.[0];if(file)void uploadLogo(file);}} className="mt-2 block w-full text-xs" /></div><button type="submit" disabled={busy} className={primary}>{busy ? "저장 중…" : "브랜딩 저장"}</button></div><div className="rounded-2xl border border-[#E6EBF2] bg-[#F7F9FC] p-4"><p className="text-xs font-bold text-[#667085]">실시간 습득자 화면 미리보기</p><div className="mt-3 rounded-xl bg-white p-5"><div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center overflow-hidden rounded-xl text-white" style={{background:brand.color}}>{brand.logoUrl ? <img src={brand.logoUrl} alt="" className="h-full w-full object-cover" /> : <Building2 />}</div><b>{brand.name || org.name}</b></div><h3 className="mt-5 text-lg font-bold">이 물품의 주인을 찾습니다</h3><p className="mt-2 text-xs text-[#667085]">발견한 물품 정보를 확인하고 소유자에게 전달해 주세요.</p><button type="button" className="mt-4 h-10 w-full rounded-lg text-white" style={{background:brand.color}}>분실물 정보 확인</button></div></div></form> : <div className="p-6 text-sm text-[#667085]">조직 관리자만 브랜딩 설정을 변경할 수 있습니다.</div> : <div className="p-5">
+          {settingsTab === "brand" ? admin ? <form onSubmit={saveBrand} className="grid gap-5 p-5 lg:grid-cols-2"><div className="space-y-4"><label className="block text-sm font-semibold">조직명<input className={field} value={brand.name} onChange={event => setBrand({ ...brand, name: event.target.value })} maxLength={120} required /></label><div><p className="text-sm font-semibold">브랜드 컬러</p><div className="mt-2 flex flex-wrap items-center gap-2"><input type="color" value={brand.color} onChange={event => setBrand({ ...brand, color: event.target.value })} className="h-11 w-14 rounded-lg border p-1" /><input value={brand.color} onChange={event => setBrand({ ...brand, color: event.target.value })} className={field + " max-w-36 font-mono uppercase"} />{["#1769E8","#6941C6","#0E9384","#D97706","#344054"].map(color => <button type="button" key={color} onClick={() => setBrand({ ...brand, color })} className="h-8 w-8 rounded-full border" style={{background:color}} aria-label={color} />)}</div></div><div onDragOver={event => event.preventDefault()} onDrop={onDropLogo} className="rounded-2xl border-2 border-dashed border-[#D0D5DD] p-5"><p className="text-sm font-semibold">로고 드래그 앤 드롭 또는 파일 선택</p><input type="file" accept="image/png,image/jpeg,image/webp" onChange={event => {const file=event.target.files?.[0];if(file)void uploadLogo(file);}} className="mt-2 block w-full text-xs" /></div><label className="block text-sm font-semibold">기본 분실물 보관 기한<select value={retentionDays} onChange={event => setRetentionDays(Number(event.target.value))} className={field}><option value={7}>7일</option><option value={14}>14일</option><option value={30}>30일</option><option value={90}>90일</option></select></label><button type="submit" disabled={busy} className={primary}>{busy ? "저장 중…" : "브랜딩 저장"}</button></div><div className="rounded-2xl border border-[#E6EBF2] bg-[#F7F9FC] p-4"><p className="text-xs font-bold text-[#667085]">실시간 습득자 화면 미리보기</p><div className="mt-3 rounded-xl bg-white p-5"><div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center overflow-hidden rounded-xl text-white" style={{background:brand.color}}>{brand.logoUrl ? <img src={brand.logoUrl} alt="" className="h-full w-full object-cover" /> : <Building2 />}</div><b>{brand.name || org.name}</b></div><h3 className="mt-5 text-lg font-bold">이 물품의 주인을 찾습니다</h3><p className="mt-2 text-xs text-[#667085]">발견한 물품 정보를 확인하고 소유자에게 전달해 주세요.</p><button type="button" className="mt-4 h-10 w-full rounded-lg text-white" style={{background:brand.color}}>분실물 정보 확인</button></div></div></form> : <div className="p-6 text-sm text-[#667085]">조직 관리자만 브랜딩 설정을 변경할 수 있습니다.</div> : <div className="p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-bold">조직 활동 기록</h3><p className="mt-1 text-xs text-[#98A2B3]">누가 언제 어떤 변경을 수행했는지 확인합니다.</p></div><select value={auditFilter} onChange={event => setAuditFilter(event.target.value)} className="h-10 rounded-xl border border-[#E6EBF2] bg-white px-3 text-xs"><option value="all">모든 활동</option><option value="insert">등록</option><option value="update">수정</option><option value="delete">삭제</option><option value="return">반환</option><option value="invite">초대</option></select></div>
             {filteredAudit.length ? <div className="divide-y divide-[#F0F2F5]">{filteredAudit.map(entry => <div key={entry.id} className="flex items-start gap-3 py-4"><div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#F2F4F7] text-[#667085]"><History className="h-4 w-4" /></div><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{entry.users?.full_name || entry.users?.email || (entry.actor_id ? "조직 구성원" : "시스템 / 관리자")}</p><p className="mt-1 text-sm text-[#475467]">{eventLabel(entry.action)}</p><p className="mt-1 text-xs text-[#98A2B3]">{entry.resource_type === "organization_lost_found_items" ? "분실물" : entry.resource_type === "organization_return_requests" ? "반환 요청" : entry.resource_type === "organization_locations" ? "공간" : entry.resource_type === "organization_qr_codes" ? "QR 태그" : entry.resource_type === "organization_members" ? "구성원" : "조직 활동"} · {dateTime(entry.created_at)}</p></div></div>)}</div> : <Empty icon={History} title="감사 로그가 없습니다" description="조직에서 발생한 주요 활동이 이곳에 기록됩니다." />}
           </div>}
@@ -578,6 +641,8 @@ export default function OrganizationWorkspacePage() {
           <div className="rounded-2xl border border-[#FECACA] bg-[#FFF9F8] p-4"><div className="flex items-center gap-2 text-sm font-bold text-[#B42318]"><Ban className="h-4 w-4" /> 위험 구역</div><p className="mt-1 text-xs leading-5 text-[#7B8798]">비활성화 요청은 소유자 확인 및 플랫폼 운영팀 검토 후 처리됩니다. 이 요청만으로 워크스페이스가 즉시 중단되지는 않습니다.</p><label className="mt-3 block text-xs font-semibold text-[#475467]">요청 사유<textarea value={deactivationReason} onChange={event => setDeactivationReason(event.target.value)} className="mt-1 min-h-20 w-full rounded-xl border border-[#E6EBF2] bg-white p-3 text-sm" placeholder="비활성화가 필요한 사유를 입력하세요." /></label><button type="button" onClick={() => { const form = document.getElementById("deactivation-request-form") as HTMLFormElement | null; form?.requestSubmit(); }} className="mt-3 inline-flex h-9 items-center rounded-lg border border-[#F2B8B5] px-3 text-xs font-semibold text-[#B42318]">워크스페이스 비활성화 요청</button><form id="deactivation-request-form" onSubmit={requestDeactivation} className="hidden"><button type="submit" /></form></div>
         </form>}
         {drawer === "item" && <form id="item-form" onSubmit={saveItem} className="space-y-4">
+          <div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => { setItemIntakeMode("tagged"); setTaggedItem(null); }} className={`rounded-xl border p-3 text-xs font-semibold ${itemIntakeMode === "tagged" ? "border-[#1769E8] bg-[#EEF4FF] text-[#1769E8]" : "border-[#E6EBF2]"}`}>QR 부착 물품</button><button type="button" onClick={() => { setItemIntakeMode("untagged"); setTaggedItem(null); }} className={`rounded-xl border p-3 text-xs font-semibold ${itemIntakeMode === "untagged" ? "border-[#1769E8] bg-[#EEF4FF] text-[#1769E8]" : "border-[#E6EBF2]"}`}>일반 미부착 분실물</button></div>
+          {itemIntakeMode === "tagged" && <section className="rounded-xl border border-[#E6EBF2] p-4"><label className="block text-sm font-semibold">SafeTag QR 토큰 / 시리얼 코드<input value={tagLookup} onChange={event => setTagLookup(event.target.value)} className={field + " mt-2"} placeholder="UUID 또는 ST-XXXXXXXX" /></label><button type="button" disabled={tagLookupLoading || !tagLookup.trim()} onClick={() => void lookupTaggedItem()} className={secondary + " mt-2 w-full"}>{tagLookupLoading ? "조회 중…" : "QR 물품 조회"}</button>{taggedItem && <div className="mt-3 rounded-lg bg-[#ECFDF3] p-3 text-sm"><p className="font-semibold text-[#027A48]">QR 연결 확인 완료</p><p className="mt-1">{taggedItem.name}</p><p className="mt-1 text-xs text-[#667085]">접수 완료 시 기존 SafeTag 스캔 알림 경로를 통해 소유자에게 알림을 전달합니다.</p></div>}</section>}
           <div><label className="text-sm font-semibold">물품 사진</label><div onDragOver={event => event.preventDefault()} onDrop={onDropItem} onClick={() => document.getElementById("item-photo-input")?.click()} className="mt-2 cursor-pointer rounded-2xl border-2 border-dashed border-[#D0D5DD] bg-[#FAFBFC] p-5 text-center">{itemPreview ? <img src={itemPreview} alt="업로드 미리보기" className="mx-auto max-h-48 rounded-xl object-contain" /> : <><FileImage className="mx-auto h-8 w-8 text-[#98A2B3]" /><p className="mt-2 text-sm font-semibold">사진을 끌어 놓거나 클릭해 업로드</p><p className="mt-1 text-xs text-[#98A2B3]">PNG, JPG, WEBP</p></>}<input id="item-photo-input" hidden type="file" accept="image/*" onChange={event => { const file = event.target.files?.[0]; if (file) { setItemFile(file); setItemPreview(URL.createObjectURL(file)); } }} /></div></div>
           <label className="block text-sm font-semibold">접수 유형<select className={field} value={itemDraft.record_type} onChange={event => setItemDraft({ ...itemDraft, record_type: event.target.value })}><option value="found">습득물</option><option value="lost">분실 신고</option></select></label>
           <label className="block text-sm font-semibold">물품명<input required maxLength={160} className={field} value={itemDraft.title} onChange={event => setItemDraft({ ...itemDraft, title: event.target.value })} placeholder="예: 검은색 무선 이어폰" /></label>
