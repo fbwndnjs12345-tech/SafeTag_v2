@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Link, useLocation } from "wouter"
-import { ArrowLeft, ChevronDown, MessageCircle } from "lucide-react"
+import { ArrowLeft, ChevronDown, MessageCircle, Search } from "lucide-react"
 import { useAuth } from "@/hooks/use-auth"
 import { supabase } from "@/lib/supabase"
 import { ErrorDiagnosticView } from "@/components/error-diagnostic-view"
