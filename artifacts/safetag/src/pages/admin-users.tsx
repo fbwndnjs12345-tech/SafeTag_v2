@@ -16,7 +16,8 @@ export default function AdminUsersPage() {
 function AdminUsersList() {
   const [, navigate] = useLocation()
   const [revealEmails,setRevealEmails]=useState(false)
-  useEffect(()=>{const handler=(event:Event)=>setRevealEmails((event as CustomEvent<boolean>).detail===true);window.addEventListener("safetag:admin-email-visibility",handler);return()=>window.removeEventListener("safetag:admin-email-visibility",handler)},[]) const [searchInput, setSearchInput] = useState(()=>new URLSearchParams(window.location.search).get("q")??""); const [search, setSearch] = useState(()=>new URLSearchParams(window.location.search).get("q")??""); const [status, setStatus] = useState(""); const [sort, setSort] = useState<AdminUserSort>("newest"); const [page, setPage] = useState(0)
+  useEffect(()=>{const handler=(event:Event)=>setRevealEmails((event as CustomEvent<boolean>).detail===true);window.addEventListener("safetag:admin-email-visibility",handler);return()=>window.removeEventListener("safetag:admin-email-visibility",handler)},[])
+  const [searchInput, setSearchInput] = useState(()=>new URLSearchParams(window.location.search).get("q")??""); const [search, setSearch] = useState(()=>new URLSearchParams(window.location.search).get("q")??""); const [status, setStatus] = useState(""); const [sort, setSort] = useState<AdminUserSort>("newest"); const [page, setPage] = useState(0)
   const { data, total, loading, error, reload } = useAdminUsersManagementPage(page, search, status, sort)
   const pageCount = Math.max(1, Math.ceil(total / ADMIN_USERS_PAGE_SIZE))
   useEffect(() => { setPage(0) }, [search, status, sort])
