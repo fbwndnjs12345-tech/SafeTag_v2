@@ -309,6 +309,7 @@ export default function OrganizationWorkspacePage() {
         if (error) throw error;
         notify("success", "분실물 접수가 저장되었습니다.");
       }
+      uploadedObjectPath = null; // The database now references this private photo path.
       setDrawer(null);
       setItemDraft({ title: "", record_type: "found", category: "기타", description: "", location_id: "", storage_location: "", assigned_to: "" });
       if (itemPreview.startsWith("blob:")) URL.revokeObjectURL(itemPreview);
