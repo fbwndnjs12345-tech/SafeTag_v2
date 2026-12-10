@@ -10,7 +10,7 @@ type BarcodeDetectorConstructor = new (options?: { formats: string[] }) => Barco
 function extractToken(raw: string): string {
   const value = raw.trim()
   if (!value) return ""
-  if (/^ST-[A-Z0-9]{6,12}$/i.test(value)) return value.toUpperCase()
+  if (/^ST-(?:KR-)?[A-Z0-9]{6,12}$/i.test(value)) return value.toUpperCase()
   try {
     const url = new URL(value)
     const nested = url.searchParams.get("redirect")
@@ -78,7 +78,7 @@ export default function ClaimQrPage() {
       } catch (cause) {
         if (active) {
           setStatus("unsupported")
-          setError(cause instanceof Error && cause.name === "NotAllowedError" ? "카메라 권한을 허용해야 QR을 스캔할 수 있어요." : "카메라를 시작하지 못했습니다. QR 코드를 직접 입력하거나 앨범에서 불러와 주세요.")
+          setError(cause instanceof Error && cause.name === "NotAllowedError" ? "카메라 권한을 허용해야 QR을 스캔할 수 있어요." : "카메라를 시작하지 못했습니다. 아래 입력창에 전체 QR 주소 또는 ST- 시리얼을 직접 입력해 주세요.")
         }
       }
     }
@@ -157,6 +157,7 @@ export default function ClaimQrPage() {
         {status === "starting" && <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}><Loader2 className="animate-spin" size={30}/></div>}
         {status === "unsupported" && <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#AAB6C2" }}><QrCode size={58}/></div>}
       </div>
+      {status === "unsupported" && <p role="status" style={{width:"100%",maxWidth:360,margin:0,padding:"12px 14px",borderRadius:12,background:"#253342",color:"#E6F0FA",fontSize:13,lineHeight:1.55}}>현재 브라우저에서 자동 QR 인식을 사용할 수 없습니다. QR에 인쇄된 ST- 시리얼 또는 전체 QR 주소를 아래 입력창에 직접 입력해 주세요.</p>}
       <div style={{ textAlign: "center" }}>
         <h1 style={{ margin: 0, fontSize: 19, fontWeight: 800 }}>QR 코드를 사각형 안에 맞춰주세요</h1>
         <p style={{ margin: "8px 0 0", color: "#B8C4D0", fontSize: 13, lineHeight: 1.6 }}>스티커 또는 키링에 부착된 SafeTag QR을 인식합니다.</p>
