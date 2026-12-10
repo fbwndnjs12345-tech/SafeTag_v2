@@ -3538,9 +3538,9 @@ packages:
   zod@3.25.76:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
 
-  jsqr@1.4.0: {}
-
 snapshots:
+
+  'jsqr@1.4.0': {}
 
   '@alloc/quick-lru@5.2.0': {}
 
