@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase";
+import { compressImage, validateImageFile } from "@/lib/image";
 
 type ToastState = { id: number; kind: "success" | "error"; message: string } | null;
 type DrawerKind = "item" | "task" | "location" | "invite" | "return" | "settings" | null;
@@ -224,15 +225,17 @@ export default function OrganizationWorkspacePage() {
   const selectedQrTarget = qrTargetType === "item" ? items.find(item => item.id === qrTargetId) : locations.find(location => location.id === qrTargetId);
   const qrRows = qrs.filter(qr => qr.qr_type === qrTargetType && (qrTargetType === "item" ? qr.item_id : qr.location_id) === qrTargetId);
 
-  const runAction = async (action: () => PromiseLike<{ error: any }>, success: string) => {
+  const runAction = async (action: () => PromiseLike<{ error: any }>, success: string): Promise<boolean> => {
     setBusy(true);
     try {
       const result = await action();
       if (result.error) throw result.error;
       notify("success", success);
       await load();
+      return true;
     } catch (error: any) {
       notify("error", error?.message || "요청을 처리하지 못했습니다.");
+      return false;
     } finally {
       setBusy(false);
     }
@@ -264,13 +267,19 @@ export default function OrganizationWorkspacePage() {
     event.preventDefault();
     if (!user || !itemDraft.title.trim() || (itemIntakeMode === "tagged" && !taggedItem)) return;
     setBusy(true);
+    let uploadedObjectPath: string | null = null;
     try {
       let imagePaths: string[] = [];
       if (itemFile) {
-        const extension = itemFile.type === "image/png" ? "png" : itemFile.type === "image/webp" ? "webp" : "jpg";
-        const objectPath = `${orgId}/items/${crypto.randomUUID()}.${extension}`;
-        const uploaded = await supabase.storage.from("organization-branding").upload(objectPath, itemFile, { upsert: false, contentType: itemFile.type });
+        const validationError = validateImageFile(itemFile);
+        if (validationError) throw new Error(validationError);
+        const optimizedFile = await compressImage(itemFile);
+        if (optimizedFile.size > 2 * 1024 * 1024) throw new Error("사진을 2MB 이하로 줄이지 못했습니다. 더 작은 사진을 선택해 주세요.");
+        const extension = optimizedFile.type === "image/png" ? "png" : optimizedFile.type === "image/webp" ? "webp" : "jpg";
+        const objectPath = `${orgId}/items/${itemDraft.location_id || "unassigned"}/${crypto.randomUUID()}.${extension}`;
+        const uploaded = await supabase.storage.from("organization-branding").upload(objectPath, optimizedFile, { upsert: false, contentType: optimizedFile.type });
         if (uploaded.error) throw uploaded.error;
+        uploadedObjectPath = objectPath;
         imagePaths = [supabase.storage.from("organization-branding").getPublicUrl(objectPath).data.publicUrl];
       }
       const { error } = await supabase.from("organization_lost_found_items").insert({
@@ -288,9 +297,13 @@ export default function OrganizationWorkspacePage() {
       } else notify("success", "분실물 접수가 저장되었습니다.");
       setDrawer(null);
       setItemDraft({ title: "", record_type: "found", category: "기타", description: "", location_id: "", storage_location: "", assigned_to: "" });
+      if (itemPreview.startsWith("blob:")) URL.revokeObjectURL(itemPreview);
       setItemFile(null); setItemPreview(""); setTaggedItem(null); setTagLookup(""); setItemIntakeMode("untagged");
       await load();
-    } catch (error: any) { notify("error", error?.message || "분실물 저장에 실패했습니다."); }
+    } catch (error: any) {
+      if (uploadedObjectPath) await supabase.storage.from("organization-branding").remove([uploadedObjectPath]);
+      notify("error", error?.message || "분실물 저장에 실패했습니다.");
+    }
     finally { setBusy(false); }
   };
 
@@ -313,8 +326,8 @@ export default function OrganizationWorkspacePage() {
     if (!user || !bulkLocationNames.trim()) return;
     const names = [...new Set(bulkLocationNames.split(/\r?\n/).map(name => name.trim()).filter(Boolean))];
     if (!names.length) return;
-    await runAction(() => supabase.from("organization_locations").insert(names.map(name => ({ organization_id: orgId, name, location_type: "room", parent_id: locationDraft.parent_id || selectedLocation || null, created_by: user.id }))), names.length + "개 공간을 일괄 등록했습니다.");
-    setBulkLocationNames(""); setDrawer(null);
+    const saved = await runAction(() => supabase.from("organization_locations").insert(names.map(name => ({ organization_id: orgId, name, location_type: "room", parent_id: locationDraft.parent_id || selectedLocation || null, created_by: user.id }))), names.length + "개 공간을 일괄 등록했습니다.");
+    if (saved) { setBulkLocationNames(""); setDrawer(null); }
   };
   const saveLocation = async (event: FormEvent) => {
     event.preventDefault();
@@ -390,14 +403,14 @@ export default function OrganizationWorkspacePage() {
     "업무 상태를 변경했습니다."
   );
   const reviewReturn = async (id: string, decision: "approved" | "rejected") => {
-    await runAction(() => supabase.rpc("organization_review_return_request", { p_request_id: id, p_decision: decision, p_note: reviewNote || null }), decision === "approved" ? "반환 요청을 승인했습니다." : "반환 요청을 거절했습니다.");
-    setReviewing(null); setReviewNote("");
+    const saved = await runAction(() => supabase.rpc("organization_review_return_request", { p_request_id: id, p_decision: decision, p_note: reviewNote || null }), decision === "approved" ? "반환 요청을 승인했습니다." : "반환 요청을 거절했습니다.");
+    if (saved) { setReviewing(null); setReviewNote(""); }
   };
   const completeHandover = async (id: string) => {
     if (!handoverName.trim()) { notify("error", "수령인 이름을 입력해 주세요."); return; }
     const evidence = [handoverName.trim(), handoverIdentifier.trim(), handoverNote.trim()].filter(Boolean).join(" · ");
-    await runAction(() => supabase.rpc("organization_complete_handover", { p_request_id: id, p_note: [reviewNote, evidence].filter(Boolean).join(" / ") || null }), "인계 증빙을 기록하고 실물 인계를 완료했습니다.");
-    setReviewing(null); setReviewNote(""); setHandoverName(""); setHandoverIdentifier(""); setHandoverNote("");
+    const saved = await runAction(() => supabase.rpc("organization_complete_handover", { p_request_id: id, p_note: [reviewNote, evidence].filter(Boolean).join(" / ") || null }), "인계 증빙을 기록하고 실물 인계를 완료했습니다.");
+    if (saved) { setReviewing(null); setReviewNote(""); setHandoverName(""); setHandoverIdentifier(""); setHandoverNote(""); }
   };
   const inviteMember = async (event: FormEvent) => {
     event.preventDefault();
@@ -489,10 +502,18 @@ export default function OrganizationWorkspacePage() {
     setDeactivationReason("");
   };
 
+  const setItemPhoto = (file: File | null) => {
+    if (itemPreview.startsWith("blob:")) URL.revokeObjectURL(itemPreview);
+    if (!file) { setItemFile(null); setItemPreview(""); return; }
+    const validationError = validateImageFile(file);
+    if (validationError) { notify("error", validationError); setItemFile(null); setItemPreview(""); return; }
+    setItemFile(file);
+    setItemPreview(URL.createObjectURL(file));
+  };
   const onDropItem = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     const file = event.dataTransfer.files?.[0];
-    if (file && file.type.startsWith("image/")) { setItemFile(file); setItemPreview(URL.createObjectURL(file)); }
+    if (file) setItemPhoto(file);
   };
   const onDropLogo = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
@@ -653,7 +674,7 @@ export default function OrganizationWorkspacePage() {
         {drawer === "item" && <form id="item-form" onSubmit={saveItem} className="space-y-4">
           <div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => { setItemIntakeMode("tagged"); setTaggedItem(null); }} className={`rounded-xl border p-3 text-xs font-semibold ${itemIntakeMode === "tagged" ? "border-[#1769E8] bg-[#EEF4FF] text-[#1769E8]" : "border-[#E6EBF2]"}`}>QR 부착 물품</button><button type="button" onClick={() => { setItemIntakeMode("untagged"); setTaggedItem(null); }} className={`rounded-xl border p-3 text-xs font-semibold ${itemIntakeMode === "untagged" ? "border-[#1769E8] bg-[#EEF4FF] text-[#1769E8]" : "border-[#E6EBF2]"}`}>일반 미부착 분실물</button></div>
           {itemIntakeMode === "tagged" && <section className="rounded-xl border border-[#E6EBF2] p-4"><label className="block text-sm font-semibold">SafeTag QR 토큰 / 시리얼 코드<input value={tagLookup} onChange={event => setTagLookup(event.target.value)} className={field + " mt-2"} placeholder="UUID 또는 ST-XXXXXXXX" /></label><button type="button" disabled={tagLookupLoading || !tagLookup.trim()} onClick={() => void lookupTaggedItem()} className={secondary + " mt-2 w-full"}>{tagLookupLoading ? "조회 중…" : "QR 물품 조회"}</button>{taggedItem && <div className="mt-3 rounded-lg bg-[#ECFDF3] p-3 text-sm"><p className="font-semibold text-[#027A48]">QR 연결 확인 완료</p><p className="mt-1">{taggedItem.name}</p><p className="mt-1 text-xs text-[#667085]">접수 완료 시 기존 SafeTag 스캔 알림 경로를 통해 소유자에게 알림을 전달합니다.</p></div>}</section>}
-          <div><label className="text-sm font-semibold">물품 사진</label><div onDragOver={event => event.preventDefault()} onDrop={onDropItem} onClick={() => document.getElementById("item-photo-input")?.click()} className="mt-2 cursor-pointer rounded-2xl border-2 border-dashed border-[#D0D5DD] bg-[#FAFBFC] p-5 text-center">{itemPreview ? <img src={itemPreview} alt="업로드 미리보기" className="mx-auto max-h-48 rounded-xl object-contain" /> : <><FileImage className="mx-auto h-8 w-8 text-[#98A2B3]" /><p className="mt-2 text-sm font-semibold">사진을 끌어 놓거나 클릭해 업로드</p><p className="mt-1 text-xs text-[#98A2B3]">PNG, JPG, WEBP</p></>}<input id="item-photo-input" hidden type="file" accept="image/*" onChange={event => { const file = event.target.files?.[0]; if (file) { setItemFile(file); setItemPreview(URL.createObjectURL(file)); } }} /></div></div>
+          <div><label className="text-sm font-semibold">물품 사진</label><div onDragOver={event => event.preventDefault()} onDrop={onDropItem} onClick={() => document.getElementById("item-photo-input")?.click()} className="mt-2 cursor-pointer rounded-2xl border-2 border-dashed border-[#D0D5DD] bg-[#FAFBFC] p-5 text-center">{itemPreview ? <img src={itemPreview} alt="업로드 미리보기" className="mx-auto max-h-48 rounded-xl object-contain" /> : <><FileImage className="mx-auto h-8 w-8 text-[#98A2B3]" /><p className="mt-2 text-sm font-semibold">사진을 끌어 놓거나 클릭해 업로드</p><p className="mt-1 text-xs text-[#98A2B3]">PNG, JPG, WEBP</p></>}<input id="item-photo-input" hidden type="file" accept="image/*" onChange={event => { const file = event.target.files?.[0]; if (file) setItemPhoto(file); event.currentTarget.value = ""; }} /></div></div>
           <label className="block text-sm font-semibold">접수 유형<select className={field} value={itemDraft.record_type} onChange={event => setItemDraft({ ...itemDraft, record_type: event.target.value })}><option value="found">습득물</option><option value="lost">분실 신고</option></select></label>
           <label className="block text-sm font-semibold">물품명<input required maxLength={160} className={field} value={itemDraft.title} onChange={event => setItemDraft({ ...itemDraft, title: event.target.value })} placeholder="예: 검은색 무선 이어폰" /></label>
           <label className="block text-sm font-semibold">분류<select className={field} value={itemDraft.category} onChange={event => setItemDraft({ ...itemDraft, category: event.target.value })}>{["전자기기", "지갑/카드", "가방", "의류", "기타"].map(value => <option key={value}>{value}</option>)}</select></label>
