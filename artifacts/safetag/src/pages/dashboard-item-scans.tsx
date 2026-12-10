@@ -399,7 +399,7 @@ export default function DashboardItemScansPage() {
             {missingScans.length > 0 && <details className="mt-3 overflow-hidden rounded-2xl border border-border/70 bg-muted/20">
               <summary className="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-muted-foreground">위치 미확인 스캔 {missingScans.length}건 보기 ∨</summary>
               <div className="divide-y divide-border/60 border-t border-border/60">
-                {(sort === "latest" ? [...missingScans].reverse() : missingScans).map(scan => <div key={scan.id} className="flex items-center justify-between gap-3 px-4 py-3"><div className="min-w-0"><p className="text-sm font-medium">{formatDateTime(scan.created_at)}</p><p className="mt-1 text-xs text-muted-foreground">위치 정보가 공유되지 않은 스캔</p></div><Badge variant="outline" className="shrink-0">위치 없음</Badge></div>)}
+                {(sort === "latest" ? [...missingScans].reverse() : missingScans).map(scan => <div key={scan.id} className="flex items-center justify-between gap-3 px-4 py-3"><div className="min-w-0"><p className="text-sm font-medium">{formatDateTime(scan.created_at)}</p><p className="mt-1 text-xs text-muted-foreground">GPS 위치 미포함 스캔</p></div><Badge variant="outline" className="shrink-0">위치 없음</Badge></div>)}
               </div>
             </details>}
           </CardContent>
