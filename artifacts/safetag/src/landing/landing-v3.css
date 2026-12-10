@@ -65,6 +65,8 @@
 .stx-story-screen .stx-captured-screen img{width:100%;min-height:100%;object-fit:cover;object-position:top left}
 .stx-product-panel .stx-captured-screen{border:0;border-radius:0;box-shadow:none;height:100%;overflow:auto}
 .stx-product-panel .stx-captured-screen img{width:100%;min-height:100%;object-fit:cover;object-position:top left}
+.stx-landing{overflow-x:hidden}
+@media (max-width:760px){.stx-hero-copy>p{max-width:100%;overflow-wrap:anywhere;word-break:keep-all}.stx-hero{overflow-x:hidden}.stx-demo-content{min-width:0}.stx-demo-page-head{min-width:0}.stx-demo-page-head p{overflow-wrap:anywhere}}
 @media (max-width:760px){
   .stx-captured-screen{border-radius:12px}
   .stx-story-screen .stx-captured-screen img,.stx-product-panel .stx-captured-screen img{object-fit:contain;min-height:0}
