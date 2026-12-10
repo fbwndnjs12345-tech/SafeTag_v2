@@ -171,6 +171,7 @@ export default function SupportPage() {
             무엇을 도와드릴까요?
           </h1>
           <div style={{ position: "relative", marginTop: 14 }}>
+            <Search aria-hidden="true" size={18} style={{position:"absolute",left:15,top:15,color:secondaryText,pointerEvents:"none"}}/>
             <input
               type="search"
               value={search}
@@ -180,7 +181,7 @@ export default function SupportPage() {
               style={{
                 width: "100%", boxSizing: "border-box", height: 48, borderRadius: 14,
                 backgroundColor: isDark ? "#1C1C22" : "#FFFFFF", border: "none",
-                padding: "0 16px", fontSize: 15, color: primaryText,
+                padding: "0 44px", fontSize: 15, color: primaryText,
                 boxShadow: "0 1px 3px rgba(0,0,0,0.04)", outline: "none",
               }}
             />
