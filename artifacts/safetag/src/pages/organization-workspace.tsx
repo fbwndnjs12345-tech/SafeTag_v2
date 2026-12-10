@@ -11,6 +11,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase";
 import { compressImage, validateImageFile } from "@/lib/image";
+import { compressImage, validateImageFile } from "@/lib/image";
 
 type ToastState = { id: number; kind: "success" | "error"; message: string } | null;
 type DrawerKind = "item" | "task" | "location" | "invite" | "return" | "settings" | null;
@@ -173,7 +174,18 @@ export default function OrganizationWorkspacePage() {
       setBrand({ name: o.data.name, color: o.data.branding?.primaryColor || "#1769E8", logoUrl: o.data.branding?.logoUrl || "" });
       setRetentionDays([7,14,30,90].includes(Number(o.data.settings?.retentionDays)) ? Number(o.data.settings.retentionDays) : 30);
     }
-    setItems(i.data || []);
+    const itemRows = i.data || [];
+    const privatePhotoPaths = itemRows.flatMap((item: any) => Array.isArray(item.image_paths)
+      ? item.image_paths.filter((path: string) => path && !/^https?:\/\//i.test(path))
+      : []);
+    const signedPhotoResult = privatePhotoPaths.length
+      ? await supabase.storage.from("organization-item-photos").createSignedUrls(privatePhotoPaths, 3600)
+      : { data: [], error: null };
+    const signedPhotoUrls = new Map((signedPhotoResult.data || []).map((entry: any) => [entry.path, entry.signedUrl]));
+    setItems(itemRows.map((item: any) => {
+      const firstImage = Array.isArray(item.image_paths) ? item.image_paths[0] : "";
+      return { ...item, image_preview_url: firstImage ? (/^https?:\/\//i.test(firstImage) ? firstImage : signedPhotoUrls.get(firstImage) || "") : "" };
+    }));
     setLocations(l.data || []);
     setTasks(t.data || []);
     setQrs(q.data || []);
@@ -246,26 +258,21 @@ export default function OrganizationWorkspacePage() {
     if (!code) { notify("error", "QR 토큰 또는 시리얼 코드를 입력해 주세요."); return; }
     setTagLookupLoading(true); setTaggedItem(null);
     try {
-      let token = code;
-      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(code)) {
-        const sticker = await supabase.rpc("get_public_qr_sticker_by_code", { p_code: code });
-        if (sticker.error) throw sticker.error;
-        token = sticker.data?.qr_token || "";
-        if (!token) throw new Error("등록된 QR 시리얼을 찾을 수 없습니다.");
-      }
-      const result = await supabase.rpc("get_public_item_by_qr_token", { p_qr_token: token });
-      if (result.error) throw result.error;
-      const item = Array.isArray(result.data) ? result.data[0] : result.data;
-      if (!item) throw new Error("이 QR은 아직 개인 물품에 연결되지 않았거나 비활성화되었습니다.");
-      setTaggedItem({ ...item, qr_token: token });
-      setItemDraft(current => ({ ...current, title: item.name || current.title, description: [current.description, item.description].filter(Boolean).join("\n") }));
-      notify("success", "SafeTag QR 물품을 확인했습니다. 접수 시 소유자에게 스캔 알림이 전달됩니다.");
+      const sticker = await supabase.rpc("get_public_qr_sticker_by_code", { p_code: code });
+      if (sticker.error) throw sticker.error;
+      const row = Array.isArray(sticker.data) ? sticker.data[0] : sticker.data;
+      if (!row?.qr_token) throw new Error("등록된 실물 SafeTag QR을 찾을 수 없습니다.");
+      if (row.product_type !== "sticker") throw new Error("조직 물품 등록에는 실물 스티커 QR만 사용할 수 있습니다.");
+      if (row.status !== "delivered") throw new Error(row.status === "registered" ? "이미 다른 물품에 등록된 QR입니다." : "배송 완료된 조직용 QR만 등록할 수 있습니다.");
+      setTaggedItem({ qr_token: row.qr_token, serial_code: row.serial_code, status: row.status });
+      notify("success", "조직 물품에 연결할 수 있는 실물 QR을 확인했습니다.");
     } catch (error: any) { notify("error", error?.message || "QR 조회에 실패했습니다."); }
     finally { setTagLookupLoading(false); }
   };
+
   const saveItem = async (event: FormEvent) => {
     event.preventDefault();
-    if (!user || !itemDraft.title.trim() || (itemIntakeMode === "tagged" && !taggedItem)) return;
+    if (!user || !itemDraft.title.trim() || (itemIntakeMode === "tagged" && !taggedItem?.qr_token)) return;
     setBusy(true);
     let uploadedObjectPath: string | null = null;
     try {
@@ -276,35 +283,42 @@ export default function OrganizationWorkspacePage() {
         const optimizedFile = await compressImage(itemFile);
         if (optimizedFile.size > 2 * 1024 * 1024) throw new Error("사진을 2MB 이하로 줄이지 못했습니다. 더 작은 사진을 선택해 주세요.");
         const extension = optimizedFile.type === "image/png" ? "png" : optimizedFile.type === "image/webp" ? "webp" : "jpg";
-        const objectPath = `${orgId}/items/${itemDraft.location_id || "unassigned"}/${crypto.randomUUID()}.${extension}`;
-        const uploaded = await supabase.storage.from("organization-branding").upload(objectPath, optimizedFile, { upsert: false, contentType: optimizedFile.type });
+        const objectPath = `${orgId}/${crypto.randomUUID()}.${extension}`;
+        const uploaded = await supabase.storage.from("organization-item-photos").upload(objectPath, optimizedFile, { upsert: false, contentType: optimizedFile.type });
         if (uploaded.error) throw uploaded.error;
         uploadedObjectPath = objectPath;
-        imagePaths = [supabase.storage.from("organization-branding").getPublicUrl(objectPath).data.publicUrl];
+        imagePaths = [objectPath];
       }
-      const { error } = await supabase.from("organization_lost_found_items").insert({
-        organization_id: orgId, title: itemDraft.title.trim(), record_type: itemDraft.record_type,
-        status: itemDraft.record_type === "found" ? "found" : "reported", category: itemDraft.category,
-        description: itemDraft.description || null, location_id: itemDraft.location_id || null,
-        storage_location: itemDraft.storage_location || null, assigned_to: itemDraft.assigned_to || null,
-        image_paths: imagePaths, reporter_id: user.id, found_at: itemDraft.record_type === "found" ? new Date().toISOString() : null
-      });
-      if (error) throw error;
       if (itemIntakeMode === "tagged" && taggedItem?.qr_token) {
-        const scan = await supabase.rpc("start_finder_conversation", { p_qr_token: taggedItem.qr_token, p_latitude: null, p_longitude: null, p_accuracy: null });
-        if (scan.error) notify("error", "접수는 저장했지만 소유자 QR 알림을 전달하지 못했습니다: " + scan.error.message);
-        else notify("success", "QR 물품 접수 및 소유자 스캔 알림 전달을 요청했습니다.");
-      } else notify("success", "분실물 접수가 저장되었습니다.");
+        const { error } = await supabase.rpc("organization_register_lost_found_item_with_sticker", {
+          p_organization_id: orgId, p_qr_token: taggedItem.qr_token, p_title: itemDraft.title.trim(),
+          p_record_type: itemDraft.record_type, p_category: itemDraft.category,
+          p_description: itemDraft.description || null, p_location_id: itemDraft.location_id || null,
+          p_storage_location: itemDraft.storage_location || null, p_assigned_to: itemDraft.assigned_to || null,
+          p_image_paths: imagePaths
+        });
+        if (error) throw error;
+        notify("success", "조직 물품 등록과 실물 QR 연결을 완료했습니다.");
+      } else {
+        const { error } = await supabase.from("organization_lost_found_items").insert({
+          organization_id: orgId, title: itemDraft.title.trim(), record_type: itemDraft.record_type,
+          status: itemDraft.record_type === "found" ? "found" : "reported", category: itemDraft.category,
+          description: itemDraft.description || null, location_id: itemDraft.location_id || null,
+          storage_location: itemDraft.storage_location || null, assigned_to: itemDraft.assigned_to || null,
+          image_paths: imagePaths, reporter_id: user.id, found_at: itemDraft.record_type === "found" ? new Date().toISOString() : null
+        });
+        if (error) throw error;
+        notify("success", "분실물 접수가 저장되었습니다.");
+      }
       setDrawer(null);
       setItemDraft({ title: "", record_type: "found", category: "기타", description: "", location_id: "", storage_location: "", assigned_to: "" });
       if (itemPreview.startsWith("blob:")) URL.revokeObjectURL(itemPreview);
       setItemFile(null); setItemPreview(""); setTaggedItem(null); setTagLookup(""); setItemIntakeMode("untagged");
       await load();
     } catch (error: any) {
-      if (uploadedObjectPath) await supabase.storage.from("organization-branding").remove([uploadedObjectPath]);
+      if (uploadedObjectPath) await supabase.storage.from("organization-item-photos").remove([uploadedObjectPath]);
       notify("error", error?.message || "분실물 저장에 실패했습니다.");
-    }
-    finally { setBusy(false); }
+    } finally { setBusy(false); }
   };
 
   const saveTask = async (event: FormEvent) => {
@@ -673,7 +687,7 @@ export default function OrganizationWorkspacePage() {
         </form>}
         {drawer === "item" && <form id="item-form" onSubmit={saveItem} className="space-y-4">
           <div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => { setItemIntakeMode("tagged"); setTaggedItem(null); }} className={`rounded-xl border p-3 text-xs font-semibold ${itemIntakeMode === "tagged" ? "border-[#1769E8] bg-[#EEF4FF] text-[#1769E8]" : "border-[#E6EBF2]"}`}>QR 부착 물품</button><button type="button" onClick={() => { setItemIntakeMode("untagged"); setTaggedItem(null); }} className={`rounded-xl border p-3 text-xs font-semibold ${itemIntakeMode === "untagged" ? "border-[#1769E8] bg-[#EEF4FF] text-[#1769E8]" : "border-[#E6EBF2]"}`}>일반 미부착 분실물</button></div>
-          {itemIntakeMode === "tagged" && <section className="rounded-xl border border-[#E6EBF2] p-4"><label className="block text-sm font-semibold">SafeTag QR 토큰 / 시리얼 코드<input value={tagLookup} onChange={event => setTagLookup(event.target.value)} className={field + " mt-2"} placeholder="UUID 또는 ST-XXXXXXXX" /></label><button type="button" disabled={tagLookupLoading || !tagLookup.trim()} onClick={() => void lookupTaggedItem()} className={secondary + " mt-2 w-full"}>{tagLookupLoading ? "조회 중…" : "QR 물품 조회"}</button>{taggedItem && <div className="mt-3 rounded-lg bg-[#ECFDF3] p-3 text-sm"><p className="font-semibold text-[#027A48]">QR 연결 확인 완료</p><p className="mt-1">{taggedItem.name}</p><p className="mt-1 text-xs text-[#667085]">접수 완료 시 기존 SafeTag 스캔 알림 경로를 통해 소유자에게 알림을 전달합니다.</p></div>}</section>}
+          {itemIntakeMode === "tagged" && <section className="rounded-xl border border-[#E6EBF2] p-4"><label className="block text-sm font-semibold">SafeTag QR 토큰 / 시리얼 코드<input value={tagLookup} onChange={event => setTagLookup(event.target.value)} className={field + " mt-2"} placeholder="UUID 또는 ST-XXXXXXXX" /></label><button type="button" disabled={tagLookupLoading || !tagLookup.trim()} onClick={() => void lookupTaggedItem()} className={secondary + " mt-2 w-full"}>{tagLookupLoading ? "조회 중…" : "QR 물품 조회"}</button>{taggedItem && <div className="mt-3 rounded-lg bg-[#ECFDF3] p-3 text-sm"><p className="font-semibold text-[#027A48]">등록 가능한 실물 QR 확인 완료</p><p className="mt-1 font-mono text-xs">{taggedItem.serial_code || taggedItem.qr_token}</p><p className="mt-1 text-xs text-[#667085]">접수하면 이 QR이 해당 조직 물품에 직접 연결됩니다.</p></div>}</section>}
           <div><label className="text-sm font-semibold">물품 사진</label><div onDragOver={event => event.preventDefault()} onDrop={onDropItem} onClick={() => document.getElementById("item-photo-input")?.click()} className="mt-2 cursor-pointer rounded-2xl border-2 border-dashed border-[#D0D5DD] bg-[#FAFBFC] p-5 text-center">{itemPreview ? <img src={itemPreview} alt="업로드 미리보기" className="mx-auto max-h-48 rounded-xl object-contain" /> : <><FileImage className="mx-auto h-8 w-8 text-[#98A2B3]" /><p className="mt-2 text-sm font-semibold">사진을 끌어 놓거나 클릭해 업로드</p><p className="mt-1 text-xs text-[#98A2B3]">PNG, JPG, WEBP</p></>}<input id="item-photo-input" hidden type="file" accept="image/*" onChange={event => { const file = event.target.files?.[0]; if (file) setItemPhoto(file); event.currentTarget.value = ""; }} /></div></div>
           <label className="block text-sm font-semibold">접수 유형<select className={field} value={itemDraft.record_type} onChange={event => setItemDraft({ ...itemDraft, record_type: event.target.value })}><option value="found">습득물</option><option value="lost">분실 신고</option></select></label>
           <label className="block text-sm font-semibold">물품명<input required maxLength={160} className={field} value={itemDraft.title} onChange={event => setItemDraft({ ...itemDraft, title: event.target.value })} placeholder="예: 검은색 무선 이어폰" /></label>
@@ -702,7 +716,7 @@ function StatusPill({ label, tone = "default" }: { label: string; tone?: "defaul
   return <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold ${style}`}>{label}</span>;
 }
 function ItemThumb({ item }: { item: any }) {
-  const image = Array.isArray(item.image_paths) ? item.image_paths[0] : "";
+  const image = item.image_preview_url || (Array.isArray(item.image_paths) && /^https?:\/\//i.test(item.image_paths[0] || "") ? item.image_paths[0] : "");
   return <div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#F2F4F7] text-[#98A2B3]">{image ? <img src={image} alt="" className="h-full w-full object-cover" /> : <Package className="h-5 w-5" />}</div>;
 }
 function QrCard({ qr, targetName, image, onImage, onDownload, onPrint, onToggle }: { qr: any; targetName?: string; image?: string; onImage: () => void; onDownload: () => void; onPrint: () => void; onToggle: () => void }) {
