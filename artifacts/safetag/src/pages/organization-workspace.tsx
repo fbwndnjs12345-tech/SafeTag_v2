@@ -100,6 +100,11 @@ export default function OrganizationWorkspacePage() {
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<ToastState>(null);
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [bulkLocationNames, setBulkLocationNames] = useState("");
+  const [handoverName, setHandoverName] = useState("");
+  const [handoverIdentifier, setHandoverIdentifier] = useState("");
+  const [handoverNote, setHandoverNote] = useState("");
   const [drawer, setDrawer] = useState<DrawerKind>(null);
   const [search, setSearch] = useState("");
   const [operationTab, setOperationTab] = useState("all");
@@ -132,6 +137,7 @@ export default function OrganizationWorkspacePage() {
     const timer = window.setTimeout(() => setToast(null), 3000);
     return () => window.clearTimeout(timer);
   }, [toast]);
+  useEffect(() => { document.title = "SafeTag Workspace - " + (org?.name || "조직"); }, [org?.name]);
   useEffect(() => {
     if (rawSection !== section) setPath(section === "overview" ? `/organizations/${orgId}` : `/organizations/${orgId}/${section}`);
   }, [rawSection, section, orgId, setPath]);
@@ -259,6 +265,13 @@ export default function OrganizationWorkspacePage() {
     }, "운영 업무를 등록했습니다.");
   };
 
+  const saveBulkLocations = async () => {
+    if (!user || !bulkLocationNames.trim()) return;
+    const names = [...new Set(bulkLocationNames.split(/\r?\n/).map(name => name.trim()).filter(Boolean))];
+    if (!names.length) return;
+    await runAction(() => supabase.from("organization_locations").insert(names.map(name => ({ organization_id: orgId, name, location_type: "room", parent_id: locationDraft.parent_id || selectedLocation || null, created_by: user.id }))), names.length + "개 공간을 일괄 등록했습니다.");
+    setBulkLocationNames(""); setDrawer(null);
+  };
   const saveLocation = async (event: FormEvent) => {
     event.preventDefault();
     if (!user || !locationDraft.name.trim()) return;
@@ -325,8 +338,10 @@ export default function OrganizationWorkspacePage() {
     setReviewing(null); setReviewNote("");
   };
   const completeHandover = async (id: string) => {
-    await runAction(() => supabase.rpc("organization_complete_handover", { p_request_id: id, p_note: reviewNote || null }), "실물 인계 완료 처리했습니다.");
-    setReviewing(null); setReviewNote("");
+    if (!handoverName.trim()) { notify("error", "수령인 이름을 입력해 주세요."); return; }
+    const evidence = [handoverName.trim(), handoverIdentifier.trim(), handoverNote.trim()].filter(Boolean).join(" · ");
+    await runAction(() => supabase.rpc("organization_complete_handover", { p_request_id: id, p_note: [reviewNote, evidence].filter(Boolean).join(" / ") || null }), "인계 증빙을 기록하고 실물 인계를 완료했습니다.");
+    setReviewing(null); setReviewNote(""); setHandoverName(""); setHandoverIdentifier(""); setHandoverNote("");
   };
   const inviteMember = async (event: FormEvent) => {
     event.preventDefault();
@@ -423,6 +438,14 @@ export default function OrganizationWorkspacePage() {
   if (!nav.some(entry => entry.id === section)) return <Redirect to={`/organizations/${orgId}`} />;
 
   const title = nav.find(entry => entry.id === section)?.label || "대시보드";
+  const downloadOperationsCsv = () => {
+    const headers = ["물품명","유형","상태","공간","접수일","반환일","담당자"];
+    const rows = items.map(item => [item.title,item.record_type,statusLabels[item.status] || item.status,locationName(item.location_id),item.created_at,item.returned_at || "",memberName(item.assigned_to)]);
+    const csv = [headers,...rows].map(row => row.map(value => "\"" + String(value ?? "").replace(/"/g, "\"\"") + "\"").join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + csv],{type:"text/csv;charset=utf-8"}));
+    const anchor = document.createElement("a"); anchor.href=url; anchor.download="safetag-operations.csv"; anchor.click(); URL.revokeObjectURL(url);
+  };
+  const locationTypeLabel = (type: string) => ({site:"사업장",campus:"캠퍼스",building:"건물",floor:"층",zone:"구역",room:"교실/부서",desk:"보관 장소",other:"기타"}[type] || "공간");
   const renderTree = (parentId: string | null, depth = 0): any => locations.filter(location => (location.parent_id || null) === parentId).map(location => {
     const children = locations.some(child => child.parent_id === location.id);
     const expanded = expandedLocations[location.id] ?? depth === 0;
@@ -431,7 +454,7 @@ export default function OrganizationWorkspacePage() {
         <div className={`flex items-center rounded-xl transition ${selectedLocation === location.id ? "bg-[#EEF4FF]" : "hover:bg-[#F8FAFC]"}`}>
           <button type="button" onClick={() => { setSelectedLocation(location.id); setQrTargetType("location"); setQrTargetId(location.id); }} className="flex min-w-0 flex-1 items-center gap-2 py-2.5 text-left text-sm" style={{ paddingLeft: 12 + depth * 17 }}>
             <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${selectedLocation === location.id ? "bg-[#1769E8]" : "bg-[#C5CDD8]"}`} />
-            <span className={`min-w-0 flex-1 truncate ${selectedLocation === location.id ? "font-semibold text-[#1769E8]" : "text-[#475467]"}`}>{location.name}</span>
+            <span className={`min-w-0 flex-1 truncate ${selectedLocation === location.id ? "font-semibold text-[#1769E8]" : "text-[#475467]"}`}>{location.name}</span><StatusPill label={locationTypeLabel(location.location_type)} />
             <span className="text-[10px] text-[#98A2B3]">{location.location_type}</span>
           </button>
           {children && <button type="button" aria-label={location.name + (expanded ? " 하위 공간 접기" : " 하위 공간 펼치기")} aria-expanded={expanded} onClick={() => setExpandedLocations(current => ({ ...current, [location.id]: !expanded }))} className="mr-2 grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#98A2B3] hover:bg-white"><ChevronRight className={`h-4 w-4 transition-transform ${expanded ? "rotate-90" : ""}`} /></button>}
@@ -458,17 +481,18 @@ export default function OrganizationWorkspacePage() {
             <Link href="/organizations" className="mt-1 flex items-center gap-2 border-t border-[#EEF1F5] px-3 py-3 text-xs font-semibold text-[#1769E8]"><Plus className="h-4 w-4" /> 워크스페이스 허브</Link>
           </div>}
         </div>
-        <div className="flex items-center gap-2"><span className="hidden rounded-full bg-[#F2F4F7] px-3 py-2 text-xs font-semibold text-[#667085] sm:inline-flex">{roleLabels[role]}</span></div>
+        <div className="flex items-center gap-2"><button type="button" onClick={() => setSidebarOpen(true)} className="grid h-10 w-10 place-items-center rounded-xl border border-[#E6EBF2] bg-white lg:hidden" aria-label="워크스페이스 메뉴 열기"><MoreHorizontal className="h-5 w-5" /></button><span className="hidden rounded-full bg-[#F2F4F7] px-3 py-2 text-xs font-semibold text-[#667085] sm:inline-flex">{roleLabels[role]}</span></div>
       </div>
     </header>
     <div className="mx-auto grid max-w-[1500px] gap-5 px-4 py-6 lg:grid-cols-[248px_minmax(0,1fr)]">
-      <aside className="h-fit rounded-2xl border border-[#E6EBF2] bg-white p-3 lg:sticky lg:top-[78px]">
+      {sidebarOpen && <button type="button" aria-label="메뉴 닫기" onClick={() => setSidebarOpen(false)} className="fixed inset-0 z-40 bg-[#101828]/40 lg:hidden" />}
+      <aside className={`${sidebarOpen ? "fixed inset-y-0 left-0 z-50 w-[min(300px,85vw)] overflow-y-auto rounded-none shadow-2xl" : "hidden lg:sticky lg:top-[78px] lg:block"} h-fit rounded-2xl border border-[#E6EBF2] bg-white p-3`}>
         <p className="px-3 pb-3 pt-2 text-[10px] font-bold tracking-[.16em] text-[#98A2B3]">WORKSPACE</p>
         <nav className="space-y-1">{nav.map(entry => {
           const Icon = entry.icon;
           return <Link key={entry.id} href={entry.id === "overview" ? `/organizations/${orgId}` : `/organizations/${orgId}/${entry.id}`} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold transition ${section === entry.id ? "bg-[#EEF4FF] text-[#1769E8]" : "text-[#667085] hover:bg-[#F8FAFC] hover:text-[#344054]"}`}><Icon className="h-[17px] w-[17px]" />{entry.label}</Link>;
         })}</nav>
-        <div className="mt-5 border-t border-[#EEF1F5] pt-3"><div className="rounded-xl bg-[#F7F9FC] px-3 py-3 text-xs text-[#667085]"><ShieldCheck className="mr-1 inline h-4 w-4 text-[#1769E8]" />{roleLabels[role]} 권한으로 접속 중</div></div>
+        <div className="mt-5 border-t border-[#EEF1F5] pt-3"><div className="rounded-xl bg-[#F7F9FC] px-3 py-3 text-xs text-[#667085]"><ShieldCheck className="mr-1 inline h-4 w-4 text-[#1769E8]" />{roleLabels[role]} 권한으로 접속 중</div><Link href="/dashboard" className="mt-2 block rounded-lg px-3 py-2 text-xs font-semibold text-[#475467] hover:bg-[#F8FAFC]">← SafeTag 개인 홈으로 돌아가기</Link><Link href="/admin" className="block rounded-lg px-3 py-2 text-xs font-semibold text-[#475467] hover:bg-[#F8FAFC]">관리자 콘솔로 이동</Link></div>
       </aside>
       <main className="min-w-0 space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -477,12 +501,14 @@ export default function OrganizationWorkspacePage() {
         </div>
 
         {section === "overview" && <>
+          <div className="flex justify-end"><button type="button" onClick={downloadOperationsCsv} className={secondary}><Download className="h-4 w-4" /> 운영 실적 CSV 다운로드</button></div>
+          {(locations.length === 0 || items.length === 0) && <section className={panel + " p-5"}><h2 className="font-bold">워크스페이스 시작 가이드</h2><p className="mt-1 text-xs text-[#667085]">초기 운영을 위한 세 단계를 완료하세요.</p><div className="mt-4 grid gap-2 md:grid-cols-3"><button type="button" onClick={() => { setPath(`/organizations/${orgId}/spaces`); openDrawer("location"); }} className="rounded-xl border p-4 text-left text-sm font-semibold">① 공간 구조 등록하기</button><button type="button" onClick={() => setPath(`/organizations/${orgId}/spaces`)} className="rounded-xl border p-4 text-left text-sm font-semibold">② 장소/물품 QR 발급하기</button><button type="button" onClick={() => { setPath(`/organizations/${orgId}/members`); openDrawer("invite"); }} className="rounded-xl border p-4 text-left text-sm font-semibold">③ 운영 관리자 초대하기</button></div></section>}
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {[
               { label: "보관 중인 습득물", value: items.filter(item => ["found", "stored", "owner_verification"].includes(item.status)).length, hint: "현재 조직에서 보관 중", to: "operations", tab: "stored", icon: Archive },
               { label: "처리 대기 반환 요청", value: pendingReturns.length, hint: "검토가 필요한 요청", to: "operations", tab: "pending", icon: Clock3 },
               { label: "활성 QR 태그 수", value: activeQrs.length, hint: "현재 사용 가능한 태그", to: "spaces", tab: "all", icon: QrCode },
-              { label: "평균 반환 소요 시간", value: avgReturnDays === null ? "—" : avgReturnDays.toFixed(1) + "일", hint: "접수부터 인계까지", to: "overview", tab: "all", icon: Activity }
+              { label: "평균 반환 소요 시간", value: avgReturnDays === null ? "0시간" : (avgReturnDays * 24).toFixed(1) + "시간", hint: avgReturnDays === null ? "반환 이력 없음" : "접수부터 인계까지", to: "overview", tab: "all", icon: Activity }
             ].map(metric => { const Icon = metric.icon; return <button key={metric.label} type="button" onClick={() => { if (metric.to === "operations") setOperationTab(metric.tab); setPath(metric.to === "overview" ? `/organizations/${orgId}` : `/organizations/${orgId}/${metric.to}`); }} className={`${panel} p-5 text-left transition hover:-translate-y-0.5 hover:shadow-md`}><div className="flex items-center justify-between"><span className="text-sm font-medium text-[#667085]">{metric.label}</span><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#EEF4FF] text-[#1769E8]"><Icon className="h-4 w-4" /></span></div><p className="mt-4 text-3xl font-bold tabular-nums">{metric.value}</p><p className="mt-1 text-xs text-[#98A2B3]">{metric.hint}</p></button>; })}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-base font-bold">운영 인사이트</h2><p className="mt-1 text-xs text-[#98A2B3]">접수 발생 위치와 처리 상태를 분석합니다.</p></div><div className="flex rounded-xl border border-[#E6EBF2] bg-white p-1">{[{id:"7",label:"최근 7일"},{id:"30",label:"최근 30일"},{id:"all",label:"전체"}].map(option => <button key={option.id} type="button" onClick={() => setPeriod(option.id)} className={`rounded-lg px-3 py-2 text-xs font-semibold ${period === option.id ? "bg-[#EEF4FF] text-[#1769E8]" : "text-[#667085]"}`}>{option.label}</button>)}</div></div>
@@ -517,7 +543,7 @@ export default function OrganizationWorkspacePage() {
             <button type="button" disabled={!operator || !qrTargetId || busy} onClick={() => void createQrBatch()} className={primary + " mt-3 w-full"}><QrCode className="h-4 w-4" />{busy ? "발급 중…" : "QR 발급하기"}</button>
             {qrTargetId && selectedQrTarget && <div className="mt-5 rounded-2xl bg-[#F7F9FC] p-4"><p className="text-sm font-semibold">{selectedQrTarget.name || selectedQrTarget.title}</p><p className="mt-1 text-xs text-[#98A2B3]">{qrRows.length}개 발급 · {qrRows.filter(qr => qr.status === "active").length}개 활성</p></div>}
             <div className="mt-5 flex items-center justify-between gap-3"><h3 className="text-sm font-bold">발급된 QR 태그</h3><div className="relative w-48"><Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#98A2B3]" /><input value={qrSearch} onChange={event => setQrSearch(event.target.value)} placeholder="태그 코드 검색" className="h-9 w-full rounded-lg border border-[#E6EBF2] pl-8 pr-2 text-xs" /></div></div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">{qrs.filter(qr => (!qrTargetId || (qr.qr_type === qrTargetType && (qrTargetType === "item" ? qr.item_id : qr.location_id) === qrTargetId)) && shortCode(qr.token).toLowerCase().includes(qrSearch.toLowerCase())).map(qr => <QrCard key={qr.id} qr={qr} targetName={qr.qr_type === "item" ? items.find(item => item.id === qr.item_id)?.title : locationName(qr.location_id)} image={qrPreview[qr.id]} onImage={() => void ensureQrImage(qr)} onDownload={() => void downloadQr(qr)} onPrint={() => void printQr(qr)} onToggle={() => void runAction(() => supabase.from("organization_qr_codes").update({ status: qr.status === "active" ? "disabled" : "active" }).eq("id", qr.id), qr.status === "active" ? "QR 태그를 비활성화했습니다." : "QR 태그를 다시 활성화했습니다.")} />)}</div>
+            <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">{qrs.filter(qr => (!qrTargetId || (qr.qr_type === qrTargetType && (qrTargetType === "item" ? qr.item_id : qr.location_id) === qrTargetId)) && shortCode(qr.token).toLowerCase().includes(qrSearch.toLowerCase())).map(qr => <QrCard key={qr.id} qr={qr} targetName={qr.qr_type === "item" ? items.find(item => item.id === qr.item_id)?.title : locationName(qr.location_id)} image={qrPreview[qr.id]} onImage={() => void ensureQrImage(qr)} onDownload={() => void downloadQr(qr)} onPrint={() => void printQr(qr)} onToggle={() => void runAction(() => supabase.from("organization_qr_codes").update({ status: qr.status === "active" ? "disabled" : "active" }).eq("id", qr.id), qr.status === "active" ? "QR 태그를 비활성화했습니다." : "QR 태그를 다시 활성화했습니다.")} />)}</div>
             {qrs.length === 0 && <p className="py-8 text-center text-sm text-[#98A2B3]">아직 발급된 QR 태그가 없습니다. 대상을 선택하고 QR을 발급하세요.</p>}
           </section>
         </div>}
@@ -562,7 +588,7 @@ export default function OrganizationWorkspacePage() {
           <label className="block text-sm font-semibold">설명<textarea className={field + " min-h-24 py-3"} value={itemDraft.description} onChange={event => setItemDraft({ ...itemDraft, description: event.target.value })} placeholder="색상, 특징, 발견 상황 등을 기록하세요." /></label>
         </form>}
         {drawer === "task" && <form id="task-form" onSubmit={saveTask} className="space-y-4"><label className="block text-sm font-semibold">업무명<input required className={field} value={taskDraft.title} onChange={event => setTaskDraft({ ...taskDraft, title: event.target.value })} /></label><label className="block text-sm font-semibold">상세 내용<textarea className={field + " min-h-24 py-3"} value={taskDraft.description} onChange={event => setTaskDraft({ ...taskDraft, description: event.target.value })} /></label><label className="block text-sm font-semibold">우선순위<select className={field} value={taskDraft.priority} onChange={event => setTaskDraft({ ...taskDraft, priority: event.target.value })}><option value="normal">보통</option><option value="high">높음</option><option value="urgent">긴급</option><option value="low">낮음</option></select></label><label className="block text-sm font-semibold">마감 일시<input type="datetime-local" className={field} value={taskDraft.due_at} onChange={event => setTaskDraft({ ...taskDraft, due_at: event.target.value })} /></label><label className="block text-sm font-semibold">공간<select className={field} value={taskDraft.location_id} onChange={event => setTaskDraft({ ...taskDraft, location_id: event.target.value })}><option value="">공간 미지정</option>{activeLocations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</select></label><label className="block text-sm font-semibold">담당자<select className={field} value={taskDraft.assigned_to} onChange={event => setTaskDraft({ ...taskDraft, assigned_to: event.target.value })}><option value="">담당자 미지정</option>{members.filter(member => member.status === "active").map(member => <option key={member.user_id} value={member.user_id}>{member.users?.full_name || member.users?.email || "구성원"}</option>)}</select></label></form>}
-        {drawer === "location" && <form id="location-form" onSubmit={saveLocation} className="space-y-4"><label className="block text-sm font-semibold">공간 이름<input required maxLength={120} className={field} value={locationDraft.name} onChange={event => setLocationDraft({ ...locationDraft, name: event.target.value })} placeholder="예: 본관 2층 도서관" /></label><label className="block text-sm font-semibold">공간 유형<select className={field} value={locationDraft.location_type} onChange={event => setLocationDraft({ ...locationDraft, location_type: event.target.value })}>{[{v:"site",l:"사업장"},{v:"campus",l:"캠퍼스"},{v:"building",l:"건물"},{v:"floor",l:"층"},{v:"zone",l:"구역"},{v:"room",l:"교실 / 부서"},{v:"desk",l:"보관 장소"},{v:"other",l:"기타"}].map(option => <option key={option.v} value={option.v}>{option.l}</option>)}</select></label><label className="block text-sm font-semibold">상위 공간<select className={field} value={locationDraft.parent_id} onChange={event => setLocationDraft({ ...locationDraft, parent_id: event.target.value })}><option value="">최상위 공간</option>{locations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</select></label><label className="block text-sm font-semibold">주소<input className={field} value={locationDraft.address} onChange={event => setLocationDraft({ ...locationDraft, address: event.target.value })} /></label><label className="block text-sm font-semibold">설명<textarea className={field + " min-h-20 py-3"} value={locationDraft.description} onChange={event => setLocationDraft({ ...locationDraft, description: event.target.value })} /></label></form>}
+        {drawer === "location" && <form id="location-form" onSubmit={saveLocation} className="space-y-4"><label className="block text-sm font-semibold">공간 이름<input required maxLength={120} className={field} value={locationDraft.name} onChange={event => setLocationDraft({ ...locationDraft, name: event.target.value })} placeholder="예: 본관 2층 도서관" /></label><label className="block text-sm font-semibold">공간 유형<select className={field} value={locationDraft.location_type} onChange={event => setLocationDraft({ ...locationDraft, location_type: event.target.value })}>{[{v:"site",l:"사업장"},{v:"campus",l:"캠퍼스"},{v:"building",l:"건물"},{v:"floor",l:"층"},{v:"zone",l:"구역"},{v:"room",l:"교실 / 부서"},{v:"desk",l:"보관 장소"},{v:"other",l:"기타"}].map(option => <option key={option.v} value={option.v}>{option.l}</option>)}</select></label><label className="block text-sm font-semibold">상위 공간<select className={field} value={locationDraft.parent_id} onChange={event => setLocationDraft({ ...locationDraft, parent_id: event.target.value })}><option value="">최상위 공간</option>{locations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</select></label><label className="block text-sm font-semibold">주소<input className={field} value={locationDraft.address} onChange={event => setLocationDraft({ ...locationDraft, address: event.target.value })} /></label><label className="block text-sm font-semibold">설명<textarea className={field + " min-h-20 py-3"} value={locationDraft.description} onChange={event => setLocationDraft({ ...locationDraft, description: event.target.value })} /></label></form><section className="rounded-2xl border border-[#E6EBF2] p-4"><h3 className="text-sm font-bold">공간 일괄 등록</h3><p className="mt-1 text-xs text-[#667085]">교실·부서 이름을 한 줄에 하나씩 입력하세요.</p><textarea value={bulkLocationNames} onChange={event => setBulkLocationNames(event.target.value)} rows={5} className={field + " py-3"} placeholder={"강의실 101\n강의실 102\n행정팀"} /><button type="button" disabled={busy || !bulkLocationNames.trim()} onClick={() => void saveBulkLocations()} className={primary + " mt-3 w-full"}>공간 일괄 등록</button></section></div>}
         {drawer === "invite" && <form id="invite-form" onSubmit={inviteMember} className="space-y-4"><label className="block text-sm font-semibold">이메일<input required type="email" className={field} value={inviteDraft.email} onChange={event => setInviteDraft({ ...inviteDraft, email: event.target.value })} placeholder="member@company.com" /></label><label className="block text-sm font-semibold">역할<select className={field} value={inviteDraft.role} onChange={event => setInviteDraft({ ...inviteDraft, role: event.target.value })}><option value="manager">현장 관리자</option><option value="staff">운영 담당자</option><option value="member">일반 구성원</option><option value="viewer">조회 전용</option>{role === "owner" && <option value="admin">운영 관리자</option>}</select></label><label className="block text-sm font-semibold">접근 범위<select className={field} value={inviteDraft.location_id} onChange={event => setInviteDraft({ ...inviteDraft, location_id: event.target.value })}><option value="">조직 전체</option>{activeLocations.map(location => <option key={location.id} value={location.id}>{location.name} 이하</option>)}</select></label></form>}
         {drawer === "return" && reviewing && <div className="space-y-4"><div className="rounded-2xl bg-[#F7F9FC] p-4"><p className="text-xs text-[#667085]">반환 요청 물품</p><h3 className="mt-1 font-bold">{items.find(item => item.id === reviewing.item_id)?.title || "등록된 물품"}</h3><p className="mt-3 text-sm font-semibold">{reviewing.claimant_name}</p><p className="mt-1 text-sm text-[#667085]">{reviewing.claimant_contact}</p><p className="mt-3 whitespace-pre-wrap text-sm leading-6">{reviewing.claim_message || "소유권 증빙 설명이 제출되지 않았습니다."}</p><p className="mt-3 text-xs text-[#98A2B3]">요청 접수 {dateTime(reviewing.created_at)}</p></div><label className="block text-sm font-semibold">검토 메모<textarea className={field + " min-h-24 py-3"} value={reviewNote} onChange={event => setReviewNote(event.target.value)} placeholder="증빙 확인 결과와 인계 안내를 기록하세요." /></label><div className="flex gap-2"><button type="button" disabled={busy} onClick={() => void reviewReturn(reviewing.id, "rejected")} className="h-11 flex-1 rounded-xl border border-[#FECACA] text-sm font-semibold text-[#B42318]">거절</button><button type="button" disabled={busy} onClick={() => void reviewReturn(reviewing.id, "approved")} className={primary + " flex-1"}>승인 및 소유자 확인</button></div>{reviewing.status === "approved" && <button type="button" disabled={busy} onClick={() => void completeHandover(reviewing.id)} className="h-11 w-full rounded-xl bg-[#039855] text-sm font-semibold text-white">승인 및 인계 완료</button>}</div>}
       </div>
