@@ -47,6 +47,7 @@ export default function AdminLayout({children}:{children:React.ReactNode}){
   const [hits,setHits]=useState<SearchHit[]>([])
   const [searching,setSearching]=useState(false)
   const [bellOpen,setBellOpen]=useState(false)
+  const [revealEmails,setRevealEmails]=useState(false)
   const [maintenance,setMaintenance]=useState(false)
   const [inspector,setInspector]=useState<AdminInspectorTarget|null>(null)
   const [undoAction,setUndoAction]=useState<AdminUndoAction|null>(null)
@@ -55,7 +56,8 @@ export default function AdminLayout({children}:{children:React.ReactNode}){
   const supportCount=ops.data.support_open??0
   const reportCount=ops.data.reports_open??0
   const visibleGroups=useMemo(()=>navGroups.map(group=>({...group,items:group.items.filter(item=>hasPermission(item.permission))})).filter(group=>group.items.length),[hasPermission])
-  useEffect(()=>{document.title=(supportCount+reportCount>0?`(${supportCount+reportCount}) `:"")+"[Admin] SafeTag 관리자 콘솔"},[supportCount,reportCount])
+  const currentPage=navGroups.flatMap(g=>g.items).find(i=>i.href==="/admin"?location==="/admin":location.startsWith(i.href))?.label??"상세"
+  useEffect(()=>{document.title=`SafeTag Admin - ${currentPage}`},[currentPage])
   useEffect(()=>{const handler=(event:Event)=>{const target=(event as CustomEvent<AdminInspectorTarget>).detail;if(target?.id&&target.kind)setInspector(target)};window.addEventListener("safetag:admin-inspector",handler);return()=>window.removeEventListener("safetag:admin-inspector",handler)},[])
   useEffect(()=>{const handler=(event:Event)=>{setUndoAction((event as CustomEvent<AdminUndoAction>).detail);setUndoRemaining(5)};window.addEventListener("safetag:admin-undo",handler);return()=>window.removeEventListener("safetag:admin-undo",handler)},[])
   useEffect(()=>{if(!undoAction)return;const timer=window.setInterval(()=>setUndoRemaining(v=>{if(v<=0.1){window.clearInterval(timer);setUndoAction(null);return 0}return Math.max(0,v-0.1)}),100);return()=>window.clearInterval(timer)},[undoAction])
@@ -115,6 +117,7 @@ export default function AdminLayout({children}:{children:React.ReactNode}){
           <span style={{display:"inline-flex",alignItems:"center",gap:7,padding:"6px 9px",borderRadius:99,background:maintenance?"#FFF0F1":"#EAF8F0",color:maintenance?"#D93645":"#16834A",fontSize:11,fontWeight:750,whiteSpace:"nowrap"}}><i style={{width:7,height:7,borderRadius:99,background:maintenance?"#F04452":"#22A06B"}}/>{maintenance?"서비스 점검 중":"정상 운영 중"}</span>
         </div>
         <div style={{display:"flex",alignItems:"center",gap:8}}>
+          <Button type="button" variant="outline" size="sm" aria-pressed={revealEmails} onClick={()=>{setRevealEmails(v=>{const next=!v;window.dispatchEvent(new CustomEvent("safetag:admin-email-visibility",{detail:next}));return next})}} style={{whiteSpace:"nowrap"}}>{revealEmails?"이메일 마스킹":"이메일 전체 보기"}</Button>
           <Button variant="outline" size="sm" onClick={()=>setSearchOpen(true)} style={{display:"inline-flex",alignItems:"center",gap:8,color:"#596575",borderColor:"#E5E8EB"}}><Search size={15}/><span className="hidden sm:inline">빠른 검색</span><kbd style={{fontSize:10,padding:"2px 5px",border:"1px solid #E5E8EB",borderRadius:5,background:"#F7F8FA"}}>Ctrl K</kbd></Button>
           <div style={{position:"relative"}}>
             <Button variant="ghost" size="icon" aria-label="긴급 알림" onClick={()=>setBellOpen(v=>!v)}><Bell size={18}/>{supportCount+reportCount>0&&<span style={{position:"absolute",top:5,right:5,width:7,height:7,borderRadius:99,background:"#F04452"}}/>}</Button>
