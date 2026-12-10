@@ -269,7 +269,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
     if (!item) { toast({ title: "물품 정보를 찾을 수 없습니다.", variant: "destructive" }); return }
     returnLockRef.current = true
     try {
-      await updateStatus.mutateAsync({ id: item.id, status: "active" })
+      await updateStatus.mutateAsync({ id: item.id, status: "recovered" })
       toast({ title: "반환 완료", description: "물품 상태를 보호 중으로 변경했습니다." })
       setConfirmReturn(false)
       onReturned()
@@ -283,11 +283,11 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
         <ItemImage item={item} size={32} round />
         <span style={{ display: "flex", flexDirection: "column", minWidth: 0, gap: 2 }}>
           <span style={{ fontSize: 16, fontWeight: 700, color: isDark ? "#F4F4F6" : C.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{conversation.itemName}</span>
-          <span style={{ fontSize: 12, color: item?.status === "active" ? C.muted : C.green }}>{item?.status === "active" ? "반환 완료됨" : "익명 보호 중"}</span>
+          <span style={{ fontSize: 12, color: item?.status === "recovered" ? C.muted : C.green }}>{item?.status === "recovered" ? "반환 완료됨" : "익명 보호 중"}</span>
         </span>
       </div>
       <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
-        <button type="button" onClick={() => setConfirmReturn(true)} disabled={updateStatus.isPending || item?.status === "active"} style={{ ...S.reset, minHeight: 36, padding: "7px 12px", border: "1px solid "+C.blue, borderRadius: 8, backgroundColor: "transparent", color: C.blue, fontSize: 12, fontWeight: 700, whiteSpace: "nowrap", opacity: item?.status === "active" ? .55 : 1 }}>{item?.status === "active" ? "반환 완료됨" : "반환 완료"}</button>
+        <button type="button" onClick={() => setConfirmReturn(true)} disabled={updateStatus.isPending || item?.status === "recovered"} style={{ ...S.reset, minHeight: 36, padding: "7px 12px", border: "1px solid "+C.blue, borderRadius: 8, backgroundColor: "transparent", color: C.blue, fontSize: 12, fontWeight: 700, whiteSpace: "nowrap", opacity: item?.status === "recovered" ? .55 : 1 }}>{item?.status === "recovered" ? "반환 완료됨" : "반환 완료"}</button>
         <button type="button" aria-label="대화 메뉴" onClick={()=>setMenuOpen(value=>!value)} style={{...S.reset,width:34,height:34,borderRadius:9999,backgroundColor:isDark?"#25252D":"#F2F4F6",color:C.ink,display:"flex",alignItems:"center",justifyContent:"center"}}><MoreVertical style={{width:19,height:19}}/></button>
       </div>
     </header>
@@ -300,7 +300,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
       : <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>{groupedTimeline.map((entry,index) => Array.isArray(entry) ? <LocationEventGroup key={entry[0].id} events={entry} isDark={isDark}/> : <div key={entry.id}><MessageBubble message={entry} previousMessage={index>0 && !Array.isArray(groupedTimeline[index-1]) ? groupedTimeline[index-1] as TimelineEntry : undefined} isDark={isDark}/></div>)}</div>}
     </main>
     <div style={{ flexShrink: 0, backgroundColor: C.white, borderTop: "1px solid #F2F4F6" }}>
-      {item?.status === "active" ? <div role="status" style={{padding:"16px",textAlign:"center",fontSize:13,fontWeight:650,color:C.green,backgroundColor:isDark?"#17251F":"#EFFAF3"}}>반환 완료된 대화입니다. 메시지 전송이 잠겨 있습니다.</div> : <>
+      {item?.status === "recovered" ? <div role="status" style={{padding:"16px",textAlign:"center",fontSize:13,fontWeight:650,color:C.green,backgroundColor:isDark?"#17251F":"#EFFAF3"}}>반환 완료된 대화입니다. 메시지 전송이 잠겨 있습니다.</div> : <>
       <div aria-label="빠른 답변" style={{ display: "flex", flexWrap: "wrap", gap: 7, padding: "10px 16px 8px" }}>
         {QUICK_REPLIES.map(reply => <button key={reply} type="button" onClick={() => setDraft(reply)} style={{ ...S.reset, border: "1px solid "+(isDark?"#3A3A46":"#E1E5EA"), borderRadius: 9999, backgroundColor: isDark?"#25252D":"#FFFFFF", color: C.ink, padding: "8px 14px", fontSize: 12, fontWeight: 550 }}>{reply}</button>)}
       </div>
