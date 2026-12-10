@@ -19,6 +19,8 @@ function AdminScansList() {
   const [page, setPage] = useState(0)
   const [locationOnly,setLocationOnly]=useState(false)
   const [revealEmails,setRevealEmails]=useState(false)
+  useEffect(()=>{const handler=(event:Event)=>setRevealEmails((event as CustomEvent<boolean>).detail===true);window.addEventListener("safetag:admin-email-visibility",handler);return()=>window.removeEventListener("safetag:admin-email-visibility",handler)},[])
+  
   const [, navigate] = useLocation()
   const { data, total, loading, error, reload } = useAdminScansPage(page, search, dateRange, sort, locationOnly)
   const pageCount = Math.max(1, Math.ceil(total / ADMIN_SCANS_PAGE_SIZE))
@@ -27,7 +29,7 @@ function AdminScansList() {
   const submitSearch = (event: React.FormEvent) => { event.preventDefault(); setSearch(searchInput.trim()) }
 
   return <AdminLayout><div className="space-y-5" style={{display:"flex",flexDirection:"column",gap:"20px",color:"#191F28"}}>
-    <div><h1 className="text-2xl font-bold">스캔 기록</h1><p className="mt-1 text-sm text-muted-foreground">SafeTag QR 스캔 기록을 조회합니다.</p><div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:12}}><button type="button" onClick={()=>setRevealEmails(v=>!v)} style={{border:"1px solid #D0D5DD",borderRadius:9,padding:"7px 11px",fontSize:12,background:"#FFFFFF"}}>{revealEmails?"이메일 마스킹":"이메일 전체 보기"}</button><button type="button" onClick={()=>exportToCsv("safetag-scans.csv",["스캔 ID","물품","물품 ID","소유자 이메일","스캔 사용자 이메일","위치","위도","경도","일시"],data.map(s=>[s.id,s.item?.name??"",s.item_id,s.owner?.email??"",s.scanner?.email??"",s.location??"",s.latitude??"",s.longitude??"",s.created_at]))} style={{border:"1px solid #D0D5DD",borderRadius:9,padding:"7px 11px",fontSize:12,background:"#FFFFFF"}}>CSV 내보내기</button></div></div>
+    <div><h1 className="text-2xl font-bold">스캔 기록</h1><p className="mt-1 text-sm text-muted-foreground">SafeTag QR 스캔 기록을 조회합니다.</p><div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:12}}><button type="button" onClick={()=>exportToCsv("safetag-scans.csv",["스캔 ID","물품","물품 ID","소유자 이메일","스캔 사용자 이메일","위치","위도","경도","일시"],data.map(s=>[s.id,s.item?.name??"",s.item_id,s.owner?.email??"",s.scanner?.email??"",s.location??"",s.latitude??"",s.longitude??"",s.created_at]))} style={{border:"1px solid #D0D5DD",borderRadius:9,padding:"7px 11px",fontSize:12,background:"#FFFFFF"}}>CSV 내보내기</button></div></div>
     <div className="space-y-3 rounded-2xl border border-border bg-card p-4" style={{display:"flex",flexDirection:"column",gap:"20px",color:"#191F28",borderRadius:"20px",backgroundColor:"#FFFFFF",border:"1px solid #E5E8EB",padding:"16px"}}>
       <form onSubmit={submitSearch} className="flex flex-col gap-2 sm:flex-row">
         <input value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder="스캔 ID, 물품명·ID, 사용자 이름·이메일 검색" className="min-w-0 flex-1 rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30" />

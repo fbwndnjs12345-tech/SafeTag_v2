@@ -19,6 +19,8 @@ export default function AdminDashboardPage(){
   const [categories,setCategories]=useState<Array<{name:string;count:number;percent:number}>>([])
   const [error,setError]=useState("")
   const [revealEmails,setRevealEmails]=useState(false)
+  useEffect(()=>{const handler=(event:Event)=>setRevealEmails((event as CustomEvent<boolean>).detail===true);window.addEventListener("safetag:admin-email-visibility",handler);return()=>window.removeEventListener("safetag:admin-email-visibility",handler)},[])
+  
   const [anomalies,setAnomalies]=useState<Array<{kind:string;item_id:string;count:number;scan_id?:string}>>([])
   const users=useAdminUsers(5),items=useAdminItems(5),scans=useAdminScans(5),messages=useAdminMessages(5),ops=useAdminOperationsSummary()
   useEffect(()=>{
@@ -56,7 +58,7 @@ export default function AdminDashboardPage(){
   const loading=users.loading||items.loading||scans.loading||messages.loading
   const fmt=(value:number)=>new Intl.NumberFormat("ko-KR").format(value)
   return <AdminLayout><div style={{display:"flex",flexDirection:"column",gap:22,color:"#191F28"}}><style>{`@media(max-width:900px){.admin-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.admin-chart-grid{grid-template-columns:1fr!important}.admin-activity-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:520px){.admin-activity-grid{grid-template-columns:1fr 1fr!important}}`}</style>
-    <div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"start"}}><div><h1 style={{fontSize:25,fontWeight:800,letterSpacing:"-.04em"}}>대시보드</h1><p style={{fontSize:13,color:muted,marginTop:5}}>SafeTag 서비스 운영 현황과 최근 활동을 확인합니다.</p><button type="button" onClick={()=>setRevealEmails(v=>!v)} style={{marginTop:10,border:"1px solid #D0D5DD",borderRadius:9,padding:"7px 11px",fontSize:12,background:"#FFFFFF"}}>{revealEmails?"이메일 마스킹":"이메일 전체 보기"}</button></div><button type="button" onClick={()=>void navigator.clipboard.writeText(`SafeTag 주간 운영 브리핑\
+    <div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"start"}}><div><h1 style={{fontSize:25,fontWeight:800,letterSpacing:"-.04em"}}>대시보드</h1><p style={{fontSize:13,color:muted,marginTop:5}}>SafeTag 서비스 운영 현황과 최근 활동을 확인합니다.</p></div><button type="button" onClick={()=>void navigator.clipboard.writeText(`SafeTag 주간 운영 브리핑\
 가입자 ${counts.users??0}명 · 등록 물건 ${counts.items??0}개 · 누적 QR 스캔 ${counts.scans??0}건\
 최근 7일 신규 가입 ${trend.reduce((a,x)=>a+x.users,0)}명 · QR 스캔 ${trend.reduce((a,x)=>a+x.scans,0)}건\
 미답변 문의 ${ops.data.support_open??0}건 · 미처리 신고 ${ops.data.reports_open??0}건\
