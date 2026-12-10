@@ -113,6 +113,7 @@ export default function OrganizationPortalPage() {
 
         <section className="grid gap-7 py-8 lg:grid-cols-[1.2fr_.8fr]">
           <div className="space-y-6">
+            <section className="rounded-2xl border border-[#DCE3EC] bg-white p-5"><h3 className="font-bold">초대 코드로 조직 합류</h3><p className="mt-1 text-xs text-[#667085]">관리자에게 받은 초대 링크 또는 64자리 코드를 사용해 참여할 수 있습니다.</p><Link href="/organizations/invite" className="mt-3 inline-flex h-10 items-center rounded-xl bg-[#1769E8] px-4 text-sm font-semibold text-white">초대 코드 입력 및 합류 <ArrowRight className="ml-2 h-4 w-4" /></Link></section>
             <div>
               <p className="text-sm font-semibold text-[#1769E8]">ORGANIZATION MANAGEMENT</p>
               <h2 className="mt-2 text-3xl font-bold tracking-tight">조직의 분실물 운영을<br className="hidden sm:block" /> 한곳에서 관리하세요.</h2>
