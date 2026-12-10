@@ -117,7 +117,7 @@ export default function AdminLayout({children}:{children:React.ReactNode}){
           <span style={{display:"inline-flex",alignItems:"center",gap:7,padding:"6px 9px",borderRadius:99,background:maintenance?"#FFF0F1":"#EAF8F0",color:maintenance?"#D93645":"#16834A",fontSize:11,fontWeight:750,whiteSpace:"nowrap"}}><i style={{width:7,height:7,borderRadius:99,background:maintenance?"#F04452":"#22A06B"}}/>{maintenance?"서비스 점검 중":"정상 운영 중"}</span>
         </div>
         <div style={{display:"flex",alignItems:"center",gap:8}}>
-          <Button type="button" variant="outline" size="sm" aria-pressed={revealEmails} onClick={()=>setRevealEmails(v=>!v)} style={{whiteSpace:"nowrap"}}>{revealEmails?"이메일 마스킹":"이메일 전체 보기"}</Button>
+          <Button type="button" variant="outline" size="sm" aria-pressed={revealEmails} onClick={()=>{setRevealEmails(v=>{const next=!v;window.dispatchEvent(new CustomEvent("safetag:admin-email-visibility",{detail:next}));return next})}} style={{whiteSpace:"nowrap"}}>{revealEmails?"이메일 마스킹":"이메일 전체 보기"}</Button>
           <Button variant="outline" size="sm" onClick={()=>setSearchOpen(true)} style={{display:"inline-flex",alignItems:"center",gap:8,color:"#596575",borderColor:"#E5E8EB"}}><Search size={15}/><span className="hidden sm:inline">빠른 검색</span><kbd style={{fontSize:10,padding:"2px 5px",border:"1px solid #E5E8EB",borderRadius:5,background:"#F7F8FA"}}>Ctrl K</kbd></Button>
           <div style={{position:"relative"}}>
             <Button variant="ghost" size="icon" aria-label="긴급 알림" onClick={()=>setBellOpen(v=>!v)}><Bell size={18}/>{supportCount+reportCount>0&&<span style={{position:"absolute",top:5,right:5,width:7,height:7,borderRadius:99,background:"#F04452"}}/>}</Button>
