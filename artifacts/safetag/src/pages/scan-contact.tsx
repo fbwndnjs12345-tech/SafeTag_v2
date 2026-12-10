@@ -129,6 +129,7 @@ export default function ScanContactPage() {
   const { user } = useAuth()
   const { data: ownedItems = [] } = useItems()
   const isOwnerPreview = !!user && !!item && ownedItems.some(owned => owned.id === item.id)
+  const [conversationBlocked, setConversationBlocked] = useState(false)
   const isReturned = item?.status === "recovered"
   const conversationLocked = conversationBlocked || isReturned
   const conversation = useFinderConversationToken(qrToken, !!qrToken && !!item && !itemLoading && !itemError && !isOwnerPreview && item.status !== "recovered")
@@ -146,7 +147,6 @@ export default function ScanContactPage() {
   const [locationState, setLocationState] = useState<LocationState>("idle")
   const [locationMessage, setLocationMessage] = useState("")
   const [sharedLocation, setSharedLocation] = useState<{latitude:number;longitude:number;accuracy:number|null}|null>(null)
-  const [conversationBlocked, setConversationBlocked] = useState(false)
   const [noticeExpanded, setNoticeExpanded] = useState(false)
   const [linkCopied, setLinkCopied] = useState(false)
   const messageListRef = useRef<HTMLDivElement>(null)
