@@ -35,13 +35,22 @@ function AdminMessagesList() {
   const [dateRange, setDateRange] = useState("all")
   const [page, setPage] = useState(0)
   const [selected,setSelected]=useState<string[]>([])
+  const [activeMessageId,setActiveMessageId]=useState<string|null>(null)
   const {hasPermission}=useAdminPermissions()
   const canBlock=hasPermission("messages.manage")
   const block=async(ids:string[])=>{if(!ids.length||!canBlock)return;if(!window.confirm(`${ids.length}개 대화방을 차단하시겠습니까? 차단 후 메시지 전송이 제한됩니다.`))return;for(const id of ids){const {error}=await supabase.rpc("admin_block_scan_conversation",{p_conversation_id:id,p_reason:"관리자 신고·운영 조치"});if(error){window.alert("차단 실패: "+error.message);return}}showAdminUndo({message:`${ids.length}개 대화방을 차단했습니다.`,undo:async()=>{for(const id of ids){const {error}=await supabase.rpc("admin_unblock_scan_conversation",{p_conversation_id:id});if(error)throw error}await reload()}});setSelected([]);await reload()}
   const { data, total, loading, error, reload } = useAdminMessageGroups(page, search, dateRange)
   const pageCount = Math.max(1, Math.ceil(total / ADMIN_MESSAGE_GROUPS_PAGE_SIZE))
+  const activeGroup = data.find(group => group.messages.some(message => message.id === activeMessageId)) ?? data[0]
+  const activeMessage = activeGroup?.messages.find(message => message.id === activeMessageId) ?? activeGroup?.messages[0] ?? null
+  const activeSender = activeGroup?.sender_name || activeGroup?.sender_email || "비회원"
 
   useEffect(() => { setPage(0) }, [search, dateRange])
+  useEffect(() => {
+    if (!data.some(group => group.messages.some(message => message.id === activeMessageId))) {
+      setActiveMessageId(data[0]?.messages[0]?.id ?? null)
+    }
+  }, [data, activeMessageId])
 
   const submitSearch = (event: React.FormEvent) => {
     event.preventDefault()
@@ -66,15 +75,28 @@ function AdminMessagesList() {
     </div>
 
     <div>
-      {loading ? <div className="overflow-hidden rounded-2xl border border-border bg-card" style={{borderRadius:"20px",backgroundColor:"#FFFFFF",border:"1px solid #E5E8EB"}}><State text="발신자별 메시지를 불러오는 중..." /></div> : error ? <div className="rounded-2xl border border-border bg-card p-5" style={{borderRadius:"20px",backgroundColor:"#FFFFFF",border:"1px solid #E5E8EB",padding:"20px"}}><State text="메시지를 불러오지 못했습니다. 잠시 후 다시 시도해주세요." /><p className="mt-2 break-words text-xs text-destructive/80">{error.message}</p><button onClick={() => void reload()} className="mt-4 rounded-xl border border-border px-4 py-2 text-sm">다시 시도</button></div> : !data.length ? <div className="rounded-2xl border border-border bg-card" style={{borderRadius:"20px",backgroundColor:"#FFFFFF",border:"1px solid #E5E8EB"}}><State text={search ? "검색 결과가 없습니다." : dateRange !== "all" ? "조건에 맞는 메시지가 없습니다." : "등록된 메시지가 없습니다."} /></div> : <div className="space-y-4" style={{display:"flex",flexDirection:"column",gap:"20px",color:"#191F28"}}>
-        {data.map(group => <SenderGroup key={group.group_key} senderId={group.sender_id} senderName={group.sender_name} senderEmail={group.sender_email} messageCount={group.message_count} latestMessageAt={group.latest_message_at} messages={group.messages} canBlock={canBlock} selected={selected} setSelected={setSelected} onBlock={block} />)}
-        <Pagination page={page} pageCount={pageCount} total={total} onPageChange={setPage} />
+      {loading ? <div className="overflow-hidden rounded-2xl border border-border bg-card" style={{borderRadius:"20px",backgroundColor:"#FFFFFF",border:"1px solid #E5E8EB"}}><State text="발신자별 메시지를 불러오는 중..." /></div> : error ? <div className="rounded-2xl border border-border bg-card p-5" style={{borderRadius:"20px",backgroundColor:"#FFFFFF",border:"1px solid #E5E8EB",padding:"20px"}}><State text="메시지를 불러오지 못했습니다. 잠시 후 다시 시도해주세요." /><p className="mt-2 break-words text-xs text-destructive/80">{error.message}</p><button onClick={() => void reload()} className="mt-4 rounded-xl border border-border px-4 py-2 text-sm">다시 시도</button></div> : !data.length ? <div className="rounded-2xl border border-border bg-card" style={{borderRadius:"20px",backgroundColor:"#FFFFFF",border:"1px solid #E5E8EB"}}><State text={search ? "검색 결과가 없습니다." : dateRange !== "all" ? "조건에 맞는 메시지가 없습니다." : "등록된 메시지가 없습니다."} /></div> : <div className="admin-message-split" style={{display:"grid",gridTemplateColumns:"minmax(0,1.15fr) minmax(320px,.85fr)",gap:16,alignItems:"start"}}>
+        <style>{`@media(max-width:900px){.admin-message-split{grid-template-columns:1fr!important}}@media(min-width:901px){.admin-message-preview{position:sticky;top:76px}}`}</style>
+        <div className="space-y-4" style={{display:"flex",flexDirection:"column",gap:"20px",color:"#191F28"}}>
+          {data.map(group => <SenderGroup key={group.group_key} senderId={group.sender_id} senderName={group.sender_name} senderEmail={group.sender_email} messageCount={group.message_count} latestMessageAt={group.latest_message_at} messages={group.messages} canBlock={canBlock} selected={selected} setSelected={setSelected} onBlock={block} activeMessageId={activeMessageId} onSelectMessage={setActiveMessageId} />)}
+          <Pagination page={page} pageCount={pageCount} total={total} onPageChange={setPage} />
+        </div>
+        <aside className="admin-message-preview rounded-2xl border border-border bg-card p-5" style={{borderRadius:20,border:"1px solid #E5E8EB",background:"#FFFFFF",padding:20,minWidth:0}}>
+          <h2 className="text-sm font-bold">대화 미리보기</h2>
+          {activeMessage ? <div className="mt-4 space-y-4">
+            <div><p className="text-base font-semibold">{activeSender}</p>{activeGroup?.sender_email&&<p className="mt-1 break-all text-xs text-muted-foreground">{activeGroup.sender_email}</p>}</div>
+            <div className="rounded-xl bg-muted/40 p-3"><p className="text-xs text-muted-foreground">연결된 물품</p><p className="mt-1 text-sm font-semibold">{activeMessage.item_name}</p></div>
+            <div><p className="text-xs text-muted-foreground">메시지 원문</p><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6">{activeMessage.content}</p></div>
+            <p className="text-xs text-muted-foreground">{formatDate(activeMessage.created_at)}{activeMessage.has_location?" · 위치 첨부":""}{activeMessage.has_report?" · 신고 접수":""}</p>
+            <div className="flex flex-wrap gap-2"><Link href={`/admin/messages/${activeMessage.id}`} className="inline-flex min-h-10 items-center rounded-lg border border-border px-3 text-xs font-semibold">전체 상세 보기</Link>{canBlock&&!activeMessage.is_blocked&&<button type="button" onClick={()=>void block([activeMessage.scan_id])} className="min-h-10 rounded-lg border border-red-200 px-3 text-xs font-semibold text-red-700">대화 차단</button>}</div>
+          </div> : <p className="mt-4 text-sm text-muted-foreground">왼쪽 목록에서 메시지를 선택하면 원문이 표시됩니다.</p>}
+        </aside>
       </div>}
     </div>
   </div>{canBlock&&selected.length>0&&<div style={{position:"fixed",left:"50%",bottom:24,transform:"translateX(-50%)",zIndex:60,display:"flex",alignItems:"center",gap:12,padding:"11px 14px",borderRadius:14,background:"#172B4D",color:"#FFFFFF",boxShadow:"0 12px 32px rgba(15,23,42,.28)",whiteSpace:"nowrap"}}><b style={{fontSize:12}}>{selected.length}개 선택됨</b><button type="button" onClick={()=>void block(selected)} style={{fontSize:12,fontWeight:750,color:"#FFFFFF",background:"#D92D20",borderRadius:8,padding:"7px 10px"}}>일괄 차단</button><button type="button" onClick={()=>setSelected([])} style={{fontSize:11,color:"#D0D5DD"}}>선택 해제</button></div>}</AdminLayout>
 }
 
-function SenderGroup({ senderId,senderName, senderEmail, messageCount, latestMessageAt, messages,canBlock,selected,setSelected,onBlock }: { senderId:string|null;senderName: string | null; senderEmail: string | null; messageCount: number; latestMessageAt: string; messages: SenderMessage[];canBlock:boolean;selected:string[];setSelected:(fn:(v:string[])=>string[])=>void;onBlock:(ids:string[])=>Promise<void> }) {
+function SenderGroup({ senderId,senderName, senderEmail, messageCount, latestMessageAt, messages,canBlock,selected,setSelected,onBlock,activeMessageId,onSelectMessage }: { senderId:string|null;senderName: string | null; senderEmail: string | null; messageCount: number; latestMessageAt: string; messages: SenderMessage[];canBlock:boolean;selected:string[];setSelected:(fn:(v:string[])=>string[])=>void;onBlock:(ids:string[])=>Promise<void>;activeMessageId:string|null;onSelectMessage:(id:string)=>void }) {
   const displayName = senderName || senderEmail || "비회원"
   const [expanded,setExpanded]=useState(false)
   return <section className="overflow-hidden rounded-2xl border border-border bg-card" style={{borderRadius:"20px",backgroundColor:"#FFFFFF",border:"1px solid #E5E8EB"}}>
@@ -90,12 +112,12 @@ function SenderGroup({ senderId,senderName, senderEmail, messageCount, latestMes
     </div>
 
     <div className="divide-y divide-border" style={{border:"1px solid #E5E8EB"}}>
-      {messages.length ? messages.slice(0,expanded?messages.length:3).map(message => <MessageRow key={message.id} message={message} canBlock={canBlock} checked={selected.includes(message.scan_id)} onCheck={()=>setSelected(v=>v.includes(message.scan_id)?v.filter(x=>x!==message.scan_id):[...v,message.scan_id])} onBlock={()=>void onBlock([message.scan_id])} /> ) : <div className="px-4 py-5 text-sm text-muted-foreground">메시지 상세 정보를 사용할 수 없습니다.</div>}{messages.length>3&&<button type="button" onClick={()=>setExpanded(v=>!v)} style={{width:"100%",padding:11,fontSize:11,color:"#2167D5",borderTop:"1px solid #EAECF0"}}>{expanded?"최근 대화만 보기":`이전 대화 ${messages.length-3}건 더보기`}</button>}
+      {messages.length ? messages.slice(0,expanded?messages.length:3).map(message => <MessageRow key={message.id} message={message} canBlock={canBlock} checked={selected.includes(message.scan_id)} onCheck={()=>setSelected(v=>v.includes(message.scan_id)?v.filter(x=>x!==message.scan_id):[...v,message.scan_id])} onBlock={()=>void onBlock([message.scan_id])} selectedMessage={activeMessageId===message.id} onSelect={()=>onSelectMessage(message.id)} /> ) : <div className="px-4 py-5 text-sm text-muted-foreground">메시지 상세 정보를 사용할 수 없습니다.</div>}{messages.length>3&&<button type="button" onClick={()=>setExpanded(v=>!v)} style={{width:"100%",padding:11,fontSize:11,color:"#2167D5",borderTop:"1px solid #EAECF0"}}>{expanded?"최근 대화만 보기":`이전 대화 ${messages.length-3}건 더보기`}</button>}
     </div>
   </section>
 }
 
-function MessageRow({ message,canBlock,checked,onCheck,onBlock }: { message: SenderMessage;canBlock:boolean;checked:boolean;onCheck:()=>void;onBlock:()=>void }) {
+function MessageRow({ message,canBlock,checked,onCheck,onBlock,selectedMessage,onSelect }: { message: SenderMessage;canBlock:boolean;checked:boolean;onCheck:()=>void;onBlock:()=>void;selectedMessage:boolean;onSelect:()=>void }) {
   return <div className="px-4 py-4 sm:px-5" style={{paddingLeft:"20px",paddingRight:"20px",paddingTop:"16px",paddingBottom:"16px"}}><div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>{canBlock&&<input type="checkbox" aria-label="대화방 선택" checked={checked} onChange={onCheck}/ >}{message.has_location&&<b style={{fontSize:10,color:"#2167D5",background:"#EAF2FF",borderRadius:99,padding:"3px 8px"}}>위치 첨부</b>}{message.has_report&&<b style={{fontSize:10,color:"#B42318",background:"#FFF0F1",borderRadius:99,padding:"3px 8px"}}>신고 접수됨</b>}{message.is_blocked&&<b style={{fontSize:10,color:"#B42318"}}>차단됨</b>}</div>
     <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-5" style={{padding:"20px"}}>
       <div className="min-w-0 flex-1">
@@ -103,7 +125,7 @@ function MessageRow({ message,canBlock,checked,onCheck,onBlock }: { message: Sen
         <p className="mt-2 line-clamp-3 whitespace-pre-wrap break-words text-sm leading-6 text-foreground/90">{previewMessage(message.content)}</p>
         <p className="mt-2 text-xs text-muted-foreground">{formatDate(message.created_at)}</p>
       </div>
-      <div style={{display:"flex",gap:7,alignItems:"center"}}>{canBlock&&!message.is_blocked&&<button type="button" onClick={onBlock} style={{fontSize:11,padding:"7px 9px",border:"1px solid #FDA29B",borderRadius:8,color:"#B42318"}}>대화 차단</button>}<Link href={`/admin/messages/${message.id}`} className="shrink-0 self-start rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-muted sm:mt-0">내용 보기 →</Link></div>
+      <div style={{display:"flex",gap:7,alignItems:"center"}}>{canBlock&&!message.is_blocked&&<button type="button" onClick={onBlock} style={{fontSize:11,padding:"7px 9px",border:"1px solid #FDA29B",borderRadius:8,color:"#B42318"}}>대화 차단</button>}<button type="button" onClick={onSelect} aria-pressed={selectedMessage} className={`min-h-10 shrink-0 rounded-lg border px-3 py-2 text-xs font-semibold ${selectedMessage?"border-blue-300 bg-blue-50 text-blue-700":"border-border hover:bg-muted"}`}>미리보기</button><Link href={`/admin/messages/${message.id}`} className="shrink-0 self-start rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-muted sm:mt-0">내용 보기 →</Link></div>
     </div>
   </div>
 }
