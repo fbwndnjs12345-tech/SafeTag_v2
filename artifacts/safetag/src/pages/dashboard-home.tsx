@@ -101,7 +101,7 @@ export default function DashboardHomePage() {
       <div style={styles.content}>
         <header style={{ position: "sticky", top: 0, zIndex: 30, minHeight: 56, padding: "calc(10px + env(safe-area-inset-top)) 24px 8px", backgroundColor: isDark ? "rgba(16,16,19,.9)" : "rgba(242,244,246,.94)", backdropFilter: "blur(12px)", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", boxSizing: "border-box" }}>
           <div aria-label="SafeTag" style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 7, minWidth: 0 }}>
-            <img src="/safetag-logo.png" alt="" width={24} height={24} style={{ width: 24, height: 24, objectFit: "contain", display: "block", flexShrink: 0 }} />
+            <img src="/safetag-logo.png" alt="" width={24} height={24} style={{ width: 24, height: 24, objectFit: "contain", display: "block", flexShrink: 0 }}  loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/>
             <span style={{ color: isDark ? "#F4F4F6" : "#191F28", fontSize: 19, fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1 }}>SafeTag</span>
           </div>
           <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8 }}>
