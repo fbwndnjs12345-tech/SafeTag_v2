@@ -53,7 +53,7 @@ export default function LoginPage() {
 
         <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "36px 0" }}>
           <div style={{ width: "92px", height: "92px", borderRadius: "26px", backgroundColor: "#FFFFFF", border: "1px solid #F2F4F6", boxShadow: "0 12px 32px rgba(25, 31, 40, 0.07)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-            <img src="/safetag-logo.png" alt="SafeTag 로고" style={{ width: "54px", height: "54px", objectFit: "contain" }} />
+            <img src="/safetag-logo.png" alt="SafeTag 로고" style={{ width: "54px", height: "54px", objectFit: "contain" }}  loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/>
           </div>
           <div style={{ fontSize: "30px", fontWeight: 800, letterSpacing: "-0.03em", marginTop: "20px" }}>SafeTag</div>
           <div style={{ fontSize: "15.5px", fontWeight: 500, color: "#6B7684", marginTop: "8px", textAlign: "center" }}>내 물건을 지키는 가장 혁신적인 방법</div>
