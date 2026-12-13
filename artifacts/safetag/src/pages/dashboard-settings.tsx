@@ -46,7 +46,7 @@ function SettingLink({ href, title, description, last = false, isDark = false }:
   return <Link href={href} style={{ ...rowStyle, minHeight: 64, borderBottom: last ? "none" : rowStyle.borderBottom, color: isDark ? "#F4F4F6" : C.ink, textDecoration: "none" }}>
     <span style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
       <span style={{ fontSize: 14, fontWeight: 650 }}>{title}</span>
-      {description && <span style={{ fontSize: 12, color: C.subtle }}>{description}</span>}
+      {description && <span style={{ fontSize:13, color: C.subtle }}>{description}</span>}
     </span>
     <ChevronRight aria-hidden="true" style={{ width: 18, height: 18, color: "#B0B8C1", flexShrink: 0 }} />
   </Link>;
@@ -185,7 +185,7 @@ export default function SettingsPage() {
                 </div>
               </div>
             </div>
-            <Link href="/settings/profile" style={{ ...resetButton, flexShrink: 0, padding: "8px 12px", minHeight: 40, borderRadius: 10, backgroundColor: C.page, color: C.ink, fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", textDecoration: "none" }}>프로필 수정 ›</Link>
+            <Link href="/settings/profile" style={{ ...resetButton, flexShrink: 0, padding: "10px 12px", minHeight:44, borderRadius: 10, backgroundColor: C.page, color: C.ink, fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", textDecoration: "none" }}>프로필 수정 ›</Link>
           </div>
 
         </section>
@@ -199,14 +199,14 @@ export default function SettingsPage() {
           <h2 style={{ ...sectionTitle, color: isDark ? "#9E9EA8" : "#6B7684" }}>화면 및 언어</h2>
           <div style={groupCard}>
             <div style={rowStyle}>
-              <span style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: 14, fontWeight: 650 }}>테마</span><span style={{ fontSize: 12, color: C.subtle }}>기기 설정에 따라 자동으로 변경</span></span>
-              <div role="group" aria-label="테마 선택" style={{ width: 198, height: 40, flexShrink: 0, display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", backgroundColor: isDark ? "#25252D" : "#E2E5E9", padding: 3, borderRadius: 10, gap: 2, boxSizing: "border-box" }}>
-                {(["system", "light", "dark"] as const).map((mode) => { const active = theme === mode; return <button key={mode} type="button" aria-pressed={active} onClick={() => { writeThemePreference(mode); setTheme(mode); }} style={active ? { backgroundColor: isDark ? "#3A3A46" : "#FFFFFF", color: isDark ? "#FFFFFF" : "#191F28", fontWeight: 700, fontSize: 12, padding: "0 4px", borderRadius: 8, border: "none", boxShadow: "0 1px 3px rgba(0, 0, 0, 0.16)", cursor: "pointer" } : { backgroundColor: "transparent", color: isDark ? "#8E8E98" : "#6B7684", fontWeight: 500, fontSize: 12, padding: "0 4px", borderRadius: 8, border: "none", cursor: "pointer" }}>{mode === "system" ? "시스템" : mode === "light" ? "라이트" : "다크"}</button> })}
+              <span style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: 14, fontWeight: 650 }}>테마</span><span style={{ fontSize:13, color: C.subtle }}>기기 설정에 따라 자동으로 변경</span></span>
+              <div role="group" aria-label="테마 선택" style={{ width: 198, height:44, flexShrink: 0, display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", backgroundColor: isDark ? "#25252D" : "#E2E5E9", padding: 3, borderRadius: 10, gap: 2, boxSizing: "border-box" }}>
+                {(["system", "light", "dark"] as const).map((mode) => { const active = theme === mode; return <button key={mode} type="button" aria-pressed={active} onClick={() => { writeThemePreference(mode); setTheme(mode); }} style={active ? { backgroundColor: isDark ? "#3A3A46" : "#FFFFFF", color: isDark ? "#FFFFFF" : "#191F28", fontWeight: 700, fontSize:13, padding: "0 4px", borderRadius: 8, border: "none", boxShadow: "0 1px 3px rgba(0, 0, 0, 0.16)", cursor: "pointer" } : { backgroundColor: "transparent", color: isDark ? "#8E8E98" : "#6B7684", fontWeight: 500, fontSize:13, padding: "0 4px", borderRadius: 8, border: "none", cursor: "pointer" }}>{mode === "system" ? "시스템" : mode === "light" ? "라이트" : "다크"}</button> })}
               </div>
             </div>
             <div style={{ ...rowStyle, borderBottom: "none" }}>
-              <span style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: 14, fontWeight: 650 }}>언어</span><span style={{ fontSize: 12, color: C.subtle }}>앱 표시 언어</span></span>
-              <div role="group" aria-label="앱 표시 언어" style={{ width: 198, height: 40, flexShrink: 0, display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", backgroundColor: isDark ? "#25252D" : "#E2E5E9", padding: "3px", borderRadius: "10px", gap: "2px", boxSizing: "border-box" }}>
+              <span style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: 14, fontWeight: 650 }}>언어</span><span style={{ fontSize:13, color: C.subtle }}>앱 표시 언어</span></span>
+              <div role="group" aria-label="앱 표시 언어" style={{ width: 198, height:44, flexShrink: 0, display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", backgroundColor: isDark ? "#25252D" : "#E2E5E9", padding: "3px", borderRadius: "10px", gap: "2px", boxSizing: "border-box" }}>
                 {(["ko", "en"] as const).map((lang) => <button key={lang} type="button" aria-pressed={language === lang} onClick={() => void handleLanguageChange(lang)} style={language === lang ? { backgroundColor: isDark ? "#3A3A46" : "#FFFFFF", color: isDark ? "#FFFFFF" : "#191F28", fontWeight: 700, fontSize: "13px", padding: "6px 12px", borderRadius: "8px", border: "none", boxShadow: "0 1px 3px rgba(0, 0, 0, 0.16)", cursor: "pointer", transition: "all 0.18s ease" } : { backgroundColor: "transparent", color: isDark ? "#8E8E98" : "#6B7684", fontWeight: 500, fontSize: "13px", padding: "6px 12px", borderRadius: "8px", border: "none", cursor: "pointer" }}>{lang === "ko" ? "한국어" : "English"}</button>)}
               </div>
             </div>
@@ -228,12 +228,12 @@ export default function SettingsPage() {
           <button type="button" onClick={() => void signOut()} style={{ ...resetButton, width: "100%", height: 52, borderRadius: 18, backgroundColor: C.white, color: C.ink, fontSize: 15, fontWeight: 600 }}>로그아웃</button>
           <div style={{ marginTop: 18, padding: "12px 16px", borderRadius: 16, border: isDark ? "1px solid #3A2529" : "1px solid #F3D2D5", backgroundColor: isDark ? "#21191C" : "#FFF8F8" }}>
             <h2 style={{ margin: 0, fontSize: 13, fontWeight: 750, color: isDark ? "#FCA5A5" : "#B42318" }}>계정 관리</h2>
-            <p style={{ margin: "4px 0 8px", fontSize: 12, color: C.subtle }}>계정과 연결된 데이터 삭제 등 계정 관련 작업을 관리합니다.</p>
-            <button type="button" onClick={() => setShowDeleteAccount(true)} style={{ ...resetButton, padding: "8px 12px", borderRadius: 10, border: "1px solid #F0B9BE", backgroundColor: "transparent", color: "#D92D20", fontSize: 13, fontWeight: 700 }}>회원 탈퇴</button>
+            <p style={{ margin: "4px 0 8px", fontSize:13, color: C.subtle }}>계정과 연결된 데이터 삭제 등 계정 관련 작업을 관리합니다.</p>
+            <button type="button" onClick={() => setShowDeleteAccount(true)} style={{ ...resetButton, padding: "10px 12px", borderRadius: 10, border: "1px solid #F0B9BE", backgroundColor: "transparent", color: "#D92D20", fontSize: 13, fontWeight: 700 }}>회원 탈퇴</button>
           </div>
           <div style={{ marginTop: 20, textAlign: "center" }}>
-            <p style={{ margin: 0, fontSize: 12, color: C.subtle }}>SafeTag v{appVersion || "1.3.1"} · © 2026 SafeTag</p>
-            <p style={{ margin: "3px 0 0", fontSize: 12, color: C.subtle }}>문의처 <a href="mailto:support@safetag.kr" style={{ color: "inherit", textDecoration: "none" }}>support@safetag.kr</a></p>
+            <p style={{ margin: 0, fontSize:13, color: C.subtle }}>SafeTag v{appVersion || "1.3.1"} · © 2026 SafeTag</p>
+            <p style={{ margin: "3px 0 0", fontSize:13, color: C.subtle }}>문의처 <a href="mailto:support@safetag.kr" style={{ color: "inherit", textDecoration: "none" }}>support@safetag.kr</a></p>
 
           </div>
         </section>
