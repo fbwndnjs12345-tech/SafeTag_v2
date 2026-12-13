@@ -65,7 +65,7 @@ export default function AdminOrdersPage() {
       setError(loadError instanceof Error ? loadError.message : "QR 주문을 불러오지 못했습니다.");
       setOrders([]);
     } finally { setLoading(false); }
-  }, [search, status]), [search, status])
+  }, [search, status])
 
   useEffect(() => { void load() }, [load])
 
