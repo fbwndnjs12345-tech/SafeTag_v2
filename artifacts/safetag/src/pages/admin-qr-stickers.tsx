@@ -5,7 +5,7 @@ import { Copy, Plus, Download, Printer, X, MoreVertical, ChevronLeft, ChevronRig
 import { supabase } from "@/lib/supabase"
 import { useAdminPermissions } from "@/hooks/use-admin-permissions"
 import { qrTokenToUrl, qrTokenToRegistrationUrl, generateQrDataUrl } from "@/lib/qr"
-type Row={id:string;qr_token:string;serial_code?:string|null;product_variant?:string|null;batch_note?:string|null;status:string;product_type:"sticker"|"png";item_id:string|null;user_id:string|null;created_at:string;assigned_at:string|null;registered_at:string|null;asset_email_sent_at:string|null;item_name:string|null;user_email:string|null;user_name:string|null}
+type Row={id:string;qr_token:string;serial_code?:string|null;product_variant?:string|null;batch_note?:string|null;status:string;product_type:"sticker"|"png";item_id:string|null;user_id:string|null;organization_id?:string|null;organization_name?:string|null;created_at:string;assigned_at:string|null;registered_at:string|null;asset_email_sent_at:string|null;item_name:string|null;user_email:string|null;user_name:string|null}
 const labels:Record<string,string>={available:"미등록 재고",reserved:"예약",delivered:"배송됨",registered:"등록 완료",retired:"폐기"}
 const variantLabels:Record<string,string>={sticker:"QR 스티커",keyring:"QR 키링",luggage_tag:"러기지 태그",b2b:"B2B 조직 QR"}
 export default function AdminQrStickersPage(){
