@@ -109,12 +109,12 @@ export async function getFinderCurrentLocation(): Promise<{ latitude: number; lo
   })
   let position: GeolocationPosition
   try {
-    position = await readPosition({ enableHighAccuracy: true, timeout: 12000, maximumAge: 0 })
+    position = await readPosition({ enableHighAccuracy: true, timeout: 5000, maximumAge: 0 })
   } catch (error) {
     const firstError = error as GeolocationPositionError
     if (firstError?.code === 1) throw new FinderLocationError("위치 권한이 허용되지 않았습니다.", 1)
     try {
-      position = await readPosition({ enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 })
+      position = await readPosition({ enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 })
     } catch (fallbackError) {
       const fallback = fallbackError as GeolocationPositionError
       throw new FinderLocationError(
