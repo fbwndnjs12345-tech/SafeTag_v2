@@ -35,7 +35,7 @@ export function HeroQrCard() {
                 src="/safetag-promo-qr.png"
                 alt="SafeTag 홍보용 QR 코드"
                 className="h-full w-full object-contain p-3"
-              />
+               loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/>
 
               <motion.div
                 className="absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent"
