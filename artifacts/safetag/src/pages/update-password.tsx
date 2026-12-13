@@ -52,6 +52,9 @@ export default function UpdatePasswordPage() {
         if (responseBody?.error === "password_not_configured") {
           throw new Error("SafeTag 비밀번호가 설정되어 있지 않습니다.")
         }
+        if (responseBody?.error === "same_password") throw new Error(responseBody.message || "새 비밀번호는 현재 비밀번호와 달라야 합니다.")
+        if (responseBody?.error === "password_check_failed") throw new Error(responseBody.message || "현재 비밀번호와 비교하지 못했습니다. 잠시 후 다시 시도해주세요.")
+        if (responseBody?.error === "rate_limited") throw new Error("비밀번호 재설정 시도가 많습니다. 15분 후 다시 시도해주세요.")
         if (response?.status === 401 || response?.status === 403) {
           throw new Error("비밀번호 재설정 권한이 없습니다. 재설정 링크를 다시 요청해주세요.")
         }
@@ -64,6 +67,7 @@ export default function UpdatePasswordPage() {
       if (data?.error) {
         if (data.error === "password_not_configured") throw new Error("SafeTag 비밀번호가 설정되어 있지 않습니다.")
         if (data.error === "password_too_short") throw new Error("비밀번호는 8자 이상으로 설정해주세요.")
+        if (data.error === "same_password") throw new Error(data.message || "새 비밀번호는 현재 비밀번호와 달라야 합니다.")
         throw new Error(data.message || "비밀번호를 재설정하지 못했습니다.")
       }
 
