@@ -21,7 +21,7 @@ export async function updateAdminUserItemLimit(userId: string, itemLimit: number
 
 export function useAdminUsersManagementPage(page: number, search: string, status = "", sort: AdminUserSort = "newest") {
   const [data, setData] = useState<AdminUserManagementRow[]>([]); const [total, setTotal] = useState(0); const [loading, setLoading] = useState(true); const [error, setError] = useState<Error | null>(null)
-  const load = useCallback(async () => {
+  const load = useCallback(async () => { try {
     setLoading(true); setError(null)
     const from = page * 20; const to = from + 19
     let q = supabase.from("users").select("id,email,full_name,avatar_url,created_at,is_active,item_limit", { count: "exact" }).order("created_at", { ascending: sort === "oldest" }).range(from, to)
@@ -42,13 +42,14 @@ export function useAdminUsersManagementPage(page: number, search: string, status
       }
     } catch (error) { setError(error instanceof Error ? error : new Error("사용자 관련 정보를 불러오지 못했습니다.")); setData([]); setTotal(0); setLoading(false); return }
     setData(users); setTotal(count ?? 0); setLoading(false)
+  } catch (loadError) { setError(loadError instanceof Error ? loadError : new Error("사용자 관리 데이터를 불러오지 못했습니다.")); } finally { setLoading(false); }
   }, [page, search, status, sort])
   useEffect(() => { void load() }, [load]); return { data, total, loading, error, reload: load }
 }
 
 export function useAdminUserProfile(userId: string) {
   const [profile, setProfile] = useState<AdminUserManagementRow | null>(null); const [loading, setLoading] = useState(true); const [error, setError] = useState<Error | null>(null)
-  const load = useCallback(async () => {
+  const load = useCallback(async () => { try {
     if (!userId) return
     setLoading(true); setError(null)
     const userResult = await supabase.from("users").select("id,email,full_name,avatar_url,created_at,is_active,item_limit").eq("id", userId).maybeSingle()
@@ -56,13 +57,14 @@ export function useAdminUserProfile(userId: string) {
     if (!userResult.data) { setError(new Error("사용자를 찾을 수 없습니다.")); setProfile(null); setLoading(false); return }
     try { const adminIds = await getAdminIdsForUsers([userId]); setProfile({ ...(userResult.data as AdminUser), admin_membership: adminIds.has(userId) }) } catch (error) { setError(error instanceof Error ? error : new Error("관리자 권한을 확인하지 못했습니다.")); setProfile(null) }
     setLoading(false)
+  } catch (loadError) { setError(loadError instanceof Error ? loadError : new Error("사용자 관리 데이터를 불러오지 못했습니다.")); } finally { setLoading(false); }
   }, [userId])
   useEffect(() => { void load() }, [load]); return { profile, loading, error, reload: load }
 }
 
 export function useAdminUserStats(userId: string, createdAt?: string) {
   const [stats, setStats] = useState<AdminUserStats | null>(null); const [loading, setLoading] = useState(true); const [error, setError] = useState<Error | null>(null)
-  const load = useCallback(async () => {
+  const load = useCallback(async () => { try {
     if (!userId) return
     setLoading(true); setError(null)
     const itemResult = await supabase.from("items").select("id", { count: "exact" }).eq("user_id", userId)
@@ -82,6 +84,7 @@ export function useAdminUserStats(userId: string, createdAt?: string) {
     if (recentMessages.error) { setError(new Error(recentMessages.error.message)); setStats(null); setLoading(false); return }
     const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000
     setStats({ itemCount: itemResult.count ?? 0, scanCount, receivedMessageCount, sentMessageCount: sentResult.count ?? 0, hasRecentActivity: Boolean(recentItems.count || recentScans.count || recentMessages.count) || Boolean(createdAt && new Date(createdAt).getTime() >= cutoff) }); setLoading(false)
+  } catch (loadError) { setError(loadError instanceof Error ? loadError : new Error("사용자 관리 데이터를 불러오지 못했습니다.")); } finally { setLoading(false); }
   }, [userId, createdAt])
   useEffect(() => { void load() }, [load]); return { stats, loading, error, reload: load }
 }
