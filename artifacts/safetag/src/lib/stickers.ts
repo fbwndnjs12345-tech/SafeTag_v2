@@ -52,8 +52,13 @@ export interface ClaimPhysicalQrInput {
   imageUrl?: string | null
 }
 
+function normalizePhysicalQrCode(code: string): string {
+  const trimmed = code.trim()
+  return /^ST-/i.test(trimmed) ? trimmed.toUpperCase() : trimmed
+}
+
 export async function resolvePhysicalQrCode(code: string): Promise<{ qrToken: string; status: string; serialCode?: string } | null> {
-  const { data, error } = await supabase.rpc("get_public_qr_sticker_by_code", { p_code: code.trim() })
+  const { data, error } = await supabase.rpc("get_public_qr_sticker_by_code", { p_code: normalizePhysicalQrCode(code) })
   if (error) throw new Error("QR 태그 정보를 확인하지 못했습니다. 잠시 후 다시 시도해주세요.")
   if (!data) return null
   const row = data as { qr_token?: string; status?: string; serial_code?: string }
@@ -63,7 +68,7 @@ export async function resolvePhysicalQrCode(code: string): Promise<{ qrToken: st
 
 export async function claimPhysicalQrSticker(input: ClaimPhysicalQrInput): Promise<Item> {
   const { data, error } = await supabase.rpc("claim_physical_qr_sticker", {
-    p_code: input.code.trim(),
+    p_code: normalizePhysicalQrCode(input.code),
     p_name: input.name.trim(),
     p_description: input.description ?? "",
     p_category: input.category,
