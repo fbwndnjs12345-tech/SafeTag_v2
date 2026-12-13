@@ -124,7 +124,7 @@ function LocationOnlyAction({
             : "현재 발견 위치만 빠르게 공유하기"}
       </button>
       {message && (
-        <p className="px-2 pb-1 text-center text-[12px] leading-5 text-[#6B7684]" role="status" aria-live="polite">
+        <p className="px-2 pb-1 text-center text-[13px] leading-5 text-[#6B7684]" role="status" aria-live="polite">
           {message}
         </p>
       )}
@@ -202,7 +202,7 @@ export default function ScanPage() {
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#3182F6]">
               <Package className="h-7 w-7" />
             </div>
-            <p className="mt-7 text-[12px] font-semibold tracking-[0.08em] text-[#6B7684]">SAFETAG QR</p>
+            <p className="mt-7 text-[13px] font-semibold tracking-[0.08em] text-[#6B7684]">SAFETAG QR</p>
             <h1 className="mt-2 text-[24px] font-bold leading-[1.35] tracking-[-0.04em]">
               아직 물건에 연결되지 않은 QR입니다.
             </h1>
@@ -279,8 +279,8 @@ export default function ScanPage() {
 
           <div className={item.imageUrl ? "mt-3" : "mt-2"}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[12px] font-semibold text-[#6B7684]">{categoryLabel(item.category)}</span>
-              <span className={`inline-flex min-h-6 items-center rounded-full px-2.5 text-[11px] font-bold ${isLost ? "bg-[#FFF0F1] text-[#D93645]" : "bg-[#EAF7EF] text-[#16834A]"}`}>{isLost ? "분실 중" : "보호 중"}</span>
+              <span className="text-[13px] font-semibold text-[#6B7684]">{categoryLabel(item.category)}</span>
+              <span className={`inline-flex min-h-6 items-center rounded-full px-2.5 text-[13px] font-bold ${isLost ? "bg-[#FFF0F1] text-[#D93645]" : "bg-[#EAF7EF] text-[#16834A]"}`}>{isLost ? "분실 중" : "보호 중"}</span>
             </div>
             <h1 className="mt-1 break-words text-[26px] font-bold leading-[1.3] tracking-[-0.045em] text-[#191F28]">
               {item.name}
@@ -293,7 +293,7 @@ export default function ScanPage() {
               className="mt-3 rounded-2xl border border-[#F2F4F6] bg-white px-4 py-3.5"
               aria-label="주인의 메모"
             >
-              <p className="text-[12px] font-semibold text-[#6B7684]">주인의 메모</p>
+              <p className="text-[13px] font-semibold text-[#6B7684]">주인의 메모</p>
               <p className="mt-1.5 whitespace-pre-line break-words text-[14px] leading-[1.6] text-[#4E5968]">
                 {item.description}
               </p>
@@ -307,7 +307,7 @@ export default function ScanPage() {
             <ul className="space-y-2">
               <li className="flex items-start gap-2.5">
                 <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#3182F6]" strokeWidth={2.5} />
-                <span className="text-[12.5px] leading-[1.45] text-[#333D4B]">
+                <span className="text-[13px] leading-[1.45] text-[#333D4B]">
                   별도 앱 설치나 회원가입이 필요 없어요
                 </span>
               </li>
@@ -353,8 +353,8 @@ export default function ScanPage() {
             message={locationMessage || (sessionError ? "연결이 준비되면 위치를 공유할 수 있습니다." : "")}
             onShare={requestLocation}
           />}
-          {!isOwnerPreview && !isReturned && <p style={{margin:"4px 0 0",textAlign:"center",fontSize:11.5,color:"#6B7684"}}>위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
-          <div style={{marginTop:12,textAlign:"center",fontSize:11.5,lineHeight:1.6,color:"#6B7684"}}><p style={{margin:0}}>SafeTag 공식 분실물 보호 태그 · 습득자의 개인정보는 수집하지 않습니다</p><Link href="/register" style={{display:"inline-block",marginTop:5,color:"#3182F6",fontWeight:700,textDecoration:"none"}}>내 소지품도 SafeTag로 무료로 보호해 보세요 &gt;</Link></div>
+          {!isOwnerPreview && !isReturned && <p style={{margin:"4px 0 0",textAlign:"center",fontSize:12,color:"#6B7684"}}>위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
+          <div style={{marginTop:12,textAlign:"center",fontSize:12,lineHeight:1.6,color:"#6B7684"}}><p style={{margin:0}}>SafeTag 공식 분실물 보호 태그 · 습득자의 개인정보는 수집하지 않습니다</p><Link href="/register" style={{display:"inline-block",marginTop:5,color:"#3182F6",fontWeight:700,textDecoration:"none"}}>내 소지품도 SafeTag로 무료로 보호해 보세요 &gt;</Link></div>
         </div>
       </div>
     </ScanShell>
