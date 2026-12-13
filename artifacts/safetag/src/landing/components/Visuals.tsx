@@ -3,7 +3,7 @@ import type { Locale } from '../content/landing-copy'
 export function SafeTagLogo({ compact = false }: { compact?: boolean }) {
   return (
     <span className={`st-brand ${compact ? 'st-brand-compact' : ''}`}>
-      <span className="st-brand-tile"><img src="/safetag-logo.png" alt="" /></span>
+      <span className="st-brand-tile"><img src="/safetag-logo.png" alt=""  loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/></span>
       <span className="st-brand-name">SafeTag</span>
     </span>
   )
@@ -18,7 +18,7 @@ export function QrSticker({ enabled = true, locale = 'ko' }: { enabled?: boolean
       aria-label={locale === 'ko' ? '물건에 부착되는 SafeTag QR' : 'SafeTag QR attached to the item'}
     >
       <span className="st-qr-frame">
-        <img src="/assets/safetag-qr.svg" alt="" />
+        <img src="/assets/safetag-qr.svg" alt=""  loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/>
       </span>
       <span className="st-qr-wordmark">SAFETAG</span>
     </div>
@@ -34,7 +34,7 @@ export function ScanPhone({ locale = 'ko' }: { locale?: Locale }) {
         <div className="st-camera-view">
           <div className="st-camera-crosshair st-camera-crosshair-tl" /><div className="st-camera-crosshair st-camera-crosshair-tr" />
           <div className="st-camera-crosshair st-camera-crosshair-bl" /><div className="st-camera-crosshair st-camera-crosshair-br" />
-          <img src="/assets/safetag-qr.svg" alt="" className="st-camera-qr" />
+          <img src="/assets/safetag-qr.svg" alt="" className="st-camera-qr"  loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/>
           <span className="st-scan-line" />
           <span className="st-camera-label">{locale === 'ko' ? 'QR 인식 완료' : 'QR detected'}</span>
         </div>
