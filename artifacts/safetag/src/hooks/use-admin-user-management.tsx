@@ -4,7 +4,7 @@ import type { AdminUser } from "@/hooks/use-admin-data"
 
 export type AdminUserManagementRow = AdminUser & { avatar_url?: string | null; admin_membership?: boolean; item_limit?: number }
 export type AdminUserStats = { itemCount: number; scanCount: number; receivedMessageCount: number; sentMessageCount: number; hasRecentActivity: boolean }
-export type AdminUserSort = "newest" | "oldest"
+export type AdminUserSort = "newest" | "oldest" | "items_desc"
 
 async function getAdminIdsForUsers(ids: string[]) {
   if (!ids.length) return new Set<string>()
@@ -23,6 +23,18 @@ export function useAdminUsersManagementPage(page: number, search: string, status
   const [data, setData] = useState<AdminUserManagementRow[]>([]); const [total, setTotal] = useState(0); const [loading, setLoading] = useState(true); const [error, setError] = useState<Error | null>(null)
   const load = useCallback(async () => { try {
     setLoading(true); setError(null)
+    if (sort === "items_desc") {
+      const { data, error } = await supabase.rpc("admin_users_by_item_count", { p_page: page, p_page_size: 20, p_search: search.trim(), p_status: status })
+      if (error) throw new Error(error.message)
+      const result = data as { rows?: AdminUserManagementRow[]; total?: number } | null
+      const users = result?.rows ?? []
+      if (users.length) {
+        const adminIds = await getAdminIdsForUsers(users.map(user => user.id))
+        users.forEach(user => { user.admin_membership = adminIds.has(user.id) })
+      }
+      setData(users); setTotal(result?.total ?? 0)
+      return
+    }
     const from = page * 20; const to = from + 19
     let q = supabase.from("users").select("id,email,full_name,avatar_url,created_at,is_active,item_limit", { count: "exact" }).order("created_at", { ascending: sort === "oldest" }).range(from, to)
     const term = search.trim()
