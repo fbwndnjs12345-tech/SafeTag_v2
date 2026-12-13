@@ -36,7 +36,7 @@ export default function ItemQrPage(){
       <span style={{display:"inline-flex",alignItems:"center",justifyContent:"center",flexShrink:0,height:28,padding:"0 11px",borderRadius:9999,backgroundColor:lost?"#FFF0F1":"#E8F8F0",color:lost?colors.red:colors.green,fontSize:12,fontWeight:800}}>{lost?"분실 신고됨":"보호 중"}</span>
      </div>
      <div style={{width:"100%",maxWidth:280,aspectRatio:"1 / 1",margin:"0 auto",padding:20,borderRadius:20,border:"1px solid #E5E8EB",backgroundColor:colors.white,display:"flex",alignItems:"center",justifyContent:"center",boxSizing:"border-box",overflow:"hidden",opacity:item.qrActive?1:.32}}>
-      {qrDataUrl?<img src={qrDataUrl} alt={item.name+" QR 코드"} style={{width:"100%",height:"100%",objectFit:"contain",display:"block"}}/>:<span style={{fontSize:12,color:colors.subtle}}>QR 생성 중...</span>}
+      {qrDataUrl?<img src={qrDataUrl} alt={item.name+" QR 코드"} style={{width:"100%",height:"100%",objectFit:"contain",display:"block"}} loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/>:<span style={{fontSize:12,color:colors.subtle}}>QR 생성 중...</span>}
      </div>
      <p style={{fontSize:13,color:colors.muted,lineHeight:1.5,textAlign:"center",margin:"16px 0 0"}}>QR 스캔 시 소유자에게 즉시 알림이 전송됩니다</p>
      <div style={{marginTop:14,padding:"10px 12px",borderRadius:12,backgroundColor:colors.page,display:"flex",alignItems:"center",justifyContent:"center",gap:7,fontSize:11.5,color:colors.subtle}}><CategoryIcon size={14}/>{category}{item.color?" · "+item.color:""}</div>
