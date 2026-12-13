@@ -96,7 +96,7 @@ export default function RegisterPage() {
       <section style={{...cardStyle,padding:24,textAlign:"center"}}>
         <input ref={fileInputRef} type="file" accept={ACCEPTED_IMAGE_TYPES.join(",")} onChange={e=>{const file=e.target.files?.[0];if(file)applyPhoto(file)}} style={{display:"none",fontSize:16}}/>
         <button type="button" onClick={()=>fileInputRef.current?.click()} aria-label="물건 사진 선택" style={{width:96,height:96,borderRadius:24,backgroundColor:palette.page,border:"1px dashed #D5DAE0",padding:0,overflow:"hidden",display:"inline-flex",alignItems:"center",justifyContent:"center",position:"relative",color:palette.muted}}>
-          {photoPreview ? <img src={photoPreview} alt="물건 사진 미리보기" style={{width:"100%",height:"100%",objectFit:"cover"}}/> : <CategoryIcon category={selectedCategory}/>}
+          {photoPreview ? <img src={photoPreview} alt="물건 사진 미리보기" style={{width:"100%",height:"100%",objectFit:"cover"}} loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/> : <CategoryIcon category={selectedCategory}/>}
         </button>
         <div style={{marginTop:12,fontSize:14,fontWeight:700}}>물건 사진 추가 <span style={{fontSize:12,fontWeight:500,color:palette.subtle}}>(선택)</span></div>
         <p style={{fontSize:12,color:palette.subtle,margin:"5px 0 0"}}>PNG, JPG, WEBP · 최대 5MB</p>
