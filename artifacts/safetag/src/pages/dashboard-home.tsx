@@ -65,7 +65,7 @@ function ItemRow({ item, isLast, isDark }: { item: Item; isLast: boolean; isDark
         </span>
       </Link>
       <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-        <span style={{ padding: "6px 9px", borderRadius: 8, backgroundColor: lost ? (isDark ? "rgba(240,68,56,.16)" : "#FFF0F0") : (isDark ? "rgba(0,176,107,.16)" : "#E8F8F0"), color: lost ? "#F04438" : "#00A854", fontSize: 11.5, fontWeight: 750, whiteSpace: "nowrap" }}>{lost ? "분실 중" : "보호 중"}</span>
+        <span style={{ padding: "10px 10px", minHeight: 44, borderRadius: 8, backgroundColor: lost ? (isDark ? "rgba(240,68,56,.16)" : "#FFF0F0") : (isDark ? "rgba(0,176,107,.16)" : "#E8F8F0"), color: lost ? "#F04438" : "#00A854", fontSize: 11.5, fontWeight: 750, whiteSpace: "nowrap" }}>{lost ? "분실 중" : "보호 중"}</span>
         <ChevronRight size={18} color="#AAB2BC" aria-hidden="true" />
       </span>
     </div>
@@ -105,7 +105,7 @@ export default function DashboardHomePage() {
             <span style={{ color: isDark ? "#F4F4F6" : "#191F28", fontSize: 19, fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1 }}>SafeTag</span>
           </div>
           <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <Link href="/activity" aria-label={`알림 모음${notificationUnread ? `, 읽지 않은 알림 ${notificationUnread}건` : ""}`} style={{ ...styles.buttonReset, width: 36, height: 36, borderRadius: 9999, backgroundColor: isDark ? "#1C1C22" : "#FFFFFF", color: isDark ? "#F4F4F6" : colors.ink, display: "flex", alignItems: "center", justifyContent: "center", position: "relative", cursor: "pointer", boxShadow: "0 1px 3px rgba(0,0,0,.06)" }}>
+            <Link href="/activity" aria-label={`알림 모음${notificationUnread ? `, 읽지 않은 알림 ${notificationUnread}건` : ""}`} style={{ ...styles.buttonReset, width: 44, height: 44, borderRadius: 9999, backgroundColor: isDark ? "#1C1C22" : "#FFFFFF", color: isDark ? "#F4F4F6" : colors.ink, display: "flex", alignItems: "center", justifyContent: "center", position: "relative", cursor: "pointer", boxShadow: "0 1px 3px rgba(0,0,0,.06)" }}>
               <Bell style={{ width: 18, height: 18, display: "block" }} />
               {(notificationUnread + unreadCount) > 0 && <span style={{ minWidth: 16, height: 16, padding: "0 4px", borderRadius: 9999, backgroundColor: "#F04452", color: "#FFFFFF", position: "absolute", top: -2, right: -2, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 800 }}>{notificationUnread + unreadCount > 99 ? "99+" : notificationUnread + unreadCount}</span>}
             </Link>
@@ -145,11 +145,11 @@ export default function DashboardHomePage() {
         <section aria-label="내 소지품 목록" style={{ padding: "26px 20px 24px" }}>
           <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12, gap: 8 }}>
             <h1 style={{ fontSize: 18, fontWeight: 700, color: colors.ink, letterSpacing: "-.025em", margin: 0, whiteSpace: "nowrap" }}>내 소지품</h1>
-            <Link href="/items" aria-label="내 물건 전체 보기" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",height:36,padding:"0 10px",borderRadius:10,backgroundColor:isDark?"#243B5B":"#E8F3FF",color:"#3182F6",textDecoration:"none",flexShrink:0,fontSize:12,fontWeight:700}}>전체 보기 ›</Link>
+            <Link href="/items" aria-label="내 물건 전체 보기" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",height:44,padding:"0 12px",borderRadius:10,backgroundColor:isDark?"#243B5B":"#E8F3FF",color:"#3182F6",textDecoration:"none",flexShrink:0,fontSize:12,fontWeight:700}}>전체 보기 ›</Link>
             <div role="group" aria-label="소지품 필터" style={{ display: "flex", flexDirection: "row", backgroundColor: isDark ? "#26262E" : "#E5E8EB", padding: 3, borderRadius: 10, gap: 2, flexShrink: 0 }}>
               {([["all", "전체"], ["safe", "보호 중"], ["lost", "분실 중"]] as const).map(([value, label]) => {
                 const active = filter === value
-                return <button key={value} type="button" aria-pressed={active} onClick={() => setFilter(value)} style={{ ...styles.buttonReset, padding: "6px 9px", borderRadius: 8, backgroundColor: active ? (isDark ? "#1C1C22" : colors.white) : "transparent", color: active ? (isDark ? "#F4F4F6" : colors.ink) : (isDark ? "#9E9EA8" : colors.muted), boxShadow: active ? "0 1px 2px rgba(0,0,0,.06)" : "none", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>{label}</button>
+                return <button key={value} type="button" aria-pressed={active} onClick={() => setFilter(value)} style={{ ...styles.buttonReset, padding: "10px 10px", minHeight: 44, borderRadius: 8, backgroundColor: active ? (isDark ? "#1C1C22" : colors.white) : "transparent", color: active ? (isDark ? "#F4F4F6" : colors.ink) : (isDark ? "#9E9EA8" : colors.muted), boxShadow: active ? "0 1px 2px rgba(0,0,0,.06)" : "none", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>{label}</button>
               })}
             </div>
           </div>
@@ -161,7 +161,7 @@ export default function DashboardHomePage() {
               {[0, 1, 2].map((n) => <div key={n} style={{ padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", gap: 14, borderBottom: n === 2 ? "none" : "1px solid #F2F4F6" }}>
                 <span style={{ width: 48, height: 48, borderRadius: 14, background: isDark ? "linear-gradient(90deg,#1C1C22 25%,#26262E 50%,#1C1C22 75%)" : "linear-gradient(90deg,#EAECEF 25%,#F5F6F8 50%,#EAECEF 75%)", backgroundSize: "200% 100%", animation: "safetagShimmer 1.35s ease-in-out infinite", flexShrink: 0 }} />
                 <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", width: "65%", height: 14, borderRadius: 7, background: isDark ? "linear-gradient(90deg,#1C1C22 25%,#26262E 50%,#1C1C22 75%)" : "linear-gradient(90deg,#EAECEF 25%,#F5F6F8 50%,#EAECEF 75%)", backgroundSize: "200% 100%", animation: "safetagShimmer 1.35s ease-in-out infinite" }} /><span style={{ display: "block", width: "36%", height: 11, marginTop: 8, borderRadius: 6, backgroundColor: "#E9EDF1" }} /></span>
-                <span style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: "#E9EDF1", flexShrink: 0 }} />
+                <span style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: "#E9EDF1", flexShrink: 0 }} />
               </div>)}
             </div>
           ) : visibleItems.length === 0 ? (
@@ -171,7 +171,7 @@ export default function DashboardHomePage() {
               </div>
               <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: colors.ink }}>{items.length === 0 ? "등록된 소지품이 없어요" : "해당하는 소지품이 없어요"}</h2>
               <p style={{ margin: "4px 0 0", fontSize: 13, color: colors.subtle }}>{items.length === 0 ? "하단 중앙 + 버튼으로 첫 소지품을 등록해 보세요" : "선택한 조건에 맞는 소지품이 없습니다."}</p>
-              {items.length > 0 && <button type="button" onClick={() => setFilter("all")} style={{ ...styles.buttonReset, marginTop: 12, padding: "8px 16px", minHeight: 36, borderRadius: 10, backgroundColor: "#EDF4FF", color: "#3182F6", fontSize: 13.5, fontWeight: 700 }}>필터 초기화</button>}
+              {items.length > 0 && <button type="button" onClick={() => setFilter("all")} style={{ ...styles.buttonReset, marginTop: 12, padding: "8px 16px", minHeight: 44, borderRadius: 10, backgroundColor: "#EDF4FF", color: "#3182F6", fontSize: 13.5, fontWeight: 700 }}>필터 초기화</button>}
             </div>
           ) : (
             <div style={{ backgroundColor: colors.white, borderRadius: 22, overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,.025)" }}>
