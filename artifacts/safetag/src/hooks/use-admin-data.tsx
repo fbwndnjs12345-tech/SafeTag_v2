@@ -85,7 +85,7 @@ export function useAdminUserDetail(userId: string) {
   return { user, items, scans, messages, loading, error, reload: load, setActive }
 }
 
-export function useAdminItemsPage(page: number, search: string, status: string, category: string) {
+export function useAdminItemsPage(page: number, search: string, status: string, category: string, longLostOnly = false) {
   const [data, setData] = useState<AdminItem[]>([]); const [total, setTotal] = useState(0); const [loading, setLoading] = useState(true); const [error, setError] = useState<Error | null>(null)
   const load = useCallback(async () => { try {
     setLoading(true); setError(null)
@@ -102,7 +102,8 @@ export function useAdminItemsPage(page: number, search: string, status: string, 
       if (ownerIds.length) clauses.push(`user_id.in.(${ownerIds.join(",")})`)
       q = q.or(clauses.join(","))
     }
-    if (status) q = q.eq("status", status)
+    if (longLostOnly) q = q.eq("status", "lost").lte("updated_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
+    else if (status) q = q.eq("status", status)
     if (category) q = q.eq("category", category)
     const { data: rows, count, error: itemError } = await q
     if (itemError) { setError(new Error(itemError.message)); setData([]); setTotal(0); setLoading(false); return }
@@ -116,7 +117,7 @@ export function useAdminItemsPage(page: number, search: string, status: string, 
     }
     setData(items); setTotal(count ?? 0); setLoading(false)
   } catch (loadError) { setError(loadError instanceof Error ? loadError : new Error("관리자 데이터를 불러오지 못했습니다.")); } finally { setLoading(false); }
-  }, [page, search, status, category])
+  }, [page, search, status, category, longLostOnly])
   useEffect(() => { void load() }, [load]); return { data, total, loading, error, reload: load }
 }
 
