@@ -160,7 +160,7 @@ function ScrollToTop() {
   useEffect(() => {
     window.scrollTo(0, 0);
     const path = location.split("?")[0];
-    if (path.startsWith("/admin") || (path.startsWith("/organizations/") && !path.startsWith("/organizations/invite")) || path === "/terms" || path === "/privacy") return;
+    if (path.startsWith("/admin") || (path.startsWith("/organizations/") && !path.startsWith("/organizations/invite"))) return;
     const titles: Array<[string, string]> = [
       ["/login", "로그인 | SafeTag"],
       ["/signup", "회원가입 | SafeTag"],
@@ -174,6 +174,11 @@ function ScrollToTop() {
       ["/organization-scan", "현장 습득물 접수 | SafeTag"],
       ["/scan", "QR 스캔 | SafeTag"],
       ["/items/claim", "실물 QR 등록 | SafeTag"],
+      ["/dashboard/claim-qr", "실물 QR 등록 | SafeTag"],
+      ["/dashboard/messages", "메시지 | SafeTag"],
+      ["/dashboard/settings", "설정 | SafeTag"],
+      ["/terms", "이용약관 | SafeTag"],
+      ["/privacy", "개인정보처리방침 | SafeTag"],
       ["/items", "내 물건 | SafeTag"],
       ["/messages", "메시지 | SafeTag"],
       ["/settings", "설정 | SafeTag"],
