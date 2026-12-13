@@ -56,7 +56,7 @@ export default function SignupPage() {
     <div style={{ minHeight: "100dvh", background: "#FFFFFF", color: "#191F28", padding: "calc(24px + env(safe-area-inset-top)) 22px calc(112px + env(safe-area-inset-bottom))", boxSizing: "border-box" }}>
       <div style={{ maxWidth: "480px", width: "100%", margin: "0 auto" }}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "9px", margin: "8px 0 30px" }}>
-          <img src="/safetag-logo.png" alt="SafeTag" style={{ width: "58px", height: "58px", objectFit: "contain" }} />
+          <img src="/safetag-logo.png" alt="SafeTag" style={{ width: "58px", height: "58px", objectFit: "contain" }}  loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/>
           <span style={{ fontSize: "23px", fontWeight: 800, letterSpacing: "-0.03em" }}>SafeTag</span>
         </div>
         <div style={{ textAlign: "center", marginBottom: "24px" }}>
@@ -65,7 +65,7 @@ export default function SignupPage() {
         </div>
 
         <div style={{ ...cardStyle, display: "flex", alignItems: "center", gap: "13px", marginBottom: "20px" }}>
-          {avatarUrl ? <img src={avatarUrl} alt="프로필" style={{ width: "48px", height: "48px", borderRadius: "50%", objectFit: "cover" }} /> : <div style={{ width: "48px", height: "48px", borderRadius: "50%", background: "#F2F4F6", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "18px" }}>{name.slice(0, 1)}</div>}
+          {avatarUrl ? <img src={avatarUrl} alt="프로필" style={{ width: "48px", height: "48px", borderRadius: "50%", objectFit: "cover" }}  loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/> : <div style={{ width: "48px", height: "48px", borderRadius: "50%", background: "#F2F4F6", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "18px" }}>{name.slice(0, 1)}</div>}
           <div style={{ minWidth: 0 }}><label htmlFor="safetag-signup-name" style={{ display: "block", marginBottom: 5, fontSize: 11, fontWeight: 650, color: "#6B7684" }}>이름</label><input id="safetag-signup-name" value={displayName} onChange={event => setDisplayName(event.target.value.slice(0, 50))} placeholder={getUserDisplayName(user)} maxLength={50} autoComplete="name" style={{ width: "100%", height: 40, border: "1px solid #E5E8EB", borderRadius: 10, padding: "0 10px", backgroundColor: "#FFFFFF", color: "#191F28", fontSize: 14, fontWeight: 650, boxSizing: "border-box" }} /><div style={{ marginTop: "4px", color: "#6B7684", fontSize: "13px", overflow: "hidden", textOverflow: "ellipsis" }}>{email}</div></div>
         </div>
 
