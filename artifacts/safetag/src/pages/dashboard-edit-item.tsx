@@ -46,13 +46,28 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
 
   useEffect(() => {
     if (!hasUnsavedChanges) return
+    const currentUrl = window.location.href
     const warnBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault()
       event.returnValue = ""
     }
+    const warnOnBrowserBack = (event: PopStateEvent) => {
+      const targetUrl = new URL(window.location.href)
+      event.stopImmediatePropagation()
+      if (window.confirm("저장하지 않은 변경사항이 있습니다. 페이지를 나가시겠습니까?")) {
+        window.removeEventListener("popstate", warnOnBrowserBack, true)
+        navigate(targetUrl.pathname + targetUrl.search + targetUrl.hash)
+      } else {
+        window.history.pushState(event.state, "", currentUrl)
+      }
+    }
     window.addEventListener("beforeunload", warnBeforeUnload)
-    return () => window.removeEventListener("beforeunload", warnBeforeUnload)
-  }, [hasUnsavedChanges])
+    window.addEventListener("popstate", warnOnBrowserBack, true)
+    return () => {
+      window.removeEventListener("beforeunload", warnBeforeUnload)
+      window.removeEventListener("popstate", warnOnBrowserBack, true)
+    }
+  }, [hasUnsavedChanges, navigate])
 
   const handleBack = () => {
     if (hasUnsavedChanges && !window.confirm("저장하지 않은 변경사항이 있습니다. 페이지를 나가시겠습니까?")) return
