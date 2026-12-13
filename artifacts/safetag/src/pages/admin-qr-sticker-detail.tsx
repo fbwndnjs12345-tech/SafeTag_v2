@@ -39,7 +39,7 @@ export default function AdminQrStickerDetailPage(){
   <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(300px,390px)_minmax(0,1fr)]">
    <div className="space-y-4">
     <section className="rounded-2xl border border-border bg-card p-5">
-     <div className="flex min-h-[300px] items-center justify-center">{qr?<img src={qr} alt="SafeTag QR 코드" className="h-72 w-72 max-w-full rounded-xl border bg-white p-2"/>:<div className="text-sm text-muted-foreground">QR 생성 중...</div>}</div>
+     <div className="flex min-h-[300px] items-center justify-center">{qr?<img src={qr} alt="SafeTag QR 코드" className="h-72 w-72 max-w-full rounded-xl border bg-white p-2" loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/>:<div className="text-sm text-muted-foreground">QR 생성 중...</div>}</div>
      <button type="button" onClick={download} disabled={!qr} className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border px-3 text-sm font-semibold disabled:opacity-40"><Download className="h-4 w-4"/>PNG 저장</button>
      <div className="mt-5 space-y-3 border-t pt-4">
       <h2 className="text-sm font-semibold">공유 링크</h2>
