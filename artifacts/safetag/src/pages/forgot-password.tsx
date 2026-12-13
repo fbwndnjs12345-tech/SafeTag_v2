@@ -42,7 +42,7 @@ export default function ForgotPasswordPage() {
         <div className="space-y-2 text-center"><h1 className="text-2xl font-bold">비밀번호를 잊으셨나요?</h1><p className="text-sm text-muted-foreground">가입한 이메일로 비밀번호 재설정 링크를 보내드립니다.</p></div>
 
         <form onSubmit={handleSubmit} className="space-y-3">
-          <div className="space-y-2"><Label htmlFor="reset-email">이메일</Label><Input id="reset-email" type="email" value={email} readOnly placeholder="you@example.com" autoComplete="email" inputMode="email" /></div>
+          <div className="space-y-2"><Label htmlFor="reset-email">이메일</Label><Input id="reset-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" inputMode="email" required /></div>
           {sentEmail && <div className="flex gap-2 rounded-xl border border-success/20 bg-success/5 p-3.5 text-sm text-success"><CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" /><span><strong>{sentEmail}</strong>로 비밀번호 재설정 메일을 보냈습니다. 메일함을 확인해주세요.</span></div>}
           {error && <p className="rounded-xl border border-destructive/20 bg-destructive/5 px-3.5 py-3 text-sm text-destructive">{error}</p>}
           <Button type="submit" className="w-full h-11 rounded-xl" disabled={!email.trim() || submitting}>{submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}{submitting ? "전송 중..." : "재설정 메일 보내기"}</Button>
