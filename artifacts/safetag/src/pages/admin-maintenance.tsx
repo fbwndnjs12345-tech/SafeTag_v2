@@ -9,14 +9,19 @@ type MaintenanceState={enabled:boolean;message:string;expected_end_at?:string|nu
 export default function AdminMaintenancePage(){
  const {isAdmin,isMaintenanceController}=useAdminAuth()
  const [enabled,setEnabled]=useState(false),[message,setMessage]=useState(DEFAULT_MESSAGE),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[saved,setSaved]=useState(false)
- useEffect(()=>{let active=true;supabase.rpc("get_maintenance_state").then(({data,error})=>{if(!active)return;if(error||!data){setError("점검 설정을 불러오지 못했습니다.")}else{const state=data as MaintenanceState;setEnabled(state.enabled===true);setMessage(state.message||DEFAULT_MESSAGE)}setLoading(false)});return()=>{active=false}},[])
+ useEffect(()=>{let active=true;void (async()=>{try{const {data,error}=await supabase.rpc("get_maintenance_state");if(!active)return;if(error||!data)throw error||new Error("점검 설정이 비어 있습니다.");const state=data as MaintenanceState;setEnabled(state.enabled===true);setMessage(state.message||DEFAULT_MESSAGE);}catch{if(active)setError("점검 설정을 불러오지 못했습니다.");}finally{if(active)setLoading(false);}})();return()=>{active=false}},[])
  const save=async()=>{
   if(!isMaintenanceController){setError("점검 모드 관리 권한이 없습니다.");return}
-  setSaving(true);setError("");setSaved(false)
-  const {data,error}=await supabase.rpc("admin_update_maintenance_settings",{p_enabled:enabled,p_message:message,p_expected_end_at:null,p_allow_qr:true})
-  if(error||!data){setError(error?.message||"설정을 저장하지 못했습니다.");setSaving(false);return}
-  const persisted=data as MaintenanceState
-  setEnabled(persisted.enabled===true);setMessage(persisted.message||message);setSaved(true);setSaving(false)
+  if(saving)return;
+  setSaving(true);setError("");setSaved(false);
+  try {
+   const {data,error}=await supabase.rpc("admin_update_maintenance_settings",{p_enabled:enabled,p_message:message,p_expected_end_at:null,p_allow_qr:true});
+   if(error||!data)throw error||new Error("설정을 저장하지 못했습니다.");
+   const persisted=data as MaintenanceState;
+   setEnabled(persisted.enabled===true);setMessage(persisted.message||message);setSaved(true);
+  } catch(saveError) {
+   setError(saveError instanceof Error?saveError.message:"설정을 저장하지 못했습니다.");
+  } finally {setSaving(false);}
  }
  return <AdminLayout><div style={{maxWidth:560,margin:"34px auto",color:"#191F28"}}>
   <div style={{textAlign:"center",marginBottom:24}}><div style={{width:52,height:52,borderRadius:16,background:"#EAF2FF",color:"#3182F6",display:"grid",placeItems:"center",margin:"0 auto 14px"}}><Wrench size={24}/></div><h1 style={{fontSize:24,fontWeight:800,letterSpacing:"-.04em"}}>서비스 점검</h1><p style={{fontSize:13,color:"#667085",marginTop:6}}>서비스 전체 점검 모드를 간편하게 제어합니다.</p></div>
