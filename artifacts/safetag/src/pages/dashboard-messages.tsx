@@ -101,7 +101,7 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
         <ChevronRight aria-hidden="true" size={18} color="#B0B8C1" style={{ transform: expanded ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)", flexShrink: 0 }} />
       </span>
     </button>
-    {expanded && <>{visibleGroup.map((conversation,index)=><div key={conversation.conversationId} style={{padding:"13px 16px",backgroundColor:isDark?"#1C1C22":"#FFFFFF",borderTop:"1px solid "+(isDark?"#30303A":"#F2F4F6"),display:"flex",flexDirection:"row",alignItems:"center",gap:11,boxSizing:"border-box"}}>
+    {expanded && <>{visibleGroup.map((conversation,index)=><div key={conversation.conversationId} style={{padding:"16px",backgroundColor:isDark?"#1C1C22":"#FFFFFF",borderTop:"1px solid "+(isDark?"#30303A":"#F2F4F6"),display:"flex",flexDirection:"row",alignItems:"center",gap:11,boxSizing:"border-box"}}>
       {editMode && <input aria-label={"발견자 제보 "+formatFinderDate(conversation.latestMessageAt)+" 선택"} type="checkbox" checked={selectedIds.includes(conversation.conversationId)} onChange={()=>onSelect(conversation.conversationId)} style={{width:17,height:17,accentColor:"#3182F6",flexShrink:0}}/>}
       <button type="button" onClick={()=>!editMode&&onOpen(conversation.conversationId)} style={{...S.reset,flex:1,minWidth:0,display:"flex",flexDirection:"row",alignItems:"center",gap:11,textAlign:"left",backgroundColor:"transparent"}}>
         <span style={{width:42,height:42,borderRadius:"9999px",backgroundColor:"#EDF4FF",color:"#3182F6",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>{hasLocation(conversation.conversationId)?<MapPin size={18}/>:<MessageCircle size={18}/>}</span>
@@ -115,7 +115,7 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
       </button>
       <span style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:7,flexShrink:0}}>
         
-        {conversation.unreadCount>0&&<span aria-label="읽지 않은 메시지" style={{width:8,height:8,borderRadius:9999,backgroundColor:"#F04452"}}/>}
+        <span style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:8,flexShrink:0}}><span style={{fontSize:11,color:isDark?"#A1A1AA":"#64748B",whiteSpace:"nowrap"}}>{timeAgo(conversation.latestMessageAt)}</span>{conversation.unreadCount>0&&<span aria-label="읽지 않은 메시지" style={{width:8,height:8,borderRadius:9999,backgroundColor:"#2563EB"}}/>}</span>
       </span>
     </div>)}    {group.length>4 && <button type="button" onClick={()=>setShowAllReports(value=>!value)} style={{...S.reset,width:"100%",padding:"13px 12px",minHeight:44,marginTop:4,borderTop:"1px solid "+(isDark?"#30303A":"#E9EDF1"),fontSize:"13px",fontWeight:650,color:"#3182F6",backgroundColor:isDark?"#17171C":"#FAFBFC"}}>{showAllReports?"이전 제보 접기":`이전 제보 ${group.length-4}건 더보기`}</button>}
     </>}
@@ -494,11 +494,16 @@ export default function DashboardMessagesPage() {
         </div>
         <button type="button" onClick={()=>{setEditMode(value=>!value);setBulkSelectedIds([])}} style={{...S.reset,padding:"7px 9px",borderRadius:9,backgroundColor:editMode?"#EDF4FF":"transparent",color:editMode?C.blue:"#4E5968",fontSize:"14.5px",fontWeight:600}}>{editMode?"취소":"편집"}</button>
       </header>
-      <div style={{ padding:"8px 20px 12px", display:"flex", flexDirection:"row", alignItems:"center", justifyContent:"space-between", gap:8, boxSizing:"border-box", width:"100%" }}>
-        <div style={{display:"flex",alignItems:"center",gap:5,flexShrink:0}}>
-          {([["all","전체"],["unread","안 읽음"],["trash",`휴지통${trashed.length ? " "+trashed.length : ""}`]] as Array<[Filter,string]>).map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)} style={{ ...S.reset, padding:"7px 9px", minHeight:44, borderRadius:9999, backgroundColor:filter===key ? C.ink : C.white, color:filter===key ? C.white : C.muted, fontSize:12, fontWeight:filter===key ? 700 : 500, whiteSpace:"nowrap" }}>{label}</button>)}
-        </div>
-        <Segmented isDark={isDark} value={viewMode} onChange={setViewMode} options={[["grouped","물건별 묶음"],["timeline","전체 시간순"]]} />
+      <div aria-label="메시지 필터" style={{padding:"8px 20px 12px",display:"flex",alignItems:"center",gap:7,overflowX:"auto",whiteSpace:"nowrap",boxSizing:"border-box",scrollbarWidth:"none"}}>
+        {([
+          ["all","전체"],
+          ["unread","안 읽음"],
+          ["grouped","물건별 보기"],
+          ["trash",`휴지통${trashed.length ? " "+trashed.length : ""}`],
+        ] as Array<[string,string]>).map(([key,label])=>{
+          const active=key==="grouped"?filter!=="trash"&&viewMode==="grouped":key==="all"?filter==="all"&&viewMode==="timeline":filter===key;
+          return <button key={key} type="button" aria-pressed={active} onClick={()=>{if(key==="grouped"){setFilter("all");setViewMode("grouped")}else if(key==="all"){setFilter("all");setViewMode("timeline")}else{setFilter(key as Filter)}}} style={{...S.reset,minHeight:38,padding:"0 14px",borderRadius:9999,backgroundColor:active?"#2563EB":(isDark?"#25252D":"#FFFFFF"),border:"1px solid "+(active?"#2563EB":(isDark?"#3A3A46":"#E2E8F0")),color:active?"#FFFFFF":(isDark?"#CBD5E1":"#475569"),fontSize:13,fontWeight:active?650:500,flexShrink:0}}>{label}</button>
+        })}
       </div>
       {editMode && <div style={{margin:"0 20px 0",padding:"10px 12px",borderRadius:12,backgroundColor:isDark?"#1C1C22":"#FFFFFF",display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,boxSizing:"border-box"}}><span style={{fontSize:12,color:C.muted}}>선택한 대화를 한 번에 정리합니다 · {bulkSelectedIds.length}개 선택</span><button type="button" disabled={!bulkSelectedIds.length} onClick={()=>{bulkSelectedIds.forEach(moveToTrash);setBulkSelectedIds([]);setEditMode(false)}} style={{...S.reset,padding:"7px 11px",borderRadius:9,backgroundColor:C.blue,color:"#FFFFFF",fontSize:12,fontWeight:700,opacity:bulkSelectedIds.length?1:.45}}>선택 정리</button></div>}
       <section style={{ padding:"0 20px 24px", boxSizing:"border-box" }}>
