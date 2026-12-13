@@ -21,10 +21,13 @@ export default function AdminOrganizationsPage(){
  const [filter,setFilter]=useState<"all"|"business"|"school"|"suspended">("all");
  const load=useCallback(async()=>{
   setLoading(true);setError("");
-  const {data,error}=await supabase.rpc("admin_list_organizations");
-  if(error)setError(error.message);
-  else setRows((Array.isArray(data)?data:[]) as Workspace[]);
-  setLoading(false);
+  try {
+   const {data,error}=await supabase.rpc("admin_list_organizations");
+   if(error)throw error;
+   setRows((Array.isArray(data)?data:[]) as Workspace[]);
+  } catch(loadError) {
+   setError(loadError instanceof Error?loadError.message:"워크스페이스 목록을 불러오지 못했습니다.");
+  } finally {setLoading(false);}
  },[]);
  useEffect(()=>{void load()},[load]);
  const filtered=useMemo(()=>rows.filter(x=>{
@@ -35,11 +38,11 @@ export default function AdminOrganizationsPage(){
  const totals=useMemo(()=>({all:rows.length,business:rows.filter(x=>x.organization_type==="business").length,school:rows.filter(x=>x.organization_type==="school").length,members:rows.reduce((n,x)=>n+x.member_count,0),items:rows.reduce((n,x)=>n+x.item_count,0)}),[rows]);
  const changeStatus=async(row:Workspace)=>{
   const next=row.status==="active"?"suspended":"active";
-  if(!window.confirm(row.name+" 워크스페이스를 "+(next==="suspended"?"일시 정지":"다시 활성화")+"하시겠습니까?"))return;
+  if(busy||!window.confirm(row.name+" 워크스페이스를 "+(next==="suspended"?"일시 정지":"다시 활성화")+"하시겠습니까?"))return;
   setBusy(row.id);setError("");
-  const {error}=await supabase.rpc("admin_set_organization_status",{p_organization_id:row.id,p_status:next});
-  if(error)setError(error.message);else await load();
-  setBusy("");
+  try {const {error}=await supabase.rpc("admin_set_organization_status",{p_organization_id:row.id,p_status:next});if(error)throw error;await load();}
+  catch(changeError){setError(changeError instanceof Error?changeError.message:"워크스페이스 상태를 변경하지 못했습니다.");}
+  finally {setBusy("");}
  };
  return <AdminLayout><main className="mx-auto w-full max-w-[1440px] space-y-6 p-5 md:p-8">
   <header className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
