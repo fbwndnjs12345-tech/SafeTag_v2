@@ -18,11 +18,11 @@ function extractToken(raw: string): string {
     if (nested) {
       try {
         const target = new URL(decodeURIComponent(nested), url.origin)
-        const nestedCode = target.searchParams.get("tagId") ?? target.searchParams.get("qr") ?? target.searchParams.get("token")
+        const nestedCode = target.searchParams.get("tagId") ?? target.searchParams.get("qr_token") ?? target.searchParams.get("qr") ?? target.searchParams.get("token")
         if (nestedCode) return nestedCode
       } catch { /* continue with the outer URL */ }
     }
-    const queryCode = url.searchParams.get("tagId") ?? url.searchParams.get("qr") ?? url.searchParams.get("token")
+    const queryCode = url.searchParams.get("tagId") ?? url.searchParams.get("qr_token") ?? url.searchParams.get("qr") ?? url.searchParams.get("token")
     if (queryCode) return queryCode
     const parts = url.pathname.split("/").filter(Boolean)
     const scanIndex = parts.findIndex(part => part === "scan")
@@ -39,7 +39,7 @@ export default function ClaimQrPage() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const scanningRef = useRef(false)
-  const [manualCode, setManualCode] = useState("")
+  const [manualCode, setManualCode] = useState(() => new URLSearchParams(window.location.search).get("code")?.trim() ?? "")
   const [error, setError] = useState("")
   const [status, setStatus] = useState<"starting" | "ready" | "checking" | "unsupported">("starting")
   const [alreadyRegistered, setAlreadyRegistered] = useState(false)
