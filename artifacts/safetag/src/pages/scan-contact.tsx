@@ -42,16 +42,10 @@ function FinderMessageBubble({ message }: { message: Message }) {
   const isDark = resolvedTheme === "dark"
 
   return (
-    <div className={`flex ${isOwner ? "justify-start" : "justify-end"}`}>
-      <div className={`flex max-w-[84%] flex-col gap-1 ${isOwner ? "items-start" : "items-end"}`}>
-        <div className="px-1 text-[13px] font-medium text-[#596579]">
-          {isOwner ? "주인" : "나"} · {formatMessageDate(message.createdAt)}
-        </div>
-        <p
-          style={{ maxWidth: "100%", borderRadius: isOwner ? "18px 18px 18px 4px" : "18px 18px 4px 18px", backgroundColor: isOwner ? (isDark ? "#26262E" : "#F2F4F6") : "#3182F6", color: isOwner ? (isDark ? "#F4F4F6" : "#191F28") : "#FFFFFF", padding: "12px 16px", fontSize: 14, lineHeight: 1.55, textAlign: "left", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
-        >
-          {message.message}
-        </p>
+    <div className={`flex w-full ${isOwner ? "justify-start" : "justify-end"}`}>
+      <div className={`flex max-w-[78%] flex-row items-end gap-2 ${isOwner ? "flex-row" : "flex-row-reverse"}`}>
+        <p style={{maxWidth:"100%",margin:0,borderRadius:isOwner?"18px 18px 18px 4px":"18px 18px 4px 4px",backgroundColor:isOwner?(isDark?"#26262E":"#FFFFFF"):"#2563EB",color:isOwner?(isDark?"#F4F4F6":"#1E293B"):"#FFFFFF",padding:"11px 15px",fontSize:14.5,lineHeight:1.5,textAlign:"left",whiteSpace:"pre-wrap",overflowWrap:"anywhere",boxShadow:isOwner?"0 1px 2px rgba(15,23,42,.06)":"none"}}>{message.message}</p>
+        <span className="shrink-0 pb-0.5 text-[11px] text-[#64748B]">{formatMessageDate(message.createdAt)}</span>
       </div>
     </div>
   )
@@ -287,6 +281,7 @@ export default function ScanContactPage() {
 
   return (
     <PageFrame itemName={item.name} qrToken={qrToken}>
+      <section style={{flexShrink:0,display:"flex",alignItems:"center",gap:10,padding:"8px 16px",backgroundColor:isDark?"#17171C":"#FFFFFF",borderBottom:"1px solid "+(isDark?"#2C2C35":"#E9EDF2")}}><div style={{width:34,height:34,borderRadius:11,backgroundColor:isDark?"#203B5B":"#EFF6FF",color:"#2563EB",display:"grid",placeItems:"center",flexShrink:0}}><ShieldCheck size={18}/></div><div style={{minWidth:0,flex:1}}><div style={{fontSize:13.5,fontWeight:650,color:isDark?"#F4F4F6":"#1E293B",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{item.name}</div><div style={{fontSize:11.5,color:isDark?"#A1A1AA":"#64748B"}}>{item.status==="lost"?"분실 중":item.status==="recovered"?"반환 완료됨":"보호 중"}</div></div></section>
       {item.description?.trim() && <section style={{flexShrink:0,backgroundColor:isDark?"#172A40":"#F3F8FF",borderBottom:"1px solid "+(isDark?"#2C2C35":"#DCE8F8")}}>
         <button type="button" aria-expanded={noticeExpanded} onClick={()=>setNoticeExpanded(value=>!value)} style={{width:"100%",minHeight:44,padding:"8px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,border:0,background:"transparent",color:isDark?"#C8DFFF":"#245EA8",fontSize:13,fontWeight:750,textAlign:"left"}}>
           <span style={{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>주인의 메모 · {item.description.trim().slice(0,48)}{item.description.trim().length>48?"…":""}</span><span>{noticeExpanded?"접기 −":"보기 +"}</span>
@@ -348,14 +343,14 @@ export default function ScanContactPage() {
 
       <footer style={{ position: "sticky", bottom: 0, zIndex: 20, flexShrink: 0, borderTop: "1px solid #F2F4F6", backgroundColor: isDark ? "#101013" : "#FFFFFF", borderTopColor: isDark ? "#2C2C35" : "#F2F4F6", padding: "12px 16px max(env(safe-area-inset-bottom), 12px)", boxSizing: "border-box", width: "100%", maxWidth: "100%" }}>
         <div style={{ width: "100%", maxWidth: 448, margin: "0 auto", boxSizing: "border-box" }}>
-          <div style={{display:isOwnerPreview?"none":undefined}} className="mb-3 flex flex-wrap gap-2 pr-2">
+          <div style={{display:isOwnerPreview?"none":undefined}} className="mb-2 flex flex-nowrap gap-2 overflow-x-auto whitespace-nowrap pr-2 [scrollbar-width:none]">
             {QUICK_MESSAGES.map((message) => (
               <button
                 key={message}
                 type="button"
                 onClick={() => void handleSend(message)}
                 disabled={conversationLocked || sendMutation.isPending || !conversation.conversationToken}
-                className="flex min-h-9 max-w-full items-center rounded-full bg-[#F2F4F6] px-3.5 py-2 text-[13px] font-medium leading-4 text-[#191F28] transition-colors hover:bg-[#E9EDF2] disabled:opacity-50"
+                className="flex min-h-9 shrink-0 items-center rounded-full border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-[13px] font-medium leading-4 text-[#334155] transition-colors hover:bg-[#F8FAFC] disabled:opacity-50"
               >
                 {message}
               </button>
@@ -379,7 +374,7 @@ export default function ScanContactPage() {
               )}
             </button>
 
-            <div className="flex min-h-11 min-w-0 flex-1 items-end rounded-full border border-[#E5E8EB] bg-[#F8FAFC] px-4 py-1.5 transition-colors focus-within:border-[#3182F6]">
+            <div className="flex min-h-11 min-w-0 flex-1 items-end rounded-full border border-[#E2E8F0] bg-[#F1F5F9] px-4 py-1.5 transition-colors focus-within:border-[#3182F6]">
               <textarea
                 onFocus={event=>event.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})} ref={textareaRef}
                 value={draft}
