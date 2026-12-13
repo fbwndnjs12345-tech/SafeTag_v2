@@ -47,7 +47,7 @@ export function SafeTagLoadingAnimation({
         className={cn("block shrink-0 animate-pulse object-contain", sizeClasses[size])}
         decoding="async"
         fetchPriority="low"
-      />
+       loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/>
     </div>
   )
 }
