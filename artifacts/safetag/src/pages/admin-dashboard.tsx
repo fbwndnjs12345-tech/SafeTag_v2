@@ -77,7 +77,7 @@ export default function AdminDashboardPage(){
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,marginBottom:14}}><div><h2 style={{fontSize:15,fontWeight:750}}>최근 7일 운영 추세</h2><p style={{fontSize:11,color:muted,marginTop:4}}>일별 QR 스캔 및 신규 가입</p></div><div style={{display:"flex",gap:12,fontSize:11,color:muted}}><span><i style={{display:"inline-block",width:8,height:8,borderRadius:2,background:"#3182F6",marginRight:5}}/>스캔</span><span><i style={{display:"inline-block",width:8,height:8,borderRadius:99,background:"#12B76A",marginRight:5}}/>가입</span></div></div>
         <svg viewBox="0 0 610 220" role="img" aria-label="최근 7일 스캔 및 신규 가입 추세 차트" style={{width:"100%",height:"auto",overflow:"visible"}}>
           {[0,1,2,3].map(i=><g key={i}><line x1="32" x2="600" y1={174-i*43} y2={174-i*43} stroke="#EAECF0" strokeDasharray="3 4"/><text x="22" y={178-i*43} textAnchor="end" fontSize="9" fill="#98A2B3">{Math.round(maxValue*i/3)}</text></g>)}
-          {trend.map((d,i)=>{const x=40+i*88;const h=d.scans/maxValue*130;return <g key={d.day}><rect x={x-9} y={174-h} width="18" height={h} rx="4" fill="#3182F6" opacity=".78"><title>{d.day} · 스캔 {d.scans}건</title></rect><text x={x} y="194" textAnchor="middle" fontSize="9" fill="#98A2B3">{i%2===0||i===6?d.label:""}</text><rect x={x-16} y="8" width="32" height="170" fill="transparent"><title>{d.day} · 스캔 {d.scans}건 · 신규 가입 {d.users}명</title></rect></g>})}
+          {trend.map((d,i)=>{const x=40+i*88;const h=d.scans/maxValue*130;return <g key={d.day}><rect x={x-9} y={174-h} width="18" height={h} rx="4" fill="#3182F6" opacity=".78"><title>{d.day} · 스캔 {d.scans}건</title></rect><text x={x} y="194" textAnchor="middle" fontSize="9" fill="#98A2B3">{d.label}</text><rect x={x-16} y="8" width="32" height="170" fill="transparent"><title>{d.day} · 스캔 {d.scans}건 · 신규 가입 {d.users}명</title></rect></g>})}
           <path d={path} fill="none" stroke="#12B76A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
           {points.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="3.5" fill="#FFFFFF" stroke="#12B76A" strokeWidth="2"><title>{trend[i]?.day} · 신규 가입 {trend[i]?.users}명</title></circle>)}
         </svg>
@@ -96,8 +96,8 @@ export default function AdminDashboardPage(){
       <div className="admin-activity-grid" style={{display:"grid",gridTemplateColumns:"repeat(4,minmax(0,1fr))",gap:12}}>
         <ActivityCard title="최근 가입" loading={users.loading} rows={users.data.map(x=>({title:x.full_name||x.email,sub:formatAdminEmail(x.email,revealEmails),date:x.created_at,onClick:()=>openAdminInspector({kind:"user",id:x.id})}))}/>
         <ActivityCard title="최근 등록 물건" loading={items.loading} rows={items.data.map(x=>({title:x.name,sub:({"active":"보호 중","lost":"분실 중"} as Record<string,string>)[x.status]??x.status,date:x.created_at,onClick:()=>openAdminInspector({kind:"item",id:x.id})}))}/>
-        <ActivityCard title="최근 스캔" loading={scans.loading} href="/admin/scans" rows={scans.data.map(x=>({title:x.location||"위치 정보 없음",sub:`물품 ${x.item_id.slice(0,8)}`,date:x.created_at}))}/>
-        <ActivityCard title="최근 메시지" loading={messages.loading} href="/admin/messages" rows={messages.data.map(x=>({title:x.content,sub:`스캔 ${x.scan_id.slice(0,8)}`,date:x.created_at}))}/>
+        <ActivityCard title="최근 스캔" loading={scans.loading} href="/admin/scans" rows={scans.data.map(x=>({title:x.location||"위치 정보 없음",sub:"QR 스캔 기록",date:x.created_at}))}/>
+        <ActivityCard title="최근 메시지" loading={messages.loading} href="/admin/messages" rows={messages.data.map(x=>({title:x.content,sub:"습득 메시지 도착",date:x.created_at}))}/>
       </div>
     </section>
   </div></AdminLayout>
