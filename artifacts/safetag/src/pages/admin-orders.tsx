@@ -54,59 +54,43 @@ export default function AdminOrdersPage() {
   const [creating, setCreating] = useState(false)
 
   const load = useCallback(async () => {
-    setLoading(true)
-    setError("")
-    const { data, error } = await supabase.rpc("admin_list_qr_orders", {
-      p_search: search,
-      p_status: status,
-      p_limit: 100,
-      p_offset: 0,
-    })
-    if (error) {
-      setError(error.message)
-      setOrders([])
-    } else {
-      setOrders((data ?? []) as Order[])
-    }
-    setLoading(false)
-  }, [search, status])
+    setLoading(true);setError("");
+    try {
+      const { data, error } = await supabase.rpc("admin_list_qr_orders", {
+        p_search: search, p_status: status, p_limit: 100, p_offset: 0,
+      });
+      if (error) throw error;
+      setOrders((data ?? []) as Order[]);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "QR 주문을 불러오지 못했습니다.");
+      setOrders([]);
+    } finally { setLoading(false); }
+  }, [search, status]), [search, status])
 
   useEffect(() => { void load() }, [load])
 
   const createOrder = async (event: FormEvent) => {
-    event.preventDefault()
-    if (!canManage || creating) return
-    const count = Number(quantity)
+    event.preventDefault();
+    if (!canManage || creating) return;
+    const count = Number(quantity);
     if (!buyerEmail.trim() || !Number.isInteger(count) || count < 1 || count > 500) {
-      setError("구매자 이메일과 1~500개 사이의 수량을 확인해주세요.")
-      return
+      setError("구매자 이메일과 1~500개 사이의 수량을 확인해주세요."); return;
     }
-    setCreating(true)
-    setError("")
-    setNotice("")
-    const { data, error } = await supabase.rpc("admin_create_qr_order", {
-      p_buyer_email: buyerEmail.trim(),
-      p_quantity: count,
-      p_note: note.trim() || null,
-    })
-    setCreating(false)
-    if (error) {
-      const message = error.message.includes("USER_NOT_FOUND")
-        ? "해당 이메일로 가입한 사용자를 찾을 수 없습니다."
-        : error.message.includes("INSUFFICIENT_QR_STOCK")
-          ? "주문 수량보다 QR 재고가 부족합니다. QR 재고를 먼저 생성해주세요."
-          : error.message
-      setError(message)
-      return
-    }
-    const result = data as { order_number?: string } | null
-    setNotice(`주문 ${result?.order_number ?? ""}을 생성하고 QR 재고를 예약했습니다.`)
-    setBuyerEmail("")
-    setQuantity("1")
-    setNote("")
-    setCreateOpen(false)
-    await load()
-  }
+    setCreating(true);setError("");setNotice("");
+    try {
+      const { data, error } = await supabase.rpc("admin_create_qr_order", {
+        p_buyer_email: buyerEmail.trim(), p_quantity: count, p_note: note.trim() || null,
+      });
+      if (error) throw error;
+      const result = data as { order_number?: string } | null;
+      setNotice(`주문 ${result?.order_number ?? ""}을 생성하고 QR 재고를 예약했습니다.`);
+      setBuyerEmail("");setQuantity("1");setNote("");setCreateOpen(false);
+      await load();
+    } catch (createError) {
+      const message = createError instanceof Error ? createError.message : "QR 주문을 생성하지 못했습니다.";
+      setError(message.includes("USER_NOT_FOUND") ? "해당 이메일로 가입한 사용자를 찾을 수 없습니다." : message.includes("INSUFFICIENT_QR_STOCK") ? "주문 수량보다 QR 재고가 부족합니다. QR 재고를 먼저 생성해주세요." : message);
+    } finally { setCreating(false); }
+  };
 
   return (
     <AdminLayout>
