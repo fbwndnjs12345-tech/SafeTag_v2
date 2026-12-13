@@ -76,7 +76,7 @@ export function HeroIntro({ locale }: { locale: Locale }) {
           <div className="st-hero-tag-card">
             <div className="st-hero-tag-edge" aria-hidden="true" />
             <div className="st-hero-tag-top"><span>SAFETAG</span><span>01</span></div>
-            <div className="st-hero-qr"><img src="/assets/safetag-qr.svg" alt="" /></div>
+            <div className="st-hero-qr"><img src="/assets/safetag-qr.svg" alt=""  loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/></div>
             <div className="st-hero-scan-beam" aria-hidden="true" />
             <div className="st-hero-tag-bottom"><strong>{ko ? '스캔하면 연결됩니다' : 'Scan to reconnect'}</strong><span>SafeTag QR</span></div>
           </div>
