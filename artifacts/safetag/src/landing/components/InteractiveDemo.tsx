@@ -14,7 +14,7 @@ function DemoBag({ item, attached, lost, found }: { item: DemoItem; attached: bo
   return <div className={`st-demo-object st-demo-object-${item} ${attached ? 'is-tagged' : ''} ${lost ? 'is-lost' : ''} ${found ? 'is-found' : ''}`}>
     <ItemIcon item={item} />
     <span className="st-demo-surface-glow" aria-hidden="true" />
-    {attached && <span className="st-demo-attached-qr"><img src="/assets/safetag-qr.svg" alt="" /></span>}
+    {attached && <span className="st-demo-attached-qr"><img src="/assets/safetag-qr.svg" alt=""  loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/></span>}
   </div>
 }
 
@@ -25,7 +25,7 @@ function DemoPhone({ detected }: { detected: boolean }) {
       <div className="st-demo-phone-top"><span>9:41</span><span>● ᵔ</span></div>
       <div className="st-demo-camera-view">
         <span className="st-demo-corner tl" /><span className="st-demo-corner tr" /><span className="st-demo-corner bl" /><span className="st-demo-corner br" />
-        <img src="/assets/safetag-qr.svg" alt="" />
+        <img src="/assets/safetag-qr.svg" alt=""  loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/>
         <span className={`st-demo-scan-line ${detected ? 'is-done' : ''}`} />
       </div>
       <div className="st-demo-phone-result"><i />{detected ? 'SafeTag · QR confirmed' : 'Position the QR'}</div>
