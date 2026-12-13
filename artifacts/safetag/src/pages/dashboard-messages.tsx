@@ -63,13 +63,13 @@ function UnreadBadge({ count }: { count: number }) {
 }
 function ConversationRow({ conversation, item, isLast, hasLocation, onClick, editMode, selected, onSelect }: { conversation: MessageConversation; item?: Item; isLast: boolean; hasLocation: boolean; onClick: () => void; editMode:boolean; selected:boolean; onSelect:()=>void }) {
   const unread = conversation.unreadCount > 0
-  return <div style={{ width: "100%", padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", gap: 14, borderBottom: isLast ? "none" : "1px solid #F2F4F6", backgroundColor: unread ? "#F8FBFF" : C.white, boxSizing: "border-box" }}>
+  return <div style={{ width: "100%", padding: "16px", display: "flex", flexDirection: "row", alignItems: "center", gap: 14, borderBottom: isLast ? "none" : "1px solid #F2F4F6", backgroundColor: unread ? "#F8FBFF" : C.white, boxSizing: "border-box" }}>
     {editMode && <input type="checkbox" aria-label="대화 선택" checked={selected} onChange={onSelect} style={{width:17,height:17,accentColor:"#3182F6",flexShrink:0}}/>}
     <button type="button" onClick={()=>editMode?onSelect():onClick()} style={{ ...S.reset, flex: 1, minWidth: 0, display: "flex", flexDirection: "row", alignItems: "center", gap: 14, textAlign: "left", backgroundColor: "transparent" }}>
-      <ItemImage item={item} />
+      <span style={{width:44,height:44,borderRadius:16,backgroundColor:isDark?"#203B5B":"#EFF6FF",color:"#2563EB",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,overflow:"hidden"}}><ItemImage item={item} size={44}/></span>
       <span style={{ flex: 1, minWidth: 0, display: "block" }}>
         <span style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, minWidth: 0 }}>
-          <span style={{ fontSize: 15.5, fontWeight: 700, color: C.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{conversation.itemName}</span>
+          <span style={{ fontSize: 15.5, fontWeight: 600, color: isDark ? "#F4F4F6" : "#1E293B", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{conversation.itemName}</span>
           <span style={{ fontSize: 12, color: C.subtle, flexShrink: 0 }}>{timeAgo(conversation.latestMessageAt)}</span>
         </span>
         <span style={{ marginTop: 6, display: "flex", flexDirection: "row", alignItems: "center", gap: 7, minWidth: 0 }}>
@@ -170,7 +170,7 @@ function MessageBubble({ message, previousMessage, isDark }: { message: Timeline
   const mine = message.senderType === "owner"
   const sameSender = previousMessage && !isLocationEvent(previousMessage) && previousMessage.senderType === message.senderType
   return <div style={{ width: "100%", display: "flex", flexDirection: "row", justifyContent: mine ? "flex-end" : "flex-start", marginTop: sameSender ? 4 : 14 }}>
-    <div style={{ maxWidth: "88%", display: "flex", flexDirection: "row", alignItems: "flex-end", gap: 6 }}>
+    <div style={{ maxWidth: "78%", display: "flex", flexDirection: "row", alignItems: "flex-end", gap: 6 }}>
       {mine && <span style={{ fontSize:12, color: C.subtle, marginBottom: 2, flexShrink: 0, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 3 }}>{new Date(message.createdAt).toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}<CheckCheck style={{ width: 13, height: 13, display: "block" }} /></span>}
       <div style={{ minWidth: 0, display: "flex", flexDirection: "column", alignItems: mine ? "flex-end" : "flex-start", gap: 3 }}>
         
@@ -292,8 +292,8 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
       </div>
     </header>
 
-    <main aria-label="메시지 대화 내용" ref={messageScrollRef} style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "0 16px 20px", backgroundColor: "#F4F6F8", boxSizing: "border-box" }}>
-      <div style={{ display: "flex", justifyContent: "center" }}><span style={{ backgroundColor: C.page, color: C.muted, fontSize: 12, padding: "6px 14px", borderRadius: 9999, margin: "16px auto", textAlign: "center" }}>QR 스캔을 통해 습득자와의 익명 대화가 시작되었어요</span></div>
+    <div style={{flexShrink:0,display:"flex",alignItems:"center",gap:10,padding:"8px 16px",backgroundColor:isDark?"#17171C":"#FFFFFF",borderBottom:"1px solid "+(isDark?"#2C2C35":"#E9EDF2")}}><ItemImage item={item} size={34}/><div style={{minWidth:0,flex:1}}><div style={{fontSize:13.5,fontWeight:650,color:isDark?"#F4F4F6":"#1E293B",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{conversation.itemName}</div><div style={{fontSize:11.5,color:isDark?"#A1A1AA":"#64748B"}}>{item?.status==="lost"?"분실 중":item?.status==="recovered"?"반환 완료됨":"보호 중"}</div></div></div><main aria-label="메시지 대화 내용" ref={messageScrollRef} style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "0 16px 20px", backgroundColor: isDark ? "#101013" : "#F4F6F8", boxSizing: "border-box" }}>
+      <div style={{ display: "flex", justifyContent: "center" }}><span style={{ backgroundColor: isDark?"rgba(71,85,105,.28)":"rgba(226,232,240,.72)", color: isDark?"#CBD5E1":"#475569", fontSize: 12, padding: "5px 13px", borderRadius: 9999, margin: "16px auto", textAlign: "center" }}>QR 스캔을 통해 습득자와의 익명 대화가 시작되었어요</span></div>
       {isLoading ? <div aria-label="대화 내용 불러오는 중" style={{ display: "flex", flexDirection: "column", gap: 14, paddingTop: 12 }}><style>{`@keyframes safetagMessageShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}@media(prefers-reduced-motion:reduce){.safetag-message-shimmer{animation:none!important}}`}</style>{["72%","66%","55%"].map((width,index)=><span key={width} className="safetag-message-shimmer" style={{ width, height: 54, borderRadius: 20, background: isDark ? "linear-gradient(90deg,#1C1C22 25%,#26262E 50%,#1C1C22 75%)" : "linear-gradient(90deg,#EAECEF 25%,#F5F6F8 50%,#EAECEF 75%)", backgroundSize: "200% 100%", animation: "safetagMessageShimmer 1.35s ease-in-out infinite", alignSelf: index === 1 ? "flex-end" : "flex-start" }} />)}</div>
       : isError && timeline.length === 0 ? <ErrorDiagnosticView error={messagesError} onRetry={() => window.location.reload()} />
       : timeline.length === 0 ? <div style={{ height: "100%", minHeight: 220, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", gap: 8, color: C.subtle }}><MessageCircle style={{ width: 30, height: 30 }} /><strong style={{ fontSize: 14, color: C.ink }}>아직 메시지가 없습니다.</strong><span style={{ fontSize: 12 }}>습득자에게 첫 메시지를 보내보세요.</span></div>
@@ -301,11 +301,11 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
     </main>
     <div style={{ flexShrink: 0, backgroundColor: C.white, borderTop: "1px solid #F2F4F6" }}>
       {item?.status === "recovered" ? <div role="status" style={{padding:"16px",textAlign:"center",fontSize:13,fontWeight:650,color:C.green,backgroundColor:isDark?"#17251F":"#EFFAF3"}}>반환 완료된 대화입니다. 메시지 전송이 잠겨 있습니다.</div> : <>
-      <div aria-label="빠른 답변" style={{ display: "flex", flexWrap: "wrap", gap: 7, padding: "10px 16px 8px" }}>
-        {QUICK_REPLIES.map(reply => <button key={reply} type="button" onClick={() => setDraft(reply)} style={{ ...S.reset, border: "1px solid "+(isDark?"#3A3A46":"#E1E5EA"), borderRadius: 9999, backgroundColor: isDark?"#25252D":"#FFFFFF", color: C.ink, padding: "8px 14px", fontSize: 12, fontWeight: 550 }}>{reply}</button>)}
+      <div aria-label="빠른 답변" style={{ display: "flex", flexWrap: "nowrap", overflowX:"auto", gap: 8, padding: "8px 16px", scrollbarWidth:"none" }}>
+        {QUICK_REPLIES.map(reply => <button key={reply} type="button" onClick={() => setDraft(reply)} style={{ ...S.reset, border: "1px solid "+(isDark?"#3A3A46":"#E2E8F0"), borderRadius: 9999, backgroundColor: isDark?"#25252D":"#FFFFFF", color: isDark?"#E2E8F0":"#334155", padding: "7px 14px", fontSize: 13, fontWeight: 550, whiteSpace:"nowrap", flexShrink:0 }}>{reply}</button>)}
       </div>
       <div style={{ padding: "8px 16px calc(10px + env(safe-area-inset-bottom))", backgroundColor: C.white, borderTop: "1px solid #F2F4F6", display: "flex", flexDirection: "row", alignItems: "center", gap: 8, boxSizing: "border-box" }}>
-        <input value={draft} maxLength={500} onChange={event => setDraft(event.target.value)} onFocus={event=>event.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})} onKeyDown={event => { if(event.key==="Enter" && !event.nativeEvent.isComposing) void handleSend() }} placeholder="메시지를 입력하세요" aria-label="메시지 입력" disabled={send.isPending || sending} style={{ flex: 1, minWidth: 0, height: 42, borderRadius: 9999, backgroundColor: C.page, padding: "0 16px", fontSize: 16, border: "none", outline: "none", color: C.ink, boxSizing: "border-box" }} />
+        <input value={draft} maxLength={500} onChange={event => setDraft(event.target.value)} onFocus={event=>event.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})} onKeyDown={event => { if(event.key==="Enter" && !event.nativeEvent.isComposing) void handleSend() }} placeholder="메시지를 입력하세요" aria-label="메시지 입력" disabled={send.isPending || sending} style={{ flex: 1, minWidth: 0, height: 44, borderRadius: 9999, backgroundColor: isDark?"#25252D":"#F1F5F9", padding: "0 16px", fontSize: 16, border: "none", outline: "none", color: C.ink, boxSizing: "border-box" }} />
         {send.isError && <button type="button" onClick={() => void handleSend()} disabled={!draft.trim() || sending} style={{...S.reset,padding:"6px 8px",fontSize:12,fontWeight:700,color:C.red,whiteSpace:"nowrap"}}>[재전송]</button>}
         <button type="button" aria-label="메시지 전송" disabled={!draft.trim() || send.isPending || sending} onClick={() => void handleSend()} style={{ ...S.reset, width: 42, height: 42, borderRadius: 9999, backgroundColor: C.blue, color: C.white, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, opacity: !draft.trim() || send.isPending || sending ? .45 : 1 }}><Send style={{ width: 18, height: 18 }} /></button>
       </div>
