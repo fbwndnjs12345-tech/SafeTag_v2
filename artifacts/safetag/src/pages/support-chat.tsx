@@ -15,7 +15,7 @@ export default function SupportChatPage(){
   const [replies,setReplies]=useState<Reply[]>([]); const [message,setMessage]=useState(""); const [sending,setSending]=useState(false); const [error,setError]=useState("");
   const bottom=useRef<HTMLDivElement>(null);
   const params=new URLSearchParams(window.location.search); const ticketId=params.get("threadId")??params.get("ticket");
-  const loadTicket=async(id:string)=>{const {data}=await supabase.from("support_tickets").select("*").eq("id",id).eq("user_id",user?.id??"").maybeSingle();if(!data)return;setTicket(data);setCategory(data.category);const {data:rs,error:replyError}=await supabase.from("support_replies").select("id,admin_user_id,message,created_at").eq("ticket_id",id).order("created_at");if(replyError){setError("대화를 불러오지 못했습니다.");return;}setReplies(rs??[]);};
+  const loadTicket=async(id:string)=>{try{const {data,error}=await supabase.from("support_tickets").select("id,category,subject,message,status,created_at").eq("id",id).eq("user_id",user?.id??"").maybeSingle();if(error)throw error;if(!data)return;setTicket(data);setCategory(data.category);const {data:rs,error:replyError}=await supabase.from("support_replies").select("id,admin_user_id,message,created_at").eq("ticket_id",id).order("created_at");if(replyError)throw replyError;setReplies(rs??[]);}catch(loadError){setError(loadError instanceof Error?loadError.message:"대화를 불러오지 못했습니다.");}};
   useEffect(()=>{if(!user||!ticketId)return;void loadTicket(ticketId);const channel=supabase.channel(`support-ticket-${ticketId}`).on("postgres_changes",{event:"INSERT",schema:"public",table:"support_replies",filter:`ticket_id=eq.${ticketId}`},payload=>{setReplies(prev=>prev.some(x=>x.id===payload.new.id)?prev:[...prev,payload.new as Reply])}).subscribe();return()=>{void supabase.removeChannel(channel)}},[user?.id,ticketId]);
   useEffect(()=>{bottom.current?.scrollIntoView({behavior:"smooth"})},[replies.length,ticket]);
   if(loading)return <div className="min-h-screen grid place-items-center">SafeTag를 준비하는 중...</div>;
@@ -26,20 +26,23 @@ export default function SupportChatPage(){
     const text=message.trim();
     if(text.length<10||text.length>5000||sending||!category)return;
     setSending(true);setError("");
-    const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
-    if(sessionError||sessionData.session?.user.id!==user.id){setError("로그인 세션이 만료되었습니다. 다시 로그인해 주세요.");setSending(false);return;}
-    if(!ticket){
-      const subject=text.replace(/\s+/g," ").slice(0,120);
-      const dbCategory=category==="report"?"other":category;
-      const {data,error}=await supabase.from("support_tickets").insert({user_id:user.id,email:user.email??"",category:dbCategory,subject,message:text,status:"open"}).select("id,user_id,category,subject,message,status,created_at").single();
-      if(error){console.error("[support-ticket-create]",{code:error.code,message:error.message,details:error.details,hint:error.hint});setError(error.code==="42501"?"문의 생성 권한이 없습니다. 다시 로그인한 뒤 시도해 주세요.":error.code==="23514"?"문의 유형 또는 입력 형식이 올바르지 않습니다.":"문의방을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.");setSending(false);return;}
-      setTicket(data);setMessage("");
-    } else {
-      const {data:sent,error}=await supabase.from("support_replies").insert({ticket_id:ticket.id,admin_user_id:null,message:text}).select("id,admin_user_id,message,created_at").single();
-      if(error){setError(error.code==="42501"?"메시지 전송 권한이 없습니다.":"메시지를 보내지 못했습니다.");setSending(false);return;}
-      if(sent)setReplies(prev=>prev.some(r=>r.id===sent.id)?prev:[...prev,sent]);setMessage("");
-    }
-    setSending(false);
+    try {
+      const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+      if(sessionError||sessionData.session?.user.id!==user.id)throw new Error("로그인 세션이 만료되었습니다. 다시 로그인해 주세요.");
+      if(!ticket){
+        const subject=text.replace(/\s+/g," ").slice(0,120);
+        const dbCategory=category==="report"?"other":category;
+        const {data,error}=await supabase.from("support_tickets").insert({user_id:user.id,email:user.email??"",category:dbCategory,subject,message:text,status:"open"}).select("id,user_id,category,subject,message,status,created_at").single();
+        if(error)throw new Error(error.code==="42501"?"문의 생성 권한이 없습니다. 다시 로그인한 뒤 시도해 주세요.":error.code==="23514"?"문의 유형 또는 입력 형식이 올바르지 않습니다.":"문의방을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.");
+        setTicket(data);setMessage("");
+      } else {
+        const {data:sent,error}=await supabase.from("support_replies").insert({ticket_id:ticket.id,admin_user_id:null,message:text}).select("id,admin_user_id,message,created_at").single();
+        if(error)throw new Error(error.code==="42501"?"메시지 전송 권한이 없습니다.":"메시지를 보내지 못했습니다.");
+        if(sent)setReplies(prev=>prev.some(r=>r.id===sent.id)?prev:[...prev,sent]);setMessage("");
+      }
+    } catch(sendError) {
+      setError(sendError instanceof Error?sendError.message:"메시지를 전송하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+    } finally { setSending(false); }
   };
 
   return <div className="flex min-h-screen flex-col bg-muted/20">
