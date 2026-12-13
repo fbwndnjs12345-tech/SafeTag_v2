@@ -9,7 +9,7 @@ export default function NotFound() {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(37,99,235,0.08),transparent_38%)]" />
       <div className="relative z-10 w-full max-w-xl text-center">
         <a href={homeHref} className="mb-8 inline-flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-900">
-          <img src="/safetag-logo.png" alt="" className="h-9 w-9 rounded-xl object-contain" />
+          <img src="/safetag-logo.png" alt="" className="h-9 w-9 rounded-xl object-contain"  loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/>
           <span>SafeTag</span>
         </a>
 
