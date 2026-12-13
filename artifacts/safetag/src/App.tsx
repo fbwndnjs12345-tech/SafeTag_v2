@@ -155,7 +155,38 @@ function Router() { return <Suspense fallback={<RouteLoadingFallback />}><Switch
 <Route path="/dashboard/items" component={() => <LegacyDashboardRedirect to="items" />} /><Route path="/dashboard/register" component={() => <LegacyDashboardRedirect to="register" />} /><Route path="/dashboard/messages" component={() => <LegacyDashboardRedirect to="messages" />} /><Route path="/dashboard/settings" component={() => <LegacyDashboardRedirect to="settings" />} /><Route path="/dashboard/activity" component={() => <LegacyDashboardRedirect to="activity" />} />
 <Route path="/dashboard/claim-qr" component={() => <ProtectedRoute page="claim" />} /><Route path="/dashboard/:rest*"><ProtectedRoute /></Route><Route component={NotFound} /></Switch></Suspense>; }
 function LegacyDashboardRedirect({ to }: { to: string }) { const [location] = useLocation(); const suffix = typeof window !== "undefined" ? window.location.search + window.location.hash : ""; const parts = location.split("/").filter(Boolean); const target = to === "items" && parts.length >= 4 ? "/items/" + parts[2] + (parts[3] === "scans" ? "/scans" + (parts[4] ? "/" + parts[4] : "") + (parts[5] === "edit" ? "/edit" : "") : parts[3] === "qr" ? "/qr" : "") : "/" + to; return <Redirect to={target + suffix} />; }
-function ScrollToTop() { const [location] = useLocation(); useEffect(() => { window.scrollTo(0, 0); }, [location]); return null; }
+function ScrollToTop() {
+  const [location] = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    const path = location.split("?")[0];
+    if (path.startsWith("/admin") || (path.startsWith("/organizations/") && !path.startsWith("/organizations/invite")) || path === "/terms" || path === "/privacy") return;
+    const titles: Array<[string, string]> = [
+      ["/login", "로그인 | SafeTag"],
+      ["/signup", "회원가입 | SafeTag"],
+      ["/email-signup", "이메일 회원가입 | SafeTag"],
+      ["/verify-email", "이메일 인증 | SafeTag"],
+      ["/forgot-password", "비밀번호 찾기 | SafeTag"],
+      ["/update-password", "비밀번호 재설정 | SafeTag"],
+      ["/support/chat", "고객센터 대화 | SafeTag"],
+      ["/support", "고객센터 | SafeTag"],
+      ["/organizations/invite", "워크스페이스 초대 | SafeTag"],
+      ["/organization-scan", "현장 습득물 접수 | SafeTag"],
+      ["/scan", "QR 스캔 | SafeTag"],
+      ["/items/claim", "실물 QR 등록 | SafeTag"],
+      ["/items", "내 물건 | SafeTag"],
+      ["/messages", "메시지 | SafeTag"],
+      ["/settings", "설정 | SafeTag"],
+      ["/map", "지도 | SafeTag"],
+      ["/dashboard", "내 물건 | SafeTag"],
+      ["/home", "내 물건 | SafeTag"],
+      ["/", "SafeTag | 분실물 QR 태그 서비스"],
+    ];
+    const match = titles.find(([prefix]) => path === prefix || (prefix !== "/" && path.startsWith(prefix + "/")));
+    document.title = match?.[1] ?? "SafeTag";
+  }, [location]);
+  return null;
+}
 function NetworkStatusBanner() {
   const [online, setOnline] = useState(() => typeof navigator === "undefined" ? true : navigator.onLine);
   useEffect(() => {
@@ -225,5 +256,11 @@ html.dark input, html.dark textarea { color: #F4F4F6 !important; }
 @keyframes safetagPageEnter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 #root main { animation: safetagPageEnter 180ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 @media (prefers-reduced-motion: reduce) { #root main { animation: none !important; } #root [aria-label*="불러오는 중"] *, #root [aria-label*="준비하는 중"] * { animation: none !important; } }
+html, body, #root { max-width: 100%; overflow-x: hidden; }
+body, button, input, textarea, select { word-break: keep-all; overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  button, [role="button"], a[role="button"] { min-width: 44px; min-height: 44px; }
+  input, select, textarea { min-height: 44px; }
+}
 `}</style><LanguageDomBridge /><TooltipProvider><MaintenanceGate><ServiceFeatureGate><Router /></ServiceFeatureGate></MaintenanceGate><Toaster /></TooltipProvider></LanguageProvider></AuthProvider></ThemeProvider></QueryClientProvider></AppErrorBoundary>; }
 export default App;
