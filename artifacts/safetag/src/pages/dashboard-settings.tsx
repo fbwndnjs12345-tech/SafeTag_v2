@@ -135,7 +135,7 @@ export default function SettingsPage() {
   const handleDownloadBackup = async () => {
     if (!user?.id) return;
     try {
-      const { data, error } = await supabase.from("items").select("*").eq("user_id", user.id).order("created_at", { ascending: false });
+      const { data, error } = await supabase.from("items").select("id,user_id,name,description,category,brand,color,status,image_url,qr_token,qr_active,qr_design,created_at,updated_at").eq("user_id", user.id).order("created_at", { ascending: false });
       if (error) throw error;
       const payload = { exportedAt: new Date().toISOString(), format: "SafeTag JSON backup", version: 1, items: data ?? [] };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
