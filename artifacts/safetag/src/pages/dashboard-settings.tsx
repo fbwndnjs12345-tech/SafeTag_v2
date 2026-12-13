@@ -35,7 +35,7 @@ function writeThemePreference(value: "system" | "light" | "dark") {
 
 const DELETE_PHRASE = "탈퇴하겠습니다";
 const DELETE_ACKNOWLEDGEMENT = "이 내용을 충분히 숙지하였습니다";
-const C = { page: "#F2F4F6", white: "#FFFFFF", ink: "#191F28", muted: "#6B7684", subtle: "#6B7684", blue: "#3182F6", green: "#00B06B", red: "#F04452", line: "#F2F4F6" };
+const C = { page: "#F2F4F6", white: "#FFFFFF", ink: "#191F28", muted: "#596579", subtle: "#596579", blue: "#3182F6", green: "#00B06B", red: "#F04452", line: "#F2F4F6" };
 const contentStyle: CSSProperties = { width: "100%", maxWidth: 480, margin: "0 auto", boxSizing: "border-box", paddingBottom: "calc(116px + env(safe-area-inset-bottom))", fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", color: C.ink, WebkitFontSmoothing: "antialiased" };
 const sectionTitle: CSSProperties = { margin: 0, padding: "0 4px 8px", fontSize: 13, lineHeight: "18px", fontWeight: 600, color: C.muted };
 const groupCard: CSSProperties = { backgroundColor: C.white, borderRadius: 22, overflow: "hidden", boxSizing: "border-box" };
@@ -191,30 +191,30 @@ export default function SettingsPage() {
         </section>
 
         <section aria-label="알림 설정" style={{ margin: "24px 20px 0" }}>
-          <h2 style={{ ...sectionTitle, color: isDark ? "#9E9EA8" : "#6B7684" }}>알림 설정</h2>
+          <h2 style={{ ...sectionTitle, color: isDark ? "#9E9EA8" : "#596579" }}>알림 설정</h2>
           {user?.id ? <PushNotificationSettings userId={user.id} variant="settings" /> : <div style={{ ...groupCard, padding: 18, color: C.subtle, fontSize: 13 }}>로그인 정보를 확인할 수 없습니다.</div>}
         </section>
 
         <section aria-label="화면 및 언어" style={{ margin: "24px 20px 0" }}>
-          <h2 style={{ ...sectionTitle, color: isDark ? "#9E9EA8" : "#6B7684" }}>화면 및 언어</h2>
+          <h2 style={{ ...sectionTitle, color: isDark ? "#9E9EA8" : "#596579" }}>화면 및 언어</h2>
           <div style={groupCard}>
             <div style={rowStyle}>
               <span style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: 14, fontWeight: 650 }}>테마</span><span style={{ fontSize:13, color: C.subtle }}>기기 설정에 따라 자동으로 변경</span></span>
               <div role="group" aria-label="테마 선택" style={{ width: 198, height:44, flexShrink: 0, display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", backgroundColor: isDark ? "#25252D" : "#E2E5E9", padding: 3, borderRadius: 10, gap: 2, boxSizing: "border-box" }}>
-                {(["system", "light", "dark"] as const).map((mode) => { const active = theme === mode; return <button key={mode} type="button" aria-pressed={active} onClick={() => { writeThemePreference(mode); setTheme(mode); }} style={active ? { backgroundColor: isDark ? "#3A3A46" : "#FFFFFF", color: isDark ? "#FFFFFF" : "#191F28", fontWeight: 700, fontSize:13, padding: "0 4px", borderRadius: 8, border: "none", boxShadow: "0 1px 3px rgba(0, 0, 0, 0.16)", cursor: "pointer" } : { backgroundColor: "transparent", color: isDark ? "#8E8E98" : "#6B7684", fontWeight: 500, fontSize:13, padding: "0 4px", borderRadius: 8, border: "none", cursor: "pointer" }}>{mode === "system" ? "시스템" : mode === "light" ? "라이트" : "다크"}</button> })}
+                {(["system", "light", "dark"] as const).map((mode) => { const active = theme === mode; return <button key={mode} type="button" aria-pressed={active} onClick={() => { writeThemePreference(mode); setTheme(mode); }} style={active ? { backgroundColor: isDark ? "#3A3A46" : "#FFFFFF", color: isDark ? "#FFFFFF" : "#191F28", fontWeight: 700, fontSize:13, padding: "0 4px", borderRadius: 8, border: "none", boxShadow: "0 1px 3px rgba(0, 0, 0, 0.16)", cursor: "pointer" } : { backgroundColor: "transparent", color: isDark ? "#8E8E98" : "#596579", fontWeight: 500, fontSize:13, padding: "0 4px", borderRadius: 8, border: "none", cursor: "pointer" }}>{mode === "system" ? "시스템" : mode === "light" ? "라이트" : "다크"}</button> })}
               </div>
             </div>
             <div style={{ ...rowStyle, borderBottom: "none" }}>
               <span style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: 14, fontWeight: 650 }}>언어</span><span style={{ fontSize:13, color: C.subtle }}>앱 표시 언어</span></span>
               <div role="group" aria-label="앱 표시 언어" style={{ width: 198, height:44, flexShrink: 0, display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", backgroundColor: isDark ? "#25252D" : "#E2E5E9", padding: "3px", borderRadius: "10px", gap: "2px", boxSizing: "border-box" }}>
-                {(["ko", "en"] as const).map((lang) => <button key={lang} type="button" aria-pressed={language === lang} onClick={() => void handleLanguageChange(lang)} style={language === lang ? { backgroundColor: isDark ? "#3A3A46" : "#FFFFFF", color: isDark ? "#FFFFFF" : "#191F28", fontWeight: 700, fontSize: "13px", padding: "6px 12px", borderRadius: "8px", border: "none", boxShadow: "0 1px 3px rgba(0, 0, 0, 0.16)", cursor: "pointer", transition: "all 0.18s ease" } : { backgroundColor: "transparent", color: isDark ? "#8E8E98" : "#6B7684", fontWeight: 500, fontSize: "13px", padding: "6px 12px", borderRadius: "8px", border: "none", cursor: "pointer" }}>{lang === "ko" ? "한국어" : "English"}</button>)}
+                {(["ko", "en"] as const).map((lang) => <button key={lang} type="button" aria-pressed={language === lang} onClick={() => void handleLanguageChange(lang)} style={language === lang ? { backgroundColor: isDark ? "#3A3A46" : "#FFFFFF", color: isDark ? "#FFFFFF" : "#191F28", fontWeight: 700, fontSize: "13px", padding: "6px 12px", borderRadius: "8px", border: "none", boxShadow: "0 1px 3px rgba(0, 0, 0, 0.16)", cursor: "pointer", transition: "all 0.18s ease" } : { backgroundColor: "transparent", color: isDark ? "#8E8E98" : "#596579", fontWeight: 500, fontSize: "13px", padding: "6px 12px", borderRadius: "8px", border: "none", cursor: "pointer" }}>{lang === "ko" ? "한국어" : "English"}</button>)}
               </div>
             </div>
           </div>
         </section>
 
         <section aria-label="고객지원 및 약관" style={{ margin: "24px 20px 0" }}>
-          <h2 style={{ ...sectionTitle, color: isDark ? "#9E9EA8" : "#6B7684" }}>고객지원 및 약관</h2>
+          <h2 style={{ ...sectionTitle, color: isDark ? "#9E9EA8" : "#596579" }}>고객지원 및 약관</h2>
           <div style={groupCard}>
             <SettingLink href="/support" title="1:1 고객센터" description="자주 묻는 질문, 1:1 채팅 문의" isDark={isDark} />
             <SettingLink href="/terms" title="이용약관" isDark={isDark} />

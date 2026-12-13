@@ -14,7 +14,7 @@ import { ErrorDiagnosticView } from "@/components/error-diagnostic-view"
 
 type ItemFilter = "all" | "safe" | "lost"
 const colors = {
-  page: "#F2F4F6", ink: "#191F28", muted: "#6B7684", subtle: "#6B7684",
+  page: "#F2F4F6", ink: "#191F28", muted: "#596579", subtle: "#596579",
   blue: "#3182F6", red: "#F04438", green: "#00B06B", line: "#E5E8EB", white: "#FFFFFF",
 }
 const styles: { page: CSSProperties; content: CSSProperties; row: CSSProperties; card: CSSProperties; label: CSSProperties; count: CSSProperties; unit: CSSProperties; buttonReset: CSSProperties } = {

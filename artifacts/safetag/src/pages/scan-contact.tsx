@@ -44,7 +44,7 @@ function FinderMessageBubble({ message }: { message: Message }) {
   return (
     <div className={`flex ${isOwner ? "justify-start" : "justify-end"}`}>
       <div className={`flex max-w-[84%] flex-col gap-1 ${isOwner ? "items-start" : "items-end"}`}>
-        <div className="px-1 text-[13px] font-medium text-[#6B7684]">
+        <div className="px-1 text-[13px] font-medium text-[#596579]">
           {isOwner ? "주인" : "나"} · {formatMessageDate(message.createdAt)}
         </div>
         <p
@@ -106,7 +106,7 @@ function InvalidQrState() {
       <h2 className="mt-5 text-[20px] font-bold leading-[1.4] tracking-[-0.04em]">
         등록 해제된 SafeTag QR 코드입니다
       </h2>
-      <p className="mt-2 text-[14px] leading-6 text-[#6B7684]">
+      <p className="mt-2 text-[14px] leading-6 text-[#596579]">
         QR 코드를 다시 확인하거나 물건 주인에게 문의해 주세요.
       </p>
       <Link
@@ -297,7 +297,7 @@ export default function ScanContactPage() {
       {conversationLocked && <div role="status" style={{margin:"12px 16px 0",padding:"13px 15px",borderRadius:14,backgroundColor:isDark?"#302126":"#FFF0F1",border:"1px solid "+(isDark?"#60323A":"#FFC9CE"),color:isDark?"#FFC4CB":"#D93645",fontSize:13.5,fontWeight:750,lineHeight:1.55}}>{isReturned ? "반환 완료된 물품입니다. 추가 메시지와 위치 공유가 잠겨 있습니다." : "소유자에 의해 대화가 종료되었습니다"}</div>}
       {item.status === "lost" && <div role="alert" style={{margin:"8px 16px 0",padding:"8px 12px",borderRadius:10,backgroundColor:"#FFF0F1",border:"1px solid #FFC9CE",color:"#E03131",fontSize:14,fontWeight:750,lineHeight:1.55}}>🚨 분실 신고된 물건입니다 · 발견 시 즉시 연락해 주세요</div>}
       <main ref={messageListRef} onScroll={handleMessageScroll} style={{ width: "100%", maxWidth: 448, minWidth: 0, margin: "0 auto", flex: "1 1 auto", display: "flex", flexDirection: "column", gap: 16, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", padding: "12px 20px 16px", boxSizing: "border-box", touchAction: "pan-y" }}> 
-        {!isOwnerPreview && <section style={{alignSelf:"center",maxWidth:"100%",display:"flex",alignItems:"center",gap:8,padding:"8px 11px",borderRadius:12,backgroundColor:isDark?"#1C1C22":"#F8FAFC",color:isDark?"#A1A1AA":"#6B7684",fontSize:12,lineHeight:1.45}}>
+        {!isOwnerPreview && <section style={{alignSelf:"center",maxWidth:"100%",display:"flex",alignItems:"center",gap:8,padding:"8px 11px",borderRadius:12,backgroundColor:isDark?"#1C1C22":"#F8FAFC",color:isDark?"#A1A1AA":"#596579",fontSize:12,lineHeight:1.45}}>
           <ShieldCheck size={15} style={{flexShrink:0,color:"#3182F6"}}/><span>익명 대화 · 전화번호와 프로필은 비공개예요. 대화 링크를 저장해 다시 이어갈 수 있어요.</span>
           <button type="button" onClick={()=>{void navigator.clipboard.writeText(window.location.origin+"/scan/"+encodeURIComponent(qrToken)+"/chat").then(()=>setLinkCopied(true)).catch(()=>setLinkCopied(false))}} style={{border:0,borderRadius:8,padding:"6px 8px",backgroundColor:isDark?"#24456A":"#E8F3FF",color:isDark?"#A9CEFF":"#1B64DA",fontSize:12,fontWeight:750,whiteSpace:"nowrap"}}>{linkCopied?"복사됨":"링크 복사"}</button>
         </section>}
@@ -336,10 +336,10 @@ export default function ScanContactPage() {
                 <div style={{width:38,height:38,flexShrink:0,borderRadius:12,display:"grid",placeItems:"center",backgroundColor:isDark?"#203B5B":"#E1EEFF",color:"#3182F6"}}><MapPin size={19}/></div>
                 <div style={{minWidth:0}}>
                   <div style={{fontSize:14,fontWeight:750,color:isDark?"#F4F4F6":"#191F28"}}>발견 위치를 공유했어요</div>
-                  <div style={{marginTop:3,fontSize:12,color:isDark?"#A1A1AA":"#6B7684"}}>현재 좌표 · 정확도 약 {sharedLocation.accuracy!==null?Math.round(sharedLocation.accuracy)+"m":"확인 불가"}</div>
+                  <div style={{marginTop:3,fontSize:12,color:isDark?"#A1A1AA":"#596579"}}>현재 좌표 · 정확도 약 {sharedLocation.accuracy!==null?Math.round(sharedLocation.accuracy)+"m":"확인 불가"}</div>
                 </div>
               </div>
-              <div style={{marginTop:10,fontSize:12,color:isDark?"#A1A1AA":"#6B7684",fontVariantNumeric:"tabular-nums"}}>{sharedLocation.latitude.toFixed(5)}, {sharedLocation.longitude.toFixed(5)}</div>
+              <div style={{marginTop:10,fontSize:12,color:isDark?"#A1A1AA":"#596579",fontVariantNumeric:"tabular-nums"}}>{sharedLocation.latitude.toFixed(5)}, {sharedLocation.longitude.toFixed(5)}</div>
               <a href={"https://www.google.com/maps?q="+sharedLocation.latitude+","+sharedLocation.longitude} target="_blank" rel="noopener noreferrer" style={{display:"flex",alignItems:"center",justifyContent:"center",minHeight:40,marginTop:10,borderRadius:10,backgroundColor:"#3182F6",fontSize:13,fontWeight:750,color:"#FFFFFF",textDecoration:"none"}}>실제 지도에서 위치 열기</a>
             </div>}
           </>
@@ -415,7 +415,7 @@ export default function ScanContactPage() {
           </div>
 
           {!conversationLocked && locationMessage && (
-            <p className="mt-2 px-1 text-[13px] leading-5 text-[#6B7684]" role="status">
+            <p className="mt-2 px-1 text-[13px] leading-5 text-[#596579]" role="status">
               {locationMessage}
             </p>
           )}
@@ -443,8 +443,8 @@ export default function ScanContactPage() {
               메시지가 주인에게 전송되었습니다.
             </div>
           )}
-          {draft.length >= 800 && <p className="mt-1 px-1 text-right text-[13px] tabular-nums text-[#6B7684]">{draft.length}/{MAX_MESSAGE_LENGTH}</p>}
-          {!isOwnerPreview && <p style={{marginTop:8,textAlign:"center",fontSize:12,color:isDark?"#9E9EA8":"#6B7684"}}>위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
+          {draft.length >= 800 && <p className="mt-1 px-1 text-right text-[13px] tabular-nums text-[#596579]">{draft.length}/{MAX_MESSAGE_LENGTH}</p>}
+          {!isOwnerPreview && <p style={{marginTop:8,textAlign:"center",fontSize:12,color:isDark?"#9E9EA8":"#596579"}}>위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
           
         </div>
       </footer>

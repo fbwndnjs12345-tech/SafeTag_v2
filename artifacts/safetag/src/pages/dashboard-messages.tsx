@@ -54,7 +54,7 @@ function ItemImage({ item, size = 48, round = false }: { item?: Item; size?: num
 }
 function Segmented({ value, onChange, options, isDark }: { value: string; onChange: (value: any) => void; options: Array<[string,string]>; isDark: boolean }) {
   return <div role="group" style={{ display: "inline-flex", flexDirection: "row", alignItems:"center", minHeight:44, boxSizing:"border-box", backgroundColor: isDark ? "#25252D" : "#E2E5E9", padding: "3px", borderRadius: "10px", gap: "2px" }}>
-    {options.map(([key,label]) => <button key={key} type="button" aria-pressed={value===key} onClick={() => onChange(key)} style={value===key?{backgroundColor:isDark?"#3A3A46":"#FFFFFF",color:isDark?"#FFFFFF":"#191F28",fontWeight:700,fontSize: "12px",padding:"6px 9px",minHeight: "44px",borderRadius:"8px",border:"none",boxShadow:"0 1px 3px rgba(0, 0, 0, 0.16)",cursor:"pointer",transition:"all 0.18s ease"}:{backgroundColor:"transparent",color:isDark?"#8E8E98":"#6B7684",fontWeight:500,fontSize: "12px",padding:"6px 9px",minHeight: "44px",borderRadius:"8px",border:"none",cursor:"pointer"}}>{label}</button>)}
+    {options.map(([key,label]) => <button key={key} type="button" aria-pressed={value===key} onClick={() => onChange(key)} style={value===key?{backgroundColor:isDark?"#3A3A46":"#FFFFFF",color:isDark?"#FFFFFF":"#191F28",fontWeight:700,fontSize: "12px",padding:"6px 9px",minHeight: "44px",borderRadius:"8px",border:"none",boxShadow:"0 1px 3px rgba(0, 0, 0, 0.16)",cursor:"pointer",transition:"all 0.18s ease"}:{backgroundColor:"transparent",color:isDark?"#8E8E98":"#596579",fontWeight:500,fontSize: "12px",padding:"6px 9px",minHeight: "44px",borderRadius:"8px",border:"none",cursor:"pointer"}}>{label}</button>)}
   </div>
 }
 function UnreadBadge({ count }: { count: number }) {
@@ -110,7 +110,7 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
             <span style={{fontSize:13.5,fontWeight:750,color:isDark?"#F4F4F6":"#191F28",whiteSpace:"nowrap"}}>{"발견자 제보 · "+formatFinderDate(conversation.latestMessageAt)}</span>
             {hasLocation(conversation.conversationId)&&<span style={{fontSize:12,fontWeight:650,color:"#3182F6",whiteSpace:"nowrap"}}>· 위치 공유됨</span>}
           </span>
-          <span style={{fontSize:13,color:isDark?"#A1A1AA":"#6B7684",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{conversation.latestMessage}</span>
+          <span style={{fontSize:13,color:isDark?"#A1A1AA":"#596579",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{conversation.latestMessage}</span>
         </span>
       </button>
       <span style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:7,flexShrink:0}}>
@@ -150,10 +150,10 @@ function LocationEventGroup({ events, isDark }: { events: LocationScanEvent[]; i
   const latest = events[events.length - 1]
   return <section style={{ width: "min(100%, 360px)", alignSelf: "flex-start", marginTop: 10, border: "1px solid " + (isDark ? "#2C2C35" : "#E5E8EB"), borderRadius: 16, background: isDark ? "#1C1C22" : "#FFFFFF", overflow: "hidden" }}>
     <button type="button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)} style={{ ...S.reset, width: "100%", padding: "13px 15px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, color: isDark ? "#F4F4F6" : "#191F28", textAlign: "left" }}>
-      <span style={{ minWidth: 0 }}><strong style={{ display: "block", fontSize: 13.5 }}>방문 위치가 {events.length}회 업데이트되었어요</strong><span style={{ display: "block", marginTop: 4, color: "#8B95A1", fontSize: 11.5 }}>최근 {timeAgo(latest.createdAt)}</span></span>
+      <span style={{ minWidth: 0 }}><strong style={{ display: "block", fontSize: 13.5 }}>방문 위치가 {events.length}회 업데이트되었어요</strong><span style={{ display: "block", marginTop: 4, color: "#596579", fontSize: 11.5 }}>최근 {timeAgo(latest.createdAt)}</span></span>
       <span style={{ flexShrink: 0, color: "#3182F6", fontSize: 12, fontWeight: 700 }}>{expanded ? "접기 ∧" : "펼치기 ∨"}</span>
     </button>
-    {expanded && <div style={{ borderTop: "1px solid " + (isDark ? "#2C2C35" : "#F2F4F6") }}>{events.slice().reverse().map(event => <div key={event.id} style={{ padding: "10px 15px", borderBottom: "1px solid " + (isDark ? "#2C2C35" : "#F2F4F6") }}><div style={{ fontSize: 12, fontWeight: 650, color: isDark ? "#F4F4F6" : "#333D4B" }}>{event.location?.trim() || "위치 주소를 확인할 수 없어요"}</div><div style={{ marginTop: 3, fontSize:12, color: "#8B95A1" }}>{timeLabel(event.createdAt)}</div><a href={"https://www.google.com/maps?q=" + event.latitude + "," + event.longitude} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 5, color: "#3182F6", fontSize:12, fontWeight: 700, textDecoration: "none" }}>지도에서 보기</a></div>)}</div>}
+    {expanded && <div style={{ borderTop: "1px solid " + (isDark ? "#2C2C35" : "#F2F4F6") }}>{events.slice().reverse().map(event => <div key={event.id} style={{ padding: "10px 15px", borderBottom: "1px solid " + (isDark ? "#2C2C35" : "#F2F4F6") }}><div style={{ fontSize: 12, fontWeight: 650, color: isDark ? "#F4F4F6" : "#333D4B" }}>{event.location?.trim() || "위치 주소를 확인할 수 없어요"}</div><div style={{ marginTop: 3, fontSize:12, color: "#596579" }}>{timeLabel(event.createdAt)}</div><a href={"https://www.google.com/maps?q=" + event.latitude + "," + event.longitude} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 5, color: "#3182F6", fontSize:12, fontWeight: 700, textDecoration: "none" }}>지도에서 보기</a></div>)}</div>}
   </section>
 }
 function MessageBubble({ message, previousMessage, isDark }: { message: TimelineEntry; previousMessage?: TimelineEntry; isDark:boolean }) {
@@ -163,7 +163,7 @@ function MessageBubble({ message, previousMessage, isDark }: { message: Timeline
     </div>
     <div style={{padding:"12px 14px"}}>
       <div style={{fontSize:14,fontWeight:700,color:isDark?"#F4F4F6":"#191F28"}}>발견 위치가 공유되었어요</div>
-      <div style={{marginTop:3,fontSize:12,color:"#8B95A1",lineHeight:1.45}}>{message.location?.trim() || "위도 "+message.latitude.toFixed(4)+", 경도 "+message.longitude.toFixed(4)}</div>
+      <div style={{marginTop:3,fontSize:12,color:"#596579",lineHeight:1.45}}>{message.location?.trim() || "위도 "+message.latitude.toFixed(4)+", 경도 "+message.longitude.toFixed(4)}</div>
     </div>
     <a href={"https://www.google.com/maps?q="+message.latitude+","+message.longitude} target="_blank" rel="noopener noreferrer" style={{display:"block",borderTop:"1px solid "+(isDark?"#2C2C35":"#F2F4F6"),padding:11,textAlign:"center",fontSize:13.5,fontWeight:700,color:"#3182F6",textDecoration:"none"}}>지도에서 위치 보기 &gt;</a>
   </div>
@@ -503,7 +503,7 @@ export default function DashboardMessagesPage() {
       {editMode && <div style={{margin:"0 20px 0",padding:"10px 12px",borderRadius:12,backgroundColor:isDark?"#1C1C22":"#FFFFFF",display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,boxSizing:"border-box"}}><span style={{fontSize:12,color:C.muted}}>선택한 대화를 한 번에 정리합니다 · {bulkSelectedIds.length}개 선택</span><button type="button" disabled={!bulkSelectedIds.length} onClick={()=>{bulkSelectedIds.forEach(moveToTrash);setBulkSelectedIds([]);setEditMode(false)}} style={{...S.reset,padding:"7px 11px",borderRadius:9,backgroundColor:C.blue,color:"#FFFFFF",fontSize:12,fontWeight:700,opacity:bulkSelectedIds.length?1:.45}}>선택 정리</button></div>}
       <section style={{ padding:"0 20px 24px", boxSizing:"border-box" }}>
         {filter === "trash" && <div style={{ marginBottom:12, padding:"12px 13px", borderRadius:14, backgroundColor:"#FFFFFF", display:"flex", flexDirection:"row", alignItems:"center", gap:10 }}>
-          <span style={{ flex:1, fontSize:13, lineHeight:1.5, color:"#6B7684" }}>휴지통 항목은 30일 후 이 기기에서 자동 정리돼요. 서버 기록은 유지됩니다.</span>
+          <span style={{ flex:1, fontSize:13, lineHeight:1.5, color:"#596579" }}>휴지통 항목은 30일 후 이 기기에서 자동 정리돼요. 서버 기록은 유지됩니다.</span>
           <div style={{ display:"flex", flexDirection:"row", alignItems:"center", gap:10, flexShrink:0 }}>
             <button type="button" onClick={restoreAll} disabled={trashed.length===0} style={{ ...S.reset, padding:"7px 10px", borderRadius:8, backgroundColor:trashed.length ? "#E8F3FF" : "#F2F4F6", color:trashed.length ? C.blue : C.subtle, fontSize:12, fontWeight:700, whiteSpace:"nowrap" }}>전체 복원</button>
             {trashed.length>0 && <button type="button" onClick={()=>void permanentlyDeleteAll()} style={{ ...S.reset, padding:0, background:"transparent", color:"#F04452", fontSize:"13px", fontWeight:600, whiteSpace:"nowrap" }}>휴지통 비우기</button>}
