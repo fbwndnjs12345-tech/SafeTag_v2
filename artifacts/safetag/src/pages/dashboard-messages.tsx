@@ -49,7 +49,7 @@ function CategoryIcon({ category, size = 21 }: { category: string; size?: number
 function ItemImage({ item, size = 48, round = false }: { item?: Item; size?: number; round?: boolean }) {
   const [failed, setFailed] = useState(false)
   return <span style={{ width: size, height: size, borderRadius: round ? 9999 : 16, backgroundColor: C.page, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, overflow: "hidden", color: "#596575" }}>
-    {item?.imageUrl && !failed ? <img src={item.imageUrl} alt="" onError={() => setFailed(true)} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /> : <CategoryIcon category={item?.category ?? "other"} size={round ? 17 : 21} />}
+    {item?.imageUrl && !failed ? <img src={item.imageUrl} alt="" onError={() = loading="lazy"> setFailed(true)} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /> : <CategoryIcon category={item?.category ?? "other"} size={round ? 17 : 21} />}
   </span>
 }
 function Segmented({ value, onChange, options, isDark }: { value: string; onChange: (value: any) => void; options: Array<[string,string]>; isDark: boolean }) {
