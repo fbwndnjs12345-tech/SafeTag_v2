@@ -42,7 +42,7 @@ function CategoryIcon({ category, size = 21 }: { category: string; size?: number
 function ItemThumbnail({ item, isDark }: { item: Item; isDark: boolean }) {
   const [failed, setFailed] = useState(false)
   return (
-    <span style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: isDark ? "#26262E" : colors.page, border: "1px solid rgba(229,232,235,.65)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, overflow: "hidden", color: "#4E5968" }}>
+    <span style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: isDark ? "#26262E" : "#EFF6FF", border: "1px solid rgba(229,232,235,.65)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, overflow: "hidden", color: isDark ? "#A9CEFF" : "#2563EB" }}>
       {item.imageUrl && !failed
         ? <img src={item.imageUrl} alt="" loading="lazy" onError={() => setFailed(true)} style={{ width: "100%", height: "100%", objectFit: "contain", padding: 4, boxSizing: "border-box" }} />
         : <CategoryIcon category={item.category} />}
@@ -58,7 +58,7 @@ function ItemRow({ item, isLast, isDark }: { item: Item; isLast: boolean; isDark
       <Link href={`/items?item=${encodeURIComponent(item.id)}`} aria-label={`${item.name} 상세 보기`} style={{ ...styles.row, flex: 1, textDecoration: "none", color: "inherit", minWidth: 0 }}>
         <ItemThumbnail item={item} isDark={isDark} />
         <span style={{ flex: 1, marginLeft: 14, minWidth: 0, display: "block" }}>
-          <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: isDark ? "#F4F4F6" : colors.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.name}</span>
+          <span style={{ display: "block", fontSize: 15, fontWeight: 600, color: isDark ? "#F4F4F6" : "#1E293B", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.name}</span>
           <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 6, marginTop: 3, fontSize: 12.5, minWidth: 0 }}>
             <span style={{ color: colors.subtle, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{category}</span>
           </span>
