@@ -11,6 +11,6 @@ export function SafeTagLogo({ className, imageClassName }: SafeTagLogoProps) {
       src="/safetag-logo.png"
       alt="SafeTag"
       className={cn("block object-contain", className, imageClassName)}
-    />
+     loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/>
   )
 }
