@@ -151,6 +151,7 @@ export default function OrganizationWorkspacePage() {
   }, [rawSection, section, orgId, setPath]);
 
   const load = useCallback(async () => {
+    try {
     if (!user || !orgId) return;
     setLoading(true);
     const results = await Promise.all([
@@ -195,6 +196,12 @@ export default function OrganizationWorkspacePage() {
     setOrgChoices((choices.data || []).filter((entry: any) => entry.organizations?.status === "active"));
     setRole((m.data || []).find((entry: any) => entry.user_id === user.id)?.role || "member");
     setLoading(false);
+  
+    } catch (loadError) {
+      notify("error", loadError instanceof Error ? loadError.message : "워크스페이스 데이터를 불러오지 못했습니다.");
+    } finally {
+      setLoading(false);
+    }
   }, [user, orgId]);
   useEffect(() => { void load(); }, [load]);
 
