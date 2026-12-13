@@ -90,7 +90,7 @@ function ProtectedRoute({ page }: { page?: "home" | "map" | "messages" | "items"
     return (
       <div role="alert" className="min-h-screen w-full flex items-center justify-center bg-[#F2F4F6] px-6">
         <div className="w-full max-w-md rounded-3xl bg-white p-7 text-center shadow-sm">
-          <img src="/safetag-logo.png" alt="SafeTag" className="mx-auto mb-5 h-12 w-12 object-contain" />
+          <img src="/safetag-logo.png" alt="SafeTag" className="mx-auto mb-5 h-12 w-12 object-contain"  loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/>
           <h1 className="text-lg font-bold text-[#191F28]">회원 정보를 불러오지 못했습니다.</h1>
           <p className="mt-2 text-sm leading-6 text-[#6B7684]">로그인은 확인됐지만 계정 설정을 불러오는 중 문제가 발생했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.</p>
           {recoveryError && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{recoveryError}</p>}
