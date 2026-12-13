@@ -44,7 +44,7 @@ export default function PasswordVerifyPage() {
         <button type="button" onClick={() => navigate("/dashboard")} aria-label="뒤로가기" style={{ width: "42px", height: "42px", display: "flex", alignItems: "center", border: 0, background: "transparent", color: "#4E5968", padding: 0 }}><ArrowLeft size={22} /></button>
         <div style={{ margin: "auto 0", width: "100%" }}>
           <div style={{ textAlign: "center", marginBottom: "32px" }}>
-            <img src="/safetag-logo.png" alt="SafeTag" style={{ width: "58px", height: "58px", objectFit: "contain" }} />
+            <img src="/safetag-logo.png" alt="SafeTag" style={{ width: "58px", height: "58px", objectFit: "contain" }}  loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/>
             <div style={{ fontSize: "23px", fontWeight: 800, marginTop: "13px", letterSpacing: "-0.03em" }}>보안 확인</div>
             <p style={{ fontSize: "14px", lineHeight: 1.65, color: "#6B7684", margin: "10px 0 0" }}>일정 시간이 지나 추가 인증이 필요합니다.<br />SafeTag 비밀번호를 다시 입력해주세요.</p>
           </div>
