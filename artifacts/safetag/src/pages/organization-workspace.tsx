@@ -206,7 +206,7 @@ export default function OrganizationWorkspacePage() {
   useEffect(() => { void load(); }, [load]);
 
   const admin = ["owner", "admin"].includes(role);
-  const operator = ["owner", "admin", "manager", "staff"].includes(role);
+  const operator = ["owner", "admin", "manager"].includes(role);
   const activeItems = items.filter(item => !["returned", "donated", "disposed", "cancelled"].includes(item.status));
   const pendingReturns = returns.filter(request => request.status === "pending");
   const activeQrs = qrs.filter(qr => qr.status === "active");
