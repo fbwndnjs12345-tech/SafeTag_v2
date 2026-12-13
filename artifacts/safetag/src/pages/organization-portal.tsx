@@ -40,21 +40,23 @@ export default function OrganizationPortalPage() {
     if (!user) return;
     setLoading(true);
     setErrorMessage("");
-    const { data, error } = await supabase
-      .from("organization_members")
-      .select("id, role, organizations!inner(id, name, slug, organization_type, status, created_at)")
-      .eq("user_id", user.id)
-      .eq("status", "active")
-      .order("created_at", { ascending: false });
-    if (error) {
-      console.error("[SafeTag] Organization list load failed", error);
-      setErrorMessage("조직 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
-      setMemberships([]);
-    } else {
+    try {
+      const { data, error } = await supabase
+        .from("organization_members")
+        .select("id, role, organizations!inner(id, name, slug, organization_type, status, created_at)")
+        .eq("user_id", user.id)
+        .eq("status", "active")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
       const rows = (data ?? []) as unknown as Membership[];
       setMemberships(rows.filter((row) => row.organizations?.status === "active"));
+    } catch (loadError) {
+      console.error("[SafeTag] Organization list load failed", loadError);
+      setErrorMessage("조직 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      setMemberships([]);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }, [user]);
 
   useEffect(() => {
@@ -69,23 +71,25 @@ export default function OrganizationPortalPage() {
     setCreating(true);
     setErrorMessage("");
     setSuccessMessage("");
-    const { data, error } = await supabase.rpc("create_organization", {
-      p_name: organizationName.trim(),
-      p_organization_type: organizationType
-    });
-    if (error || !data) {
-      console.error("[SafeTag] Organization creation failed", error);
-      setErrorMessage(error?.message?.includes("INVALID_ORGANIZATION_NAME")
-        ? "조직 이름은 2~120자로 입력해 주세요."
-        : "조직을 생성하지 못했습니다. 데이터베이스 마이그레이션 적용 여부를 확인해 주세요.");
+    try {
+      const { data, error } = await supabase.rpc("create_organization", {
+        p_name: organizationName.trim(),
+        p_organization_type: organizationType
+      });
+      if (error || !data) {
+        throw new Error(error?.message?.includes("INVALID_ORGANIZATION_NAME")
+          ? "조직 이름은 2~120자로 입력해 주세요."
+          : "조직을 생성하지 못했습니다. 데이터베이스 마이그레이션 적용 여부를 확인해 주세요.");
+      }
+      setOrganizationName("");
+      setSuccessMessage("조직이 생성되었습니다. 최고 관리자 권한이 부여되었습니다.");
+      await loadOrganizations();
+    } catch (createError) {
+      console.error("[SafeTag] Organization creation failed", createError);
+      setErrorMessage(createError instanceof Error ? createError.message : "조직을 생성하지 못했습니다.");
+    } finally {
       setCreating(false);
-      return;
     }
-    const createdId = String(data);
-    setOrganizationName("");
-    setSuccessMessage("조직이 생성되었습니다. 최고 관리자 권한이 부여되었습니다.");
-    await loadOrganizations();
-    setCreating(false);
   };
 
   if (authLoading) {
