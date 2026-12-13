@@ -88,7 +88,7 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
         <section style={{ ...card, padding: 24, textAlign: "center" }}>
           <input ref={fileInput} type="file" accept={ACCEPTED_IMAGE_TYPES.join(",")} onChange={(event) => choosePhoto(event.target.files?.[0])} style={{ display: "none" }}/>
           <button type="button" onClick={() => fileInput.current?.click()} aria-label="사진 변경" style={{ width: 100, height: 100, border: 0, borderRadius: 24, padding: 0, overflow: "hidden", backgroundColor: C.page, color: C.muted, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-            {preview ? <img src={preview} alt="물건 사진" style={{ width: "100%", height: "100%", objectFit: "cover" }}/> : <CategoryIcon category={category}/>}
+            {preview ? <img src={preview} alt="물건 사진" style={{ width: "100%", height: "100%", objectFit: "cover" }} loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/> : <CategoryIcon category={category}/>}
           </button>
           <div><button type="button" onClick={() => fileInput.current?.click()} style={{ marginTop: 12, border: 0, borderRadius: 10, backgroundColor: C.page, color: C.ink, padding: "8px 14px", fontSize: 13, fontWeight: 600 }}>사진 변경</button></div>
           {photoError && <p role="alert" style={{ margin: "8px 0 0", color: C.red, fontSize: 12 }}>{photoError}</p>}
