@@ -36,7 +36,7 @@ export function StoryStage({ locale, reducedMotion }: { locale: Locale; reducedM
               data-scene={scene.id}
               aria-hidden={reducedMotion ? false : index !== activeScene}
             >
-              {scene.image && <img className="st-scene-image" src={scene.image} alt="" loading={index  onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}> 1 ? 'lazy' : 'eager'} />}
+              {scene.image && <img className="st-scene-image" src={scene.image} alt="" loading={index > 1 ? 'lazy' : 'eager'} onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} />}
               <div className="st-scene-wash" aria-hidden="true" />
               <div className="st-scene-copy">
                 {scene.eyebrow && <span className="st-scene-eyebrow">{scene.eyebrow[locale]}</span>}
