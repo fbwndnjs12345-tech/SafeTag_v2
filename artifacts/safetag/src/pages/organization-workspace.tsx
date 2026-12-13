@@ -155,15 +155,15 @@ export default function OrganizationWorkspacePage() {
     if (!user || !orgId) return;
     setLoading(true);
     const results = await Promise.all([
-      supabase.from("organizations").select("*").eq("id", orgId).single(),
-      supabase.from("organization_lost_found_items").select("*").eq("organization_id", orgId).order("created_at", { ascending: false }),
-      supabase.from("organization_locations").select("*").eq("organization_id", orgId).order("created_at", { ascending: true }),
-      supabase.from("organization_tasks").select("*").eq("organization_id", orgId).order("created_at", { ascending: false }),
-      supabase.from("organization_qr_codes").select("*").eq("organization_id", orgId).order("created_at", { ascending: false }),
-      supabase.from("organization_members").select("*, users:users(email,full_name,avatar_url)").eq("organization_id", orgId).order("joined_at", { ascending: false }),
-      supabase.from("organization_return_requests").select("*").eq("organization_id", orgId).order("created_at", { ascending: false }),
-      supabase.from("organization_audit_logs").select("*, users:users(email,full_name)").eq("organization_id", orgId).order("created_at", { ascending: false }).limit(150),
-      supabase.from("organization_invites").select("*").eq("organization_id", orgId).order("created_at", { ascending: false }).limit(100),
+      supabase.from("organizations").select("id,name,organization_type,branding,settings").eq("id", orgId).single(),
+      supabase.from("organization_lost_found_items").select("id,location_id,record_type,title,description,category,color,image_paths,status,storage_location,assigned_to,found_at,returned_at,created_at,updated_at").eq("organization_id", orgId).order("created_at", { ascending: false }),
+      supabase.from("organization_locations").select("id,parent_id,location_type,name,description,address,is_active").eq("organization_id", orgId).order("created_at", { ascending: true }),
+      supabase.from("organization_tasks").select("id,item_id,location_id,title,priority,status,assigned_to,due_at,created_at").eq("organization_id", orgId).order("created_at", { ascending: false }),
+      supabase.from("organization_qr_codes").select("id,qr_type,item_id,location_id,token,status").eq("organization_id", orgId).order("created_at", { ascending: false }),
+      supabase.from("organization_members").select("id,user_id,role,status,joined_at,users:users(email,full_name,avatar_url)").eq("organization_id", orgId).order("joined_at", { ascending: false }),
+      supabase.from("organization_return_requests").select("id,item_id,claimant_name,status,created_at").eq("organization_id", orgId).order("created_at", { ascending: false }),
+      supabase.from("organization_audit_logs").select("id,actor_id,action,resource_type,created_at,users:users(email,full_name)").eq("organization_id", orgId).order("created_at", { ascending: false }).limit(150),
+      supabase.from("organization_invites").select("id,email,role,scope_location_id,accepted_at,expires_at,created_at").eq("organization_id", orgId).order("created_at", { ascending: false }).limit(100),
       supabase.from("organization_members").select("id,role,organizations!inner(id,name,organization_type,status)").eq("user_id", user.id).eq("status", "active")
     ]);
     const failed = results.find(result => result.error);
