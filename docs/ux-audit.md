@@ -209,3 +209,13 @@
 - 완료: 60개 페이지 파일 정적 스캔, 소유자·습득자·B2B·관리자 주요 경로 상세 확인, 관련 데이터 접근 코드와 migration 정적 추적, 결함 ID/심각도/수정 방안/로드맵 기록.
 - 미수행(의도적): 코드 수정, migration 추가, 운영 DB 변경, 빌드/테스트/Lighthouse/실기기 QA.
 - 다음 단계: 사용자가 **“다음 단계 진행”**이라고 승인하면 단계 2(디자인 시스템 기반 구축)를 시작한다.
+
+
+## 2. 디자인 시스템 기반 구축 — 진행 결과
+
+- 공통 토큰 계층을 `src/styles/design-tokens.css`로 추가하고 앱 엔트리에서 로드하도록 연결했다. 기존 테마 변수와 컴포넌트 API는 유지하며 spacing/type/radius/shadow/motion/z-index/focus/touch target의 의미 토큰을 추가했다.
+- 공통 버튼의 compact 크기도 최소 44px 높이를 보장하도록 조정하고, Input 높이를 44px로 통일했다. Checkbox 시각 크기를 20px로 확대했다.
+- `format-utils.ts`에 locale-aware `formatDate`, `formatDateTime`, `formatTime`을 추가했다. 기존 `formatRelativeTime` API는 변경하지 않았다.
+- `docs/ui-glossary.md`에 제품 용어, 문구 작성 규칙, 번역 키 운영 기준을 정의했다.
+- 기존 한국어 원문 키 기반 번역 사전과 Supabase 사용자 언어 저장 구조는 호환성 유지를 위해 대량 변경하지 않았다.
+- 미완료: 전체 화면의 날짜 포맷 호출부를 공통 함수로 일괄 교체하지 않았다(화면별 의미·표시 요구를 재검토해야 하며, 다음 화면 재설계 단계에서 점진 적용). 전체 UI 컴포넌트의 실제 렌더링/접근성 검증과 빌드는 아직 수행하지 않았다.
