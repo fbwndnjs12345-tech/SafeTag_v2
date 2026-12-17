@@ -15,3 +15,13 @@
 - `/qr-order` 경로와 구매 안내는 존재하므로 “구매 경로 없음”으로 단정하지 않고 상시 진입점/배포 URL 확인을 남김.
 - 코드, CSS, DB, migration은 수정하지 않음. 빌드·테스트·Lighthouse·실기기 QA는 수행하지 않음.
 - 조사 기준: GitHub `main`, 2026-12-18.
+
+
+## 2026-12-18 — 단계 2: 디자인 시스템 기반 구축
+- `src/styles/design-tokens.css` 추가: semantic spacing, typography, radius, control/touch target, shadow, motion, z-index, focus 토큰 및 reduced-motion 처리.
+- `src/main.tsx`에서 토큰 레이어 로드. 기존 `index.css` 테마 변수와 기존 shadcn 컴포넌트 계약은 유지.
+- 공통 Button compact 크기, Input 높이, Checkbox 크기를 조정해 기본 터치 영역을 개선.
+- `format-utils.ts`에 locale-aware 날짜·날짜시간·시간 포맷 함수 추가. 기존 상대시간 함수의 동작/API는 유지.
+- `docs/ui-glossary.md` 추가: SafeTag 제품 용어, 사용자 문구, 번역 운영 기준.
+- 미완료: 기존 화면의 날짜/시간 포맷 호출부 전면 교체, 전체 컴포넌트 시각 회귀 및 접근성 실기기 검증은 수행하지 않음.
+- 검증 한계: GitHub 파일 변경은 반영했으나 이 실행 환경에서 패키지 설치/TypeScript 빌드를 실행하지 못함. PR Preview/CI 결과 확인 필요.
