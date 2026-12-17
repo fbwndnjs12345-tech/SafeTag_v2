@@ -219,3 +219,8 @@
 - `docs/ui-glossary.md`에 제품 용어, 문구 작성 규칙, 번역 키 운영 기준을 정의했다.
 - 기존 한국어 원문 키 기반 번역 사전과 Supabase 사용자 언어 저장 구조는 호환성 유지를 위해 대량 변경하지 않았다.
 - 미완료: 전체 화면의 날짜 포맷 호출부를 공통 함수로 일괄 교체하지 않았다(화면별 의미·표시 요구를 재검토해야 하며, 다음 화면 재설계 단계에서 점진 적용). 전체 UI 컴포넌트의 실제 렌더링/접근성 검증과 빌드는 아직 수행하지 않았다.
+
+### 단계 2 보완 — 공통 인터랙션 기반
+- semantic color aliases를 기존 shadcn HSL theme 변수에 연결해 light/dark 테마가 동일한 디자인 토큰을 공유하도록 보완했다.
+- Textarea의 radius/focus motion, Select item의 최소 높이, Radio 선택 target, Slider thumb/focus target을 공통 인터랙션 규칙에 맞췄다.
+- `index.css`는 변경하지 않았다. 전역 레거시 규칙과 개별 페이지의 시각적 충돌을 피하기 위해 새 토큰 레이어와 공통 primitive 파일에서만 적용했다.
