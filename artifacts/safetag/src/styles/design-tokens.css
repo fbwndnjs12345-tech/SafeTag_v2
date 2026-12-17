@@ -38,6 +38,17 @@
   --st-z-toast: 80;
   --st-focus-width: 2px;
   --st-focus-offset: 2px;
+  --st-color-background: hsl(var(--background));
+  --st-color-foreground: hsl(var(--foreground));
+  --st-color-surface: hsl(var(--card));
+  --st-color-surface-foreground: hsl(var(--card-foreground));
+  --st-color-muted: hsl(var(--muted));
+  --st-color-muted-foreground: hsl(var(--muted-foreground));
+  --st-color-border: hsl(var(--border));
+  --st-color-primary: hsl(var(--primary));
+  --st-color-danger: hsl(var(--destructive));
+  --st-color-success: hsl(var(--success));
+  --st-color-warning: hsl(var(--warning));
 }
 .dark {
   color-scheme: dark;
