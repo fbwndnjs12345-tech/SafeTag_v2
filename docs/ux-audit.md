@@ -224,3 +224,6 @@
 - semantic color aliases를 기존 shadcn HSL theme 변수에 연결해 light/dark 테마가 동일한 디자인 토큰을 공유하도록 보완했다.
 - Textarea의 radius/focus motion, Select item의 최소 높이, Radio 선택 target, Slider thumb/focus target을 공통 인터랙션 규칙에 맞췄다.
 - `index.css`는 변경하지 않았다. 전역 레거시 규칙과 개별 페이지의 시각적 충돌을 피하기 위해 새 토큰 레이어와 공통 primitive 파일에서만 적용했다.
+
+- 공통 primitive 추가 점검: Radio 선택 컨트롤의 시각적 선택 표시는 유지하면서 44px 상호작용 영역으로 확장했다. Switch는 44px 높이, 넓어진 track, 24px thumb 및 reduced-motion 처리를 적용했다.
+- CSS 빌드 오류 수정: 별도 토큰 스타일시트에서 Tailwind `@layer base`를 사용해 PostCSS가 `@tailwind base` 지시문을 찾지 못하던 문제를 확인했다. 토큰 파일의 레이어 래퍼를 제거하고 기존 CSS 변수 기반 선택자로 바꿨다. 이 수정 이후 Vercel Preview 재빌드가 생성되어 최종 결과를 확인 중이다.
