@@ -55,18 +55,16 @@
   --st-shadow-card: 0 1px 2px hsl(0 0% 0% / .2), 0 8px 24px hsl(0 0% 0% / .18);
   --st-shadow-popover: 0 12px 36px hsl(0 0% 0% / .4);
 }
-@layer base {
-  :where(button, input, textarea, select, [role="button"], [role="switch"], [role="checkbox"], [role="radio"]) {
+:where(button, input, textarea, select, [role="button"], [role="switch"], [role="checkbox"], [role="radio"]) {
     scroll-margin-block: var(--st-space-4);
   }
-  :where(button, [role="button"]) {
+ :where(button, [role="button"]) {
     touch-action: manipulation;
   }
-  :where(:focus-visible) {
+:where(:focus-visible) {
     outline-width: var(--st-focus-width);
     outline-offset: var(--st-focus-offset);
   }
-}
 @media (prefers-reduced-motion: reduce) {
   :root {
     --st-motion-fast: 0ms;
