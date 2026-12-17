@@ -27,3 +27,4 @@
 - 검증 한계: GitHub 파일 변경은 반영했으나 이 실행 환경에서 패키지 설치/TypeScript 빌드를 실행하지 못함. PR Preview/CI 결과 확인 필요.
 
 - 추가 보완: semantic color aliases를 기존 light/dark theme에 연결하고 Textarea, Select item, Radio, Slider 공통 primitive의 radius·최소 높이·선택 target·focus affordance를 일관화.
+- Final QA follow-up: Radio and Switch target sizing updated; removed nested Tailwind `@layer base` from the separately imported token stylesheet after Vercel exposed the PostCSS layer-resolution failure. Rebuild status is pending verification.
