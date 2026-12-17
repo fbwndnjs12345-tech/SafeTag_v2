@@ -25,3 +25,5 @@
 - `docs/ui-glossary.md` 추가: SafeTag 제품 용어, 사용자 문구, 번역 운영 기준.
 - 미완료: 기존 화면의 날짜/시간 포맷 호출부 전면 교체, 전체 컴포넌트 시각 회귀 및 접근성 실기기 검증은 수행하지 않음.
 - 검증 한계: GitHub 파일 변경은 반영했으나 이 실행 환경에서 패키지 설치/TypeScript 빌드를 실행하지 못함. PR Preview/CI 결과 확인 필요.
+
+- 추가 보완: semantic color aliases를 기존 light/dark theme에 연결하고 Textarea, Select item, Radio, Slider 공통 primitive의 radius·최소 높이·선택 target·focus affordance를 일관화.
