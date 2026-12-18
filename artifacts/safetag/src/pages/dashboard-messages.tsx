@@ -28,7 +28,7 @@ const PERMANENTLY_DELETED_STORAGE_KEY = "safetag_permanently_deleted_conversatio
 const TRASH_RETENTION_MS = 30 * 24 * 60 * 60 * 1000
 type TrashedConversation = { id: string; trashedAt: number }
 type ViewMode = "grouped" | "timeline"
-const QUICK_REPLIES = ["감사합니다! 지금 확인했어요", "어디에 맡겨주셨는지 알 수 있을까요?", "근처로 바로 찾으러 가겠습니다", "사례하고 싶은데 편하신 방법 알려주세요"]
+const QUICK_REPLIES = ["감사합니다. SafeTag 메시지로 안내해 주세요.", "어디에 맡겨주셨는지 알 수 있을까요?", "안내데스크 등 안전한 장소에 맡겨주실 수 있나요?", "확인 후 SafeTag 메시지로 답변드리겠습니다."]
 type LocationScanEvent = { id:string; createdAt:string; latitude:number; longitude:number; accuracy:number|null; location:string|null; eventType:"location" }
 type TimelineEntry = Message | LocationScanEvent
 function isLocationEvent(entry:TimelineEntry):entry is LocationScanEvent { return "eventType" in entry && entry.eventType==="location" }
