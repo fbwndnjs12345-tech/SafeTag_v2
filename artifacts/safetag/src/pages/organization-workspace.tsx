@@ -212,7 +212,7 @@ export default function OrganizationWorkspacePage() {
     if (!user) { setPlatformAdmin(false); return; }
     void supabase.rpc("is_safetag_admin").then(({ data, error }) => {
       if (active) setPlatformAdmin(!error && data === true);
-    }).catch(() => { if (active) setPlatformAdmin(false); });
+    }, () => { if (active) setPlatformAdmin(false); });
     return () => { active = false; };
   }, [user?.id]);
 
