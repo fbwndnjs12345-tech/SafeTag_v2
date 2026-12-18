@@ -247,3 +247,11 @@
 - Vercel Preview는 최신 커밋 기준 재빌드 중/검증 대기 상태이며, 최종 READY 여부를 다시 확인해야 한다.
 - GitHub Actions job 로그 다운로드는 일부 실행에서 404를 반환했다. CI 실패의 구체적인 step 원인은 확인되지 않았으며 통과로 간주하지 않는다.
 - 브라우저 실제 조작, iOS/Android 실기기, 스크린리더, 다크모드 시각 회귀, Supabase migration 적용 및 RPC 회귀 테스트는 미수행이다.
+
+### 연결된 Supabase 운영 DB 교차 검증 (프로젝트 ref: qftghkiqjruurggtsduu)
+- 프로젝트 상태 `ACTIVE_HEALTHY`, PostgreSQL 17.6.1.
+- 적용 migration은 `20261210164048`까지 확인했다. PR 브랜치의 `20261218010000_block_contact_details_in_messages.sql`은 아직 운영 DB에 적용되지 않았다.
+- `public.users`에는 플랜/구독 등급 컬럼이 없고 `item_limit`만 존재한다. 현재 분포는 5개 22명, 10개 3명, 50개 1명, 100개 2명, 102개 1명, 200개 2명, 1000개 1명이다. 따라서 5개 이상 한도를 모두 무료 사용자로 간주하거나 일괄 3개로 변경하면 안 된다. 기존 한도는 개별 예외/운영 설정일 수 있어 보존한다.
+- `cron.job`에서 활성 작업은 `safetag-auto-reset-recovered-items`(매분), `safetag-edge-rate-limit-cleanup`(30분) 두 개를 확인했다. 스캔 좌표·메시지·조직 보관물의 자동 retention purge job은 확인되지 않았다. 법무/운영이 retention 기간을 확정하기 전에는 임의 기간을 만들어 삭제 작업을 추가하지 않는다.
+- Supabase Database Issues: critical 0건. warning에는 SECURITY DEFINER RPC 권한 노출 lint(anon 13개, authenticated 99개), Auth leaked-password protection 비활성, support_tickets 중복 인덱스 1건, public schema의 pg_net 확장이 포함된다. 다수 RPC는 공개 QR/관리자 기능을 위해 의도적으로 노출되고 함수 내부 권한 검사를 사용하므로, 경고 수만 보고 일괄 revoke하지 않는다. 각 함수별 접근 의도와 호출부를 대조해 별도 보안 작업으로 처리한다.
+- 휴대전화·서울 유선전화·이메일 정규식은 운영 DB에서 읽기 전용 SQL로 양성 케이스를 확인했다. 이 테스트는 migration 적용/실제 RPC 동작 테스트를 대체하지 않는다.
