@@ -269,7 +269,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
     returnLockRef.current = true
     try {
       await updateStatus.mutateAsync({ id: item.id, status: "recovered" })
-      toast({ title: "반환 완료", description: "물품 상태를 보호 중으로 변경했습니다." })
+      toast({ title: "반환 완료", description: "물품 상태를 등록됨으로 변경했습니다." })
       setConfirmReturn(false)
       onReturned()
     } catch (error) { toast({ title: "반환 처리에 실패했습니다.", description: error instanceof Error ? error.message : "잠시 후 다시 시도해주세요.", variant: "destructive" }) }
