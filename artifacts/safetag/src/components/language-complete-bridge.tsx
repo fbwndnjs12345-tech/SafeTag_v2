@@ -268,7 +268,6 @@ export const UI_TRANSLATIONS: Record<string, string> = {
   "등록된 소지품이 없어요": "No items registered yet",
   "해당하는 소지품이 없어요": "No matching items",
   "보호 중": "Protected",
-  "등록됨": "Registered",
   "분실 중": "Lost",
   "다시 시도": "Try again",
   "홈으로": "Home",
