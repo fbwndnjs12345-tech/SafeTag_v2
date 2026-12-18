@@ -32,7 +32,7 @@ function rowToMessage(row: MessageRow): Message {
   }
 }
 
-const PHONE_NUMBER_PATTERN = /(?:^|\D)(?:(?:\+?82[-.\s]?)?0?1[016789][- .\s]?\d{3,4}[- .\s]?\d{4}|0[2-6]\d[- .\s]?\d{3,4}[- .\s]?\d{4})(?:\D|$)/
+const PHONE_NUMBER_PATTERN = /(?:^|\D)(?:(?:\+?82[-.\s]?)?0?1[016789][- .\s]?\d{3,4}[- .\s]?\d{4}|0[2-6]\d?[- .\s]?\d{3,4}[- .\s]?\d{4})(?:\D|$)/
 const EMAIL_ADDRESS_PATTERN = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i
 const CONTACT_DETAILS_ERROR = "전화번호나 이메일 주소는 메시지에 입력할 수 없습니다. SafeTag 메시지 안에서 반환을 진행해 주세요."
 
