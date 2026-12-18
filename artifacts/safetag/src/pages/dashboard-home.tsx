@@ -4,7 +4,7 @@ import { useNotifications } from "@/hooks/use-notifications"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import { Link } from "wouter"
 import {
-  Bell, Briefcase, Key, Tag, Trophy, Wallet,
+  Bell, Briefcase, Key, Tag, Trophy, Wallet, Umbrella, CreditCard,
   MessageCircle, Package, ShieldCheck, Smartphone, ChevronRight,
 } from "lucide-react"
 import { useItems, useOwnerMessageConversations } from "@/hooks/use-items"
@@ -35,6 +35,8 @@ function CategoryIcon({ category, size = 21 }: { category: string; size?: number
     : /key/.test(value) ? Key
     : /wallet/.test(value) ? Wallet
     : /sports|bicycle/.test(value) ? Trophy
+    : /umbrella/.test(value) ? Umbrella
+    : /id_card|student/.test(value) ? CreditCard
     : Tag
   return <Icon aria-hidden="true" style={{ width: size, height: size, display: "block", flexShrink: 0 }} strokeWidth={1.8} />
 }
