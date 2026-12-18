@@ -18,7 +18,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const shouldShowMobileNav = !isFormScreen && !isItemDetail && !isMessageDetail
   return (
     <div style={{ minHeight: "100dvh", width: "100%", backgroundColor: "#F2F4F6", color: "#191F28", fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased", boxSizing: "border-box" }}>
-      <main id="dashboard-main" style={{ minHeight: "100dvh", paddingBottom: shouldShowMobileNav ? "calc(92px + env(safe-area-inset-bottom))" : "24px", boxSizing: "border-box" }}>
+      <main id="dashboard-main" style={{ minHeight: "100dvh", paddingBottom: shouldShowMobileNav ? "calc(128px + env(safe-area-inset-bottom))" : "24px", boxSizing: "border-box" }}>
         {children}
       </main>
       {shouldShowMobileNav && <MobileNav />}
