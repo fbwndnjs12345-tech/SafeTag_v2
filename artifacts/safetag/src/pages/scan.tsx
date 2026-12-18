@@ -297,7 +297,7 @@ export default function ScanPage() {
           <div className={item.imageUrl ? "mt-3" : "mt-2"}>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[13px] font-semibold text-[#596579]">{categoryLabel(item.category)}</span>
-              <span className={`inline-flex min-h-6 items-center rounded-full px-2.5 text-[13px] font-bold ${isLost ? "bg-[#FFF0F1] text-[#D93645]" : "bg-[#EAF7EF] text-[#16834A]"}`}>{isLost ? "분실 중" : "보호 중"}</span>
+              <span className={`inline-flex min-h-6 items-center rounded-full px-2.5 text-[13px] font-bold ${isLost ? "bg-[#FFF0F1] text-[#D93645]" : "bg-[#EAF7EF] text-[#16834A]"}`}>{isLost ? "분실 중" : "등록됨"}</span>
             </div>
             <h1 className="mt-1 break-words text-[26px] font-bold leading-[1.3] tracking-[-0.045em] text-[#191F28]">
               {item.name}
