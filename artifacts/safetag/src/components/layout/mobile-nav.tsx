@@ -7,7 +7,7 @@ import { useLanguage } from "@/lib/language"
 
 export function MobileNav() {
   const [rawPathname] = useLocation()
-  const pathname = (() => { const path = (rawPathname.split(/[?#]/, 1)[0] || "/").replace(/\\/+$/, ""); return path || "/" })()
+  const pathname = (() => { const path = (rawPathname.split(/[?#]/, 1)[0] || "/").replace(/\/+$/, ""); return path || "/" })()
   const searchParams = new URLSearchParams(window.location.search)
   const [, setLocation] = useLocation()
   const [addSheetOpen, setAddSheetOpen] = useState(false)
