@@ -26,7 +26,7 @@ function persistLanguage(language: AppLanguage) {
 const translations: Record<string, string> = {
   "대시보드": "Dashboard", "내 물건": "My Items", "메시지": "Messages", "물건 등록": "Register Item", "설정": "Settings", "접기": "Collapse",
   "안녕하세요,": "Hello,", "빠른 실행": "Quick actions", "최근 활동": "Recent activity", "전체 보기": "View all", "최근 등록 물건": "Recently registered items",
-  "등록된 물건": "Registered items", "분실 중": "Lost", "찾은 물건": "Recovered", "QR 스캔": "QR scans", "전체": "All", "확인 필요": "Needs attention", "아직 없음": "None yet",
+  "등록된 물건": "Registered items", "등록됨": "Registered", "분실 중": "Lost", "찾은 물건": "Recovered", "QR 스캔": "QR scans", "전체": "All", "확인 필요": "Needs attention", "아직 없음": "None yet",
   "새 물건에 QR 태그 달기": "Add a QR tag to a new item", "등록된 물건 관리하기": "Manage your registered items", "프로필 및 설정 관리": "Manage your profile and settings",
   "분실 물건이 있습니다": "You have lost items", "확인": "View", "QR 스캔을 기다리는 중입니다.": "Waiting for a QR scan.",
   "아직 활동 내역이 없습니다.": "No activity yet.", "QR 스캔, 알림, 메시지 같은 실제 활동이 생기면 여기에 표시됩니다.": "QR scans, notifications, and messages will appear here when they happen.",
