@@ -56,3 +56,8 @@ Status is intentionally conservative: unchecked means not verified in this work 
 - [ ] Legal review complete
 - [ ] Production DB migration applied and verified
 - [ ] Rollback and incident response plan reviewed
+
+## Current automated evidence
+- [x] Vercel Preview READY for application code commit `067d8253ff4d5bfde881acf8d2013fdc9bc429c6` (TypeScript passed; Vite production build completed).
+- [ ] GitHub Actions `typecheck` and `verify` (failure with no executed steps/log artifact; runner issue unresolved).
+- [ ] Supabase additive migrations dry-run and application.
