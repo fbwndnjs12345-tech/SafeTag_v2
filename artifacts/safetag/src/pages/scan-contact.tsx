@@ -390,7 +390,7 @@ export default function ScanContactPage() {
                     void handleSend()
                   }
                 }}
-                placeholder="메시지를 입력하세요"
+                placeholder="발견 상황을 입력하세요 (연락처 제외)"
                 aria-label="주인에게 보낼 메시지"
                 disabled={conversationLocked || sendMutation.isPending}
                 rows={1}
