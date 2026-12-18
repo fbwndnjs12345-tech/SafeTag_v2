@@ -150,7 +150,7 @@ export default function DashboardHomePage() {
             <h1 style={{ fontSize: 18, fontWeight: 700, color: colors.ink, letterSpacing: "-.025em", margin: 0, whiteSpace: "nowrap" }}>내 소지품</h1>
             <Link href="/items" aria-label="내 물건 전체 보기" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",height:44,padding:"0 12px",borderRadius:10,backgroundColor:isDark?"#243B5B":"#E8F3FF",color:"#3182F6",textDecoration:"none",flexShrink:0,fontSize:12,fontWeight:700}}>전체 보기 ›</Link>
             <div role="group" aria-label="소지품 필터" style={{ display: "flex", flexDirection: "row", backgroundColor: isDark ? "#26262E" : "#E5E8EB", padding: 3, borderRadius: 10, gap: 2, flexShrink: 0 }}>
-              {([["all", "전체"], ["safe", "보호 중"], ["lost", "분실 중"]] as const).map(([value, label]) => {
+              {([["all", "전체"], ["safe", "등록됨"], ["lost", "분실 중"]] as const).map(([value, label]) => {
                 const active = filter === value
                 return <button key={value} type="button" aria-pressed={active} onClick={() => setFilter(value)} style={{ ...styles.buttonReset, padding: "10px 10px", minHeight: 44, borderRadius: 8, backgroundColor: active ? (isDark ? "#1C1C22" : colors.white) : "transparent", color: active ? (isDark ? "#F4F4F6" : colors.ink) : (isDark ? "#9E9EA8" : colors.muted), boxShadow: active ? "0 1px 2px rgba(0,0,0,.06)" : "none", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>{label}</button>
               })}
