@@ -355,7 +355,19 @@ export default function LanguageCompleteBridge() {
   const { language } = useLanguage()
 
   useEffect(() => {
-    if (language !== "en") return
+    if (language !== "en") {
+      const restore = (node: Text) => {
+        const original = originals.get(node)
+        if (original !== undefined && node.nodeValue !== original) node.nodeValue = original
+      }
+      const scanOriginals = (root: Node) => {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+        let node: Node | null = walker.nextNode()
+        while (node) { restore(node as Text); node = walker.nextNode() }
+      }
+      scanOriginals(document.body)
+      return
+    }
 
     const translate = (node: Text) => {
       const original = originals.get(node) ?? node.nodeValue ?? ""
