@@ -1,6 +1,6 @@
 import { useState,useEffect,useRef,type CSSProperties } from "react"
 import { useParams,useSearch,Link } from "wouter"
-import { ArrowLeft,FileText,ImageDown,Briefcase,Smartphone,Wallet,Key,Trophy,Tag,Share2 } from "lucide-react"
+import { ArrowLeft,FileText,ImageDown,Briefcase,Smartphone,Wallet,Key,Trophy,Tag,Share2,Umbrella,CreditCard } from "lucide-react"
 import { useItem } from "@/hooks/use-items"
 import { generateQrDataUrl,downloadQrPng,downloadQrPdf,qrTokenToUrl } from "@/lib/qr"
 import { ITEM_CATEGORIES } from "@/constants"
@@ -22,7 +22,7 @@ export default function ItemQrPage(){
  if(isLoading)return <main style={{minHeight:"100dvh",backgroundColor:colors.page,padding:20,color:colors.muted,fontFamily:"Pretendard Variable, Pretendard, sans-serif"}}>QR 태그 정보를 불러오는 중...</main>
  if(isError||!item)return <main style={{minHeight:"100dvh",backgroundColor:colors.page,padding:20,fontFamily:"Pretendard Variable, Pretendard, sans-serif"}}><p style={{fontSize:14,color:colors.red}}>물건을 찾을 수 없거나 접근 권한이 없습니다.</p><Link href={backHref} style={{color:colors.blue,fontSize:13}}>내 소지품으로 돌아가기</Link></main>
  const category=ITEM_CATEGORIES.find(entry=>entry.value===item.category)?.label??item.category
- const CategoryIcon=item.category==="electronics"?Smartphone:item.category==="bag"?Briefcase:item.category==="wallet"?Wallet:item.category==="keys"?Key:item.category==="sports"?Trophy:Tag
+ const CategoryIcon=item.category==="electronics"?Smartphone:item.category==="bag"?Briefcase:item.category==="wallet"?Wallet:item.category==="keys"?Key:item.category==="sports"?Trophy:item.category==="umbrella"?Umbrella:item.category==="id_card"?CreditCard:Tag
  const lost=item.status==="lost"
  return <div style={{minHeight:"100dvh",backgroundColor:colors.page,color:colors.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"calc(36px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
   <style>{`@media print { @page { size: A4; margin: 12mm; } body { background: #fff !important; } body * { visibility: hidden !important; } .safetag-qr-print, .safetag-qr-print * { visibility: visible !important; } .safetag-qr-print { position: absolute !important; inset: 0 auto auto 0 !important; width: 100% !important; max-width: none !important; border: 0 !important; box-shadow: none !important; break-inside: avoid; } [data-print-hide="true"] { display: none !important; } }`}</style>
@@ -33,7 +33,7 @@ export default function ItemQrPage(){
     <section className="safetag-qr-print" style={{backgroundColor:colors.white,borderRadius:24,padding:"22px 20px 20px",boxSizing:"border-box"}}>
      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,marginBottom:18}}>
       <h2 style={{fontSize:22,fontWeight:800,color:colors.ink,letterSpacing:"-.03em",lineHeight:1.25,margin:0,overflowWrap:"anywhere"}}>{item.name}</h2>
-      <span style={{display:"inline-flex",alignItems:"center",justifyContent:"center",flexShrink:0,height:28,padding:"0 11px",borderRadius:9999,backgroundColor:lost?"#FFF0F1":"#E8F8F0",color:lost?colors.red:colors.green,fontSize:12,fontWeight:800}}>{lost?"분실 신고됨":"보호 중"}</span>
+      <span style={{display:"inline-flex",alignItems:"center",justifyContent:"center",flexShrink:0,height:28,padding:"0 11px",borderRadius:9999,backgroundColor:lost?"#FFF0F1":"#F2F4F6",color:lost?colors.red:colors.muted,fontSize:12,fontWeight:800}}>{lost?"분실 신고됨":"등록됨"}</span>
      </div>
      <div style={{width:"100%",maxWidth:280,aspectRatio:"1 / 1",margin:"0 auto",padding:20,borderRadius:20,border:"1px solid #E5E8EB",backgroundColor:colors.white,display:"flex",alignItems:"center",justifyContent:"center",boxSizing:"border-box",overflow:"hidden",opacity:item.qrActive?1:.32}}>
       {qrDataUrl?<img src={qrDataUrl} alt={item.name+" QR 코드"} style={{width:"100%",height:"100%",objectFit:"contain",display:"block"}} loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/>:<span style={{fontSize:12,color:colors.subtle}}>QR 생성 중...</span>}
