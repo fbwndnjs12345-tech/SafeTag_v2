@@ -127,11 +127,16 @@ export default function DashboardHomePage() {
             </div>
             {activityError ? <div style={{ padding: "0 18px 16px" }}><ErrorDiagnosticView error={recentError} onRetry={() => void refetchActivity()} /></div> : activityLoading ? <div aria-label="최근 활동 불러오는 중" style={{ padding: "0 18px 18px", color: muted, fontSize: 13 }}>최근 활동을 불러오고 있어요.</div> : activity.length === 0 ? <div style={{ padding: "2px 18px 19px", color: muted, fontSize: 12, textAlign: "center" }}>아직 기록된 활동이 없습니다.</div> : activity.slice(0, 3).map(entry => {
               const isScan = entry.type === "scan"
-              const title = isScan ? "QR 태그 스캔 감지" : "습득자 메시지 도착"
+              const title = isScan ? "QR 태그 스캔 감지" : (entry.message || "새로운 메시지 도착")
+              const activityDate = new Date(entry.createdAt)
+              const dateTime = Number.isNaN(activityDate.getTime()) ? undefined : activityDate.toISOString()
+              const subtitle = isScan
+                ? (entry.message || entry.itemName || "등록된 QR 태그의 스캔 기록이 있습니다.")
+                : (entry.itemName && entry.itemName !== "알림" ? entry.itemName : "습득자와의 대화 내용을 확인해 보세요.")
               return <Link key={entry.id} href={isScan && entry.itemId ? `/items?item=${encodeURIComponent(entry.itemId)}` : isScan ? "/activity" : "/messages"} style={{ display: "flex", alignItems: "center", gap: 11, padding: "13px 18px", borderTop: border, color: ink, textDecoration: "none" }}>
                 <span style={{ width: 40, height: 40, borderRadius: 999, display: "grid", placeItems: "center", flexShrink: 0, background: isScan ? (isDark ? "#203B5B" : "#E8F3FF") : (isDark ? "#123629" : "#E6F9F0"), color: isScan ? C.blue : C.green }}>{isScan ? <ScanLine size={18}/> : <MessageCircle size={18}/>}</span>
-                <span style={{ flex: 1, minWidth: 0 }}><strong style={{ display: "block", fontSize: 13, fontWeight: 700, color: ink }}>{title}</strong><span style={{ display: "block", marginTop: 4, fontSize: 11.5, color: muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{entry.message || entry.itemName || (isScan ? "등록된 QR 태그의 스캔 기록이 있습니다." : "새로운 습득자 메시지를 확인해 보세요.")}</span></span>
-                <time dateTime={new Date(entry.createdAt).toISOString()} style={{ color: muted, fontSize: 10.5, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{formatActivityDate(entry.createdAt)}</time>
+                <span style={{ flex: 1, minWidth: 0 }}><strong style={{ display: "block", fontSize: 13, fontWeight: 700, color: ink }}>{title}</strong><span style={{ display: "block", marginTop: 4, fontSize: 11.5, color: muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{subtitle}</span></span>
+                <time dateTime={dateTime} style={{ color: muted, fontSize: 10.5, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{formatActivityDate(entry.createdAt)}</time>
               </Link>
             })}
           </section>
