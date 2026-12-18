@@ -150,10 +150,27 @@ export default function ScanPage() {
   const [manualLocation, setManualLocation] = useState("")
   const [imageFailed, setImageFailed] = useState(false)
   const [manualLocationSaving, setManualLocationSaving] = useState(false)
+  const [quickReportSending, setQuickReportSending] = useState(false)
+  const [quickReportSent, setQuickReportSent] = useState("")
+  const [quickReportError, setQuickReportError] = useState("")
 
   const [locationStatus, setLocationStatus] = useState<LocationStatus>("idle")
   const [locationMessage, setLocationMessage] = useState("")
   const locationAttemptedForToken = useRef<string | null>(null)
+
+  const sendQuickReport = async (message: string) => {
+    if (!scanToken || quickReportSending || isOwnerPreview || isReturned) return
+    setQuickReportSending(true)
+    setQuickReportError("")
+    try {
+      await sendFinderMessage(qrToken, scanToken, message)
+      setQuickReportSent(message)
+    } catch (error) {
+      setQuickReportError(error instanceof Error ? error.message : "제보를 전송하지 못했습니다. 다시 시도해 주세요.")
+    } finally {
+      setQuickReportSending(false)
+    }
+  }
 
   const requestLocation = useCallback(async () => {
     if (!qrToken || !scanToken || item?.status === "recovered" || locationStatus === "requesting" || locationStatus === "saved") return
@@ -328,7 +345,16 @@ export default function ScanPage() {
 
         </section>
 
-        {locationStatus === "denied" && !isOwnerPreview && !isReturned && <section style={{marginTop:14,padding:14,borderRadius:14,backgroundColor:"#FFF7E8",border:"1px solid #F5D99B"}}><p style={{margin:0,fontSize:13,lineHeight:1.55,color:"#8A5A00"}}>위치 권한이 차단되어 있어요. 발견 장소를 직접 입력해 주시면 소유자에게 전달됩니다</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder="예: 서울역 2층 대합실 안내데스크" style={{width:"100%",marginTop:10,height:46,padding:"0 12px",border:"1px solid #E5C77A",borderRadius:10,boxSizing:"border-box",fontSize:16,color:"#191F28",backgroundColor:"#FFFFFF"}}/><Button type="button" disabled={!manualLocation.trim()||manualLocationSaving||!scanToken} onClick={()=>{if(!scanToken)return;setManualLocationSaving(true);void sendFinderMessage(qrToken,scanToken,"발견 장소: "+manualLocation.trim()).then(()=>{setLocationMessage("입력한 발견 장소를 소유자에게 전달했습니다.");setManualLocation("");setLocationStatus("saved")}).catch(()=>setLocationMessage("발견 장소를 전달하지 못했습니다. 메시지로 다시 시도해 주세요.")).finally(()=>setManualLocationSaving(false))}} className="mt-2 h-11 w-full rounded-xl bg-[#3182F6] text-white">{manualLocationSaving?"전달 중...":"발견 장소 전달하기"}</Button></section>}
+        {!isOwnerPreview && !isReturned && <section aria-label="빠른 습득 제보" className="mt-4 rounded-2xl border border-[#E2E8F0] bg-white p-4">
+          <h2 className="text-[14px] font-bold text-[#191F28]">발견 상황을 빠르게 알려주세요</h2>
+          <p className="mt-1 text-[12px] leading-5 text-[#596579]">선택한 내용은 SafeTag 메시지로 물건 주인에게 전달됩니다.</p>
+          {quickReportSent ? <p role="status" aria-live="polite" className="mt-3 rounded-xl bg-[#EFF8F2] px-3 py-3 text-[13px] font-semibold text-[#18794E]">제보를 전송했습니다: {quickReportSent}</p> : <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {["안내데스크나 분실물 보관소에 맡겼어요.","안전한 장소에 보관하고 있어요.","발견 장소를 메시지로 알려드릴게요."].map(message => <button key={message} type="button" disabled={!scanToken || quickReportSending} onClick={() => void sendQuickReport(message)} className="min-h-11 rounded-xl border border-[#DCE8F8] bg-[#F7FAFF] px-3 py-2 text-left text-[12px] font-semibold leading-5 text-[#245EA8] disabled:opacity-50">{quickReportSending ? "전송 중…" : message}</button>)}
+          </div>}
+          {quickReportError && <p role="alert" className="mt-2 text-[12px] leading-5 text-[#D93645]">{quickReportError}</p>}
+        </section>}
+
+        {(locationStatus === "denied" || locationStatus === "error") && !isOwnerPreview && !isReturned && <section style={{marginTop:14,padding:14,borderRadius:14,backgroundColor:"#FFF7E8",border:"1px solid #F5D99B"}}><p style={{margin:0,fontSize:13,lineHeight:1.55,color:"#8A5A00"}}>위치 정보를 공유할 수 없습니다. 발견 장소를 직접 입력해 주시면 소유자에게 전달됩니다</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder="예: 서울역 2층 대합실 안내데스크" style={{width:"100%",marginTop:10,height:46,padding:"0 12px",border:"1px solid #E5C77A",borderRadius:10,boxSizing:"border-box",fontSize:16,color:"#191F28",backgroundColor:"#FFFFFF"}}/><Button type="button" disabled={!manualLocation.trim()||manualLocationSaving||!scanToken} onClick={()=>{if(!scanToken)return;setManualLocationSaving(true);void sendFinderMessage(qrToken,scanToken,"발견 장소: "+manualLocation.trim()).then(()=>{setLocationMessage("입력한 발견 장소를 소유자에게 전달했습니다.");setManualLocation("");setLocationStatus("saved")}).catch(()=>setLocationMessage("발견 장소를 전달하지 못했습니다. 메시지로 다시 시도해 주세요.")).finally(()=>setManualLocationSaving(false))}} className="mt-2 h-11 w-full rounded-xl bg-[#3182F6] text-white">{manualLocationSaving?"전달 중...":"발견 장소 전달하기"}</Button></section>}
         {sessionError && (
           <p className="mt-4 rounded-xl bg-[#FFF0F1] px-3 py-2.5 text-[13px] leading-5 text-[#D93645]" role="status">
             연결을 준비하지 못했습니다. 메시지 화면에서 다시 연결할 수 있습니다.
