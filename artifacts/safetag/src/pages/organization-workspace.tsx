@@ -11,6 +11,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase";
 import { compressImage, validateImageFile } from "@/lib/image";
+import { formatDateTime } from "@/lib/format-utils";
 
 type ToastState = { id: number; kind: "success" | "error"; message: string } | null;
 type DrawerKind = "item" | "task" | "location" | "invite" | "return" | "settings" | null;
@@ -46,7 +47,7 @@ const field = "mt-1 h-11 w-full rounded-xl border border-[#DCE3EC] bg-white px-3
 const primary = "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#1769E8] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1259C8] disabled:cursor-not-allowed disabled:opacity-50";
 const secondary = "inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#DCE3EC] bg-white px-4 text-sm font-semibold text-[#344054] transition hover:bg-[#F8FAFC] disabled:opacity-50";
 const panel = "rounded-2xl border border-[#E6EBF2] bg-white shadow-[0_2px_10px_rgba(16,24,40,.025)]";
-const dateTime = (value?: string | null) => value ? new Date(value).toLocaleString("ko-KR", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—";
+const dateTime = (value?: string | null) => value ? formatDateTime(value) || "—" : "—";
 const shortCode = (token: string) => "ST-ORG-" + token.replace(/-/g, "").slice(0, 4).toUpperCase();
 const eventLabel = (action: string) => {
   const exact: Record<string, string> = {
@@ -137,6 +138,7 @@ export default function OrganizationWorkspacePage() {
   const [locationDraft, setLocationDraft] = useState({ name: "", location_type: "building", parent_id: "", address: "", description: "" });
   const [inviteDraft, setInviteDraft] = useState({ email: "", role: "member", location_id: "" });
   const [deactivationReason, setDeactivationReason] = useState("");
+  const [platformAdmin, setPlatformAdmin] = useState(false);
 
   const notify = (kind: "success" | "error", message: string) => setToast({ id: Date.now(), kind, message });
   useEffect(() => {
@@ -204,6 +206,14 @@ export default function OrganizationWorkspacePage() {
     }
   }, [user, orgId]);
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    let active = true;
+    if (!user) { setPlatformAdmin(false); return; }
+    void supabase.rpc("is_safetag_admin").then(({ data, error }) => {
+      if (active) setPlatformAdmin(!error && data === true);
+    }).catch(() => { if (active) setPlatformAdmin(false); });
+    return () => { active = false; };
+  }, [user?.id]);
 
   const admin = ["owner", "admin"].includes(role);
   const operator = ["owner", "admin", "manager"].includes(role);
@@ -608,7 +618,7 @@ export default function OrganizationWorkspacePage() {
           const Icon = entry.icon;
           return <Link key={entry.id} href={entry.id === "overview" ? `/organizations/${orgId}` : `/organizations/${orgId}/${entry.id}`} onClick={() => setSidebarOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold transition ${section === entry.id ? "bg-[#EEF4FF] text-[#1769E8]" : "text-[#667085] hover:bg-[#F8FAFC] hover:text-[#344054]"}`}><Icon className="h-[17px] w-[17px]" />{entry.label}</Link>;
         })}</nav>
-        <div className="mt-5 border-t border-[#EEF1F5] pt-3"><div className="rounded-xl bg-[#F7F9FC] px-3 py-3 text-xs text-[#667085]"><ShieldCheck className="mr-1 inline h-4 w-4 text-[#1769E8]" />{roleLabels[role]} 권한으로 접속 중</div><Link href="/dashboard" onClick={() => setSidebarOpen(false)} className="mt-2 block rounded-lg px-3 py-2 text-xs font-semibold text-[#475467] hover:bg-[#F8FAFC]">← SafeTag 개인 홈으로 돌아가기</Link>{role === "owner" && <Link href="/admin" onClick={() => setSidebarOpen(false)} className="block rounded-lg px-3 py-2 text-xs font-semibold text-[#475467] hover:bg-[#F8FAFC]">관리자 콘솔로 이동</Link>}</div>
+        <div className="mt-5 border-t border-[#EEF1F5] pt-3"><div className="rounded-xl bg-[#F7F9FC] px-3 py-3 text-xs text-[#667085]"><ShieldCheck className="mr-1 inline h-4 w-4 text-[#1769E8]" />{roleLabels[role]} 권한으로 접속 중</div><Link href="/dashboard" onClick={() => setSidebarOpen(false)} className="mt-2 block rounded-lg px-3 py-2 text-xs font-semibold text-[#475467] hover:bg-[#F8FAFC]">← SafeTag 개인 홈으로 돌아가기</Link>{platformAdmin && <Link href="/admin" onClick={() => setSidebarOpen(false)} className="block rounded-lg px-3 py-2 text-xs font-semibold text-[#475467] hover:bg-[#F8FAFC]">관리자 콘솔로 이동</Link>}</div>
       </aside>
       <main className="min-w-0 space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -658,7 +668,7 @@ export default function OrganizationWorkspacePage() {
             <button type="button" disabled={!operator || !qrTargetId || busy} onClick={() => void createQrBatch()} className={primary + " mt-3 w-full"}><QrCode className="h-4 w-4" />{busy ? "발급 중…" : "QR 발급하기"}</button>
             {qrTargetId && selectedQrTarget && <div className="mt-5 rounded-2xl bg-[#F7F9FC] p-4"><p className="text-sm font-semibold">{selectedQrTarget.name || selectedQrTarget.title}</p><p className="mt-1 text-xs text-[#98A2B3]">{qrRows.length}개 발급 · {qrRows.filter(qr => qr.status === "active").length}개 활성</p></div>}
             <div className="mt-5 flex items-center justify-between gap-3"><h3 className="text-sm font-bold">발급된 QR 태그</h3><div className="relative w-48"><Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#98A2B3]" /><input value={qrSearch} onChange={event => setQrSearch(event.target.value)} placeholder="태그 코드 검색" className="h-9 w-full rounded-lg border border-[#E6EBF2] pl-8 pr-2 text-xs" /></div></div>
-            <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">{qrs.filter(qr => (!qrTargetId || (qr.qr_type === qrTargetType && (qrTargetType === "item" ? qr.item_id : qr.location_id) === qrTargetId)) && shortCode(qr.token).toLowerCase().includes(qrSearch.toLowerCase())).map(qr => <QrCard key={qr.id} qr={qr} targetName={qr.qr_type === "item" ? items.find(item => item.id === qr.item_id)?.title : locationName(qr.location_id)} image={qrPreview[qr.id]} onImage={() => void ensureQrImage(qr)} onDownload={() => void downloadQr(qr)} onPrint={() => void printQr(qr)} onToggle={() => void runAction(() => supabase.from("organization_qr_codes").update({ status: qr.status === "active" ? "disabled" : "active" }).eq("id", qr.id), qr.status === "active" ? "QR 태그를 비활성화했습니다." : "QR 태그를 다시 활성화했습니다.")} />)}</div>
+            <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">{qrs.filter(qr => (!qrTargetId || (qr.qr_type === qrTargetType && (qrTargetType === "item" ? qr.item_id : qr.location_id) === qrTargetId)) && shortCode(qr.token).toLowerCase().includes(qrSearch.toLowerCase())).map(qr => <QrCard key={qr.id} qr={qr} targetName={qr.qr_type === "item" ? items.find(item => item.id === qr.item_id)?.title : locationName(qr.location_id)} image={qrPreview[qr.id]} onImage={() => void ensureQrImage(qr)} onDownload={() => void downloadQr(qr)} onPrint={() => void printQr(qr)} onToggle={() => { const activating = qr.status !== "active"; if (!activating && !window.confirm("이 QR 태그를 비활성화할까요? 비활성화하면 스캔해도 조직 안내 페이지를 열 수 없습니다.")) return; void runAction(() => supabase.from("organization_qr_codes").update({ status: activating ? "active" : "disabled" }).eq("id", qr.id), activating ? "QR 태그를 다시 활성화했습니다." : "QR 태그를 비활성화했습니다."); }} />)}</div>
             {qrs.length === 0 && <p className="py-8 text-center text-sm text-[#98A2B3]">아직 발급된 QR 태그가 없습니다. 대상을 선택하고 QR을 발급하세요.</p>}
           </section>
         </div>}
