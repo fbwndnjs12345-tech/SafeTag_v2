@@ -34,7 +34,7 @@ Status is intentionally conservative: unchecked means not verified in this work 
 - [ ] Verify CSV exports, label print/download, and QR activation/deactivation
 - [ ] Verify retention countdown and expiry behavior against the production schedule
 - [ ] Verify audit log actor, action, timestamp, and permission boundaries
-- [ ] Verify workspace branding on the public scan experience
+- [ ] Verify workspace branding on the public scan experience (logo host allowlist, theme color, item QR and location QR)
 
 ## Administrator
 - [ ] Verify platform admin and final-admin gates
