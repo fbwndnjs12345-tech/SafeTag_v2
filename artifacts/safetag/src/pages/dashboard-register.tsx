@@ -24,7 +24,7 @@ const palette = { page:"#F2F4F6", white:"#FFFFFF", ink:"#191F28", blue:"#3182F6"
 const quickCategories: Array<{value:ItemCategory;label:string}> = [
   {value:"bag",label:"가방"},{value:"electronics",label:"전자기기"},{value:"wallet",label:"지갑·카드"},{value:"keys",label:"열쇠·차키"},{value:"sports",label:"스포츠 용품"},{value:"other",label:"기타"},
 ]
-const getQuickMemos = (category?: ItemCategory) => category === "electronics" ? ["잠금화면에 비상 연락처가 있어요","가까운 매장·안내데스크에 맡겨주세요","찾아주시면 꼭 사례하겠습니다"] : category === "wallet" || category === "bag" ? ["신분증·카드가 들어있어 꼭 찾아야 합니다","근처 지구대·파출소에 맡겨주시면 감사하겠습니다"] : ["습득 시 메시지 남겨주시면 즉시 달려가겠습니다","안전하게 보관해 주시면 사례하겠습니다"]
+const getQuickMemos = (category?: ItemCategory) => category === "electronics" ? ["SafeTag 메시지로 알려주세요","안내데스크나 분실물 보관소에 맡겨주세요","안전한 장소에 보관해 주세요"] : category === "wallet" || category === "bag" ? ["안전한 장소에 보관해 주세요","안내데스크나 분실물 보관소에 맡겨주세요"] : ["습득하셨다면 SafeTag 메시지를 남겨주세요","안내데스크 등 안전한 장소에 맡겨주세요"]
 
 const CategoryIcon = ({category}:{category?:ItemCategory}) => { const Icon = category === "electronics" ? Smartphone : category === "bag" ? Briefcase : category === "wallet" ? Wallet : category === "keys" ? Key : category === "sports" ? Trophy : Tag; return <Icon size={32} strokeWidth={1.7}/> };
 export default function RegisterPage() {
