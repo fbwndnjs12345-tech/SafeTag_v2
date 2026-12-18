@@ -34,7 +34,7 @@ begin
     end,
     'logoUrl',
     case
-      when coalesce(v_org.branding->>'logoUrl', '') ~ '^https://[A-Za-z0-9-]+\\.supabase\\.co/storage/v1/object/public/organization-branding/'
+      when coalesce(v_org.branding->>'logoUrl', '') ~ '^https://[A-Za-z0-9-]+\.supabase\.co/storage/v1/object/public/organization-branding/'
         then v_org.branding->>'logoUrl'
       else null
     end
