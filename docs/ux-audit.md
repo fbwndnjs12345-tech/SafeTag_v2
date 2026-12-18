@@ -244,7 +244,7 @@
 
 ### 검증 경계
 - 위 변경은 PR #57 브랜치에 반영했으며 main에는 아직 반영되지 않았다.
-- Vercel Preview는 최신 커밋 기준 재빌드 중/검증 대기 상태이며, 최종 READY 여부를 다시 확인해야 한다.
+- 당시 검증 대기였던 Vercel Preview는 아래 최종 자동 검증 항목에서 READY로 확인했다.
 - GitHub Actions job 로그 다운로드는 일부 실행에서 404를 반환했다. CI 실패의 구체적인 step 원인은 확인되지 않았으며 통과로 간주하지 않는다.
 - 브라우저 실제 조작, iOS/Android 실기기, 스크린리더, 다크모드 시각 회귀, Supabase migration 적용 및 RPC 회귀 테스트는 미수행이다.
 
