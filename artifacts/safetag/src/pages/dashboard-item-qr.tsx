@@ -1,6 +1,6 @@
 import { useState,useEffect,useRef,type CSSProperties } from "react"
 import { useParams,useSearch,Link } from "wouter"
-import { ArrowLeft,FileText,ImageDown,Briefcase,Smartphone,Wallet,Key,Trophy,Tag,Share2,Umbrella,CreditCard } from "lucide-react"
+import { ArrowLeft,Copy,FileText,ImageDown,ShoppingBag,Briefcase,Smartphone,Wallet,Key,Trophy,Tag,Share2,Umbrella,CreditCard } from "lucide-react"
 import { useItem } from "@/hooks/use-items"
 import { generateQrDataUrl,downloadQrPng,downloadQrPdf,qrTokenToUrl } from "@/lib/qr"
 import { ITEM_CATEGORIES } from "@/constants"
@@ -42,10 +42,12 @@ export default function ItemQrPage(){
      <div style={{marginTop:14,padding:"10px 12px",borderRadius:12,backgroundColor:colors.page,display:"flex",alignItems:"center",justifyContent:"center",gap:7,fontSize:11.5,color:colors.subtle}}><CategoryIcon size={14}/>{category}{item.color?" · "+item.color:""}</div>
     </section>
     <button type="button" disabled={!qrDataUrl||!!downloading} onClick={()=>void handleDownload("png-hd")} style={{...buttonStyle(true),width:"100%",marginTop:16,opacity:!qrDataUrl||downloading ? .65 : 1}}><ImageDown size={16}/>{downloading==="png-hd"?"저장 중...":"QR 이미지 저장"}</button>
-    <div data-print-hide="true" style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:10,marginTop:12}}>
+    <div data-print-hide="true" style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:10,marginTop:12}}>
+     <button type="button" onClick={()=>void copyLink()} style={{...buttonStyle(false),width:"100%"}}><Copy size={15}/>링크 복사</button>
      <button type="button" onClick={()=>void shareLink()} style={{...buttonStyle(false),width:"100%"}}><Share2 size={15}/>공유하기</button>
      <button type="button" disabled={!!downloading} onClick={()=>void handleDownload("pdf")} style={{...buttonStyle(false),width:"100%"}}><FileText size={15}/>{downloading==="pdf"?"PDF 생성 중...":"인쇄용 PDF"}</button>
     </div>
+    <Link href="/qr-order" data-print-hide="true" style={{...buttonStyle(false),width:"100%",marginTop:12,textDecoration:"none",boxSizing:"border-box"}}><ShoppingBag size={15}/>실물 SafeTag QR 스티커 주문</Link>
     {shareMessage&&<div role="status" aria-live="polite" style={{position:"fixed",bottom:"84px",left:"50%",transform:"translateX(-50%)",zIndex:9999,backgroundColor:"rgba(25, 31, 40, 0.92)",color:"#FFFFFF",padding:"10px 18px",borderRadius:"9999px",fontSize:"13.5px",fontWeight:600,boxShadow:"0 4px 16px rgba(0,0,0,0.18)",whiteSpace:"nowrap"}}>{shareMessage}</div>}
    </main>
   </div>
