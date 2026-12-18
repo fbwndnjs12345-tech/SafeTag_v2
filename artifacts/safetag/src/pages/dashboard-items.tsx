@@ -72,7 +72,7 @@ export default function ItemsPage(){
  const toggleLost=async()=>{
   if(!selected||selected.isShared)return
   const nextStatus:ItemStatus=selected.status==="lost"?"active":"lost"
-   const confirmation=nextStatus==="lost"?"이 소지품을 분실 중으로 변경할까요? 분실 신고가 활성화됩니다.":"분실 신고를 해제하고 보호 중으로 변경할까요?"
+   const confirmation=nextStatus==="lost"?"이 소지품을 분실 중으로 변경할까요? 분실 신고가 활성화됩니다.":"분실 신고를 해제하고 등록됨으로 변경할까요?"
    if(!window.confirm(confirmation))return
   const hasNote=!!memoDraft.trim()||!!selectedNote.note
   if(hasNote){
