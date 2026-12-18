@@ -11,6 +11,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase";
 import { compressImage, validateImageFile } from "@/lib/image";
+import { exportToCsv } from "@/lib/admin-utils";
 import { formatDateTime } from "@/lib/format-utils";
 
 type ToastState = { id: number; kind: "success" | "error"; message: string } | null;
@@ -565,6 +566,8 @@ export default function OrganizationWorkspacePage() {
   if (!nav.some(entry => entry.id === section)) return <Redirect to={`/organizations/${orgId}`} />;
 
   const title = nav.find(entry => entry.id === section)?.label || "대시보드";
+  const downloadQrCsv = () => exportToCsv("safetag-workspace-qr-tags.csv", ["태그 코드", "유형", "연결 대상", "상태"], qrs.map(qr => [shortCode(qr.token), qr.qr_type === "item" ? "물품" : "공간", qr.qr_type === "item" ? items.find(item => item.id === qr.item_id)?.title || "미지정" : locationName(qr.location_id), qr.status === "active" ? "활성" : qr.status === "disabled" ? "비활성" : "폐기"]));
+
   const downloadOperationsCsv = () => {
     const headers = ["물품명","유형","상태","공간","접수일","반환일","담당자"];
     const rows = items.map(item => [item.title,item.record_type,statusLabels[item.status] || item.status,locationName(item.location_id),item.created_at,item.returned_at || "",memberName(item.assigned_to)]);
@@ -670,7 +673,7 @@ export default function OrganizationWorkspacePage() {
             <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_120px]"><label className="text-xs font-semibold text-[#667085]">발급 대상<select value={qrTargetId} onChange={event => setQrTargetId(event.target.value)} className={field}><option value="">대상을 선택하세요</option>{(qrTargetType === "location" ? activeLocations : items).map(target => <option key={target.id} value={target.id}>{target.name || target.title}</option>)}</select></label><label className="text-xs font-semibold text-[#667085]">발급 수량<input type="number" min={1} max={50} value={qrQuantity} onChange={event => setQrQuantity(Math.min(50, Math.max(1, Number(event.target.value) || 1)))} className={field} /></label></div>
             <button type="button" disabled={!operator || !qrTargetId || busy} onClick={() => void createQrBatch()} className={primary + " mt-3 w-full"}><QrCode className="h-4 w-4" />{busy ? "발급 중…" : "QR 발급하기"}</button>
             {qrTargetId && selectedQrTarget && <div className="mt-5 rounded-2xl bg-[#F7F9FC] p-4"><p className="text-sm font-semibold">{selectedQrTarget.name || selectedQrTarget.title}</p><p className="mt-1 text-xs text-[#98A2B3]">{qrRows.length}개 발급 · {qrRows.filter(qr => qr.status === "active").length}개 활성</p></div>}
-            <div className="mt-5 flex items-center justify-between gap-3"><h3 className="text-sm font-bold">발급된 QR 태그</h3><div className="relative w-48"><Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#98A2B3]" /><input value={qrSearch} onChange={event => setQrSearch(event.target.value)} placeholder="태그 코드 검색" className="h-9 w-full rounded-lg border border-[#E6EBF2] pl-8 pr-2 text-xs" /></div></div>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3"><h3 className="text-sm font-bold">발급된 QR 태그</h3><div className="flex items-center gap-2"><button type="button" onClick={downloadQrCsv} disabled={qrs.length === 0} className={secondary + " h-9 px-3 text-xs"}><Download className="h-3.5 w-3.5" /> CSV</button><div className="relative w-48"><Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#98A2B3]" /><input value={qrSearch} onChange={event => setQrSearch(event.target.value)} placeholder="태그 코드 검색" className="h-9 w-full rounded-lg border border-[#E6EBF2] pl-8 pr-2 text-xs" /></div></div></div>
             <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">{qrs.filter(qr => (!qrTargetId || (qr.qr_type === qrTargetType && (qrTargetType === "item" ? qr.item_id : qr.location_id) === qrTargetId)) && shortCode(qr.token).toLowerCase().includes(qrSearch.toLowerCase())).map(qr => <QrCard key={qr.id} qr={qr} targetName={qr.qr_type === "item" ? items.find(item => item.id === qr.item_id)?.title : locationName(qr.location_id)} image={qrPreview[qr.id]} onImage={() => void ensureQrImage(qr)} onDownload={() => void downloadQr(qr)} onPrint={() => void printQr(qr)} onToggle={() => { const activating = qr.status !== "active"; if (!activating && !window.confirm("이 QR 태그를 비활성화할까요? 비활성화하면 스캔해도 조직 안내 페이지를 열 수 없습니다.")) return; void runAction(() => supabase.from("organization_qr_codes").update({ status: activating ? "active" : "disabled" }).eq("id", qr.id), activating ? "QR 태그를 다시 활성화했습니다." : "QR 태그를 비활성화했습니다."); }} />)}</div>
             {qrs.length === 0 && <p className="py-8 text-center text-sm text-[#98A2B3]">아직 발급된 QR 태그가 없습니다. 대상을 선택하고 QR을 발급하세요.</p>}
           </section>
