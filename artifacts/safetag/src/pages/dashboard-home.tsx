@@ -61,7 +61,7 @@ export default function DashboardHomePage() {
 
         <main style={{ padding: "8px 20px 28px", display: "flex", flexDirection: "column", gap: 14 }}>
           <section aria-label="보호 현황" style={{ ...card, background: lostCount > 0 ? (isDark ? "#321D21" : "#FFF0EF") : surface, border: lostCount > 0 ? "1px solid rgba(240,68,56,.35)" : (isDark ? "1px solid #2C3442" : "1px solid #FFFFFF"), padding: 20 }}>
-            {showSkeleton ? <div aria-label="보호 현황 불러오는 중" style={{ height: 74, borderRadius: 12, background: isDark ? "#292932" : "#EDF0F3" }} /> : <>
+            {showSkeleton ? <div aria-label="보호 현황 불러오는 중" style={{ height: 74, borderRadius: 12, background: isDark ? "#292932" : "#EDF0F3" }} /> : isError ? <ErrorDiagnosticView error={itemsError} onRetry={() => void refetch()} /> : <>
               <div style={{ display: "flex", alignItems: "center", gap: 8, color: C.blue, fontSize: 11, fontWeight: 800, letterSpacing: ".06em" }}><ShieldCheck size={15}/> SAFETAG PROTECTION</div>
               <div style={{ display: "flex", alignItems: "baseline", gap: 7, marginTop: 10 }}>
                 <strong style={{ fontSize: 30, lineHeight: 1, letterSpacing: "-.05em", fontVariantNumeric: "tabular-nums" }}>{isLoading ? "—" : items.length}</strong>
