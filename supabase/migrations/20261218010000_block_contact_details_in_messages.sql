@@ -26,8 +26,8 @@ begin
   v_message := btrim(coalesce(p_message,''));
   if char_length(v_message)=0 then raise exception 'EMPTY_MESSAGE'; end if;
   if char_length(v_message)>1000 then raise exception 'MESSAGE_TOO_LONG'; end if;
-  if v_message ~* '(^|[^0-9])((\\+?82[- .]?)?0?1[016789][- .]?[0-9]{3,4}[- .]?[0-9]{4}|0[2-6][0-9][- .]?[0-9]{3,4}[- .]?[0-9]{4})([^0-9]|$)'
-     or v_message ~* '\\m[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\M' then
+  if v_message ~* '(^|[^0-9])((\+?82[- .]?)?0?1[016789][- .]?[0-9]{3,4}[- .]?[0-9]{4}|0[2-6][0-9][- .]?[0-9]{3,4}[- .]?[0-9]{4})([^0-9]|$)'
+     or v_message ~* '\m[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\M' then
     raise exception 'MESSAGE_CONTACT_INFO_BLOCKED';
   end if;
 
@@ -85,8 +85,8 @@ begin
   if char_length(v_message) > 1000 then
     raise exception 'MESSAGE_TOO_LONG';
   end if;
-  if v_message ~* '(^|[^0-9])((\\+?82[- .]?)?0?1[016789][- .]?[0-9]{3,4}[- .]?[0-9]{4}|0[2-6][0-9][- .]?[0-9]{3,4}[- .]?[0-9]{4})([^0-9]|$)'
-     or v_message ~* '\\m[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\M' then
+  if v_message ~* '(^|[^0-9])((\+?82[- .]?)?0?1[016789][- .]?[0-9]{3,4}[- .]?[0-9]{4}|0[2-6][0-9][- .]?[0-9]{3,4}[- .]?[0-9]{4})([^0-9]|$)'
+     or v_message ~* '\m[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\M' then
     raise exception 'MESSAGE_CONTACT_INFO_BLOCKED';
   end if;
   select i.status into v_item_status
