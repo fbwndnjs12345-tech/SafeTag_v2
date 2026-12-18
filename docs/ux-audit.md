@@ -267,3 +267,15 @@
 - UX-006/015: 개인 목록·QR·습득자·메시지·관리자 표시까지 active 상태를 '등록됨'으로 통일하고 새 카테고리 아이콘을 목록에도 연결했다.
 
 - 추가 DB 확인: `organizations`와 `organization_qr_codes`에는 plan/subscription/limit/quota 컬럼이 없다. 따라서 B2B 플랜별 QR 한도·사용량 UI는 현재 데이터 모델로는 정확히 계산할 수 없다. 현재 확인 가능한 실제 발급 수/활성 수만 표시하며, 플랜·한도 정책이 정해지기 전에는 가짜 한도를 노출하지 않는다.
+
+### 출시 전 미완료 항목 — 외부 결정/검증 의존
+- UX-005: 개인 `items.status`의 운영 DB CHECK 제약은 `active/lost/recovered` 세 값이다. B2B lost-and-found 상태는 `found/return_pending` 등을 이미 지원한다. 개인용 '습득 제보/반환 대기' 상태를 추가하려면 상태 전이, 기존 RPC, 알림, 앱 호환성을 포함한 별도 additive migration이 필요하다.
+- UX-020: 공개 finder QR 페이지 전체 영문 현지화는 미완료다. 현재 공통 언어 설정만으로 공개 화면 전체가 영어로 전환되지는 않는다.
+- UX-021: 익명 finder의 답장 알림 채널(SMS/웹 푸시/이메일)은 provider, consent, endpoint 저장소가 확정되지 않아 구현하지 않았다.
+- UX-023: 지도 오버레이/툴팁의 실제 터치 간섭과 모바일 지도 조작은 iOS/Android 실기기 검증이 필요하다.
+- UX-024: 자동 보존·파기 기간이 법무/운영에서 확정되지 않았다. 운영 DB에 스캔 위치·메시지·조직 보관물 purge cron은 확인되지 않았으며 임의 삭제 정책을 만들지 않았다.
+- UX-033: B2B 조직/QR 테이블에 plan/subscription/quota 필드가 없어 플랜별 사용 한도를 표시할 수 없다. 계약/요금제 모델이 확정되어야 한다.
+- UX-037: Lighthouse 성능 측정, 스크린 리더, 키보드, reduced-motion, 실기기 회귀 테스트는 아직 수행되지 않았다.
+- UX-038: 메시지 전화번호·이메일 차단은 코드/미적용 migration으로 준비했으나 CAPTCHA/봇 방어 provider는 연결되어 있지 않다.
+- UX-039: 학교 전용 모드(학생/교직원 역할, 보호자 동의, 학교 보관 정책, 관리자 책임)는 요구사항과 법적 검토가 선행되어야 한다.
+- CI: GitHub Actions `typecheck`/`verify`는 실행 step이 없는 실패 기록과 404 로그 아티팩트를 반환했다. Vercel은 별도 검증 경로로 사용 중이며, Actions runner/권한 상태를 저장소 외부에서 확인해야 한다.
