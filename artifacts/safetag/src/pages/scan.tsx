@@ -20,6 +20,7 @@ import {
   sendFinderMessage,
 } from "@/lib/messages"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
+import { useLanguage } from "@/lib/language"
 
 const categoryLabel = (category: string) =>
   ITEM_CATEGORIES.find((entry) => entry.value === category)?.label ?? category
@@ -28,15 +29,19 @@ const categoryLabel = (category: string) =>
 type LocationStatus = "idle" | "requesting" | "saved" | "denied" | "error"
 
 function ScanHeader() {
+  const { language, setLanguage } = useLanguage()
   return (
     <header style={{ height: 52, flexShrink: 0, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #F2F4F6", padding: "0 20px", boxSizing: "border-box", maxWidth: "100%" }}>
       <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0 }}>
         <SafeTagLogo className="h-6 w-6" />
         <span className="text-[16px] font-bold tracking-[-0.04em] text-[#191F28]">SafeTag</span>
       </div>
-      <div style={{ display: "inline-flex", height: 28, alignItems: "center", gap: 6, borderRadius: 9999, backgroundColor: "#EFF6FF", padding: "0 10px", color: "#3182F6", fontSize: 12, fontWeight: 600, flexShrink: 0 }}>
-        <ShieldCheck className="h-3.5 w-3.5" />
-        보안 연결됨
+      <div style={{ display:"flex",alignItems:"center",gap:8,flexShrink:0 }}>
+        <button data-language-option type="button" onClick={() => setLanguage(language === "ko" ? "en" : "ko")} aria-label={language === "ko" ? "Switch to English" : "한국어로 전환"} style={{height:30,minWidth:40,padding:"0 8px",border:"1px solid #DCE8F8",borderRadius:9999,background:"#FFFFFF",color:"#245EA8",fontSize:11,fontWeight:750}}>{language === "ko" ? "EN" : "한국어"}</button>
+        <div style={{ display: "inline-flex", height: 28, alignItems: "center", gap: 6, borderRadius: 9999, backgroundColor: "#EFF6FF", padding: "0 10px", color: "#3182F6", fontSize: 12, fontWeight: 600 }}>
+          <ShieldCheck className="h-3.5 w-3.5" />
+          보안 연결됨
+        </div>
       </div>
     </header>
   )
