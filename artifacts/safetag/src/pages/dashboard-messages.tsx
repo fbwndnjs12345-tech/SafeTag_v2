@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast"
 import { supabase } from "@/lib/supabase"
 import { MAX_MESSAGE_LENGTH } from "@/lib/messages"
 import { ErrorDiagnosticView } from "@/components/error-diagnostic-view"
-import { formatRelativeTime } from "@/lib/format-utils"
+import { formatRelativeTime, formatDate, formatDateTime, formatTime } from "@/lib/format-utils"
 import type { Item, Message, MessageConversation } from "@/types"
 
 const C = { page: "var(--background)", ink: "var(--foreground)", muted: "var(--muted-foreground)", subtle: "var(--muted-foreground)", blue: "#3182F6", red: "#F04452", green: "#00B06B", line: "var(--border)", white: "var(--card)" }
@@ -37,9 +37,8 @@ function timeAgo(value: string) { return formatRelativeTime(value) }
 
 function timeLabel(value: string) {
   const date = new Date(value)
-  return date.toDateString() === new Date().toDateString()
-    ? date.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" })
-    : date.toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" })
+  if (Number.isNaN(date.getTime())) return ""
+  return date.toDateString() === new Date().toDateString() ? formatTime(date) : formatDate(date)
 }
 function CategoryIcon({ category, size = 21 }: { category: string; size?: number }) {
   const value = category.toLowerCase()
@@ -81,7 +80,7 @@ function ConversationRow({ conversation, item, isLast, hasLocation, onClick, edi
     <UnreadBadge count={conversation.unreadCount}/>
   </div>
 }
-function formatFinderDate(value: string) { const date = new Date(value); const pad = (part: number) => String(part).padStart(2, "0"); return `${date.getFullYear()}.${pad(date.getMonth()+1)}.${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}` }
+function formatFinderDate(value: string) { return formatDateTime(value) }
 function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen, isDark, editMode, selectedIds, onSelect }: { group: MessageConversation[]; item?: Item; expanded: boolean; hasLocation: (id:string)=>boolean; onToggle:()=>void; onOpen:(id:string)=>void; isDark:boolean; editMode:boolean; selectedIds:string[]; onSelect:(id:string)=>void }) {
   const [showAllReports,setShowAllReports] = useState(false)
   const visibleGroup = showAllReports ? group : group.slice(0,4)
@@ -171,7 +170,7 @@ function MessageBubble({ message, previousMessage, isDark }: { message: Timeline
   const sameSender = previousMessage && !isLocationEvent(previousMessage) && previousMessage.senderType === message.senderType
   return <div style={{ width: "100%", display: "flex", flexDirection: "row", justifyContent: mine ? "flex-end" : "flex-start", marginTop: sameSender ? 4 : 14 }}>
     <div style={{ maxWidth: "78%", display: "flex", flexDirection: "row", alignItems: "flex-end", gap: 6 }}>
-      {mine && <span style={{ fontSize:12, color: C.subtle, marginBottom: 2, flexShrink: 0, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 3 }}>{new Date(message.createdAt).toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}<CheckCheck style={{ width: 13, height: 13, display: "block" }} /></span>}
+      {mine && <span style={{ fontSize:12, color: C.subtle, marginBottom: 2, flexShrink: 0, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 3 }}>{formatTime(message.createdAt)}<CheckCheck style={{ width: 13, height: 13, display: "block" }} /></span>}
       <div style={{ minWidth: 0, display: "flex", flexDirection: "column", alignItems: mine ? "flex-end" : "flex-start", gap: 3 }}>
         
         <div style={{ backgroundColor: mine ? C.blue : C.white, color: mine ? C.white : C.ink, boxShadow: mine ? "none" : "0 1px 2px rgba(0,0,0,0.04)", borderRadius: mine ? "18px 18px 4px 18px" : "18px 18px 18px 4px", padding: "11px 15px", fontSize: 14.5, lineHeight: 1.45, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{message.message}</div>
