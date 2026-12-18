@@ -18,6 +18,7 @@ import { supabase } from "@/lib/supabase"
 import type { Message } from "@/types"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { useLanguage } from "@/lib/language"
+import { formatDateTime } from "@/lib/format-utils"
 
 const QUICK_MESSAGES = [
   "지금 물건을 보관하고 있어요",
@@ -28,17 +29,13 @@ const QUICK_MESSAGES = [
 
 type LocationState = "idle" | "requesting" | "saved" | "error" | "denied"
 
-function formatMessageDate(dateString: string) {
-  return new Date(dateString).toLocaleString("ko-KR", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  })
+function formatMessageDate(dateString: string, locale = "ko-KR") {
+  return formatDateTime(dateString, locale)
 }
 
 function FinderMessageBubble({ message }: { message: Message }) {
   const isOwner = message.senderType === "owner"
+  const { language } = useLanguage()
   const { resolvedTheme } = useTheme()
   const isDark = resolvedTheme === "dark"
 
@@ -46,7 +43,7 @@ function FinderMessageBubble({ message }: { message: Message }) {
     <div className={`flex w-full ${isOwner ? "justify-start" : "justify-end"}`}>
       <div className={`flex max-w-[78%] flex-row items-end gap-2 ${isOwner ? "flex-row" : "flex-row-reverse"}`}>
         <p style={{maxWidth:"100%",margin:0,borderRadius:isOwner?"18px 18px 18px 4px":"18px 18px 4px 4px",backgroundColor:isOwner?(isDark?"#26262E":"#FFFFFF"):"#2563EB",color:isOwner?(isDark?"#F4F4F6":"#1E293B"):"#FFFFFF",padding:"11px 15px",fontSize:14.5,lineHeight:1.5,textAlign:"left",whiteSpace:"pre-wrap",overflowWrap:"anywhere",boxShadow:isOwner?"0 1px 2px rgba(15,23,42,.06)":"none"}}>{message.message}</p>
-        <span className="shrink-0 pb-0.5 text-[11px] text-[#64748B]">{formatMessageDate(message.createdAt)}</span>
+        <span className="shrink-0 pb-0.5 text-[11px] text-[#64748B]">{formatMessageDate(message.createdAt, language === "en" ? "en-US" : "ko-KR")}</span>
       </div>
     </div>
   )
