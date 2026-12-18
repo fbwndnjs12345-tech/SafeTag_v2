@@ -279,3 +279,10 @@
 - UX-038: 메시지 전화번호·이메일 차단은 코드/미적용 migration으로 준비했으나 CAPTCHA/봇 방어 provider는 연결되어 있지 않다.
 - UX-039: 학교 전용 모드(학생/교직원 역할, 보호자 동의, 학교 보관 정책, 관리자 책임)는 요구사항과 법적 검토가 선행되어야 한다.
 - CI: GitHub Actions `typecheck`/`verify`는 실행 step이 없는 실패 기록과 404 로그 아티팩트를 반환했다. Vercel은 별도 검증 경로로 사용 중이며, Actions runner/권한 상태를 저장소 외부에서 확인해야 한다.
+
+### 최종 자동 검증 결과
+- 애플리케이션 소스가 마지막으로 변경된 커밋 `067d8253ff4d5bfde881acf8d2013fdc9bc429c6`의 Vercel Preview는 `READY`다. TypeScript `tsc --noEmit` 통과, Vite production build에서 2,296개 모듈 변환 완료.
+- 그 이후 PR head `1be8f7fd58250ab80418b61a19830664692a8264`까지는 audit/QA 문서만 변경했다. 따라서 Preview의 애플리케이션 코드와 PR head의 소스 코드는 동일하다.
+- Preview URL: https://safe-tag-v2-safetag-a57d6nym3-safe-tag1.vercel.app
+- non-blocking warnings: Browserslist 데이터 6개월 경과, tooltip sourcemap 원본 위치 경고, 기존 생성 CSS selector minify 경고, maintenance dynamic/static import chunk 경고. `index.css`는 수정하지 않았다.
+- GitHub Actions `typecheck`/`verify`는 실패 결론이지만 실행 step이 비어 있고 로그 artifact 조회가 404다. Vercel 검증과 별개로 GitHub Actions runner/권한 문제를 해결해야 한다.
