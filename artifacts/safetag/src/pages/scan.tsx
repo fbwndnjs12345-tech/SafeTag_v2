@@ -17,9 +17,9 @@ import {
   getFinderCurrentLocation,
   markFinderScanLocationUnavailable,
   updateFinderScanLocation,
+  sendFinderMessage,
 } from "@/lib/messages"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
-import { sendFinderMessage } from "@/lib/messages"
 
 const categoryLabel = (category: string) =>
   ITEM_CATEGORIES.find((entry) => entry.value === category)?.label ?? category
