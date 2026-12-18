@@ -2,17 +2,23 @@ import { useEffect, useState, type CSSProperties } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useTheme } from "next-themes"
 import { Link } from "wouter"
-import { Bell, ShieldCheck, QrCode, ShoppingBag, ScanLine, MessageCircle, ChevronRight, PackagePlus, Clock3 } from "lucide-react"
+import { Bell, ShieldCheck, QrCode, Package, ScanLine, MessageCircle, ChevronRight, PackagePlus, AlertTriangle } from "lucide-react"
 import { useNotifications } from "@/hooks/use-notifications"
 import { useItems, useOwnerMessageConversations } from "@/hooks/use-items"
 import { useAuth } from "@/hooks/use-auth"
 import { fetchDashboardActivity } from "@/lib/items"
-import { formatRelativeTime } from "@/lib/format-utils"
 import { ErrorDiagnosticView } from "@/components/error-diagnostic-view"
 import { MobileNav } from "@/components/layout/mobile-nav"
 
 const C = { page: "#F2F4F6", ink: "#191F28", muted: "#6B7684", blue: "#3182F6", red: "#F04438", green: "#00A86B", white: "#FFFFFF" }
-const card: CSSProperties = { background: C.white, borderRadius: 20, padding: 18, boxSizing: "border-box", boxShadow: "0 1px 3px rgba(0,0,0,.035)" }
+const card: CSSProperties = { background: C.white, borderRadius: 20, boxSizing: "border-box", boxShadow: "0 2px 12px rgba(15,23,42,.045)" }
+
+function formatActivityDate(value: string | number | Date) {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ""
+  return new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "2-digit", day: "2-digit" })
+    .format(date).replace(/\. /g, ".").replace(/\.$/, "")
+}
 
 export default function DashboardHomePage() {
   const { user } = useAuth()
@@ -44,76 +50,97 @@ export default function DashboardHomePage() {
   const surface = isDark ? "#1C1C22" : C.white
   const ink = isDark ? "#F4F4F6" : C.ink
   const muted = isDark ? "#A1A1AA" : C.muted
+  const border = isDark ? "1px solid #30303A" : "1px solid #E9EDF2"
 
   return (
-    <div style={{ minHeight: "100dvh", width: "100%", background: pageBg, color: ink, paddingBottom: "calc(92px + env(safe-area-inset-bottom))", boxSizing: "border-box", fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased" }}>
+    <div style={{ minHeight: "100dvh", width: "100%", background: pageBg, color: ink, paddingBottom: "calc(128px + env(safe-area-inset-bottom))", boxSizing: "border-box", fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased" }}>
       <div style={{ width: "100%", maxWidth: 480, margin: "0 auto" }}>
-        <header style={{ position: "sticky", top: 0, zIndex: 30, minHeight: 58, padding: "calc(10px + env(safe-area-inset-top)) 22px 8px", background: isDark ? "rgba(16,16,19,.92)" : "rgba(242,244,246,.94)", backdropFilter: "blur(12px)", display: "flex", alignItems: "center", justifyContent: "space-between", boxSizing: "border-box" }}>
+        <header style={{ position: "sticky", top: 0, zIndex: 30, minHeight: 62, padding: "calc(10px + env(safe-area-inset-top)) 22px 8px", background: isDark ? "rgba(16,16,19,.92)" : "rgba(242,244,246,.94)", backdropFilter: "blur(16px)", display: "flex", alignItems: "center", justifyContent: "space-between", boxSizing: "border-box" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <img src="/safetag-logo.png" alt="" width={25} height={25} style={{ objectFit: "contain" }} onError={event => { event.currentTarget.style.visibility = "hidden" }} />
-            <strong style={{ fontSize: 19, letterSpacing: "-.03em" }}>SafeTag</strong>
+            <strong style={{ fontSize: 19, letterSpacing: "-.03em", color: ink }}>SafeTag</strong>
           </div>
-          <Link href="/activity" aria-label={`알림 모음${unreadNotifications ? `, 읽지 않은 알림 ${unreadNotifications}건` : ""}`} style={{ width: 44, height: 44, borderRadius: 999, background: surface, color: ink, display: "grid", placeItems: "center", position: "relative", textDecoration: "none" }}>
+          <Link href="/activity" aria-label={`알림 모음${unreadNotifications + unreadMessages ? `, 읽지 않은 알림 ${unreadNotifications + unreadMessages}건` : ""}`} style={{ width: 44, height: 44, borderRadius: 999, background: surface, border: isDark ? "1px solid #353540" : "1px solid rgba(226,232,240,.8)", boxShadow: "0 1px 3px rgba(15,23,42,.06)", color: ink, display: "grid", placeItems: "center", position: "relative", textDecoration: "none" }}>
             <Bell size={19} />
-            {(unreadNotifications + unreadMessages) > 0 && <span style={{ position: "absolute", top: 0, right: 0, minWidth: 16, height: 16, padding: "0 4px", borderRadius: 99, background: C.red, color: "#fff", display: "grid", placeItems: "center", fontSize: 10, fontWeight: 800 }}>{Math.min(99, unreadNotifications + unreadMessages)}</span>}
+            {(unreadNotifications + unreadMessages) > 0 && <span aria-hidden="true" style={{ position: "absolute", top: 7, right: 7, width: 8, height: 8, borderRadius: 99, background: C.red, boxShadow: `0 0 0 2px ${surface}` }} />}
           </Link>
         </header>
 
-        <main style={{ padding: "8px 20px 28px", display: "flex", flexDirection: "column", gap: 14 }}>
-          <section aria-label="보호 현황" style={{ ...card, background: lostCount > 0 ? (isDark ? "#321D21" : "#FFF0EF") : surface, border: lostCount > 0 ? "1px solid rgba(240,68,56,.35)" : (isDark ? "1px solid #2C3442" : "1px solid #FFFFFF"), padding: 20 }}>
-            {showSkeleton ? <div aria-label="보호 현황 불러오는 중" style={{ height: 74, borderRadius: 12, background: isDark ? "#292932" : "#EDF0F3" }} /> : isError ? <ErrorDiagnosticView error={itemsError} onRetry={() => void refetch()} /> : <>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, color: C.blue, fontSize: 11, fontWeight: 800, letterSpacing: ".06em" }}><ShieldCheck size={15}/> SAFETAG PROTECTION</div>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 7, marginTop: 10 }}>
-                <strong style={{ fontSize: 30, lineHeight: 1, letterSpacing: "-.05em", fontVariantNumeric: "tabular-nums" }}>{isLoading ? "—" : items.length}</strong>
-                <span style={{ color: muted, fontSize: 14, fontWeight: 650 }}>개의 소지품을 관리하고 있어요</span>
+        <main style={{ padding: "10px 20px 0", display: "flex", flexDirection: "column", gap: 20 }}>
+          <section aria-label="보호 현황" style={{ position: "relative", overflow: "hidden", borderRadius: 24, padding: 24, color: "#FFFFFF", background: "linear-gradient(135deg,#2563EB 0%,#315FE8 52%,#4338CA 100%)", boxShadow: "0 12px 28px rgba(37,99,235,.22)" }}>
+            <div aria-hidden="true" style={{ position: "absolute", width: 190, height: 190, borderRadius: "50%", right: -72, top: -88, background: "rgba(255,255,255,.09)" }} />
+            <div aria-hidden="true" style={{ position: "absolute", width: 130, height: 130, borderRadius: "50%", right: 18, bottom: -94, background: "rgba(165,180,252,.13)" }} />
+            {showSkeleton ? <div aria-label="보호 현황 불러오는 중" style={{ height: 104, borderRadius: 14, background: "rgba(255,255,255,.16)" }} /> : isError ? <div style={{ position: "relative" }}><ErrorDiagnosticView error={itemsError} onRetry={() => void refetch()} /></div> : <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 7, borderRadius: 999, padding: "6px 11px", background: lostCount > 0 ? "rgba(251,146,60,.22)" : "rgba(255,255,255,.15)", color: "#FFFFFF", fontSize: 11, fontWeight: 700, backdropFilter: "blur(4px)" }}>
+                  {lostCount > 0 ? <AlertTriangle size={13}/> : <span style={{ width: 6, height: 6, borderRadius: 99, background: "#86EFAC", boxShadow: "0 0 0 3px rgba(134,239,172,.16)" }}/>}
+                  {lostCount > 0 ? "분실 모드 작동 중" : "실시간 보호 가동 중"}
+                </span>
+                <h1 style={{ margin: "14px 0 0", fontSize: 24, lineHeight: 1.32, letterSpacing: "-.045em", fontWeight: 800, wordBreak: "keep-all" }}>
+                  {isLoading ? "소지품을 안전하게 관리하고 있어요" : <>소지품 {items.length}개를<br/>안전하게 지키고 있어요</>}
+                </h1>
+                <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 7, marginTop: 17 }}>
+                  <span style={{ borderRadius: 999, padding: "7px 11px", background: "rgba(255,255,255,.16)", color: "#FFFFFF", fontSize: 11, fontWeight: 650 }}>보호 중 {isLoading ? "—" : protectedCount}개</span>
+                  <span style={{ borderRadius: 999, padding: "7px 11px", background: "rgba(255,255,255,.16)", color: "#FFFFFF", fontSize: 11, fontWeight: 650 }}>분실 중 {isLoading ? "—" : lostCount}개</span>
+                </div>
               </div>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 15 }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, borderRadius: 8, padding: "7px 10px", background: isDark ? "rgba(0,168,107,.16)" : "#E8F8F0", color: C.green, fontSize: 12, fontWeight: 750 }}><span style={{ width: 6, height: 6, borderRadius: 99, background: C.green }}/>보호 중 {isLoading ? "—" : protectedCount}개</span>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, borderRadius: 8, padding: "7px 10px", background: lostCount ? (isDark ? "rgba(240,68,56,.16)" : "#FFE5E3") : (isDark ? "#292932" : "#F2F4F6"), color: lostCount ? C.red : muted, fontSize: 12, fontWeight: 750 }}>분실 중 {isLoading ? "—" : lostCount}개</span>
+              <div aria-hidden="true" style={{ width: 76, height: 76, flexShrink: 0, borderRadius: 23, display: "grid", placeItems: "center", background: "rgba(255,255,255,.15)", border: "1px solid rgba(255,255,255,.18)", boxShadow: "0 8px 24px rgba(30,64,175,.16)", backdropFilter: "blur(8px)" }}>
+                <ShieldCheck size={43} strokeWidth={1.55} color="#FFFFFF" />
+                <span style={{ position: "absolute", right: 31, top: 43, width: 8, height: 8, borderRadius: 99, background: "#86EFAC", boxShadow: "0 0 0 4px rgba(134,239,172,.18)" }} />
               </div>
-            </>}
+            </div>}
           </section>
 
-          {hasUrgent && <Link href={lostCount > 0 ? "/items" : "/messages"} style={{ ...card, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, background: isDark ? "#252027" : "#191F28", color: "#FFFFFF", textDecoration: "none", padding: "16px 18px" }}>
-            <span style={{ display: "flex", alignItems: "center", gap: 11, minWidth: 0 }}>
-              <span style={{ width: 36, height: 36, borderRadius: 12, display: "grid", placeItems: "center", background: "rgba(240,68,56,.18)", color: "#FF7770", flexShrink: 0 }}>{lostCount > 0 ? <PackagePlus size={19}/> : <MessageCircle size={19}/>}</span>
+          {hasUrgent && <Link href={lostCount > 0 ? "/items" : "/messages"} style={{ ...card, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: 16, background: isDark ? "#2A1D22" : "#FFF5F4", border: isDark ? "1px solid #63343A" : "1px solid #FAD9D6", color: ink, textDecoration: "none" }}>
+            <span style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+              <span style={{ width: 40, height: 40, borderRadius: 14, display: "grid", placeItems: "center", background: isDark ? "rgba(240,68,56,.18)" : "#FFE7E5", color: C.red, flexShrink: 0 }}>{lostCount > 0 ? <PackagePlus size={20}/> : <MessageCircle size={20}/>}</span>
               <span style={{ minWidth: 0 }}>
                 <strong style={{ display: "block", fontSize: 14 }}>{lostCount > 0 && unreadMessages > 0 ? "확인이 필요한 항목이 있어요" : lostCount > 0 ? `분실 중인 물건 ${lostCount}개` : "새 습득 제보가 도착했어요"}</strong>
-                <span style={{ display: "block", marginTop: 4, fontSize: 12, color: "#C5CBD3" }}>{lostCount > 0 && unreadMessages > 0 ? `분실 ${lostCount}개 · 읽지 않은 제보 ${unreadMessages}건` : lostCount > 0 ? "분실 상태와 회수 진행 상황을 확인하세요." : `읽지 않은 새 메시지 ${unreadMessages}건`}</span>
+                <span style={{ display: "block", marginTop: 4, fontSize: 12, color: muted }}>{lostCount > 0 && unreadMessages > 0 ? `분실 ${lostCount}개 · 읽지 않은 제보 ${unreadMessages}건` : lostCount > 0 ? "분실 상태와 회수 진행 상황을 확인하세요." : `읽지 않은 새 메시지 ${unreadMessages}건`}</span>
               </span>
             </span>
-            <ChevronRight size={19} color="#FFFFFF" />
+            <ChevronRight size={19} color={C.red} />
           </Link>}
 
-          {items.length === 0 && !isLoading && <section style={{ ...card, textAlign: "center", padding: "22px 18px" }}>
-            <span style={{ width: 48, height: 48, margin: "0 auto 12px", borderRadius: 16, background: isDark ? "#243B5B" : "#E8F3FF", color: C.blue, display: "grid", placeItems: "center" }}><PackagePlus size={23}/></span>
-            <strong style={{ display: "block", fontSize: 16 }}>첫 소지품을 등록해 보세요</strong>
-            <p style={{ margin: "6px 0 14px", color: muted, fontSize: 13, lineHeight: 1.5 }}>소지품 정보를 등록하면 전용 QR 코드로 분실에 대비할 수 있어요.</p>
-            <Link href="/register?mode=create" style={{ display: "inline-flex", minHeight: 44, alignItems: "center", justifyContent: "center", padding: "0 18px", borderRadius: 12, background: C.blue, color: "#FFFFFF", fontSize: 13, fontWeight: 750, textDecoration: "none" }}>소지품 등록하기</Link>
+          <section aria-label="빠른 실행" style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 12 }}>
+            <Link href="/items/claim" style={{ ...card, minHeight: 142, padding: 17, border: border, textDecoration: "none", color: ink, display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "space-between" }}>
+              <span style={{ width: 42, height: 42, borderRadius: 14, display: "grid", placeItems: "center", background: isDark ? "#203B5B" : "#EAF2FF", color: C.blue }}><QrCode size={22}/></span>
+              <span style={{ display: "block", marginTop: 16 }}><strong style={{ display: "block", fontSize: 14, letterSpacing: "-.02em" }}>실물 QR 연결</strong><span style={{ display: "block", marginTop: 5, color: muted, fontSize: 11, lineHeight: 1.45 }}>스티커·키링 스캔 등록</span></span>
+            </Link>
+            <Link href="/items" style={{ ...card, minHeight: 142, padding: 17, border: border, textDecoration: "none", color: ink, display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "space-between" }}>
+              <span style={{ width: 42, height: 42, borderRadius: 14, display: "grid", placeItems: "center", background: isDark ? "#303039" : "#EEF1F4", color: isDark ? "#E4E4E7" : "#475569" }}><Package size={22}/></span>
+              <span style={{ display: "block", marginTop: 16 }}><strong style={{ display: "block", fontSize: 14, letterSpacing: "-.02em" }}>내 물건 관리</strong><span style={{ display: "block", marginTop: 5, color: muted, fontSize: 11, lineHeight: 1.45 }}>총 {isLoading ? "—" : items.length}개 소지품 보기</span></span>
+            </Link>
+          </section>
+
+          {items.length === 0 && !isLoading && !isError && <section style={{ ...card, padding: 19, border: border, textAlign: "center" }}>
+            <span style={{ width: 46, height: 46, margin: "0 auto 11px", borderRadius: 15, background: isDark ? "#243B5B" : "#E8F3FF", color: C.blue, display: "grid", placeItems: "center" }}><PackagePlus size={22}/></span>
+            <strong style={{ display: "block", fontSize: 15 }}>첫 소지품을 등록해 보세요</strong>
+            <p style={{ margin: "6px 0 13px", color: muted, fontSize: 12, lineHeight: 1.55 }}>소지품 정보를 등록하면 전용 QR 코드로 분실에 대비할 수 있어요.</p>
+            <Link href="/register?mode=create" style={{ display: "inline-flex", minHeight: 42, alignItems: "center", justifyContent: "center", padding: "0 17px", borderRadius: 12, background: C.blue, color: "#FFFFFF", fontSize: 12, fontWeight: 750, textDecoration: "none" }}>소지품 등록하기</Link>
           </section>}
 
-          <section aria-label="최근 스캔 및 활동" style={{ ...card, padding: 0, overflow: "hidden", background: surface }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "17px 18px 12px" }}>
-              <div><strong style={{ fontSize: 15 }}>최근 스캔 · 활동</strong><span style={{ display: "block", marginTop: 3, fontSize: 11.5, color: muted }}>최근에 발생한 주요 기록</span></div>
-              <Link href="/activity" style={{ minHeight: 40, display: "inline-flex", alignItems: "center", gap: 4, color: C.blue, fontSize: 12, fontWeight: 750, textDecoration: "none", whiteSpace: "nowrap" }}>활동 전체 보기 <ChevronRight size={15}/></Link>
+          <section aria-label="최근 활동" style={{ ...card, padding: 0, overflow: "hidden", background: surface, border: border }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "17px 18px 13px" }}>
+              <strong style={{ fontSize: 16, fontWeight: 750 }}>최근 활동</strong>
+              <Link href="/activity" style={{ minHeight: 40, display: "inline-flex", alignItems: "center", gap: 3, color: C.blue, fontSize: 12, fontWeight: 750, textDecoration: "none", whiteSpace: "nowrap" }}>전체 보기 <ChevronRight size={15}/></Link>
             </div>
-            {activityError ? <div style={{ padding: "0 18px 16px" }}><ErrorDiagnosticView error={recentError} onRetry={() => void refetchActivity()} /></div> : activityLoading ? <div aria-label="최근 활동 불러오는 중" style={{ padding: "0 18px 18px", color: muted, fontSize: 13 }}>최근 활동을 불러오고 있어요.</div> : activity.length === 0 ? <div style={{ padding: "2px 18px 18px", color: muted, fontSize: 13 }}>아직 기록된 스캔이나 활동이 없습니다.</div> : activity.slice(0, 3).map((entry, index) => <Link key={entry.id} href={entry.type === "scan" && entry.itemId ? `/items?item=${encodeURIComponent(entry.itemId)}` : entry.type === "scan" ? "/activity" : "/messages"} style={{ display: "flex", alignItems: "center", gap: 11, padding: "12px 18px", borderTop: "1px solid " + (isDark ? "#30303A" : "#F0F2F4"), color: ink, textDecoration: "none" }}>
-              <span style={{ width: 34, height: 34, borderRadius: 11, display: "grid", placeItems: "center", flexShrink: 0, background: entry.type === "scan" ? (isDark ? "#203B5B" : "#E8F3FF") : (isDark ? "#123629" : "#E6F9F0"), color: entry.type === "scan" ? C.blue : C.green }}>{entry.type === "scan" ? <ScanLine size={17}/> : <MessageCircle size={17}/>}</span>
-              <span style={{ flex: 1, minWidth: 0 }}><strong style={{ display: "block", fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{entry.itemName || (entry.type === "scan" ? "QR 스캔" : "새 알림")}</strong><span style={{ display: "block", marginTop: 3, fontSize: 11.5, color: muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{entry.message}</span></span>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: muted, fontSize: 10.5, whiteSpace: "nowrap" }}><Clock3 size={11}/>{formatRelativeTime(entry.createdAt)}</span>
-            </Link>)}
+            {activityError ? <div style={{ padding: "0 18px 16px" }}><ErrorDiagnosticView error={recentError} onRetry={() => void refetchActivity()} /></div> : activityLoading ? <div aria-label="최근 활동 불러오는 중" style={{ padding: "0 18px 18px", color: muted, fontSize: 13 }}>최근 활동을 불러오고 있어요.</div> : activity.length === 0 ? <div style={{ padding: "2px 18px 19px", color: muted, fontSize: 12, textAlign: "center" }}>아직 기록된 활동이 없습니다.</div> : activity.slice(0, 3).map(entry => {
+              const isScan = entry.type === "scan"
+              const title = isScan ? "QR 태그 스캔 감지" : "습득자 메시지 도착"
+              return <Link key={entry.id} href={isScan && entry.itemId ? `/items?item=${encodeURIComponent(entry.itemId)}` : isScan ? "/activity" : "/messages"} style={{ display: "flex", alignItems: "center", gap: 11, padding: "13px 18px", borderTop: border, color: ink, textDecoration: "none" }}>
+                <span style={{ width: 40, height: 40, borderRadius: 999, display: "grid", placeItems: "center", flexShrink: 0, background: isScan ? (isDark ? "#203B5B" : "#E8F3FF") : (isDark ? "#123629" : "#E6F9F0"), color: isScan ? C.blue : C.green }}>{isScan ? <ScanLine size={18}/> : <MessageCircle size={18}/>}</span>
+                <span style={{ flex: 1, minWidth: 0 }}><strong style={{ display: "block", fontSize: 13, fontWeight: 700, color: ink }}>{title}</strong><span style={{ display: "block", marginTop: 4, fontSize: 11.5, color: muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{entry.message || entry.itemName || (isScan ? "등록된 QR 태그의 스캔 기록이 있습니다." : "새로운 습득자 메시지를 확인해 보세요.")}</span></span>
+                <time dateTime={new Date(entry.createdAt).toISOString()} style={{ color: muted, fontSize: 10.5, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{formatActivityDate(entry.createdAt)}</time>
+              </Link>
+            })}
           </section>
 
-          <section aria-label="실물 SafeTag QR 안내" style={{ ...card, background: isDark ? "#1A2638" : "#EAF3FF", border: "1px solid " + (isDark ? "#293B54" : "#DCEBFF"), padding: 18 }}>
-            <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-              <span style={{ width: 42, height: 42, borderRadius: 13, display: "grid", placeItems: "center", background: isDark ? "#243B5B" : "#FFFFFF", color: C.blue, flexShrink: 0 }}><QrCode size={22}/></span>
-              <span style={{ flex: 1, minWidth: 0 }}><strong style={{ display: "block", fontSize: 15 }}>실물 SafeTag QR로 더 간편하게</strong><span style={{ display: "block", marginTop: 5, color: muted, fontSize: 12.5, lineHeight: 1.55 }}>스티커·키링을 소지품에 부착하면 발견자가 QR을 스캔해 안전하게 연락할 수 있어요.</span></span>
-            </div>
-            <div style={{ display: "flex", gap: 8, marginTop: 15 }}>
-              <Link href="/qr-order" style={{ flex: 1, minHeight: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 11, background: C.blue, color: "#FFFFFF", textDecoration: "none", fontSize: 12.5, fontWeight: 750 }}><ShoppingBag size={15}/> QR 구매하기</Link>
-              <Link href="/items/claim" style={{ flex: 1, minHeight: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 11, background: isDark ? "#263448" : "#FFFFFF", color: isDark ? "#DCEBFF" : "#245EA8", textDecoration: "none", fontSize: 12.5, fontWeight: 750, border: "1px solid " + (isDark ? "#344A66" : "#D6E6FA") }}><QrCode size={15}/> 보유 QR 연결</Link>
-            </div>
-          </section>
+          <Link href="/qr-order" style={{ display: "flex", alignItems: "center", gap: 11, padding: "13px 15px", borderRadius: 16, background: isDark ? "#1A2638" : "#EAF3FF", border: isDark ? "1px solid #293B54" : "1px solid #DCEBFF", textDecoration: "none", color: ink }}>
+            <span style={{ width: 36, height: 36, borderRadius: 12, background: isDark ? "#243B5B" : "#FFFFFF", color: C.blue, display: "grid", placeItems: "center", flexShrink: 0 }}><QrCode size={19}/></span>
+            <span style={{ flex: 1, minWidth: 0 }}><strong style={{ display: "block", fontSize: 12.5 }}>실물 SafeTag QR</strong><span style={{ display: "block", marginTop: 3, color: muted, fontSize: 11 }}>스티커·키링으로 소지품을 더 간편하게 보호하세요.</span></span>
+            <ChevronRight size={17} color={C.blue}/>
+          </Link>
         </main>
       </div>
       <MobileNav />
