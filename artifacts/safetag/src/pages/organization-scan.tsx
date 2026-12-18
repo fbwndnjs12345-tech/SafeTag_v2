@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase";
 
 function safeBrandLogoUrl(value: unknown): string {
  if (typeof value !== "string") return "";
- try { const url = new URL(value); return url.protocol === "https:" && url.pathname.startsWith("/storage/v1/object/public/organization-branding/") ? url.toString() : ""; }
+ try { const url = new URL(value); return url.protocol === "https:" && url.hostname.endsWith(".supabase.co") && url.pathname.startsWith("/storage/v1/object/public/organization-branding/") ? url.toString() : ""; }
  catch { return ""; }
 }
 
