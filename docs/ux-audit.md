@@ -255,3 +255,13 @@
 - `cron.job`에서 활성 작업은 `safetag-auto-reset-recovered-items`(매분), `safetag-edge-rate-limit-cleanup`(30분) 두 개를 확인했다. 스캔 좌표·메시지·조직 보관물의 자동 retention purge job은 확인되지 않았다. 법무/운영이 retention 기간을 확정하기 전에는 임의 기간을 만들어 삭제 작업을 추가하지 않는다.
 - Supabase Database Issues: critical 0건. warning에는 SECURITY DEFINER RPC 권한 노출 lint(anon 13개, authenticated 99개), Auth leaked-password protection 비활성, support_tickets 중복 인덱스 1건, public schema의 pg_net 확장이 포함된다. 다수 RPC는 공개 QR/관리자 기능을 위해 의도적으로 노출되고 함수 내부 권한 검사를 사용하므로, 경고 수만 보고 일괄 revoke하지 않는다. 각 함수별 접근 의도와 호출부를 대조해 별도 보안 작업으로 처리한다.
 - 휴대전화·서울 유선전화·이메일 정규식은 운영 DB에서 읽기 전용 SQL로 양성 케이스를 확인했다. 이 테스트는 migration 적용/실제 RPC 동작 테스트를 대체하지 않는다.
+
+### 추가 보완 — 홈·QR·조직 공개 페이지
+- UX-003/004/016: QR 관리 화면에 QR 링크 복사, 실물 스티커 주문 진입점을 추가하고 홈에서도 주문 화면으로 이동할 수 있도록 했다. 스마트스토어 URL이 미설정이면 기존 주문 안내 화면에서 준비 중 상태를 표시한다.
+- UX-008: 홈의 물품 영역은 분실 상태 우선 + 최근 등록 순으로 최대 3개만 표시하고, 전체 관리는 `/items`로 분리했다.
+- UX-022: 스캔 위치 역지오코딩 실패 시 좌표를 주소 대신 표시하고, 선택한 기록에서 재시도할 수 있게 했다.
+- UX-025: 반환 기록이 없는 조직의 평균 반환 시간 KPI를 0시간 대신 대시(—)로 표시한다.
+- UX-026: 조직 QR 재고 CSV는 short code, 유형, 연결 대상, 상태만 내보내며 전체 QR bearer token은 CSV에 포함하지 않는다.
+- UX-027: 공간 트리에서 현지화된 유형 배지 옆에 raw enum 값을 중복 노출하지 않는다.
+- UX-031: `20261218020000_public_workspace_branding.sql`에서 공개 조직 QR payload에 검증된 primaryColor와 허용된 조직 브랜딩 Storage 경로의 logoUrl을 포함하도록 했다. 조직 공개 QR 화면은 이를 반영한다. migration은 아직 운영 DB에 적용되지 않았다.
+- UX-006/015: 개인 목록·QR·습득자·메시지·관리자 표시까지 active 상태를 '등록됨'으로 통일하고 새 카테고리 아이콘을 목록에도 연결했다.
