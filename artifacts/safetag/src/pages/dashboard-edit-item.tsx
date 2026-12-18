@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { useLocation } from "wouter"
-import { ArrowLeft, Briefcase, Smartphone, Wallet, Key, Trophy, Tag } from "lucide-react"
+import { ArrowLeft, Briefcase, Smartphone, Wallet, Key, Trophy, Tag, Umbrella, CreditCard } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
@@ -20,9 +20,9 @@ type FormData = z.infer<typeof schema>
 const C = { page: "#F2F4F6", white: "#FFFFFF", ink: "#191F28", blue: "#3182F6", muted: "#6B7684", subtle: "#8B95A1", line: "#E5E8EB", red: "#F04438", green: "#00B06B" }
 const input: CSSProperties = { width: "100%", height: 48, border: 0, outline: "none", borderRadius: 14, backgroundColor: C.page, padding: "0 16px", fontSize: 15, color: C.ink, boxSizing: "border-box", fontFamily: "inherit" }
 const card: CSSProperties = { backgroundColor: C.white, borderRadius: 22, padding: 20, boxSizing: "border-box", boxShadow: "0 1px 3px rgba(0,0,0,.025)" }
-const categories = [{ value: "bag", label: "가방" }, { value: "electronics", label: "전자기기" }, { value: "wallet", label: "지갑·카드" }, { value: "keys", label: "열쇠·차키" }, { value: "sports", label: "스포츠 용품" }, { value: "other", label: "기타" }]
+const categories = [{ value: "bag", label: "가방" }, { value: "electronics", label: "전자기기" }, { value: "wallet", label: "지갑·카드" }, { value: "keys", label: "열쇠·차키" }, { value: "sports", label: "스포츠 용품" }, { value: "umbrella", label: "우산" }, { value: "id_card", label: "학생증·신분증" }, { value: "other", label: "기타" }]
 
-const CategoryIcon = ({category}:{category:string}) => { const Icon = category === "electronics" ? Smartphone : category === "bag" ? Briefcase : category === "wallet" ? Wallet : category === "keys" ? Key : category === "sports" ? Trophy : Tag; return <Icon size={32} strokeWidth={1.7}/> };
+const CategoryIcon = ({category}:{category:string}) => { const Icon = category === "electronics" ? Smartphone : category === "bag" ? Briefcase : category === "wallet" ? Wallet : category === "keys" ? Key : category === "sports" ? Trophy : category === "umbrella" ? Umbrella : category === "id_card" ? CreditCard : Tag; return <Icon size={32} strokeWidth={1.7}/> };
 const getQuickMemos = (category:string) => category === "electronics" ? ["SafeTag 메시지로 알려주세요","안내데스크나 분실물 보관소에 맡겨주세요","안전한 장소에 보관해 주세요"] : category === "wallet" || category === "bag" ? ["안전한 장소에 보관해 주세요","안내데스크나 분실물 보관소에 맡겨주세요"] : ["습득하셨다면 SafeTag 메시지를 남겨주세요","안내데스크 등 안전한 장소에 맡겨주세요"];
 export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }) {
   const [, navigate] = useLocation()
