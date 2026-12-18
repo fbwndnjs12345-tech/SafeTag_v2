@@ -265,3 +265,5 @@
 - UX-027: 공간 트리에서 현지화된 유형 배지 옆에 raw enum 값을 중복 노출하지 않는다.
 - UX-031: `20261218020000_public_workspace_branding.sql`에서 공개 조직 QR payload에 검증된 primaryColor와 허용된 조직 브랜딩 Storage 경로의 logoUrl을 포함하도록 했다. 조직 공개 QR 화면은 이를 반영한다. migration은 아직 운영 DB에 적용되지 않았다.
 - UX-006/015: 개인 목록·QR·습득자·메시지·관리자 표시까지 active 상태를 '등록됨'으로 통일하고 새 카테고리 아이콘을 목록에도 연결했다.
+
+- 추가 DB 확인: `organizations`와 `organization_qr_codes`에는 plan/subscription/limit/quota 컬럼이 없다. 따라서 B2B 플랜별 QR 한도·사용량 UI는 현재 데이터 모델로는 정확히 계산할 수 없다. 현재 확인 가능한 실제 발급 수/활성 수만 표시하며, 플랜·한도 정책이 정해지기 전에는 가짜 한도를 노출하지 않는다.
