@@ -93,7 +93,8 @@ export default function DashboardHomePage() {
   const lostCount = items.filter((item) => item.status === "lost").length
   const safeCount = items.length - lostCount
   const alertCount = lostCount + unreadCount
-  const visibleItems = items.filter((item) => filter === "all" || (filter === "lost" ? item.status === "lost" : item.status !== "lost")).sort((a, b) => Number(b.status === "lost") - Number(a.status === "lost"))
+  const visibleItems = items.filter((item) => filter === "all" || (filter === "lost" ? item.status === "lost" : item.status !== "lost")).sort((a, b) => Number(b.status === "lost") - Number(a.status === "lost") || b.createdAt.localeCompare(a.createdAt))
+  const homeItems = visibleItems.slice(0, 3)
 
 
 
@@ -146,9 +147,9 @@ export default function DashboardHomePage() {
           )}
         </section>
 
-        <section aria-label="내 소지품 목록" style={{ padding: "26px 20px 24px" }}>
+        <section aria-label="최근 소지품" style={{ padding: "26px 20px 24px" }}>
           <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12, gap: 8 }}>
-            <h1 style={{ fontSize: 18, fontWeight: 700, color: colors.ink, letterSpacing: "-.025em", margin: 0, whiteSpace: "nowrap" }}>내 소지품</h1>
+            <h1 style={{ fontSize: 18, fontWeight: 700, color: colors.ink, letterSpacing: "-.025em", margin: 0, whiteSpace: "nowrap" }}>최근 소지품</h1>
             <Link href="/items" aria-label="내 물건 전체 보기" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",height:44,padding:"0 12px",borderRadius:10,backgroundColor:isDark?"#243B5B":"#E8F3FF",color:"#3182F6",textDecoration:"none",flexShrink:0,fontSize:12,fontWeight:700}}>전체 보기 ›</Link>
             <div role="group" aria-label="소지품 필터" style={{ display: "flex", flexDirection: "row", backgroundColor: isDark ? "#26262E" : "#E5E8EB", padding: 3, borderRadius: 10, gap: 2, flexShrink: 0 }}>
               {([["all", "전체"], ["safe", "등록됨"], ["lost", "분실 중"]] as const).map(([value, label]) => {
@@ -179,7 +180,7 @@ export default function DashboardHomePage() {
             </div>
           ) : (
             <div style={{ backgroundColor: colors.white, borderRadius: 22, overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,.025)" }}>
-              {visibleItems.map((item, index) => <ItemRow key={item.id} item={item} isLast={index === visibleItems.length - 1} isDark={isDark} />)}
+              {homeItems.map((item, index) => <ItemRow key={item.id} item={item} isLast={index === homeItems.length - 1} isDark={isDark} />)}
             </div>
           )}
         </section>
