@@ -1,0 +1,74 @@
+/* SafeTag design tokens — semantic aliases layered over the existing shadcn theme. */
+:root {
+  color-scheme: light;
+  --st-space-1: .25rem;
+  --st-space-2: .5rem;
+  --st-space-3: .75rem;
+  --st-space-4: 1rem;
+  --st-space-5: 1.25rem;
+  --st-space-6: 1.5rem;
+  --st-space-8: 2rem;
+  --st-space-10: 2.5rem;
+  --st-space-12: 3rem;
+  --st-font-xs: .75rem;
+  --st-font-sm: .875rem;
+  --st-font-md: 1rem;
+  --st-font-lg: 1.125rem;
+  --st-font-xl: 1.25rem;
+  --st-font-2xl: 1.5rem;
+  --st-font-3xl: 1.875rem;
+  --st-line-tight: 1.2;
+  --st-line-normal: 1.5;
+  --st-line-relaxed: 1.65;
+  --st-radius-control: .625rem;
+  --st-radius-card: 1rem;
+  --st-radius-panel: 1.25rem;
+  --st-control-height: 2.75rem;
+  --st-control-height-compact: 2.5rem;
+  --st-touch-target: 2.75rem;
+  --st-shadow-card: 0 1px 2px hsl(222 47% 7% / .04), 0 6px 20px hsl(222 47% 7% / .05);
+  --st-shadow-popover: 0 12px 36px hsl(222 47% 7% / .14);
+  --st-motion-fast: 120ms;
+  --st-motion-normal: 180ms;
+  --st-motion-slow: 260ms;
+  --st-ease-standard: cubic-bezier(.2, 0, 0, 1);
+  --st-z-sticky: 20;
+  --st-z-dropdown: 40;
+  --st-z-overlay: 50;
+  --st-z-toast: 80;
+  --st-focus-width: 2px;
+  --st-focus-offset: 2px;
+  --st-color-background: hsl(var(--background));
+  --st-color-foreground: hsl(var(--foreground));
+  --st-color-surface: hsl(var(--card));
+  --st-color-surface-foreground: hsl(var(--card-foreground));
+  --st-color-muted: hsl(var(--muted));
+  --st-color-muted-foreground: hsl(var(--muted-foreground));
+  --st-color-border: hsl(var(--border));
+  --st-color-primary: hsl(var(--primary));
+  --st-color-danger: hsl(var(--destructive));
+  --st-color-success: hsl(var(--success));
+  --st-color-warning: hsl(var(--warning));
+}
+.dark {
+  color-scheme: dark;
+  --st-shadow-card: 0 1px 2px hsl(0 0% 0% / .2), 0 8px 24px hsl(0 0% 0% / .18);
+  --st-shadow-popover: 0 12px 36px hsl(0 0% 0% / .4);
+}
+:where(button, input, textarea, select, [role="button"], [role="switch"], [role="checkbox"], [role="radio"]) {
+    scroll-margin-block: var(--st-space-4);
+  }
+ :where(button, [role="button"]) {
+    touch-action: manipulation;
+  }
+:where(:focus-visible) {
+    outline-width: var(--st-focus-width);
+    outline-offset: var(--st-focus-offset);
+  }
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --st-motion-fast: 0ms;
+    --st-motion-normal: 0ms;
+    --st-motion-slow: 0ms;
+  }
+}

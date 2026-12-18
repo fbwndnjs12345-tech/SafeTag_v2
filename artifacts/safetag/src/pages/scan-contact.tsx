@@ -17,6 +17,8 @@ import { MAX_MESSAGE_LENGTH, getFinderCurrentLocation, markFinderScanLocationUna
 import { supabase } from "@/lib/supabase"
 import type { Message } from "@/types"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
+import { useLanguage } from "@/lib/language"
+import { formatDateTime } from "@/lib/format-utils"
 
 const QUICK_MESSAGES = [
   "지금 물건을 보관하고 있어요",
@@ -27,17 +29,13 @@ const QUICK_MESSAGES = [
 
 type LocationState = "idle" | "requesting" | "saved" | "error" | "denied"
 
-function formatMessageDate(dateString: string) {
-  return new Date(dateString).toLocaleString("ko-KR", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  })
+function formatMessageDate(dateString: string, locale = "ko-KR") {
+  return formatDateTime(dateString, locale)
 }
 
 function FinderMessageBubble({ message }: { message: Message }) {
   const isOwner = message.senderType === "owner"
+  const { language } = useLanguage()
   const { resolvedTheme } = useTheme()
   const isDark = resolvedTheme === "dark"
 
@@ -45,7 +43,7 @@ function FinderMessageBubble({ message }: { message: Message }) {
     <div className={`flex w-full ${isOwner ? "justify-start" : "justify-end"}`}>
       <div className={`flex max-w-[78%] flex-row items-end gap-2 ${isOwner ? "flex-row" : "flex-row-reverse"}`}>
         <p style={{maxWidth:"100%",margin:0,borderRadius:isOwner?"18px 18px 18px 4px":"18px 18px 4px 4px",backgroundColor:isOwner?(isDark?"#26262E":"#FFFFFF"):"#2563EB",color:isOwner?(isDark?"#F4F4F6":"#1E293B"):"#FFFFFF",padding:"11px 15px",fontSize:14.5,lineHeight:1.5,textAlign:"left",whiteSpace:"pre-wrap",overflowWrap:"anywhere",boxShadow:isOwner?"0 1px 2px rgba(15,23,42,.06)":"none"}}>{message.message}</p>
-        <span className="shrink-0 pb-0.5 text-[11px] text-[#64748B]">{formatMessageDate(message.createdAt)}</span>
+        <span className="shrink-0 pb-0.5 text-[11px] text-[#64748B]">{formatMessageDate(message.createdAt, language === "en" ? "en-US" : "ko-KR")}</span>
       </div>
     </div>
   )
@@ -61,6 +59,7 @@ function PageFrame({
   qrToken?: string
 }) {
   const { resolvedTheme } = useTheme()
+  const { language, setLanguage } = useLanguage()
   const isDark = resolvedTheme === "dark"
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: isDark ? "#101013" : "#FFFFFF", color: isDark ? "#F4F4F6" : "#191F28", paddingTop: "env(safe-area-inset-top, 0px)" }}>
@@ -81,10 +80,13 @@ function PageFrame({
             {itemName || "SafeTag"}
           </h1>
         </div>
-        <span className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-[#EFF6FF] px-2.5 text-[13px] font-semibold text-[#3182F6]">
-          <ShieldCheck className="h-3.5 w-3.5" />
-          익명 보안 채팅
-        </span>
+        <div className="flex shrink-0 items-center gap-2">
+          <button data-language-option type="button" onClick={() => setLanguage(language === "ko" ? "en" : "ko")} aria-label={language === "ko" ? "Switch to English" : "한국어로 전환"} className="h-8 min-w-10 rounded-full border border-[#DCE8F8] bg-white px-2 text-[11px] font-bold text-[#245EA8]">{language === "ko" ? "EN" : "한국어"}</button>
+          <span className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-[#EFF6FF] px-2.5 text-[13px] font-semibold text-[#3182F6]">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            익명 보안 채팅
+          </span>
+        </div>
       </header>
       {children}
     </div>
@@ -117,6 +119,7 @@ export default function ScanContactPage() {
   const { qrToken } = useParams<{ qrToken: string }>()
   const queryClient = useQueryClient()
   const { resolvedTheme } = useTheme()
+  const { language } = useLanguage()
   const isDark = resolvedTheme === "dark"
   const { data: item, isLoading: itemLoading, isError: itemError } = usePublicItem(qrToken)
   const { data: stickerStatus } = useQrStickerStatus(qrToken)
@@ -281,7 +284,7 @@ export default function ScanContactPage() {
 
   return (
     <PageFrame itemName={item.name} qrToken={qrToken}>
-      <section style={{flexShrink:0,display:"flex",alignItems:"center",gap:10,padding:"8px 16px",backgroundColor:isDark?"#17171C":"#FFFFFF",borderBottom:"1px solid "+(isDark?"#2C2C35":"#E9EDF2")}}><div style={{width:34,height:34,borderRadius:11,backgroundColor:isDark?"#203B5B":"#EFF6FF",color:"#2563EB",display:"grid",placeItems:"center",flexShrink:0}}><ShieldCheck size={18}/></div><div style={{minWidth:0,flex:1}}><div style={{fontSize:13.5,fontWeight:650,color:isDark?"#F4F4F6":"#1E293B",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{item.name}</div><div style={{fontSize:11.5,color:isDark?"#A1A1AA":"#64748B"}}>{item.status==="lost"?"분실 중":item.status==="recovered"?"반환 완료됨":"보호 중"}</div></div></section>
+      <section style={{flexShrink:0,display:"flex",alignItems:"center",gap:10,padding:"8px 16px",backgroundColor:isDark?"#17171C":"#FFFFFF",borderBottom:"1px solid "+(isDark?"#2C2C35":"#E9EDF2")}}><div style={{width:34,height:34,borderRadius:11,backgroundColor:isDark?"#203B5B":"#EFF6FF",color:"#2563EB",display:"grid",placeItems:"center",flexShrink:0}}><ShieldCheck size={18}/></div><div style={{minWidth:0,flex:1}}><div style={{fontSize:13.5,fontWeight:650,color:isDark?"#F4F4F6":"#1E293B",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{item.name}</div><div style={{fontSize:11.5,color:isDark?"#A1A1AA":"#64748B"}}>{item.status==="lost"?"분실 중":item.status==="recovered"?"반환 완료됨":"등록됨"}</div></div></section>
       {item.description?.trim() && <section style={{flexShrink:0,backgroundColor:isDark?"#172A40":"#F3F8FF",borderBottom:"1px solid "+(isDark?"#2C2C35":"#DCE8F8")}}>
         <button type="button" aria-expanded={noticeExpanded} onClick={()=>setNoticeExpanded(value=>!value)} style={{width:"100%",minHeight:44,padding:"8px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,border:0,background:"transparent",color:isDark?"#C8DFFF":"#245EA8",fontSize:13,fontWeight:750,textAlign:"left"}}>
           <span style={{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>주인의 메모 · {item.description.trim().slice(0,48)}{item.description.trim().length>48?"…":""}</span><span>{noticeExpanded?"접기 −":"보기 +"}</span>
@@ -390,7 +393,7 @@ export default function ScanContactPage() {
                     void handleSend()
                   }
                 }}
-                placeholder="메시지를 입력하세요"
+                placeholder={language === "en" ? "Describe what happened (no contact details)" : "발견 상황을 입력하세요 (연락처 제외)"}
                 aria-label="주인에게 보낼 메시지"
                 disabled={conversationLocked || sendMutation.isPending}
                 rows={1}
@@ -414,7 +417,7 @@ export default function ScanContactPage() {
               {locationMessage}
             </p>
           )}
-          {!conversationLocked && !isOwnerPreview && locationState === "denied" && <div style={{marginTop:10,padding:12,borderRadius:14,backgroundColor:isDark?"#302819":"#FFF7E8",border:"1px solid #E8D29C"}}><p style={{margin:0,fontSize:13,lineHeight:1.55,color:isDark?"#F2D89A":"#8A5A00"}}>위치 권한이 차단되어 있어요. 발견 장소를 직접 입력해 주시면 소유자에게 전달됩니다</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder="예: 서울역 2층 대합실 안내데스크" style={{width:"100%",height:44,marginTop:9,padding:"0 12px",border:"1px solid #D9C58D",borderRadius:10,boxSizing:"border-box",fontSize:16,color:isDark?"#F4F4F6":"#191F28",backgroundColor:isDark?"#1C1C22":"#FFFFFF"}}/><button type="button" disabled={conversationLocked || !manualLocation.trim()||manualLocationSending} onClick={()=>{const place=manualLocation.trim();if(!place)return;setManualLocationSending(true);void handleSend("발견 장소: "+place).then(()=>setManualLocation("")).finally(()=>setManualLocationSending(false))}} style={{width:"100%",height:42,marginTop:8,border:0,borderRadius:10,backgroundColor:"#3182F6",color:"#FFFFFF",fontSize:13,fontWeight:700,opacity:!manualLocation.trim()||manualLocationSending ? 0.55 : 1}}>{manualLocationSending?"전달 중...":"발견 장소 전달하기"}</button></div>}
+          {!conversationLocked && !isOwnerPreview && locationState === "denied" && <div style={{marginTop:10,padding:12,borderRadius:14,backgroundColor:isDark?"#302819":"#FFF7E8",border:"1px solid #E8D29C"}}><p style={{margin:0,fontSize:13,lineHeight:1.55,color:isDark?"#F2D89A":"#8A5A00"}}>위치 권한이 차단되어 있어요. 발견 장소를 직접 입력해 주시면 소유자에게 전달됩니다</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder={language === "en" ? "e.g. Information desk, Seoul Station 2F" : "예: 서울역 2층 대합실 안내데스크"} style={{width:"100%",height:44,marginTop:9,padding:"0 12px",border:"1px solid #D9C58D",borderRadius:10,boxSizing:"border-box",fontSize:16,color:isDark?"#F4F4F6":"#191F28",backgroundColor:isDark?"#1C1C22":"#FFFFFF"}}/><button type="button" disabled={conversationLocked || !manualLocation.trim()||manualLocationSending} onClick={()=>{const place=manualLocation.trim();if(!place)return;setManualLocationSending(true);void handleSend("발견 장소: "+place).then(()=>setManualLocation("")).finally(()=>setManualLocationSending(false))}} style={{width:"100%",height:42,marginTop:8,border:0,borderRadius:10,backgroundColor:"#3182F6",color:"#FFFFFF",fontSize:13,fontWeight:700,opacity:!manualLocation.trim()||manualLocationSending ? 0.55 : 1}}>{manualLocationSending?"전달 중...":"발견 장소 전달하기"}</button></div>}
 
           {sendMutation.isError && (
             <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-[#FFF0F1] px-3 py-2.5" role="alert">

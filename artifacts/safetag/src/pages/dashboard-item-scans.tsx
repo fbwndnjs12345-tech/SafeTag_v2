@@ -11,14 +11,14 @@ import { StatusAlert } from "@/components/ui/feedback"
 import { useItem } from "@/hooks/use-items"
 import { useToast } from "@/hooks/use-toast"
 import { deleteOwnedScan, fetchItemScans, type ScanRecord } from "@/lib/scans"
+import { formatDateTime as formatDateTimeShared } from "@/lib/format-utils"
 
 declare global {
   interface Window { kakao?: any }
 }
 
-const formatDateTime = (iso: string) => new Date(iso).toLocaleString("ko-KR", {
-  year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
-})
+const formatDateTime = (iso: string) => formatDateTimeShared(iso)
+const coordinateLabel = (scan: ScanRecord) => scan.latitude != null && scan.longitude != null ? `좌표 ${scan.latitude.toFixed(4)}, ${scan.longitude.toFixed(4)}` : "위치 정보 없음"
 
 const formatAccuracy = (_accuracy: number | null) => ""
 
@@ -66,6 +66,7 @@ export default function DashboardItemScansPage() {
   const [saving, setSaving] = useState(false)
   const [mapError, setMapError] = useState<string | null>(null)
   const [addresses, setAddresses] = useState<Record<string, string>>({})
+  const [addressFailures, setAddressFailures] = useState<Record<string, boolean>>({})
   const [mapReady, setMapReady] = useState(false)
   const mapRef = useRef<HTMLDivElement | null>(null)
   const mapInstance = useRef<any>(null)
@@ -221,15 +222,18 @@ export default function DashboardItemScansPage() {
   useEffect(() => {
     let cancelled = false
     const hydrateAddresses = async () => {
-      const missing = locatedScans.filter((scan) => !scan.location && !addresses[scan.id])
+      const missing = locatedScans.filter((scan) => !scan.location && !addresses[scan.id] && !addressFailures[scan.id])
       for (const scan of missing) {
         const address = await reverseGeocode({ lat: scan.latitude, lng: scan.longitude })
-        if (!cancelled && address) setAddresses((current) => ({ ...current, [scan.id]: address }))
+        if (!cancelled) {
+          if (address) setAddresses((current) => ({ ...current, [scan.id]: address }))
+          else setAddressFailures((current) => ({ ...current, [scan.id]: true }))
+        }
       }
     }
     if (locatedScans.length) void hydrateAddresses()
     return () => { cancelled = true }
-  }, [locatedScans, reverseGeocode, addresses])
+  }, [locatedScans, reverseGeocode, addresses, addressFailures])
 
   useEffect(() => {
     const map = mapInstance.current
@@ -333,9 +337,10 @@ export default function DashboardItemScansPage() {
                       <div className="min-w-0"><p className="text-sm font-bold">QR 스캔 #{sequenceById.get(selectedScan.id)}</p><p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><Clock3 className="h-3.5 w-3.5" />{formatDateTime(selectedScan.created_at)}</p></div>
                       <Badge variant="secondary" className="shrink-0 rounded-full">위치 있음</Badge>
                     </div>
-                    <p className="mt-3 break-words text-sm leading-5">{selectedScan.location ?? addresses[selectedScan.id] ?? "주소를 확인하는 중..."}</p>
+                    <p className="mt-3 break-words text-sm leading-5">{selectedScan.location ?? addresses[selectedScan.id] ?? coordinateLabel(selectedScan)}</p>
                     
-                    <p className="mt-2 text-[11px] text-muted-foreground">{selectedScan.latitude.toFixed(6)}, {selectedScan.longitude.toFixed(6)}</p>
+                    <p className="mt-2 text-[11px] text-muted-foreground">{selectedScan.latitude.toFixed(4)}, {selectedScan.longitude.toFixed(4)}</p>
+                    {addressFailures[selectedScan.id] && <div className="mt-2 flex flex-wrap items-center gap-2"><span className="text-[11px] text-muted-foreground">주소 변환에 실패해 좌표로 표시하고 있습니다.</span><Button type="button" variant="outline" size="sm" className="h-8 rounded-lg text-xs" onClick={() => setAddressFailures(current => ({ ...current, [selectedScan.id]: false }))}>주소 다시 확인</Button></div>}
                   </div>
                 )}
               </div>
@@ -373,7 +378,7 @@ export default function DashboardItemScansPage() {
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
                               <p className="text-sm font-semibold">{formatDateTime(scan.created_at)}</p>
-                              <p className="mt-1 truncate text-xs text-muted-foreground">{hasLocation ? (scan.location ?? addresses[scan.id] ?? "위치 정보를 확인하는 중...") : "위치 정보 없음"}</p>
+                              <p className="mt-1 truncate text-xs text-muted-foreground">{hasLocation ? (scan.location ?? addresses[scan.id] ?? coordinateLabel(scan)) : "위치 정보 없음"}</p>
                             </div>
                             <Badge variant={hasLocation ? "secondary" : "outline"} className="shrink-0 rounded-full text-[10px]">{hasLocation ? "위치 있음" : "위치 없음"}</Badge>
                           </div>

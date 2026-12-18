@@ -8,6 +8,8 @@ export const ITEM_CATEGORIES = [
   { value: "wallet", label: "지갑" },
   { value: "bicycle", label: "자전거" },
   { value: "pet", label: "반려동물" },
+  { value: "umbrella", label: "우산" },
+  { value: "id_card", label: "학생증·신분증" },
   { value: "sports", label: "스포츠 용품" },
   { value: "other", label: "기타" },
 ] as const

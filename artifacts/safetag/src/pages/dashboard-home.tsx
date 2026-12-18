@@ -4,7 +4,7 @@ import { useNotifications } from "@/hooks/use-notifications"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import { Link } from "wouter"
 import {
-  Bell, Briefcase, Key, Tag, Trophy, Wallet,
+  Bell, Briefcase, Key, Tag, Trophy, Wallet, Umbrella, CreditCard,
   MessageCircle, Package, ShieldCheck, Smartphone, ChevronRight,
 } from "lucide-react"
 import { useItems, useOwnerMessageConversations } from "@/hooks/use-items"
@@ -35,6 +35,8 @@ function CategoryIcon({ category, size = 21 }: { category: string; size?: number
     : /key/.test(value) ? Key
     : /wallet/.test(value) ? Wallet
     : /sports|bicycle/.test(value) ? Trophy
+    : /umbrella/.test(value) ? Umbrella
+    : /id_card|student/.test(value) ? CreditCard
     : Tag
   return <Icon aria-hidden="true" style={{ width: size, height: size, display: "block", flexShrink: 0 }} strokeWidth={1.8} />
 }
@@ -65,7 +67,7 @@ function ItemRow({ item, isLast, isDark }: { item: Item; isLast: boolean; isDark
         </span>
       </Link>
       <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-        <span style={{ padding: "10px 10px", minHeight: 44, borderRadius: 8, backgroundColor: lost ? (isDark ? "rgba(240,68,56,.16)" : "#FFF0F0") : (isDark ? "rgba(0,176,107,.16)" : "#E8F8F0"), color: lost ? "#F04438" : "#00A854", fontSize: 11.5, fontWeight: 750, whiteSpace: "nowrap" }}>{lost ? "분실 중" : "보호 중"}</span>
+        <span style={{ padding: "10px 10px", minHeight: 44, borderRadius: 8, backgroundColor: lost ? (isDark ? "rgba(240,68,56,.16)" : "#FFF0F0") : (isDark ? "#26262E" : "#F2F4F6"), color: lost ? "#F04438" : (isDark ? "#C4C4CC" : "#596579"), fontSize: 11.5, fontWeight: 750, whiteSpace: "nowrap" }}>{lost ? "분실 중" : "등록됨"}</span>
         <ChevronRight size={18} color="#AAB2BC" aria-hidden="true" />
       </span>
     </div>
@@ -91,7 +93,8 @@ export default function DashboardHomePage() {
   const lostCount = items.filter((item) => item.status === "lost").length
   const safeCount = items.length - lostCount
   const alertCount = lostCount + unreadCount
-  const visibleItems = items.filter((item) => filter === "all" || (filter === "lost" ? item.status === "lost" : item.status !== "lost")).sort((a, b) => Number(b.status === "lost") - Number(a.status === "lost"))
+  const visibleItems = items.filter((item) => filter === "all" || (filter === "lost" ? item.status === "lost" : item.status !== "lost")).sort((a, b) => Number(b.status === "lost") - Number(a.status === "lost") || b.createdAt.localeCompare(a.createdAt))
+  const homeItems = visibleItems.slice(0, 3)
 
 
 
@@ -116,10 +119,10 @@ export default function DashboardHomePage() {
 {showSkeleton ? <div aria-label="소지품 상태 불러오는 중" style={{height:104,borderRadius:20,backgroundColor:isDark?"#1C1C22":"#FFFFFF",padding:18,boxSizing:"border-box",display:"flex",alignItems:"center",gap:14,overflow:"hidden"}}><style>{`@keyframes safetagShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}`}</style><div style={{flex:1,display:"flex",flexDirection:"column",gap:10}}><span style={{width:"42%",height:10,borderRadius:6,background:isDark?"linear-gradient(90deg,#1C1C22 25%,#26262E 50%,#1C1C22 75%)":"linear-gradient(90deg,#EAECEF 25%,#F5F6F8 50%,#EAECEF 75%)",backgroundSize:"200% 100%",animation:"safetagShimmer 1.35s ease-in-out infinite"}}/><span style={{width:"88%",height:16,borderRadius:7,background:isDark?"linear-gradient(90deg,#1C1C22 25%,#26262E 50%,#1C1C22 75%)":"linear-gradient(90deg,#EAECEF 25%,#F5F6F8 50%,#EAECEF 75%)",backgroundSize:"200% 100%",animation:"safetagShimmer 1.35s ease-in-out infinite"}}/><span style={{width:"58%",height:12,borderRadius:7,background:isDark?"linear-gradient(90deg,#1C1C22 25%,#26262E 50%,#1C1C22 75%)":"linear-gradient(90deg,#EAECEF 25%,#F5F6F8 50%,#EAECEF 75%)",backgroundSize:"200% 100%",animation:"safetagShimmer 1.35s ease-in-out infinite"}}/></div><span style={{width:68,height:68,borderRadius:9999,background:isDark?"#26262E":"#EAECEF",flexShrink:0}}/></div> :           <div style={{ position: "relative", overflow: "hidden", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, width: "100%", minHeight: 0, padding: "20px 20px", border: lostCount > 0 ? "1.5px solid #F04438" : (isDark ? "1px solid rgba(104,153,225,.12)" : "1px solid #FFFFFF"), borderRadius: "22px", boxSizing: "border-box", background: lostCount > 0 ? "#FFECEC" : (isDark ? "#1A2234" : "#FFFFFF"), boxShadow: isDark ? "0 8px 24px rgba(0,0,0,.12)" : "0 8px 24px rgba(49,130,246,.08)" }}>
             <div aria-hidden="true" style={{ position: "absolute", width: 150, height: 150, borderRadius: 9999, right: -46, top: -88, background: isDark ? "rgba(49,130,246,.10)" : "rgba(49,130,246,.055)" }} />
             <div style={{ position: "relative", zIndex: 1, flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", color: "#3182F6", marginBottom: 8 }}>SAFETAG PROTECTION</div>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, lineHeight: 1.38, letterSpacing: "-0.025em", color: lostCount > 0 ? "#F04438" : (isDark ? "#F4F4F6" : "#191F28"), wordBreak: "keep-all", flex: 1, minWidth: 0, paddingRight: 12 }}>{isLoading ? "" : "소지품 " + safeCount + "개를 안전하게 지키고 있어요"}</h2>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", color: "#3182F6", marginBottom: 8 }}>MY ITEMS</div>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, lineHeight: 1.38, letterSpacing: "-0.025em", color: lostCount > 0 ? "#F04438" : (isDark ? "#F4F4F6" : "#191F28"), wordBreak: "keep-all", flex: 1, minWidth: 0, paddingRight: 12 }}>{isLoading ? "" : "등록된 소지품 " + items.length + "개"}</h2>
               <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, marginTop: 13, flexWrap: "wrap" }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 24, padding: "0 8px", borderRadius: 6, backgroundColor: isDark ? "rgba(0,176,107,.16)" : "#E8F8F0", color: "#00A854", fontSize: 12, fontWeight: 700 }}><span style={{ width: 6, height: 6, borderRadius: 9999, backgroundColor: "#00A854" }} />보호 중 {isLoading ? "—" : safeCount}</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 24, padding: "0 8px", borderRadius: 6, backgroundColor: isDark ? "#26262E" : "#F2F4F6", color: isDark ? "#C4C4CC" : "#596579", fontSize: 12, fontWeight: 700 }}>등록됨 {isLoading ? "—" : safeCount}</span>
                 {lostCount > 0 && <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 24, padding: "0 8px", borderRadius: 6, backgroundColor: "#FFECEC", color: "#F04438", fontSize: 12, fontWeight: 700 }}>분실 중 {lostCount}</span>}
               </div>
             </div>
@@ -131,6 +134,8 @@ export default function DashboardHomePage() {
               </div>
             </div>
           </div>}
+          <Link href="/items" aria-label="분실 신고할 물건 선택" style={{ marginTop: 12, minHeight: 48, padding: "12px 16px", boxSizing: "border-box", borderRadius: 14, border: "1px solid " + (isDark ? "#3A3A46" : "#D7E2F0"), backgroundColor: isDark ? "#1C1C22" : "#FFFFFF", color: isDark ? "#DCE8F8" : "#175CD3", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, textDecoration: "none", fontSize: 13, fontWeight: 700 }}><span>물건을 잃어버렸나요?</span><span>분실 신고할 물건 선택 <ChevronRight size={16} aria-hidden="true" /></span></Link>
+<Link href="/qr-order" style={{ display:"inline-flex", minHeight:44, alignItems:"center", marginTop:6, padding:"0 4px", color:isDark?"#A9C7F5":"#175CD3", fontSize:12, fontWeight:650, textDecoration:"none" }}>실물 SafeTag QR 스티커 주문하기 →</Link>
           {(unreadCount > 0 || lostCount > 0) && (
             <Link href={lostCount > 0 ? "/items" : "/messages"} style={{ marginTop: 12, backgroundColor: colors.ink, color: colors.white, borderRadius: 16, padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, cursor: "pointer", textDecoration: "none", boxShadow: "0 4px 12px rgba(25,31,40,.12)" }}>
               <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 10, minWidth: 0 }}>
@@ -142,12 +147,12 @@ export default function DashboardHomePage() {
           )}
         </section>
 
-        <section aria-label="내 소지품 목록" style={{ padding: "26px 20px 24px" }}>
+        <section aria-label="최근 소지품" style={{ padding: "26px 20px 24px" }}>
           <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12, gap: 8 }}>
-            <h1 style={{ fontSize: 18, fontWeight: 700, color: colors.ink, letterSpacing: "-.025em", margin: 0, whiteSpace: "nowrap" }}>내 소지품</h1>
+            <h1 style={{ fontSize: 18, fontWeight: 700, color: colors.ink, letterSpacing: "-.025em", margin: 0, whiteSpace: "nowrap" }}>최근 소지품</h1>
             <Link href="/items" aria-label="내 물건 전체 보기" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",height:44,padding:"0 12px",borderRadius:10,backgroundColor:isDark?"#243B5B":"#E8F3FF",color:"#3182F6",textDecoration:"none",flexShrink:0,fontSize:12,fontWeight:700}}>전체 보기 ›</Link>
             <div role="group" aria-label="소지품 필터" style={{ display: "flex", flexDirection: "row", backgroundColor: isDark ? "#26262E" : "#E5E8EB", padding: 3, borderRadius: 10, gap: 2, flexShrink: 0 }}>
-              {([["all", "전체"], ["safe", "보호 중"], ["lost", "분실 중"]] as const).map(([value, label]) => {
+              {([["all", "전체"], ["safe", "등록됨"], ["lost", "분실 중"]] as const).map(([value, label]) => {
                 const active = filter === value
                 return <button key={value} type="button" aria-pressed={active} onClick={() => setFilter(value)} style={{ ...styles.buttonReset, padding: "10px 10px", minHeight: 44, borderRadius: 8, backgroundColor: active ? (isDark ? "#1C1C22" : colors.white) : "transparent", color: active ? (isDark ? "#F4F4F6" : colors.ink) : (isDark ? "#9E9EA8" : colors.muted), boxShadow: active ? "0 1px 2px rgba(0,0,0,.06)" : "none", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}>{label}</button>
               })}
@@ -175,7 +180,7 @@ export default function DashboardHomePage() {
             </div>
           ) : (
             <div style={{ backgroundColor: colors.white, borderRadius: 22, overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,.025)" }}>
-              {visibleItems.map((item, index) => <ItemRow key={item.id} item={item} isLast={index === visibleItems.length - 1} isDark={isDark} />)}
+              {homeItems.map((item, index) => <ItemRow key={item.id} item={item} isLast={index === homeItems.length - 1} isDark={isDark} />)}
             </div>
           )}
         </section>

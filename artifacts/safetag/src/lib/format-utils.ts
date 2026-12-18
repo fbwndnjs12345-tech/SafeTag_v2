@@ -13,6 +13,42 @@ export function formatRelativeTime(dateInput: string | number | Date | null | un
   return `${year}.${month}.${day}`;
 }
 
+/** Format a date consistently using the user's display locale. Invalid values return an empty string. */
+export function formatDate(
+  dateInput: string | number | Date | null | undefined,
+  locale: string = "ko-KR",
+): string {
+  if (dateInput == null || dateInput === "") return "";
+  const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(locale, { year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+}
+
+/** Format a date and time consistently; use 24-hour time in both supported app locales. */
+export function formatDateTime(
+  dateInput: string | number | Date | null | undefined,
+  locale: string = "ko-KR",
+): string {
+  if (dateInput == null || dateInput === "") return "";
+  const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(locale, {
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).format(date);
+}
+
+/** Format a time without duplicating locale-specific formatting in page components. */
+export function formatTime(
+  dateInput: string | number | Date | null | undefined,
+  locale: string = "ko-KR",
+): string {
+  if (dateInput == null || dateInput === "") return "";
+  const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
+}
+
 export function maskEmail(email: string): string {
   const value = email.trim();
   const at = value.lastIndexOf("@");

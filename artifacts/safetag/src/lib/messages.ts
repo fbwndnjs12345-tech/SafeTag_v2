@@ -32,9 +32,14 @@ function rowToMessage(row: MessageRow): Message {
   }
 }
 
+const PHONE_NUMBER_PATTERN = /(?:^|\D)(?:(?:\+?82[-.\s]?)?0?1[016789][- .\s]?\d{3,4}[- .\s]?\d{4}|0[2-6]\d?[- .\s]?\d{3,4}[- .\s]?\d{4})(?:\D|$)/
+const EMAIL_ADDRESS_PATTERN = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i
+const CONTACT_DETAILS_ERROR = "전화번호나 이메일 주소는 메시지에 입력할 수 없습니다. SafeTag 메시지 안에서 반환을 진행해 주세요."
+
 function validateMessage(message: string): string {
   const trimmed = message.trim()
   if (!trimmed) throw new Error("메시지를 입력해주세요.")
+  if (PHONE_NUMBER_PATTERN.test(trimmed) || EMAIL_ADDRESS_PATTERN.test(trimmed)) throw new Error(CONTACT_DETAILS_ERROR)
   if (trimmed.length > MAX_MESSAGE_LENGTH) {
     throw new Error(`메시지는 ${MAX_MESSAGE_LENGTH}자 이내로 입력해주세요.`)
   }
@@ -210,7 +215,7 @@ export async function sendFinderMessage(
     p_message: trimmed,
   })
 
-  if (error) { const detail = [error.message, error.details, error.hint].filter(Boolean).join(" "); if (detail.includes("CONVERSATION_BLOCKED")) throw new Error("CONVERSATION_BLOCKED: 소유자에 의해 대화가 종료되었습니다."); throw new Error("메시지를 보내지 못했습니다. 잠시 후 다시 시도해주세요.") }
+  if (error) { const detail = [error.message, error.details, error.hint].filter(Boolean).join(" "); if (detail.includes("MESSAGE_CONTACT_INFO_BLOCKED")) throw new Error(CONTACT_DETAILS_ERROR); if (detail.includes("CONVERSATION_BLOCKED")) throw new Error("CONVERSATION_BLOCKED: 소유자에 의해 대화가 종료되었습니다."); throw new Error("메시지를 보내지 못했습니다. 잠시 후 다시 시도해주세요.") }
   const row = (data as MessageRow[] | null)?.[0]
   if (!row) throw publicRpcError()
   return rowToMessage(row)
@@ -268,7 +273,7 @@ export async function sendOwnerMessage(conversationId: string, message: string):
     p_message: trimmed,
   })
 
-  if (error) throw new Error("메시지를 보내지 못했습니다. 잠시 후 다시 시도해주세요.")
+  if (error) { const detail = [error.message, error.details, error.hint].filter(Boolean).join(" "); if (detail.includes("MESSAGE_CONTACT_INFO_BLOCKED")) throw new Error(CONTACT_DETAILS_ERROR); throw new Error("메시지를 보내지 못했습니다. 잠시 후 다시 시도해주세요.") }
   const row = (data as MessageRow[] | null)?.[0]
   if (!row) throw new Error("메시지를 보내지 못했습니다. 잠시 후 다시 시도해주세요.")
   return rowToMessage(row)

@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast"
 import { supabase } from "@/lib/supabase"
 import { MAX_MESSAGE_LENGTH } from "@/lib/messages"
 import { ErrorDiagnosticView } from "@/components/error-diagnostic-view"
-import { formatRelativeTime } from "@/lib/format-utils"
+import { formatRelativeTime, formatDate, formatDateTime, formatTime } from "@/lib/format-utils"
 import type { Item, Message, MessageConversation } from "@/types"
 
 const C = { page: "var(--background)", ink: "var(--foreground)", muted: "var(--muted-foreground)", subtle: "var(--muted-foreground)", blue: "#3182F6", red: "#F04452", green: "#00B06B", line: "var(--border)", white: "var(--card)" }
@@ -28,7 +28,7 @@ const PERMANENTLY_DELETED_STORAGE_KEY = "safetag_permanently_deleted_conversatio
 const TRASH_RETENTION_MS = 30 * 24 * 60 * 60 * 1000
 type TrashedConversation = { id: string; trashedAt: number }
 type ViewMode = "grouped" | "timeline"
-const QUICK_REPLIES = ["감사합니다! 지금 확인했어요", "어디에 맡겨주셨는지 알 수 있을까요?", "근처로 바로 찾으러 가겠습니다", "사례하고 싶은데 편하신 방법 알려주세요"]
+const QUICK_REPLIES = ["감사합니다. SafeTag 메시지로 안내해 주세요.", "어디에 맡겨주셨는지 알 수 있을까요?", "안내데스크 등 안전한 장소에 맡겨주실 수 있나요?", "확인 후 SafeTag 메시지로 답변드리겠습니다."]
 type LocationScanEvent = { id:string; createdAt:string; latitude:number; longitude:number; accuracy:number|null; location:string|null; eventType:"location" }
 type TimelineEntry = Message | LocationScanEvent
 function isLocationEvent(entry:TimelineEntry):entry is LocationScanEvent { return "eventType" in entry && entry.eventType==="location" }
@@ -37,9 +37,8 @@ function timeAgo(value: string) { return formatRelativeTime(value) }
 
 function timeLabel(value: string) {
   const date = new Date(value)
-  return date.toDateString() === new Date().toDateString()
-    ? date.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" })
-    : date.toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" })
+  if (Number.isNaN(date.getTime())) return ""
+  return date.toDateString() === new Date().toDateString() ? formatTime(date) : formatDate(date)
 }
 function CategoryIcon({ category, size = 21 }: { category: string; size?: number }) {
   const value = category.toLowerCase()
@@ -81,7 +80,7 @@ function ConversationRow({ conversation, item, isLast, hasLocation, onClick, edi
     <UnreadBadge count={conversation.unreadCount}/>
   </div>
 }
-function formatFinderDate(value: string) { const date = new Date(value); const pad = (part: number) => String(part).padStart(2, "0"); return `${date.getFullYear()}.${pad(date.getMonth()+1)}.${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}` }
+function formatFinderDate(value: string) { return formatDateTime(value) }
 function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen, isDark, editMode, selectedIds, onSelect }: { group: MessageConversation[]; item?: Item; expanded: boolean; hasLocation: (id:string)=>boolean; onToggle:()=>void; onOpen:(id:string)=>void; isDark:boolean; editMode:boolean; selectedIds:string[]; onSelect:(id:string)=>void }) {
   const [showAllReports,setShowAllReports] = useState(false)
   const visibleGroup = showAllReports ? group : group.slice(0,4)
@@ -171,7 +170,7 @@ function MessageBubble({ message, previousMessage, isDark }: { message: Timeline
   const sameSender = previousMessage && !isLocationEvent(previousMessage) && previousMessage.senderType === message.senderType
   return <div style={{ width: "100%", display: "flex", flexDirection: "row", justifyContent: mine ? "flex-end" : "flex-start", marginTop: sameSender ? 4 : 14 }}>
     <div style={{ maxWidth: "78%", display: "flex", flexDirection: "row", alignItems: "flex-end", gap: 6 }}>
-      {mine && <span style={{ fontSize:12, color: C.subtle, marginBottom: 2, flexShrink: 0, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 3 }}>{new Date(message.createdAt).toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}<CheckCheck style={{ width: 13, height: 13, display: "block" }} /></span>}
+      {mine && <span style={{ fontSize:12, color: C.subtle, marginBottom: 2, flexShrink: 0, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 3 }}>{formatTime(message.createdAt)}<CheckCheck style={{ width: 13, height: 13, display: "block" }} /></span>}
       <div style={{ minWidth: 0, display: "flex", flexDirection: "column", alignItems: mine ? "flex-end" : "flex-start", gap: 3 }}>
         
         <div style={{ backgroundColor: mine ? C.blue : C.white, color: mine ? C.white : C.ink, boxShadow: mine ? "none" : "0 1px 2px rgba(0,0,0,0.04)", borderRadius: mine ? "18px 18px 4px 18px" : "18px 18px 18px 4px", padding: "11px 15px", fontSize: 14.5, lineHeight: 1.45, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{message.message}</div>
@@ -270,7 +269,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
     returnLockRef.current = true
     try {
       await updateStatus.mutateAsync({ id: item.id, status: "recovered" })
-      toast({ title: "반환 완료", description: "물품 상태를 보호 중으로 변경했습니다." })
+      toast({ title: "반환 완료", description: "물품 상태를 등록됨으로 변경했습니다." })
       setConfirmReturn(false)
       onReturned()
     } catch (error) { toast({ title: "반환 처리에 실패했습니다.", description: error instanceof Error ? error.message : "잠시 후 다시 시도해주세요.", variant: "destructive" }) }
@@ -283,7 +282,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
         <ItemImage item={item} size={32} round />
         <span style={{ display: "flex", flexDirection: "column", minWidth: 0, gap: 2 }}>
           <span style={{ fontSize: 16, fontWeight: 700, color: isDark ? "#F4F4F6" : C.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{conversation.itemName}</span>
-          <span style={{ fontSize: 12, color: item?.status === "recovered" ? C.muted : C.green }}>{item?.status === "recovered" ? "반환 완료됨" : "익명 보호 중"}</span>
+          <span style={{ fontSize: 12, color: item?.status === "recovered" ? C.muted : C.green }}>{item?.status === "recovered" ? "반환 완료됨" : "익명 대화"}</span>
         </span>
       </div>
       <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
@@ -292,7 +291,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
       </div>
     </header>
 
-    <div style={{flexShrink:0,display:"flex",alignItems:"center",gap:10,padding:"8px 16px",backgroundColor:isDark?"#17171C":"#FFFFFF",borderBottom:"1px solid "+(isDark?"#2C2C35":"#E9EDF2")}}><ItemImage item={item} size={34}/><div style={{minWidth:0,flex:1}}><div style={{fontSize:13.5,fontWeight:650,color:isDark?"#F4F4F6":"#1E293B",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{conversation.itemName}</div><div style={{fontSize:11.5,color:isDark?"#A1A1AA":"#64748B"}}>{item?.status==="lost"?"분실 중":item?.status==="recovered"?"반환 완료됨":"보호 중"}</div></div></div><main aria-label="메시지 대화 내용" ref={messageScrollRef} style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "0 16px 20px", backgroundColor: isDark ? "#101013" : "#F4F6F8", boxSizing: "border-box" }}>
+    <div style={{flexShrink:0,display:"flex",alignItems:"center",gap:10,padding:"8px 16px",backgroundColor:isDark?"#17171C":"#FFFFFF",borderBottom:"1px solid "+(isDark?"#2C2C35":"#E9EDF2")}}><ItemImage item={item} size={34}/><div style={{minWidth:0,flex:1}}><div style={{fontSize:13.5,fontWeight:650,color:isDark?"#F4F4F6":"#1E293B",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{conversation.itemName}</div><div style={{fontSize:11.5,color:isDark?"#A1A1AA":"#64748B"}}>{item?.status==="lost"?"분실 중":item?.status==="recovered"?"반환 완료됨":"등록됨"}</div></div></div><main aria-label="메시지 대화 내용" ref={messageScrollRef} style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "0 16px 20px", backgroundColor: isDark ? "#101013" : "#F4F6F8", boxSizing: "border-box" }}>
       <div style={{ display: "flex", justifyContent: "center" }}><span style={{ backgroundColor: isDark?"rgba(71,85,105,.28)":"rgba(226,232,240,.72)", color: isDark?"#CBD5E1":"#475569", fontSize: 12, padding: "5px 13px", borderRadius: 9999, margin: "16px auto", textAlign: "center" }}>QR 스캔을 통해 습득자와의 익명 대화가 시작되었어요</span></div>
       {isLoading ? <div aria-label="대화 내용 불러오는 중" style={{ display: "flex", flexDirection: "column", gap: 14, paddingTop: 12 }}><style>{`@keyframes safetagMessageShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}@media(prefers-reduced-motion:reduce){.safetag-message-shimmer{animation:none!important}}`}</style>{["72%","66%","55%"].map((width,index)=><span key={width} className="safetag-message-shimmer" style={{ width, height: 54, borderRadius: 20, background: isDark ? "linear-gradient(90deg,#1C1C22 25%,#26262E 50%,#1C1C22 75%)" : "linear-gradient(90deg,#EAECEF 25%,#F5F6F8 50%,#EAECEF 75%)", backgroundSize: "200% 100%", animation: "safetagMessageShimmer 1.35s ease-in-out infinite", alignSelf: index === 1 ? "flex-end" : "flex-start" }} />)}</div>
       : isError && timeline.length === 0 ? <ErrorDiagnosticView error={messagesError} onRetry={() => window.location.reload()} />
@@ -305,7 +304,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
         {QUICK_REPLIES.map(reply => <button key={reply} type="button" onClick={() => setDraft(reply)} style={{ ...S.reset, border: "1px solid "+(isDark?"#3A3A46":"#E2E8F0"), borderRadius: 9999, backgroundColor: isDark?"#25252D":"#FFFFFF", color: isDark?"#E2E8F0":"#334155", padding: "7px 14px", fontSize: 13, fontWeight: 550, whiteSpace:"nowrap", flexShrink:0 }}>{reply}</button>)}
       </div>
       <div style={{ padding: "8px 16px calc(10px + env(safe-area-inset-bottom))", backgroundColor: C.white, borderTop: "1px solid #F2F4F6", display: "flex", flexDirection: "row", alignItems: "center", gap: 8, boxSizing: "border-box" }}>
-        <input value={draft} maxLength={500} onChange={event => setDraft(event.target.value)} onFocus={event=>event.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})} onKeyDown={event => { if(event.key==="Enter" && !event.nativeEvent.isComposing) void handleSend() }} placeholder="메시지를 입력하세요" aria-label="메시지 입력" disabled={send.isPending || sending} style={{ flex: 1, minWidth: 0, height: 44, borderRadius: 9999, backgroundColor: isDark?"#25252D":"#F1F5F9", padding: "0 16px", fontSize: 16, border: "none", outline: "none", color: C.ink, boxSizing: "border-box" }} />
+        <input value={draft} maxLength={500} onChange={event => setDraft(event.target.value)} onFocus={event=>event.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})} onKeyDown={event => { if(event.key==="Enter" && !event.nativeEvent.isComposing) void handleSend() }} placeholder="발견 상황을 입력하세요 (연락처 제외)" aria-label="메시지 입력" disabled={send.isPending || sending} style={{ flex: 1, minWidth: 0, height: 44, borderRadius: 9999, backgroundColor: isDark?"#25252D":"#F1F5F9", padding: "0 16px", fontSize: 16, border: "none", outline: "none", color: C.ink, boxSizing: "border-box" }} />
         {send.isError && <button type="button" onClick={() => void handleSend()} disabled={!draft.trim() || sending} style={{...S.reset,padding:"6px 8px",fontSize:12,fontWeight:700,color:C.red,whiteSpace:"nowrap"}}>[재전송]</button>}
         <button type="button" aria-label="메시지 전송" disabled={!draft.trim() || send.isPending || sending} onClick={() => void handleSend()} style={{ ...S.reset, width: 42, height: 42, borderRadius: 9999, backgroundColor: C.blue, color: C.white, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, opacity: !draft.trim() || send.isPending || sending ? .45 : 1 }}><Send style={{ width: 18, height: 18 }} /></button>
       </div>
@@ -331,7 +330,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
     {confirmReturn && <div role="presentation" onClick={() => setConfirmReturn(false)} style={{ position: "fixed", inset: 0, zIndex: 100, backgroundColor: "rgba(25,31,40,.42)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, boxSizing: "border-box" }}>
       <div role="dialog" aria-modal="true" aria-labelledby="return-title" onClick={event => event.stopPropagation()} style={{ width: "100%", maxWidth: 340, borderRadius: 22, padding: 22, backgroundColor: C.white, boxSizing: "border-box" }}>
         <h2 id="return-title" style={{ margin: 0, fontSize: 17, fontWeight: 750, color: C.ink }}>반환 완료 처리</h2>
-        <p style={{ margin: "9px 0 20px", fontSize: 13, lineHeight: 1.55, color: C.muted }}>물건을 돌려받았나요? 상태를 ‘보호 중’으로 변경합니다.</p>
+        <p style={{ margin: "9px 0 20px", fontSize: 13, lineHeight: 1.55, color: C.muted }}>물건을 돌려받았나요? 상태를 ‘등록됨’으로 변경합니다.</p>
         <div style={{ display: "flex", flexDirection: "row", gap: 8 }}>
           <button type="button" onClick={() => setConfirmReturn(false)} style={{ ...S.reset, flex: 1, height: 42, borderRadius: 12, backgroundColor: C.page, color: C.ink, fontSize: 13, fontWeight: 600 }}>취소</button>
           <button type="button" onClick={() => void handleReturn()} disabled={updateStatus.isPending} style={{ ...S.reset, flex: 1, height: 42, borderRadius: 12, backgroundColor: C.blue, color: C.white, fontSize: 13, fontWeight: 700, opacity: updateStatus.isPending ? .6 : 1 }}>완료 처리</button>

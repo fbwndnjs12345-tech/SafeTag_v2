@@ -45,8 +45,8 @@ jobs:
       - name: SafeTag TypeScript and production build
         run: pnpm --filter @workspace/safetag build
         env:
-          VITE_SUPABASE_URL: \${{ secrets.VITE_SUPABASE_URL || 'https://placeholder.supabase.co' }}
-          VITE_SUPABASE_ANON_KEY: \${{ secrets.VITE_SUPABASE_ANON_KEY || 'placeholder-anon-key' }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://placeholder.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'placeholder-anon-key' }}
       - name: Upload web build
         uses: actions/upload-artifact@v4
         with:
@@ -56,6 +56,7 @@ jobs:
           retention-days: 1
 
   native-target-readiness:
+    if: ${{ hashFiles('artifacts/safetag/android/**') != '' && hashFiles('artifacts/safetag/ios/**') != '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -67,9 +68,9 @@ jobs:
           ios_present=false
           [[ -d artifacts/safetag/android ]] && android_present=true
           [[ -d artifacts/safetag/ios ]] && ios_present=true
-          echo "Android project tracked: \${android_present}"
-          echo "iOS project tracked: \${ios_present}"
-          if [[ "\${android_present}" != "true" || "\${ios_present}" != "true" ]]; then
+          echo "Android project tracked: ${android_present}"
+          echo "iOS project tracked: ${ios_present}"
+          if [[ "${android_present}" != "true" || "${ios_present}" != "true" ]]; then
             echo "::notice::Native build is not run because the corresponding platform project directories are not tracked in this repository. The web/PWA build is verified separately."
           else
             echo "::notice::Native platform sources are present. Add platform-specific build jobs before declaring native release readiness."

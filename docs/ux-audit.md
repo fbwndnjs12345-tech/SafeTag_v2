@@ -209,3 +209,80 @@
 - 완료: 60개 페이지 파일 정적 스캔, 소유자·습득자·B2B·관리자 주요 경로 상세 확인, 관련 데이터 접근 코드와 migration 정적 추적, 결함 ID/심각도/수정 방안/로드맵 기록.
 - 미수행(의도적): 코드 수정, migration 추가, 운영 DB 변경, 빌드/테스트/Lighthouse/실기기 QA.
 - 다음 단계: 사용자가 **“다음 단계 진행”**이라고 승인하면 단계 2(디자인 시스템 기반 구축)를 시작한다.
+
+
+## 2. 디자인 시스템 기반 구축 — 진행 결과
+
+- 공통 토큰 계층을 `src/styles/design-tokens.css`로 추가하고 앱 엔트리에서 로드하도록 연결했다. 기존 테마 변수와 컴포넌트 API는 유지하며 spacing/type/radius/shadow/motion/z-index/focus/touch target의 의미 토큰을 추가했다.
+- 공통 버튼의 compact 크기도 최소 44px 높이를 보장하도록 조정하고, Input 높이를 44px로 통일했다. Checkbox 시각 크기를 20px로 확대했다.
+- `format-utils.ts`에 locale-aware `formatDate`, `formatDateTime`, `formatTime`을 추가했다. 기존 `formatRelativeTime` API는 변경하지 않았다.
+- `docs/ui-glossary.md`에 제품 용어, 문구 작성 규칙, 번역 키 운영 기준을 정의했다.
+- 기존 한국어 원문 키 기반 번역 사전과 Supabase 사용자 언어 저장 구조는 호환성 유지를 위해 대량 변경하지 않았다.
+- 미완료: 전체 화면의 날짜 포맷 호출부를 공통 함수로 일괄 교체하지 않았다(화면별 의미·표시 요구를 재검토해야 하며, 다음 화면 재설계 단계에서 점진 적용). 전체 UI 컴포넌트의 실제 렌더링/접근성 검증과 빌드는 아직 수행하지 않았다.
+
+### 단계 2 보완 — 공통 인터랙션 기반
+- semantic color aliases를 기존 shadcn HSL theme 변수에 연결해 light/dark 테마가 동일한 디자인 토큰을 공유하도록 보완했다.
+- Textarea의 radius/focus motion, Select item의 최소 높이, Radio 선택 target, Slider thumb/focus target을 공통 인터랙션 규칙에 맞췄다.
+- `index.css`는 변경하지 않았다. 전역 레거시 규칙과 개별 페이지의 시각적 충돌을 피하기 위해 새 토큰 레이어와 공통 primitive 파일에서만 적용했다.
+
+- 공통 primitive 추가 점검: Radio 선택 컨트롤의 시각적 선택 표시는 유지하면서 44px 상호작용 영역으로 확장했다. Switch는 44px 높이, 넓어진 track, 24px thumb 및 reduced-motion 처리를 적용했다.
+- CSS 빌드 오류 수정: 별도 토큰 스타일시트에서 Tailwind `@layer base`를 사용해 PostCSS가 `@tailwind base` 지시문을 찾지 못하던 문제를 확인했다. 토큰 파일의 레이어 래퍼를 제거하고 기존 CSS 변수 기반 선택자로 바꿨다. 이 수정 이후 Vercel Preview 재빌드가 생성되어 최종 결과를 확인 중이다.
+
+### 후속 구현 — 개인 사용자·습득자·조직 운영 (PR #57 작업 브랜치)
+- UX-001/002: 클라이언트의 quota 누락 fallback을 5에서 무료 기본값 3으로 맞췄다. 서버 RPC의 실제 사용자별 `item_limit` 값은 그대로 존중하며 운영 DB의 기존 행을 일괄 변경하지 않았다.
+- UX-006: 일반 소지품 상태 문구를 '보호 중'에서 '등록됨'으로 변경해 지속 추적·회수 보장을 암시하지 않도록 했다.
+- UX-007: 홈에서 언제든 분실 신고 대상 물건을 선택할 수 있는 진입점을 추가했다.
+- UX-009/010: 메시지 quick reply와 등록 메모 추천에서 외부 보상·개인정보 노출을 유도하는 문구를 제거했다.
+- UX-013/035: 모바일 하단 탭에 아이콘과 함께 텍스트 레이블을 표시하고 높이/터치 영역을 조정했다.
+- UX-014: 메시지 타임스탬프와 조직 워크스페이스 날짜 출력에 공통 포맷 함수를 적용했다.
+- UX-015: 우산·학생증/신분증 카테고리를 개인 물건 등록·수정에 추가하고 아이콘/영문 라벨을 연결했다. DB category 컬럼은 text이며 category enum migration은 추가하지 않았다.
+- UX-017/018: 공개 QR 화면에 명시적 사용자 동작으로 전송되는 빠른 습득 제보 칩을 추가했다. 위치 권한/위치 확인 실패 시 직접 장소 입력으로 대체할 수 있도록 했다.
+- UX-028/030/033: 조직 운영 화면에 보관 기한 임박 카운트와 D-day 표시를 추가하고, 수락 완료 초대는 대기·만료 목록에서 분리했다.
+- UX-029/032: 개인·조직 QR 비활성화 전에 영향 안내와 확인을 요구한다. 조직 워크스페이스의 관리자 콘솔 링크는 실제 플랫폼 관리자 RPC 권한을 확인한 경우에만 노출한다.
+- UX-038: finder/owner 메시지 RPC에 전화번호·이메일 패턴 차단을 추가하는 additive migration을 작성했고 클라이언트 검증과 오류 문구를 연결했다. SQL migration은 코드에만 추가되었으며 운영 DB 적용 여부는 확인하지 않았다.
+- QR 위치 기록의 소유자 편집/삭제 UI는 `dashboard-item-scans.tsx`에 이미 존재함을 재확인했다. 자동 보존기간 설정/파기 작업은 운영 스케줄과 실제 DB 정책 확인이 필요해 완료로 처리하지 않았다.
+
+### 검증 경계
+- 위 변경은 PR #57 브랜치에 반영했으며 main에는 아직 반영되지 않았다.
+- 당시 검증 대기였던 Vercel Preview는 아래 최종 자동 검증 항목에서 READY로 확인했다.
+- GitHub Actions job 로그 다운로드는 일부 실행에서 404를 반환했다. CI 실패의 구체적인 step 원인은 확인되지 않았으며 통과로 간주하지 않는다.
+- 브라우저 실제 조작, iOS/Android 실기기, 스크린리더, 다크모드 시각 회귀, Supabase migration 적용 및 RPC 회귀 테스트는 미수행이다.
+
+### 연결된 Supabase 운영 DB 교차 검증 (프로젝트 ref: qftghkiqjruurggtsduu)
+- 프로젝트 상태 `ACTIVE_HEALTHY`, PostgreSQL 17.6.1.
+- 적용 migration은 `20261210164048`까지 확인했다. PR 브랜치의 `20261218010000_block_contact_details_in_messages.sql`은 아직 운영 DB에 적용되지 않았다.
+- `public.users`에는 플랜/구독 등급 컬럼이 없고 `item_limit`만 존재한다. 현재 분포는 5개 22명, 10개 3명, 50개 1명, 100개 2명, 102개 1명, 200개 2명, 1000개 1명이다. 따라서 5개 이상 한도를 모두 무료 사용자로 간주하거나 일괄 3개로 변경하면 안 된다. 기존 한도는 개별 예외/운영 설정일 수 있어 보존한다.
+- `cron.job`에서 활성 작업은 `safetag-auto-reset-recovered-items`(매분), `safetag-edge-rate-limit-cleanup`(30분) 두 개를 확인했다. 스캔 좌표·메시지·조직 보관물의 자동 retention purge job은 확인되지 않았다. 법무/운영이 retention 기간을 확정하기 전에는 임의 기간을 만들어 삭제 작업을 추가하지 않는다.
+- Supabase Database Issues: critical 0건. warning에는 SECURITY DEFINER RPC 권한 노출 lint(anon 13개, authenticated 99개), Auth leaked-password protection 비활성, support_tickets 중복 인덱스 1건, public schema의 pg_net 확장이 포함된다. 다수 RPC는 공개 QR/관리자 기능을 위해 의도적으로 노출되고 함수 내부 권한 검사를 사용하므로, 경고 수만 보고 일괄 revoke하지 않는다. 각 함수별 접근 의도와 호출부를 대조해 별도 보안 작업으로 처리한다.
+- 휴대전화·서울 유선전화·이메일 정규식은 운영 DB에서 읽기 전용 SQL로 양성 케이스를 확인했다. 이 테스트는 migration 적용/실제 RPC 동작 테스트를 대체하지 않는다.
+
+### 추가 보완 — 홈·QR·조직 공개 페이지
+- UX-003/004/016: QR 관리 화면에 QR 링크 복사, 실물 스티커 주문 진입점을 추가하고 홈에서도 주문 화면으로 이동할 수 있도록 했다. 스마트스토어 URL이 미설정이면 기존 주문 안내 화면에서 준비 중 상태를 표시한다.
+- UX-008: 홈의 물품 영역은 분실 상태 우선 + 최근 등록 순으로 최대 3개만 표시하고, 전체 관리는 `/items`로 분리했다.
+- UX-022: 스캔 위치 역지오코딩 실패 시 좌표를 주소 대신 표시하고, 선택한 기록에서 재시도할 수 있게 했다.
+- UX-025: 반환 기록이 없는 조직의 평균 반환 시간 KPI를 0시간 대신 대시(—)로 표시한다.
+- UX-026: 조직 QR 재고 CSV는 short code, 유형, 연결 대상, 상태만 내보내며 전체 QR bearer token은 CSV에 포함하지 않는다.
+- UX-027: 공간 트리에서 현지화된 유형 배지 옆에 raw enum 값을 중복 노출하지 않는다.
+- UX-031: `20261218020000_public_workspace_branding.sql`에서 공개 조직 QR payload에 검증된 primaryColor와 허용된 조직 브랜딩 Storage 경로의 logoUrl을 포함하도록 했다. 조직 공개 QR 화면은 이를 반영한다. migration은 아직 운영 DB에 적용되지 않았다.
+- UX-006/015: 개인 목록·QR·습득자·메시지·관리자 표시까지 active 상태를 '등록됨'으로 통일하고 새 카테고리 아이콘을 목록에도 연결했다.
+
+- 추가 DB 확인: `organizations`와 `organization_qr_codes`에는 plan/subscription/limit/quota 컬럼이 없다. 따라서 B2B 플랜별 QR 한도·사용량 UI는 현재 데이터 모델로는 정확히 계산할 수 없다. 현재 확인 가능한 실제 발급 수/활성 수만 표시하며, 플랜·한도 정책이 정해지기 전에는 가짜 한도를 노출하지 않는다.
+
+### 출시 전 미완료 항목 — 외부 결정/검증 의존
+- UX-005: 개인 `items.status`의 운영 DB CHECK 제약은 `active/lost/recovered` 세 값이다. B2B lost-and-found 상태는 `found/return_pending` 등을 이미 지원한다. 개인용 '습득 제보/반환 대기' 상태를 추가하려면 상태 전이, 기존 RPC, 알림, 앱 호환성을 포함한 별도 additive migration이 필요하다.
+- UX-020: 공개 finder QR 페이지 전체 영문 현지화는 미완료다. 현재 공통 언어 설정만으로 공개 화면 전체가 영어로 전환되지는 않는다.
+- UX-021: 익명 finder의 답장 알림 채널(SMS/웹 푸시/이메일)은 provider, consent, endpoint 저장소가 확정되지 않아 구현하지 않았다.
+- UX-023: 지도 오버레이/툴팁의 실제 터치 간섭과 모바일 지도 조작은 iOS/Android 실기기 검증이 필요하다.
+- UX-024: 자동 보존·파기 기간이 법무/운영에서 확정되지 않았다. 운영 DB에 스캔 위치·메시지·조직 보관물 purge cron은 확인되지 않았으며 임의 삭제 정책을 만들지 않았다.
+- UX-033: B2B 조직/QR 테이블에 plan/subscription/quota 필드가 없어 플랜별 사용 한도를 표시할 수 없다. 계약/요금제 모델이 확정되어야 한다.
+- UX-037: Lighthouse 성능 측정, 스크린 리더, 키보드, reduced-motion, 실기기 회귀 테스트는 아직 수행되지 않았다.
+- UX-038: 메시지 전화번호·이메일 차단은 코드/미적용 migration으로 준비했으나 CAPTCHA/봇 방어 provider는 연결되어 있지 않다.
+- UX-039: 학교 전용 모드(학생/교직원 역할, 보호자 동의, 학교 보관 정책, 관리자 책임)는 요구사항과 법적 검토가 선행되어야 한다.
+- CI: GitHub Actions `typecheck`/`verify`는 실행 step이 없는 실패 기록과 404 로그 아티팩트를 반환했다. Vercel은 별도 검증 경로로 사용 중이며, Actions runner/권한 상태를 저장소 외부에서 확인해야 한다.
+
+### 최종 자동 검증 결과
+- 애플리케이션 소스가 마지막으로 변경된 커밋 `067d8253ff4d5bfde881acf8d2013fdc9bc429c6`의 Vercel Preview는 `READY`다. TypeScript `tsc --noEmit` 통과, Vite production build에서 2,296개 모듈 변환 완료.
+- 그 이후 PR head `1be8f7fd58250ab80418b61a19830664692a8264`까지는 audit/QA 문서만 변경했다. 따라서 Preview의 애플리케이션 코드와 PR head의 소스 코드는 동일하다.
+- Preview URL: https://safe-tag-v2-safetag-a57d6nym3-safe-tag1.vercel.app
+- non-blocking warnings: Browserslist 데이터 6개월 경과, tooltip sourcemap 원본 위치 경고, 기존 생성 CSS selector minify 경고, maintenance dynamic/static import chunk 경고. `index.css`는 수정하지 않았다.
+- GitHub Actions `typecheck`/`verify`는 실패 결론이지만 실행 step이 비어 있고 로그 artifact 조회가 404다. Vercel 검증과 별개로 GitHub Actions runner/권한 문제를 해결해야 한다.
