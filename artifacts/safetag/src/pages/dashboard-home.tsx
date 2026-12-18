@@ -134,6 +134,7 @@ export default function DashboardHomePage() {
             </div>
           </div>}
           <Link href="/items" aria-label="분실 신고할 물건 선택" style={{ marginTop: 12, minHeight: 48, padding: "12px 16px", boxSizing: "border-box", borderRadius: 14, border: "1px solid " + (isDark ? "#3A3A46" : "#D7E2F0"), backgroundColor: isDark ? "#1C1C22" : "#FFFFFF", color: isDark ? "#DCE8F8" : "#175CD3", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, textDecoration: "none", fontSize: 13, fontWeight: 700 }}><span>물건을 잃어버렸나요?</span><span>분실 신고할 물건 선택 <ChevronRight size={16} aria-hidden="true" /></span></Link>
+<Link href="/qr-order" style={{ display:"inline-flex", minHeight:44, alignItems:"center", marginTop:6, padding:"0 4px", color:isDark?"#A9C7F5":"#175CD3", fontSize:12, fontWeight:650, textDecoration:"none" }}>실물 SafeTag QR 스티커 주문하기 →</Link>
           {(unreadCount > 0 || lostCount > 0) && (
             <Link href={lostCount > 0 ? "/items" : "/messages"} style={{ marginTop: 12, backgroundColor: colors.ink, color: colors.white, borderRadius: 16, padding: "14px 16px", display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, cursor: "pointer", textDecoration: "none", boxShadow: "0 4px 12px rgba(25,31,40,.12)" }}>
               <span style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 10, minWidth: 0 }}>
