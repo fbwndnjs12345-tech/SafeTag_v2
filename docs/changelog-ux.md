@@ -28,3 +28,10 @@
 
 - 추가 보완: semantic color aliases를 기존 light/dark theme에 연결하고 Textarea, Select item, Radio, Slider 공통 primitive의 radius·최소 높이·선택 target·focus affordance를 일관화.
 - Final QA follow-up: Radio and Switch target sizing updated; removed nested Tailwind `@layer base` from the separately imported token stylesheet after Vercel exposed the PostCSS layer-resolution failure. Rebuild status is pending verification.
+
+- 개인 홈: 사실 기반 등록 상태 문구, 상시 분실 신고 진입점 추가.
+- 메시지/QR: off-platform 보상 유도 quick reply 제거, 공개 QR에 원탭 습득 제보 칩 및 위치 수동 입력 fallback 추가.
+- 등록 UX: 우산·학생증/신분증 카테고리 추가, 무료 한도 fallback 3개로 정렬.
+- 내비게이션/날짜: 모바일 탭 레이블 표시, 메시지 및 워크스페이스 날짜 공통 포맷 사용.
+- 조직 운영: 보관 기한 임박 KPI 및 D-day, 대기/만료 초대 목록 정리, QR 비활성화 확인, 플랫폼 관리자 RPC 검증 후 관리자 링크 노출.
+- 메시지 보안: finder/owner 메시지의 전화번호·이메일 차단 additive migration 및 클라이언트 안내 추가(운영 DB 적용 전).
