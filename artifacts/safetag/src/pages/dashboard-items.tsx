@@ -121,7 +121,7 @@ export default function ItemsPage(){
      </div>
     </div>
     <div style={{marginBottom:23}}>
-     <h3 style={{fontSize:14,fontWeight:750,margin:"0 0 11px"}}>보호 상태</h3>
+     <h3 style={{fontSize:14,fontWeight:750,margin:"0 0 11px"}}>물건 상태</h3>
      <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:8}}>
       {([{value:"all",label:"전체"},{value:"safe",label:"등록됨"},{value:"lost",label:"분실 중"}] as const).map(option=><button key={option.value} type="button" aria-pressed={statusFilter===option.value} onClick={()=>setStatusFilter(option.value)} style={{...resetButton,minHeight:44,borderRadius:11,border:statusFilter===option.value?"1px solid #3182F6":"1px solid "+(isDark?"#34343D":"#E5E8EB"),backgroundColor:statusFilter===option.value?(isDark?"#1E3555":"#EAF2FF"):(isDark?"#222229":"#FFFFFF"),color:statusFilter===option.value?"#3182F6":isDark?"#D4D4D8":"#475467",fontSize:13,fontWeight:700}}>{option.label}</button>)}
      </div>
