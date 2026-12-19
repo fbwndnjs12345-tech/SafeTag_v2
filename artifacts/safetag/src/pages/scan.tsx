@@ -6,7 +6,6 @@ import {
   MessageCircle,
   Package,
   RefreshCw,
-  ShieldCheck,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ITEM_CATEGORIES } from "@/constants"
@@ -59,6 +58,7 @@ function LoadingState() {
       <div className="fixed inset-x-0 bottom-0 border-t border-[#F2F4F6] bg-white/95 px-5 pt-4 backdrop-blur">
         <div className="mx-auto h-14 max-w-md animate-pulse rounded-[14px] bg-[#F2F4F6]" />
         <div style={{ height: "max(env(safe-area-inset-bottom), 12px)" }} />
+      </div>
       </div>
     </ScanShell>
   )
