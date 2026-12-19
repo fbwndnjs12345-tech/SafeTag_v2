@@ -6,18 +6,37 @@ import "./index.css";
 // newer deployment. The reload fetches the current index.html; the marker
 // prevents an infinite reload loop if the deployment itself is broken.
 const PRELOAD_RECOVERY_KEY = "safetag:vite-preload-recovery";
+
+function showVersionRefreshNotice() {
+  if (typeof document === "undefined" || document.getElementById("safetag-version-refresh")) return;
+  const notice = document.createElement("aside");
+  notice.id = "safetag-version-refresh";
+  notice.setAttribute("role", "alert");
+  notice.style.cssText = "position:fixed;z-index:2147483000;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid #D0D5DD;border-radius:16px;background:#FFFFFF;color:#191F28;box-shadow:0 8px 28px rgba(16,24,40,.18);font:600 14px system-ui,sans-serif";
+  const message = document.createElement("span");
+  message.textContent = "새 버전이 있어요. 새로고침해 주세요.";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "새로고침";
+  button.style.cssText = "min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#1769E8;color:#FFFFFF;font-weight:700;cursor:pointer";
+  button.addEventListener("click", () => window.location.reload());
+  notice.append(message, button);
+  document.body.append(notice);
+}
 if (typeof window !== "undefined") {
   window.addEventListener("vite:preloadError", (event) => {
     event.preventDefault();
     try {
       if (sessionStorage.getItem(PRELOAD_RECOVERY_KEY) === "1") {
-        sessionStorage.removeItem(PRELOAD_RECOVERY_KEY);
-        console.error("[SafeTag] Vite chunk recovery already attempted; stopping reload loop.");
+        console.error("[SafeTag] Vite chunk recovery already attempted; showing manual refresh notice.");
+        showVersionRefreshNotice();
         return;
       }
       sessionStorage.setItem(PRELOAD_RECOVERY_KEY, "1");
     } catch {
-      // Storage may be unavailable; still attempt a single recovery reload.
+      // Without session storage we cannot prove a reload is one-shot.
+      showVersionRefreshNotice();
+      return;
     }
     window.location.reload();
   });
