@@ -29,6 +29,13 @@ class DashboardPageErrorBoundary extends Component<{ page: string; children: Rea
     return <div className="min-h-screen w-full flex items-center justify-center bg-[#F2F4F6] px-6"><ErrorDiagnosticView error={this.state.error} page={this.props.page} onRetry={() => window.location.reload()} /></div>
   }
 }
+function AuthedShell({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={<FullScreenLoader />}>
+      <DashboardLayout>{children}</DashboardLayout>
+    </Suspense>
+  )
+}
 function isUnconfirmedEmailUser(user: { identities?: Array<{ provider?: string | null }> | null; email_confirmed_at?: string | null }) { return (user.identities ?? []).some((identity) => identity.provider === 'email') && !user.email_confirmed_at; }
 function ProtectedRoute({ page }: { page?: "home" | "map" | "messages" | "items" | "register" | "claim" | "settings" | "profile" | "activity" | "itemQr" | "itemScans" | "editScan" | "transfers" | "organization" | "organizationWorkspace" }) {
   const [currentPath] = useLocation()
@@ -133,13 +140,11 @@ function ProtectedRoute({ page }: { page?: "home" | "map" | "messages" | "items"
     <Route path="/dashboard/settings" component={DashboardSettingsPage} />
     <Route component={NotFound} />
   </Switch>
-  return <Suspense fallback={<FullScreenLoader />}>
-    <DashboardLayout>
-      <DashboardPageErrorBoundary key={currentPath} page={currentPath}>
-        <Suspense fallback={<RouteLoadingFallback />}>{routeContent}</Suspense>
-      </DashboardPageErrorBoundary>
-    </DashboardLayout>
-  </Suspense>
+  return <AuthedShell>
+    <DashboardPageErrorBoundary key={currentPath} page={currentPath}>
+      <Suspense fallback={<RouteLoadingFallback />}>{routeContent}</Suspense>
+    </DashboardPageErrorBoundary>
+  </AuthedShell>
 }
 function SignupRoute() { const { user, loading, onboardingCompleted } = useAuth(); if (loading) return <FullScreenLoader />; if (!user) return <Redirect to="/login" />; if (isUnconfirmedEmailUser(user)) return <Redirect to={`/verify-email?email=${encodeURIComponent(user.email ?? '')}`} />; if (onboardingCompleted) return <Redirect to={getPendingAuthRedirect()} />; return <SignupPage />; }
 function PasswordVerifyRoute() { const { user, loading } = useAuth(); if (loading) return <FullScreenLoader />; if (!user) return <Redirect to="/login" />; return <PasswordVerifyPage />; }
