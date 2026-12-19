@@ -209,3 +209,24 @@
 - 완료: 60개 페이지 파일 정적 스캔, 소유자·습득자·B2B·관리자 주요 경로 상세 확인, 관련 데이터 접근 코드와 migration 정적 추적, 결함 ID/심각도/수정 방안/로드맵 기록.
 - 미수행(의도적): 코드 수정, migration 추가, 운영 DB 변경, 빌드/테스트/Lighthouse/실기기 QA.
 - 다음 단계: 사용자가 **“다음 단계 진행”**이라고 승인하면 단계 2(디자인 시스템 기반 구축)를 시작한다.
+
+
+## 단계 2~4 사전 보안·호출 경로 확인 (소스/migration 정적 확인)
+
+### 조직 QR 공개 RPC
+- organization_scan_qr(uuid)는 JSONB를 반환한다. item QR 응답 필드는 최상위 organization_id, organization_name, organization_type, qr_type; item 객체의 id, title, category, description, color, status, created_at이다.
+- location QR 응답은 동일한 조직 필드와 qr_type; location 객체의 id, name, location_type, address, description이다. 이 응답에는 신고자 이름·연락처나 타 물품 목록이 포함되지 않는다.
+- organization_submit_found_item(...)와 organization_submit_return_request(...)는 JSONB가 아니라 UUID를 반환한다. 신고자/신청자 이름·연락처는 반환값에 포함되지 않고 DB row에 저장된다.
+- 공개 public.* wrapper는 SECURITY INVOKER이며 anon, authenticated EXECUTE 권한이 있다. wrapper가 private.* helper를 호출하고 helper는 SECURITY DEFINER로 실행된다. helper에도 anon EXECUTE가 부여되어 있는 것을 migration에서 확인했다. 따라서 anon 호출이 가능한 이유는 wrapper의 invoker 권한만으로 테이블을 직접 쓰기 때문이 아니라, 공개 wrapper → private definer helper 경로 때문이다.
+- 조직 위치 QR 습득 접수는 reporter_name, reporter_contact를 organization_lost_found_items에 저장한다. 물품 QR 반환 요청은 claimant_name, claimant_contact, claim_message를 organization_return_requests에 저장한다.
+- organization_submit_found_item 및 organization_submit_return_request에는 QR 토큰별 10분 윈도우 최대 12건 rate limit이 있다. organization_scan_qr 자체의 rate limit은 검토한 함수 본문에서 확인되지 않았다.
+
+### 일반 QR 대화 시작·알림 경로
+- scan.tsx에서 공개 물품 조회가 끝나고 유효한 item이며 owner preview/recovered 상태가 아니면 useFinderConversationToken이 활성화된다. 훅은 useEffect에서 localStorage 토큰을 확인하고, 없으면 getOrStartFinderConversation() → start_finder_conversation RPC를 호출한다. 즉 대화 시작 시점은 CTA/첫 메시지 탭이 아니라 **랜딩 페이지 진입 후 물품 조회 완료 시점**이다. scan-contact.tsx도 동일 훅을 사용하지만 기존 토큰을 재사용한다.
+- start_finder_conversation은 scans row를 INSERT한다. notify_item_owner_of_scan AFTER INSERT trigger가 owner notifications에 scan 알림을 생성한다. 스캔 알림은 대화 시작 시 생성되며, finder가 실제 메시지를 보내면 notify_item_owner_of_finder_message AFTER INSERT ON messages trigger가 메시지 알림을 별도로 생성한다.
+- start_finder_conversation은 물품별 최근 1분 스캔 수 60건에서 QR_SCAN_RATE_LIMITED로 거절한다. send_finder_message는 대화별 최근 1분 메시지 최대 10건, update_finder_scan_location은 좌표 변경 기준 10초 cooldown을 확인했다.
+- 알림은 DB trigger 생성까지 확인했다. 실제 푸시 전송 성공률·지연 및 운영 DB에 migration이 적용됐는지는 미확인(운영 DB 확인 필요).
+
+### 보안 검증 범위
+- 확인 근거: GitHub main의 SQL migration과 프런트 호출부. 운영 Supabase의 함수 정의·권한·RLS·스토리지 설정 및 실제 배포 migration 상태는 미확인(운영 DB 확인 필요).
+- 이번 배치에서 기존 RLS/RPC 권한을 약화하지 않는다. 공개 RPC의 보안 속성이나 rate limit을 바꾸는 변경은 별도 additive migration 제안으로만 관리한다.
