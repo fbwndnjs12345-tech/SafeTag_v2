@@ -4,11 +4,12 @@ import { House, Package, Plus, MessageCircle, UserRound, QrCode, PenLine, X } fr
 import { useTheme } from "next-themes"
 import { useOwnerMessageConversations } from "@/hooks/use-items"
 import { useLanguage } from "@/lib/language"
-import { getNavPolicy } from "@/lib/nav-policy"
+import { getNavPolicy, normalizeNavPathname } from "@/lib/nav-policy"
 
 export function MobileNav() {
   const [rawPathname] = useLocation()
   const { showNav } = getNavPolicy(rawPathname)
+  const pathname = normalizeNavPathname(rawPathname)
   const [, setLocation] = useLocation()
   const [addSheetOpen, setAddSheetOpen] = useState(false)
   const { data: conversations = [] } = useOwnerMessageConversations()
