@@ -4,6 +4,7 @@ import { House, Package, Plus, MessageCircle, UserRound, QrCode, PenLine, X } fr
 import { useTheme } from "next-themes"
 import { useOwnerMessageConversations } from "@/hooks/use-items"
 import { useLanguage } from "@/lib/language"
+import { getNavPolicy } from "@/lib/nav-policy"
 
 export function MobileNav() {
   const [rawPathname] = useLocation()
@@ -25,10 +26,7 @@ export function MobileNav() {
   const activeFor = (href: string) => href === "/home"
     ? pathname === "/dashboard" || pathname === "/home"
     : pathname === href || pathname.startsWith(href + "/")
-  const rootTabPaths = new Set(["/home", "/dashboard", "/items", "/messages", "/settings"])
-  const isItemDetail = pathname === "/items" && ["item", "edit", "view"].some(key => searchParams.has(key))
-  const isMessageDetail = pathname === "/messages" && ["conversation", "conversationId", "conversation_id", "scan", "scanId"].some(key => searchParams.has(key))
-  if (!rootTabPaths.has(pathname) || isItemDetail || isMessageDetail) return null
+  if (!showNav) return null
   return <>
     <nav aria-label={language === "en" ? "Main navigation" : "주요 메뉴"} style={{ position: "fixed", bottom: "calc(12px + env(safe-area-inset-bottom))", left: 0, right: 0, zIndex: 50, display:"flex", justifyContent:"center", pointerEvents:"none", boxSizing:"border-box" }}>
       <div style={{ position: "relative", maxWidth: 320, width: "85%", margin: "0 auto", height: 58, display: "grid", gridTemplateColumns: "repeat(5,minmax(0,1fr))", alignItems: "center", padding: "0 12px", boxSizing: "border-box", borderRadius:9999, backgroundColor:isDark?"rgba(30,30,38,.96)":"rgba(255,255,255,.95)", backdropFilter:"blur(16px)", border:"1px solid "+(isDark?"rgba(71,85,105,.55)":"rgba(226,232,240,.9)"), boxShadow:"0 8px 28px rgba(15,23,42,.12)", pointerEvents:"auto" }}>
