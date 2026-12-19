@@ -2,12 +2,15 @@
 
 - 기준 브랜치: ux-overhaul (main 변경 없음)
 - 최신 작업 기준일: 2026-12-20
-- 마지막으로 확인한 작업 커밋: d84aa872e887513036339ad016f7d2917170ffd2
+- 마지막으로 확인한 작업 커밋: b8d13729c9ce2583c7fb43ef3dbd1f7e8b08ca43
 - 운영 DB 변경/적용: 없음
 - 비밀키/.env 열람: 없음
 - 결제·실제 SMS/알림톡 연동: 없음
 
 ## 완료한 작업(부분 완료)
+
+- [x] Vercel Preview build pipeline에 typecheck → Vitest → lint:copy → Vite production build를 연결 (ad6bf81d). `b8d13729` Preview READY 확인.
+- [x] 소유자 홈의 보호 보장성 문구를 실제 기능 설명으로 교체: “등록한 물건 관리”, “등록한 소지품을 한곳에서 관리하세요”. (UX-OWNER-01, b8d13729)
 
 - [x] 기존 nav policy, Radix Dialog sheet, AuthedShell, loading-preview 개발 전용 변경은 선행 커밋에 존재.
 - [x] 습득자 랜딩에 h1/부제, 원탭 제보 선택지, 직접 쓰기 경로를 추가.
@@ -56,6 +59,8 @@
 
 ## Blockers / known risks
 
+0. GitHub Actions가 runner_id=0 / steps 없음으로 실패하는 문제는 지속. Vercel Preview를 실제 검증 경로로 사용하도록 변경했으며 GitHub Actions 원인 자체는 미해결.
+
 1. GitHub file contents API로 파일별 커밋을 생성했다. 변경 후 커밋마다 Preview 빌드를 확인하는 흐름이 필요하지만, 마지막으로 생성한 Vercel build dpl_AW9VJh3M28PHUTG328MS4hKCR4q9가 QUEUED 상태에 머물러 최신 C 변경의 typecheck/build를 확인하지 못했다. 검증되지 않은 변경이 포함된 커밋이 있으므로 완료로 간주하지 않는다.
 2. artifacts/safetag/package.json에 별도 lint 스크립트가 없으며 테스트 프레임워크 설치/설정 여부도 미확인.
 3. 운영 Supabase DB의 실제 migration 적용 상태, 알림 구독 수, webhook/push delivery 결과, IP rate limit 헤더 지원 여부는 미확인.
@@ -64,7 +69,7 @@
 
 ## 다음 재개 순서
 
-1. 최신 HEAD d84aa872에 대한 Vercel Preview를 생성/확인하고, typecheck/build 오류가 있으면 수정한다.
+1. 최신 HEAD b8d13729에 대한 Vercel Preview READY 확인. TypeScript → Vitest → copy lint → Vite build 실행 체인 구성됨.
 2. C Finder 잔여 작업을 마무리하고 각 커밋마다 Preview build READY를 확인한다.
 3. D 소유자 앱을 진행하고 E 정리 작업을 진행한다.
 4. 테스트·lint·번들 측정·Playwright 및 수동 QA를 마친 후 최종 보고한다.
