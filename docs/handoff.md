@@ -2,7 +2,8 @@
 
 - 기준 브랜치: ux-overhaul (main 변경 없음)
 - 최신 작업 기준일: 2026-12-20
-- 마지막으로 확인한 작업 커밋: b8d13729c9ce2583c7fb43ef3dbd1f7e8b08ca43
+- 마지막 코드 변경 커밋: 98d2e633f89a301fc8cf6c4b6a9464e1429ab355
+- 최신 핸드오프 기록은 본 커밋 다음 문서 커밋으로 갱신 예정
 - 운영 DB 변경/적용: 없음
 - 비밀키/.env 열람: 없음
 - 결제·실제 SMS/알림톡 연동: 없음
@@ -11,6 +12,7 @@
 
 - [x] Vercel Preview build pipeline에 typecheck → Vitest → lint:copy → Vite production build를 연결 (ad6bf81d). `b8d13729` Preview READY 확인.
 - [x] 소유자 홈의 보호 보장성 문구를 실제 기능 설명으로 교체: “등록한 물건 관리”, “등록한 소지품을 한곳에서 관리하세요”. (UX-OWNER-01, b8d13729)
+- [x] 조직 QR 접수 화면 footer의 검증되지 않은 개인정보 이용 보장 문구를 조직별 처리·보관 안내 확인 문구로 교체. (UX-B2B-02, 98d2e633)
 
 - [x] 기존 nav policy, Radix Dialog sheet, AuthedShell, loading-preview 개발 전용 변경은 선행 커밋에 존재.
 - [x] 습득자 랜딩에 h1/부제, 원탭 제보 선택지, 직접 쓰기 경로를 추가.
@@ -69,7 +71,7 @@
 
 ## 다음 재개 순서
 
-1. 최신 HEAD b8d13729에 대한 Vercel Preview READY 확인. TypeScript → Vitest → copy lint → Vite build 실행 체인 구성됨.
+1. 최신 코드 HEAD 98d2e633의 Vercel Preview가 QUEUED 상태. 이전 코드 HEAD b8d13729 Preview는 READY. 최신 변경의 typecheck/test/lint/build 검증은 배포 완료 후 확인해야 함.
 2. C Finder 잔여 작업을 마무리하고 각 커밋마다 Preview build READY를 확인한다.
 3. D 소유자 앱을 진행하고 E 정리 작업을 진행한다.
 4. 테스트·lint·번들 측정·Playwright 및 수동 QA를 마친 후 최종 보고한다.
