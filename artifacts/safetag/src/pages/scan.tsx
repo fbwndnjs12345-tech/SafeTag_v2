@@ -33,10 +33,7 @@ function ScanHeader() {
         <SafeTagLogo className="h-6 w-6" />
         <span className="text-[16px] font-bold tracking-[-0.04em] text-[#191F28]">SafeTag</span>
       </div>
-      <div style={{ display: "inline-flex", height: 28, alignItems: "center", gap: 6, borderRadius: 9999, backgroundColor: "#EFF6FF", padding: "0 10px", color: "#3182F6", fontSize: 12, fontWeight: 600, flexShrink: 0 }}>
-        <ShieldCheck className="h-3.5 w-3.5" />
-        보안 연결됨
-      </div>
+      <span className="text-xs font-medium text-[#596579]">도움말</span>
     </header>
   )
 }
@@ -209,7 +206,7 @@ export default function ScanPage() {
           <div className={item.imageUrl ? "mt-3" : "mt-2"}>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[13px] font-semibold text-[#596579]">{categoryLabel(item.category)}</span>
-              <span className={`inline-flex min-h-6 items-center rounded-full px-2.5 text-[13px] font-bold ${isLost ? "bg-[#FFF0F1] text-[#D93645]" : "bg-[#EAF7EF] text-[#16834A]"}`}>{isLost ? "분실 중" : "보호 중"}</span>
+              {isLost && <span className="inline-flex min-h-6 items-center rounded-full bg-[#FFF0F1] px-2.5 text-[13px] font-bold text-[#D93645]">주인이 지금 찾고 있어요</span>}
             </div>
             <h1 className="mt-1 break-words text-[26px] font-bold leading-[1.3] tracking-[-0.045em] text-[#191F28]">
               {item.name}
@@ -243,13 +240,13 @@ export default function ScanPage() {
               <li className="flex items-start gap-2.5">
                 <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#3182F6]" strokeWidth={2.5} />
                 <span className="text-[14px] leading-[1.55] text-[#333D4B]">
-                  주인과 습득자 서로의 전화번호·개인정보는 절대 공개되지 않아요
+                  대화 화면에 서로의 전화번호가 표시되지 않아요
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
                 <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#3182F6]" strokeWidth={2.5} />
                 <span className="text-[14px] leading-[1.55] text-[#333D4B]">
-                  메시지를 남기면 주인에게 즉시 알림이 전송돼요
+                  메시지를 보내면 주인에게 알림이 전달돼요
                 </span>
               </li>
             </ul>
@@ -272,8 +269,14 @@ export default function ScanPage() {
 
           {!isOwnerPreview && !isReturned && <LocationOnlyAction onShare={() => navigate(`/scan/${qrToken}/contact`)} />}
           {!isOwnerPreview && !isReturned && <p style={{margin:"4px 0 0",textAlign:"center",fontSize:12,color:"#596579"}}>위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
-          <div style={{marginTop:12,textAlign:"center",fontSize:12,lineHeight:1.6,color:"#596579"}}><p style={{margin:0}}>SafeTag QR 태그 · 대화는 QR 화면에서 이어집니다</p><Link href="/register" style={{display:"inline-block",marginTop:5,color:"#3182F6",fontWeight:700,textDecoration:"none"}}>내 소지품도 SafeTag로 무료로 보호해 보세요 &gt;</Link></div>
-        </div>
+          <div style={{marginTop:12,textAlign:"center",fontSize:12,lineHeight:1.6,color:"#596579"}}>
+            <p style={{margin:0}}>위치는 소유자에게만 전달돼요.</p>
+            <div style={{display:"flex",justifyContent:"center",gap:14,marginTop:6}}>
+              <Link href="/privacy" className="underline">개인정보처리방침</Link>
+              <Link href="/terms" className="underline">이용약관</Link>
+              <Link href="/support" className="underline">도움말·신고</Link>
+            </div>
+          </div>
       </div>
     </ScanShell>
   )
