@@ -17,6 +17,7 @@ import { MAX_MESSAGE_LENGTH, getFinderCurrentLocation, markFinderScanLocationUna
 import { supabase } from "@/lib/supabase"
 import type { Message } from "@/types"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
+import { formatDateTime } from "@/lib/format-date"
 
 const QUICK_MESSAGES = [
   "제가 물건을 보관하고 있어요",
