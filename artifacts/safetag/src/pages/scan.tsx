@@ -125,7 +125,7 @@ export default function ScanPage() {
       <ScanShell>
         <main className="mx-auto flex min-h-[calc(100svh-52px)] w-full max-w-md flex-col px-5 pb-8 pt-8">
           <div className="flex flex-1 flex-col justify-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#3182F6]">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#1769E8]">
               <Package className="h-7 w-7" />
             </div>
             <p className="mt-7 text-[13px] font-semibold tracking-[0.08em] text-[#596579]">SAFETAG QR</p>
@@ -139,14 +139,14 @@ export default function ScanPage() {
           {user ? (
             <Link
               href={`/register?qr=${encodeURIComponent(qrToken)}`}
-              className="flex min-h-[56px] w-full items-center justify-center rounded-[14px] bg-[#3182F6] px-5 text-[15px] font-semibold text-white"
+              className="flex min-h-[56px] w-full items-center justify-center rounded-[14px] bg-[#1769E8] px-5 text-[15px] font-semibold text-white"
             >
               이 QR을 내 물건에 등록하기
             </Link>
           ) : (
             <Link
               href={`/login?redirect=${encodeURIComponent("/register?qr=" + qrToken)}`}
-              className="flex min-h-[56px] w-full items-center justify-center rounded-[14px] bg-[#3182F6] px-5 text-[15px] font-semibold text-white"
+              className="flex min-h-[56px] w-full items-center justify-center rounded-[14px] bg-[#1769E8] px-5 text-[15px] font-semibold text-white"
             >
               로그인하고 QR 등록하기
             </Link>
@@ -169,7 +169,7 @@ export default function ScanPage() {
           <Button
             type="button"
             onClick={() => void refetch()}
-            className="h-[56px] w-full rounded-[14px] bg-[#3182F6] px-5 text-[15px] font-semibold text-white hover:bg-[#1B6FE5]"
+            className="h-[56px] w-full rounded-[14px] bg-[#1769E8] px-5 text-[15px] font-semibold text-white hover:bg-[#1457C5]"
           >
             <RefreshCw className="mr-2 h-4 w-4" />
             다시 불러오기
@@ -232,19 +232,19 @@ export default function ScanPage() {
           >
             <ul className="space-y-2">
               <li className="flex items-start gap-2.5">
-                <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#3182F6]" strokeWidth={2.5} />
+                <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#1769E8]" strokeWidth={2.5} />
                 <span className="text-[13px] leading-[1.45] text-[#333D4B]">
                   별도 앱 설치나 회원가입이 필요 없어요
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#3182F6]" strokeWidth={2.5} />
+                <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#1769E8]" strokeWidth={2.5} />
                 <span className="text-[14px] leading-[1.55] text-[#333D4B]">
                   대화 화면에 서로의 전화번호가 표시되지 않아요
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#3182F6]" strokeWidth={2.5} />
+                <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#1769E8]" strokeWidth={2.5} />
                 <span className="text-[14px] leading-[1.55] text-[#333D4B]">
                   메시지를 보내면 주인에게 알림이 전달돼요
                 </span>
@@ -261,7 +261,7 @@ export default function ScanPage() {
           {!isOwnerPreview && !isReturned && <Button
             type="button"
             onClick={() => navigate(`/scan/${qrToken}/contact`)}
-            className="flex h-[56px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#3182F6] px-5 text-[15px] font-bold text-white shadow-[0_2px_5px_rgba(49,130,246,0.18)] transition-colors hover:bg-[#1B6FE5] active:bg-[#155FC4]"
+            className="flex h-[56px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#1769E8] px-5 text-[15px] font-bold text-white shadow-[0_2px_5px_rgba(49,130,246,0.18)] transition-colors hover:bg-[#1457C5] active:bg-[#155FC4]"
           >
             <MessageCircle className="h-[19px] w-[19px]" />
             주인에게 발견 알리고 메시지 보내기
