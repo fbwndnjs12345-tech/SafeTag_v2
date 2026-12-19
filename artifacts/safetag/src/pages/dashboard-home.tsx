@@ -8,7 +8,6 @@ import { useItems, useOwnerMessageConversations } from "@/hooks/use-items"
 import { useAuth } from "@/hooks/use-auth"
 import { fetchDashboardActivity } from "@/lib/items"
 import { ErrorDiagnosticView } from "@/components/error-diagnostic-view"
-import { MobileNav } from "@/components/layout/mobile-nav"
 
 const C = { page: "#F2F4F6", ink: "#191F28", muted: "#6B7684", blue: "#3182F6", red: "#F04438", green: "#00A86B", white: "#FFFFFF" }
 const card: CSSProperties = { background: C.white, borderRadius: 20, boxSizing: "border-box", boxShadow: "0 2px 12px rgba(15,23,42,.045)" }
@@ -148,7 +147,6 @@ export default function DashboardHomePage() {
           </Link>
         </main>
       </div>
-      <MobileNav />
     </div>
   )
 }
