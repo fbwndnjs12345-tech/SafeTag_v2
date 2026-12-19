@@ -140,6 +140,7 @@ export default function ScanContactPage() {
   const [sharedLocation, setSharedLocation] = useState<{latitude:number;longitude:number;accuracy:number|null}|null>(null)
   const [noticeExpanded, setNoticeExpanded] = useState(false)
   const [linkCopied, setLinkCopied] = useState(false)
+  const [pwaHelpOpen, setPwaHelpOpen] = useState(false)
   const messageListRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const stickToBottomRef = useRef(true)
@@ -442,6 +443,16 @@ export default function ScanContactPage() {
               전달됐어요 · 주인이 확인하면 이 대화에 표시돼요 · 창을 닫아도 돼요.
             </div>
           )}
+          {sent && <section className="mt-3 rounded-2xl border border-[#DCE8F8] bg-[#F7FAFF] p-3" aria-label="답장 받기 안내">
+            <p className="text-sm font-bold text-[#243B53]">답장 받기</p>
+            <p className="mt-1 text-xs leading-5 text-[#596579]">이 화면을 열어두면 새 메시지가 도착할 때 대화에 표시됩니다.</p>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button type="button" onClick={async()=>{const url=window.location.href;try{if(navigator.share)await navigator.share({title:item.name+" SafeTag 대화",url});else{await navigator.clipboard.writeText(url);setLinkCopied(true)}}catch{try{await navigator.clipboard.writeText(url);setLinkCopied(true)}catch{setLinkCopied(false)}}}} className="min-h-11 rounded-xl border border-[#DCE3EB] bg-white px-2 text-xs font-semibold text-[#344054]">{linkCopied?"링크 복사됨":"링크 저장·공유"}</button>
+              <button type="button" onClick={()=>setPwaHelpOpen(value=>!value)} className="min-h-11 rounded-xl border border-[#DCE3EB] bg-white px-2 text-xs font-semibold text-[#344054]">홈 화면에 추가</button>
+            </div>
+            {pwaHelpOpen && <p className="mt-2 text-xs leading-5 text-[#596579]">브라우저 메뉴에서 ‘홈 화면에 추가’ 또는 ‘앱 설치’를 선택하면 이 대화 링크를 홈 화면에서 열 수 있습니다.</p>}
+            <div className="mt-2 rounded-lg bg-white px-3 py-2 text-xs text-[#98A2B3]">알림톡 안내는 준비 중입니다. 현재 발송 기능은 제공되지 않습니다.</div>
+          </section>}
           {draft.length >= 800 && <p className="mt-1 px-1 text-right text-[13px] tabular-nums text-[#596579]">{draft.length}/{MAX_MESSAGE_LENGTH}</p>}
           {!isOwnerPreview && <div className="mt-2 flex justify-center gap-4 text-xs text-[#667085]"><a href="/support" className="underline">신고·차단·도움말</a><a href="/privacy" className="underline">개인정보처리방침</a></div>}
           
