@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { Fragment, useCallback, useEffect, useRef, useState } from "react"
 import { useTheme } from "next-themes"
 import { useQueryClient } from "@tanstack/react-query"
 import {
@@ -128,6 +128,8 @@ export default function ScanContactPage() {
     isError: messagesError,
   } = usePublicMessages(qrToken, conversation.conversationToken)
   const messages = publicMessages ?? []
+  const sentQuickMessages = new Set(messages.filter(message => message.senderType !== "owner").map(message => message.message))
+  const ownerContactWarning = messages.some(message => message.senderType === "owner" && /(?:01[016789][- ]?\d{3,4}[- ]?\d{4}|\d{2,4}-\d{3,4}-\d{4}|계좌|송금|입금|카카오뱅크|토스뱅크)/i.test(message.message))
   const sendMutation = useSendFinderMessage(qrToken, conversation.conversationToken)
   const [draft, setDraft] = useState("")
   const [manualLocation, setManualLocation] = useState("")
@@ -318,9 +320,16 @@ export default function ScanContactPage() {
                 
               </section>
             )}
-            {messages.map((message) => (
-              <FinderMessageBubble key={message.id} message={message} />
-            ))}
+            {ownerContactWarning && <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">연락처나 금융정보가 포함된 메시지가 있어요. SafeTag 안에서 대화를 이어가고 외부 송금·거래 요청은 주의해 주세요.</div>}
+            {messages.map((message, index) => {
+              const previous = messages[index - 1]
+              const day = new Date(message.createdAt).toLocaleDateString("ko-KR")
+              const previousDay = previous ? new Date(previous.createdAt).toLocaleDateString("ko-KR") : ""
+              return <Fragment key={message.id}>
+                {day !== previousDay && <div className="my-1 self-center rounded-full bg-[#F2F4F6] px-3 py-1 text-[11px] text-[#667085]">{day}</div>}
+                <FinderMessageBubble message={message} />
+              </Fragment>
+            })}
             {sharedLocation && <div style={{alignSelf:"flex-end",width:260,maxWidth:"88%",borderRadius:16,border:"1px solid "+(isDark?"#2C2C35":"#DCE8F8"),backgroundColor:isDark?"#1C1C22":"#F4F8FF",padding:14,boxSizing:"border-box"}}>
               <div style={{display:"flex",alignItems:"center",gap:9}}>
                 <div style={{width:38,height:38,flexShrink:0,borderRadius:12,display:"grid",placeItems:"center",backgroundColor:isDark?"#203B5B":"#E1EEFF",color:"#3182F6"}}><MapPin size={19}/></div>
@@ -339,13 +348,13 @@ export default function ScanContactPage() {
       <footer style={{ position: "sticky", bottom: 0, zIndex: 20, flexShrink: 0, borderTop: "1px solid #F2F4F6", backgroundColor: isDark ? "#101013" : "#FFFFFF", borderTopColor: isDark ? "#2C2C35" : "#F2F4F6", padding: "12px 16px max(env(safe-area-inset-bottom), 12px)", boxSizing: "border-box", width: "100%", maxWidth: "100%" }}>
         <div style={{ width: "100%", maxWidth: 448, margin: "0 auto", boxSizing: "border-box" }}>
           <div style={{display:isOwnerPreview?"none":undefined}} className="mb-2 flex flex-nowrap gap-2 overflow-x-auto whitespace-nowrap pr-2 [scrollbar-width:none]">
-            {QUICK_MESSAGES.map((message) => (
+            {QUICK_MESSAGES.filter(message => !sentQuickMessages.has(message)).map((message) => (
               <button
                 key={message}
                 type="button"
                 onClick={() => void handleSend(message)}
                 disabled={conversationLocked || sendMutation.isPending || !conversation.conversationToken}
-                className="flex min-h-9 shrink-0 items-center rounded-full border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-[13px] font-medium leading-4 text-[#334155] transition-colors hover:bg-[#F8FAFC] disabled:opacity-50"
+                className="flex min-h-11 shrink-0 items-center rounded-full border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-[13px] font-medium leading-4 text-[#334155] transition-colors hover:bg-[#F8FAFC] disabled:opacity-50"
               >
                 {message}
               </button>
@@ -430,11 +439,11 @@ export default function ScanContactPage() {
           {sent && (
             <div className="mt-2 flex items-center gap-2 px-1 text-[13px] text-[#3182F6]" aria-live="polite">
               <CheckCircle2 className="h-4 w-4" />
-              메시지가 주인에게 전송되었습니다.
+              전달됐어요 · 주인이 확인하면 이 대화에 표시돼요 · 창을 닫아도 돼요.
             </div>
           )}
           {draft.length >= 800 && <p className="mt-1 px-1 text-right text-[13px] tabular-nums text-[#596579]">{draft.length}/{MAX_MESSAGE_LENGTH}</p>}
-          {!isOwnerPreview && <p style={{marginTop:8,textAlign:"center",fontSize:12,color:isDark?"#9E9EA8":"#596579"}}>위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
+          {!isOwnerPreview && <div className="mt-2 flex justify-center gap-4 text-xs text-[#667085]"><a href="/support" className="underline">신고·차단·도움말</a><a href="/privacy" className="underline">개인정보처리방침</a></div>}
           
         </div>
       </footer>
