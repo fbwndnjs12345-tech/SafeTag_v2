@@ -107,26 +107,39 @@ function ProtectedRoute({ page }: { page?: "home" | "map" | "messages" | "items"
   }
   if (isUnconfirmedEmailUser(user)) return <Redirect to={`/verify-email?email=${encodeURIComponent(user.email ?? '')}`} />
   if (!onboardingCompleted) return <Redirect to="/signup" />
-  if (page === "organization") return <DashboardPageErrorBoundary page="/organizations"><OrganizationPortalPage /></DashboardPageErrorBoundary>
-  if (page === "organizationWorkspace") return <DashboardPageErrorBoundary page="/organizations/workspace"><OrganizationWorkspacePage /></DashboardPageErrorBoundary>
-  if (page === "home") return <DashboardPageErrorBoundary page="/dashboard"><DashboardHomePage /></DashboardPageErrorBoundary>
-  if (page === "map") return <DashboardPageErrorBoundary page="/map"><DashboardMapPage /></DashboardPageErrorBoundary>
-  if (page === "messages") return <DashboardPageErrorBoundary page="/messages"><DashboardMessagesPage /></DashboardPageErrorBoundary>
-  if (page) {
-    const pageComponent = page === "items" ? <DashboardItemsPage /> : page === "register" ? <DashboardRegisterPage /> : page === "claim" ? <DashboardClaimQrPage /> : page === "profile" ? <DashboardProfileEditPage /> : page === "settings" ? <DashboardSettingsPage /> : page === "activity" ? <DashboardActivityPage /> : page === "itemQr" ? <DashboardItemQrPage /> : page === "itemScans" ? <DashboardItemScansPage /> : page === "editScan" ? <DashboardEditScanPage /> : <DashboardTransfersPage />
-    return <DashboardPageErrorBoundary key={currentPath} page={currentPath}><DashboardLayout>{pageComponent}</DashboardLayout></DashboardPageErrorBoundary>
-  }
-  return <DashboardPageErrorBoundary key={currentPath} page={currentPath}><DashboardLayout><Switch>
+  const pageComponent = page === "organization" ? <OrganizationPortalPage /> :
+    page === "organizationWorkspace" ? <OrganizationWorkspacePage /> :
+    page === "home" ? <DashboardHomePage /> :
+    page === "map" ? <DashboardMapPage /> :
+    page === "messages" ? <DashboardMessagesPage /> :
+    page === "items" ? <DashboardItemsPage /> :
+    page === "register" ? <DashboardRegisterPage /> :
+    page === "claim" ? <DashboardClaimQrPage /> :
+    page === "profile" ? <DashboardProfileEditPage /> :
+    page === "settings" ? <DashboardSettingsPage /> :
+    page === "activity" ? <DashboardActivityPage /> :
+    page === "itemQr" ? <DashboardItemQrPage /> :
+    page === "itemScans" ? <DashboardItemScansPage /> :
+    page === "editScan" ? <DashboardEditScanPage /> :
+    page === "transfers" ? <DashboardTransfersPage /> : null
+  const routeContent = pageComponent ?? <Switch>
     <Route path="/dashboard/items/:id/qr" component={DashboardItemQrPage} />
     <Route path="/dashboard/items/:id/scans/:scanId/edit" component={DashboardEditScanPage} />
     <Route path="/dashboard/items/:id/scans" component={DashboardItemScansPage} />
     <Route path="/dashboard/activity" component={DashboardActivityPage} />
-    <Route path="/dashboard/items" component={() => <DashboardPageErrorBoundary page="/dashboard/items"><DashboardItemsPage /></DashboardPageErrorBoundary>} />
-    <Route path="/dashboard/register" component={() => <DashboardPageErrorBoundary page="/dashboard/register"><DashboardRegisterPage /></DashboardPageErrorBoundary>} />
+    <Route path="/dashboard/items" component={DashboardItemsPage} />
+    <Route path="/dashboard/register" component={DashboardRegisterPage} />
     <Route path="/dashboard/transfers" component={DashboardTransfersPage} />
-    <Route path="/dashboard/settings" component={() => <DashboardPageErrorBoundary page="/dashboard/settings"><DashboardSettingsPage /></DashboardPageErrorBoundary>} />
+    <Route path="/dashboard/settings" component={DashboardSettingsPage} />
     <Route component={NotFound} />
-  </Switch></DashboardLayout></DashboardPageErrorBoundary>
+  </Switch>
+  return <Suspense fallback={<FullScreenLoader />}>
+    <DashboardLayout>
+      <DashboardPageErrorBoundary key={currentPath} page={currentPath}>
+        <Suspense fallback={<RouteLoadingFallback />}>{routeContent}</Suspense>
+      </DashboardPageErrorBoundary>
+    </DashboardLayout>
+  </Suspense>
 }
 function SignupRoute() { const { user, loading, onboardingCompleted } = useAuth(); if (loading) return <FullScreenLoader />; if (!user) return <Redirect to="/login" />; if (isUnconfirmedEmailUser(user)) return <Redirect to={`/verify-email?email=${encodeURIComponent(user.email ?? '')}`} />; if (onboardingCompleted) return <Redirect to={getPendingAuthRedirect()} />; return <SignupPage />; }
 function PasswordVerifyRoute() { const { user, loading } = useAuth(); if (loading) return <FullScreenLoader />; if (!user) return <Redirect to="/login" />; return <PasswordVerifyPage />; }
