@@ -3,7 +3,6 @@ import { Link, useLocation, useParams } from "wouter"
 import {
   Check,
   Loader2,
-  MapPin,
   MessageCircle,
   Package,
   RefreshCw,
@@ -18,6 +17,78 @@ import { SafeTagLogo } from "@/components/ui/safetag-logo"
 const categoryLabel = (category: string) =>
   ITEM_CATEGORIES.find((entry) => entry.value === category)?.label ?? category
 
+
+function LocationOnlyAction({ onShare }: { onShare: () => void }) {
+  return (
+    <button type="button" onClick={onShare} className="flex min-h-[44px] w-full items-center justify-center rounded-xl px-3 text-[14px] font-semibold text-[#596579] hover:bg-[#F7F8FA]">
+      위치 공유
+    </button>
+  )
+}
+
+function ScanHeader() {
+  return (
+    <header style={{ height: 52, flexShrink: 0, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #F2F4F6", padding: "0 20px", boxSizing: "border-box", maxWidth: "100%" }}>
+      <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0 }}>
+        <SafeTagLogo className="h-6 w-6" />
+        <span className="text-[16px] font-bold tracking-[-0.04em] text-[#191F28]">SafeTag</span>
+      </div>
+      <div style={{ display: "inline-flex", height: 28, alignItems: "center", gap: 6, borderRadius: 9999, backgroundColor: "#EFF6FF", padding: "0 10px", color: "#3182F6", fontSize: 12, fontWeight: 600, flexShrink: 0 }}>
+        <ShieldCheck className="h-3.5 w-3.5" />
+        보안 연결됨
+      </div>
+    </header>
+  )
+}
+
+function ScanShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: "#FFFFFF", color: "#191F28", paddingTop: "env(safe-area-inset-top, 0px)" }}>
+      <ScanHeader />
+      {children}
+    </div>
+  )
+}
+
+function LoadingState() {
+  return (
+    <ScanShell>
+      <main aria-label="물건 정보 불러오는 중" style={{ width: "100%", maxWidth: 448, margin: "0 auto", padding: "20px 20px 192px", boxSizing: "border-box" }}>
+        <div className="h-[220px] animate-pulse rounded-2xl bg-[#F2F4F6]" />
+        <div className="mt-6 h-4 w-24 animate-pulse rounded bg-[#F2F4F6]" />
+        <div className="mt-3 h-8 w-2/3 animate-pulse rounded bg-[#F2F4F6]" />
+        <div className="mt-8 h-16 animate-pulse rounded-xl bg-[#F2F4F6]" />
+      </main>
+      <div className="fixed inset-x-0 bottom-0 border-t border-[#F2F4F6] bg-white/95 px-5 pt-4 backdrop-blur">
+        <div className="mx-auto h-14 max-w-md animate-pulse rounded-[14px] bg-[#F2F4F6]" />
+        <div style={{ height: "max(env(safe-area-inset-bottom), 12px)" }} />
+      </div>
+    </ScanShell>
+  )
+}
+
+function MessageState({
+  title,
+  description,
+  action,
+}: {
+  title: string
+  description: string
+  action?: React.ReactNode
+}) {
+  return (
+    <ScanShell>
+      <main className="mx-auto flex min-h-[calc(100svh-52px)] w-full max-w-md flex-col items-center justify-center px-6 pb-12 text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F2F4F6]">
+          <Package className="h-7 w-7 text-[#596579]" />
+        </div>
+        <h1 className="mt-6 text-[22px] font-bold leading-[1.35] tracking-[-0.04em]">{title}</h1>
+        <p className="mt-2 max-w-[280px] text-[15px] leading-6 text-[#596579]">{description}</p>
+        {action && <div className="mt-7 w-full">{action}</div>}
+      </main>
+    </ScanShell>
+  )
+}
 
 function LocationOnlyAction({ onShare }: { onShare: () => void }) {
   return (
