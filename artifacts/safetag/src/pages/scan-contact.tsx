@@ -30,14 +30,8 @@ const QUICK_MESSAGES = [
 type LocationState = "idle" | "requesting" | "saved" | "error" | "denied"
 
 function formatMessageDate(dateString: string) {
-  return new Date(dateString).toLocaleString("ko-KR", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  })
+  return formatDateTime(dateString)
 }
-
 function FinderMessageBubble({ message }: { message: Message }) {
   const isOwner = message.senderType === "owner"
   const { resolvedTheme } = useTheme()
