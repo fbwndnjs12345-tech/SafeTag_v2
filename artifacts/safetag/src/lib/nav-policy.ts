@@ -20,12 +20,14 @@ export interface NavPolicy {
   reserveSpace: boolean
 }
 
-/** Normalize route input before applying the single mobile navigation policy. */
+/** Normalize query, hash, trailing slash and supported language prefixes. */
 export function normalizeNavPathname(input: string): string {
-  const withoutQueryOrHash = (input || "/").split(/[?#]/, 1)[0] || "/"
-  let path = withoutQueryOrHash.replace(/\\/g, "/").replace(/\\/+$/, "") || "/"
-  path = path.replace(/^\/(?:ko|en|ko-[a-z]{2}|en-[a-z]{2})(?=\/|$)/i, "") || "/"
-  return path.replace(/\\/+$/, "") || "/"
+  const raw = input || "/"
+  const pathOnly = raw.split(/[?#]/, 1)[0] || "/"
+  const normalized = pathOnly.replace(/\/+$/, "") || "/"
+  const withoutLocale =
+    normalized.replace(/^\/(?:ko|en|ko-[a-z]{2}|en-[a-z]{2})(?=\/|$)/i, "") || "/"
+  return withoutLocale.replace(/\/+$/, "") || "/"
 }
 
 export function getNavPolicy(pathname: string): NavPolicy {
@@ -36,15 +38,16 @@ export function getNavPolicy(pathname: string): NavPolicy {
     : ""
   const params = new URLSearchParams(queryString)
   const isDetail = DETAIL_QUERY_KEYS.some((key) => params.has(key))
-  const isKnownRoot = new Set([
+  const knownRootPaths = new Set([
     "/",
     "/home",
     "/dashboard",
     "/items",
     "/messages",
     "/settings",
-  ]).has(path)
-  const isForm = HIDDEN_EXACT_PATHS.has(path)
-  const showNav = isKnownRoot && !isForm && !isDetail
+  ])
+  const showNav = knownRootPaths.has(path) &&
+    !HIDDEN_EXACT_PATHS.has(path) &&
+    !isDetail
   return { showNav, reserveSpace: showNav }
 }
