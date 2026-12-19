@@ -59,7 +59,6 @@ function LoadingState() {
         <div className="mx-auto h-14 max-w-md animate-pulse rounded-[14px] bg-[#F2F4F6]" />
         <div style={{ height: "max(env(safe-area-inset-bottom), 12px)" }} />
       </div>
-      </div>
     </ScanShell>
   )
 }
@@ -87,13 +86,6 @@ function MessageState({
   )
 }
 
-function LocationOnlyAction({ onShare }: { onShare: () => void }) {
-  return (
-    <button type="button" onClick={onShare} className="flex min-h-[44px] w-full items-center justify-center rounded-xl px-3 text-[14px] font-semibold text-[#596579] hover:bg-[#F7F8FA]">
-      위치 공유
-    </button>
-  )
-}
 
 /** Public item landing page opened after scanning a SafeTag QR code. */
 export default function ScanPage() {
@@ -277,6 +269,7 @@ export default function ScanPage() {
               <Link href="/support" className="underline">도움말·신고</Link>
             </div>
           </div>
+        </div>
       </div>
     </ScanShell>
   )
