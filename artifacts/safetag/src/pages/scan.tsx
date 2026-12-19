@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Link, useLocation, useParams } from "wouter"
 import {
   Check,
@@ -12,6 +12,7 @@ import { ITEM_CATEGORIES } from "@/constants"
 import { useItems, usePublicItem, useQrStickerStatus } from "@/hooks/use-items"
 import { useAuth } from "@/hooks/use-auth"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
+import { getOrStartFinderConversation, sendFinderMessage } from "@/lib/messages"
 
 const categoryLabel = (category: string) =>
   ITEM_CATEGORIES.find((entry) => entry.value === category)?.label ?? category
@@ -100,6 +101,26 @@ export default function ScanPage() {
   const isOwnerPreview = !!user && !!item && ownedItems.some(owned => owned.id === item.id)
   const isReturned = item?.status === "recovered"
   const [imageFailed, setImageFailed] = useState(false)
+  const [reporting, setReporting] = useState(false)
+  const [reportError, setReportError] = useState("")
+  const reportLock = useRef(false)
+  const reportChoices = ["제가 물건을 보관하고 있어요", "안내데스크·경비실에 맡겼어요", "경찰서에 맡길게요"]
+  const handleQuickReport = async (message: string) => {
+    if (reportLock.current || !qrToken || isReturned || isOwnerPreview) return
+    reportLock.current = true
+    setReporting(true)
+    setReportError("")
+    try {
+      const token = await getOrStartFinderConversation(qrToken)
+      await sendFinderMessage(qrToken, token, message)
+      navigate("/scan/" + qrToken + "/contact")
+    } catch (error) {
+      setReportError(error instanceof Error ? error.message : "제보를 전송하지 못했습니다. 다시 시도해 주세요.")
+    } finally {
+      reportLock.current = false
+      setReporting(false)
+    }
+  }
 
   if (!qrToken) {
     return (
@@ -177,6 +198,8 @@ export default function ScanPage() {
     <ScanShell>
       <main style={{ width: "100%", maxWidth: 448, margin: "0 auto", padding: "12px 20px 220px", boxSizing: "border-box", overflowX: "hidden" }}>
         {isOwnerPreview && <div role="status" style={{marginBottom:14,padding:"12px 14px",borderRadius:12,backgroundColor:"#EFF6FF",color:"#245EA8",fontSize:13,fontWeight:650,lineHeight:1.5}}>내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
+        <h1 className="mb-2 text-[24px] font-bold leading-tight">이 물건의 주인에게 알려주세요</h1>
+        <p className="mb-3 text-sm text-[#596579]">가입 없이 30초 · 연락처는 공개되지 않아요</p>
         {isReturned && <div role="status" style={{marginBottom:10,padding:"12px 14px",borderRadius:12,backgroundColor:"#EFFAF3",border:"1px solid #B8E8C8",color:"#18794E",fontSize:13,fontWeight:700,lineHeight:1.55}}>반환 완료된 물품입니다. 습득자 메시지 및 위치 공유가 종료되었습니다.</div>}
          {isLost && <div role="alert" style={{marginBottom:10,padding:"9px 12px",borderRadius:11,backgroundColor:"#FFF0F1",border:"1px solid #FFC9CE",color:"#E03131",fontSize:14,fontWeight:750,lineHeight:1.55}}>🚨 분실 신고된 물건입니다 · 발견 시 즉시 연락해 주세요</div>}
         <section aria-label="분실물 정보">
@@ -200,9 +223,9 @@ export default function ScanPage() {
               <span className="text-[13px] font-semibold text-[#596579]">{categoryLabel(item.category)}</span>
               {isLost && <span className="inline-flex min-h-6 items-center rounded-full bg-[#FFF0F1] px-2.5 text-[13px] font-bold text-[#D93645]">주인이 지금 찾고 있어요</span>}
             </div>
-            <h1 className="mt-1 break-words text-[26px] font-bold leading-[1.3] tracking-[-0.045em] text-[#191F28]">
+            <h2 className="mt-1 break-words text-[26px] font-bold leading-[1.3] tracking-[-0.045em] text-[#191F28]">
               {item.name}
-            </h1>
+            </h2>
           </div>
 
           {item.description?.trim() && item.description.trim() !== item.name?.trim() && (
@@ -252,15 +275,19 @@ export default function ScanPage() {
         <div style={{ width: "100%", maxWidth: 448, margin: "0 auto", boxSizing: "border-box" }}>
           {!isOwnerPreview && !isReturned && <Button
             type="button"
-            onClick={() => navigate(`/scan/${qrToken}/contact`)}
-            className="flex h-[56px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#1769E8] px-5 text-[15px] font-bold text-white shadow-[0_2px_5px_rgba(49,130,246,0.18)] transition-colors hover:bg-[#1457C5] active:bg-[#155FC4]"
+            onClick={() => void handleQuickReport(reportChoices[0])}
+            disabled={reporting}
+            className="flex h-[56px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#1769E8] px-5 text-[15px] font-bold text-white shadow-[0_2px_5px_rgba(49,130,246,0.18)] transition-colors hover:bg-[#1457C5] active:bg-[#155FC4] disabled:opacity-60"
           >
             <MessageCircle className="h-[19px] w-[19px]" />
-            주인에게 발견 알리고 메시지 보내기
+            {reporting ? "제보 전송 중…" : reportChoices[0]}
           </Button>}
+          {!isOwnerPreview && !isReturned && <div className="mt-2 grid grid-cols-2 gap-2">{reportChoices.slice(1).map(choice => <button key={choice} type="button" disabled={reporting} onClick={() => void handleQuickReport(choice)} className="min-h-11 rounded-xl border border-[#DCE3EB] bg-white px-2 text-xs font-semibold text-[#344054] disabled:opacity-50">{choice}</button>)}</div>}
+          {!isOwnerPreview && !isReturned && <button type="button" onClick={() => navigate(`/scan/${qrToken}/contact`)} className="mt-2 min-h-11 w-full text-sm font-semibold text-[#1769E8]">직접 쓰기</button>}
+          {reportError && <p role="alert" className="mt-2 text-xs text-[#D93645]">{reportError}</p>}
 
           {!isOwnerPreview && !isReturned && <LocationOnlyAction onShare={() => navigate(`/scan/${qrToken}/contact`)} />}
-          {!isOwnerPreview && !isReturned && <p style={{margin:"4px 0 0",textAlign:"center",fontSize:12,color:"#596579"}}>위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
+
           <div style={{marginTop:12,textAlign:"center",fontSize:12,lineHeight:1.6,color:"#596579"}}>
             <p style={{margin:0}}>위치는 소유자에게만 전달돼요.</p>
             <div style={{display:"flex",justifyContent:"center",gap:14,marginTop:6}}>
