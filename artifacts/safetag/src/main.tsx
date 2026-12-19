@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+import "./design-tokens.css";
 
 // Recover once when an old cached HTML document requests a chunk removed by a
 // newer deployment. The reload fetches the current index.html; the marker
