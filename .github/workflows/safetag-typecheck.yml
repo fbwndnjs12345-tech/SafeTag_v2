@@ -1,19 +1,24 @@
-name: SafeTag typecheck and build
+name: SafeTag CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, ux-overhaul]
     paths:
       - "artifacts/safetag/**"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
-      - ".github/workflows/safetag-typecheck.yml"
+      - "package.json"
+      - "scripts/**"
+      - ".github/workflows/**"
   pull_request:
+    branches: [main, ux-overhaul]
     paths:
       - "artifacts/safetag/**"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
-      - ".github/workflows/safetag-typecheck.yml"
+      - "package.json"
+      - "scripts/**"
+      - ".github/workflows/**"
 
 permissions:
   contents: read
@@ -21,7 +26,12 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_ANON_KEY: ci-dummy-anon-key
+      VITE_KAKAO_MAPS_API_KEY: ci-dummy-kakao-key
+      VITE_SMARTSTORE_PRODUCT_URL: https://example.invalid/store
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -46,3 +56,7 @@ jobs:
         run: pnpm --filter @workspace/safetag typecheck
       - name: SafeTag production build
         run: pnpm --filter @workspace/safetag build
+      - name: Unit tests
+        run: pnpm test
+      - name: Copy lint
+        run: pnpm lint:copy
