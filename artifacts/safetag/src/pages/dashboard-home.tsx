@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useTheme } from "next-themes"
 import { Link } from "wouter"
-import { Bell, ShieldCheck, QrCode, Package, ScanLine, MessageCircle, ChevronRight, PackagePlus, AlertTriangle } from "lucide-react"
+import { Bell, QrCode, Package, ScanLine, MessageCircle, ChevronRight, PackagePlus, AlertTriangle } from "lucide-react"
 import { useNotifications } from "@/hooks/use-notifications"
 import { useItems, useOwnerMessageConversations } from "@/hooks/use-items"
 import { useAuth } from "@/hooks/use-auth"
@@ -41,7 +41,6 @@ export default function DashboardHomePage() {
   }, [isLoading])
 
   const lostCount = items.filter(item => item.status === "lost").length
-  const protectedCount = items.length - lostCount
   const unreadMessages = conversations.reduce((sum, conversation) => sum + conversation.unreadCount, 0)
   const unreadNotifications = notifications.filter(notification => !notification.read).length
   const hasUrgent = lostCount > 0 || unreadMessages > 0
@@ -73,18 +72,18 @@ export default function DashboardHomePage() {
               <div style={{ minWidth: 0, flex: 1 }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 7, borderRadius: 999, padding: "6px 11px", background: lostCount > 0 ? "rgba(251,146,60,.22)" : "rgba(255,255,255,.15)", color: "#FFFFFF", fontSize: 11, fontWeight: 700, backdropFilter: "blur(4px)" }}>
                   {lostCount > 0 ? <AlertTriangle size={13}/> : <span style={{ width: 6, height: 6, borderRadius: 99, background: "#86EFAC", boxShadow: "0 0 0 3px rgba(134,239,172,.16)" }}/>}
-                  {lostCount > 0 ? "분실 모드 작동 중" : "실시간 보호 가동 중"}
+                  {lostCount > 0 ? "분실 신고 확인 필요" : "등록한 물건 관리"}
                 </span>
                 <h1 style={{ margin: "14px 0 0", fontSize: 24, lineHeight: 1.32, letterSpacing: "-.045em", fontWeight: 800, wordBreak: "keep-all" }}>
-                  {isLoading ? "소지품을 안전하게 관리하고 있어요" : <>소지품 {items.length}개를<br/>안전하게 지키고 있어요</>}
+                  {isLoading ? "소지품 정보를 불러오고 있어요" : <>등록한 소지품을<br/>한곳에서 관리하세요</>}
                 </h1>
                 <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 7, marginTop: 17 }}>
-                  <span style={{ borderRadius: 999, padding: "7px 11px", background: "rgba(255,255,255,.16)", color: "#FFFFFF", fontSize: 11, fontWeight: 650 }}>보호 중 {isLoading ? "—" : protectedCount}개</span>
+                  <span style={{ borderRadius: 999, padding: "7px 11px", background: "rgba(255,255,255,.16)", color: "#FFFFFF", fontSize: 11, fontWeight: 650 }}>등록 {isLoading ? "—" : items.length}개</span>
                   <span style={{ borderRadius: 999, padding: "7px 11px", background: "rgba(255,255,255,.16)", color: "#FFFFFF", fontSize: 11, fontWeight: 650 }}>분실 중 {isLoading ? "—" : lostCount}개</span>
                 </div>
               </div>
               <div aria-hidden="true" style={{ width: 76, height: 76, flexShrink: 0, borderRadius: 23, display: "grid", placeItems: "center", background: "rgba(255,255,255,.15)", border: "1px solid rgba(255,255,255,.18)", boxShadow: "0 8px 24px rgba(30,64,175,.16)", backdropFilter: "blur(8px)" }}>
-                <ShieldCheck size={43} strokeWidth={1.55} color="#FFFFFF" />
+                <Package size={43} strokeWidth={1.55} color="#FFFFFF" />
                 <span style={{ position: "absolute", right: 31, top: 43, width: 8, height: 8, borderRadius: 99, background: "#86EFAC", boxShadow: "0 0 0 4px rgba(134,239,172,.18)" }} />
               </div>
             </div>}
