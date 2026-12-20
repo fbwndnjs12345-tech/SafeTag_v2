@@ -9,6 +9,7 @@ import {
   MapPin,
   Send,
   ShieldCheck,
+  MoreHorizontal,
 } from "lucide-react"
 import { Link, useParams } from "wouter"
 import { useItems, usePublicItem, usePublicMessages, useFinderConversationToken, useSendFinderMessage, useQrStickerStatus } from "@/hooks/use-items"
@@ -20,8 +21,10 @@ import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { formatDateTime } from "@/lib/format-date"
 import { trackFinderEvent } from "@/lib/finder-analytics"
 
+const FINDER_ALIMTALK_ENABLED = false
+
 const QUICK_MESSAGES = [
-  "제가 물건을 보관하고 있어요",
+  "제가 갖고 있어요",
   "안내데스크·경비실에 맡겼어요",
   "경찰서에 맡겼어요",
   "직접 돌려드릴 수 있어요",
@@ -81,6 +84,7 @@ function PageFrame({
         <span className="inline-flex h-7 shrink-0 items-center rounded-full bg-[#F2F4F6] px-2.5 text-[13px] font-semibold text-[#475467]">
           익명
         </span>
+        <details className="relative"><summary aria-label="신고 및 도움말 메뉴" className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-lg text-[#344054]"><MoreHorizontal className="h-5 w-5" /></summary><div className="absolute right-0 top-12 z-30 min-w-40 rounded-xl border border-[#D0D5DD] bg-white p-2 text-sm text-[#344054] shadow-lg"><a href="/support" className="flex min-h-11 items-center px-3 underline">신고·차단</a><a href="/support" className="flex min-h-11 items-center px-3 underline">도움말</a></div></details>
       </header>
       {children}
     </div>
@@ -129,6 +133,8 @@ export default function ScanContactPage() {
     isError: messagesError,
   } = usePublicMessages(qrToken, conversation.conversationToken)
   const messages = publicMessages ?? []
+  const hasFinderMessage = messages.some(message => message.senderType !== "owner")
+  const draftContactWarning = /(?:01[016789][- ]?\d{3,4}[- ]?\d{4}|\d{2,4}-\d{3,4}-\d{4}|계좌|송금|입금|카카오뱅크|토스뱅크)/i.test(draft)
   const sentQuickMessages = new Set(messages.filter(message => message.senderType !== "owner").map(message => message.message))
   const ownerContactWarning = messages.some(message => message.senderType === "owner" && /(?:01[016789][- ]?\d{3,4}[- ]?\d{4}|\d{2,4}-\d{3,4}-\d{4}|계좌|송금|입금|카카오뱅크|토스뱅크)/i.test(message.message))
   const sendMutation = useSendFinderMessage(qrToken, conversation.conversationToken)
@@ -142,6 +148,7 @@ export default function ScanContactPage() {
   const [noticeExpanded, setNoticeExpanded] = useState(false)
   const [linkCopied, setLinkCopied] = useState(false)
   const [pwaHelpOpen, setPwaHelpOpen] = useState(false)
+  const [keyboardOpen, setKeyboardOpen] = useState(false)
   const messageListRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const stickToBottomRef = useRef(true)
@@ -190,6 +197,14 @@ export default function ScanContactPage() {
     window.addEventListener("pagehide", onPageHide)
     return () => window.removeEventListener("pagehide", onPageHide)
   }, [sent])
+
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!viewport) return
+    const update = () => { const open = window.innerHeight - viewport.height > 120; setKeyboardOpen(open); document.documentElement.style.setProperty("--finder-visual-height", viewport.height + "px") }
+    update(); viewport.addEventListener("resize", update); viewport.addEventListener("scroll", update)
+    return () => { viewport.removeEventListener("resize", update); viewport.removeEventListener("scroll", update); document.documentElement.style.removeProperty("--finder-visual-height") }
+  }, [])
 
   useEffect(() => {
     const textarea = textareaRef.current
@@ -426,7 +441,7 @@ export default function ScanContactPage() {
               aria-label="메시지 보내기"
               onClick={() => void handleSend()}
               disabled={conversationLocked || sendMutation.isPending || !draft.trim() || !conversation.conversationToken}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#3182F6] text-white transition-colors hover:bg-[#1B6FE5] disabled:cursor-not-allowed disabled:bg-[#A9C9F8]"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1769E8] text-white transition-colors hover:bg-[#1457C5] disabled:cursor-not-allowed disabled:bg-[#D0D5DD] disabled:text-[#344054]"
             >
               {sendMutation.isPending ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <Send className="h-[18px] w-[18px]" />}
             </button>
@@ -458,7 +473,7 @@ export default function ScanContactPage() {
           {sent && (
             <div className="mt-2 flex items-center gap-2 px-1 text-[13px] text-[#3182F6]" aria-live="polite">
               <CheckCircle2 className="h-4 w-4" />
-              전달됐어요 · 주인이 확인하면 이 대화에 표시돼요 · 창을 닫아도 돼요.
+              전달됐어요 · 창을 닫아도 돼요
             </div>
           )}
           {sent && <section className="mt-3 rounded-2xl border border-[#DCE8F8] bg-[#F7FAFF] p-3" aria-label="답장 받기 안내">
