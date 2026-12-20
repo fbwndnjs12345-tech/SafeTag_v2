@@ -312,3 +312,30 @@
 - Typecheck 통과; Vitest 9 files / 36 tests 통과; copy lint 142 files / 6 rules 통과; Vite build 성공. Bundle report JS 239.01 kB gzip / 15 files, CSS 39.64 kB gzip / 2 files.
 - 미완료 검증: 실기기 360×640에서 대화영역 50% 확인, 시크릿/다른 탭/저장소 차단 수동 시나리오, 실제 Web Share fallback, 키보드 동작 캡처. Component-level testing-library test suite is not configured; current finder route contracts are utility/source tests.
 - reply_seen은 owner message가 public query에 로드된 시점에 emit한다. 실제 viewport 가시성 기반 노출 이벤트로 측정한 것은 아님.
+
+## A3 종료·완료·예외 상태 — 구현 진행, 빌드 미검증
+
+- 직접 /chat 진입은 기존 24h 세션이 있을 때만 복원한다. 새 대화가 없으면 "대화 시작" CTA를 표시하며, 랜딩의 "직접 쓰기"만 /chat?start=1로 이동해 명시적으로 시작한다.
+- 소유자 종료/반환 완료는 빨간 오류 배너 대신 감사 화면으로 전환한다. 기존 메시지는 접힌 read-only details에만 표시하며 입력·칩·footer를 숨긴다.
+- 제보 완료 시 감사 카드, 답장 안내 카드, "나도 내 소지품 지키기" 링크를 순서대로 표시한다.
+- invalid QR은 stickerStatus=null, network failure는 query error로 분리. unregistered/delivered, retired/registered, recovered, retryable error, loading skeleton 상태는 기존 흐름을 유지한다.
+- 분석 이벤트 interface는 no-op adapter 포함. reply_seen은 owner message query가 로드된 시점에 emit하며 viewport visibility 기반은 아니다.
+- A3 변경 후 Vercel 신규 build가 생성되지 않아 typecheck/test/build/copy lint 결과 미검증. GitHub Actions도 runner 단계 없이 실패.
+
+## A4 조직 QR — 구현 진행, RPC 제약 및 빌드 미검증
+
+- organization-scan.tsx를 선택 화면 + found/claim 폼 + 완료/오류 상태로 재구성. 공통 FinderLanguageToggle, FinderActionChip, FinderStatusCard, FinderFooter를 일반 QR과 공유한다.
+- organization_scan_qr 응답은 현재 organization_name, qr_type, item/location 필드만 반환한다. branding color는 반환되지 않으므로 기본 #1769E8을 사용하며 대비 함수로 텍스트색을 선택하고 실패 시 기본 행동색으로 대체한다.
+- QR 타입에 따라 지원하는 동작만 활성화한다. location QR은 습득 접수, item QR은 반환 요청.
+- 현재 공개 RPC는 reporter_name/reporter_contact를 필수로 검증한다. UI는 필수 표시를 유지해 실제 API와 불일치하지 않도록 했다. 선택 입력 요구와 충돌하므로 additive RPC 제안서에 기록.
+- organization_lost_found_items.image_paths 컬럼은 존재하지만 공개 습득 접수 RPC가 이미지 경로를 받지 않는다. 사진 첨부를 저장되는 기능처럼 제공하지 않고 UI에 미지원 안내를 표시했다.
+- 접수/반환 RPC의 UUID 결과를 접수 번호로 표시. 오류 코드는 원인과 다음 조치 문구로 매핑.
+- 미성년자 주의와 개인정보 검토 항목은 docs/legal-review.md에만 기록.
+- API 확장 제안: docs/security/organization-intake-optional-fields.md. 운영 DB/migration 적용 없음.
+- A4 테스트 파일 추가 후 실행 결과는 아직 없음. A3/A4 현재 코드의 Vercel/Actions 검증이 필요.
+
+## 현재 검증 차단 — 2026-12-20
+
+- 마지막 READY Preview는 commit 755e7a18654255b337ac312b9cb80fcd6adc0520이며, A3/A4 변경 전 스냅샷이다.
+- 최신 코드에 대한 Vercel create_deployment 요청은 402 payment_required, resource api-deployments-free-per-day, retryAfter 86400(24시간)으로 거절됨. 현재 계정/프로젝트의 하루 API deployment 한도(100 초과)에 도달했다. Vercel 설정/결제는 자동 변경하지 않았다.
+- 최신 GitHub Actions run 50570417662 및 50570417681은 실패. job steps=null, logs API BlobNotFound로 annotation/runner log를 읽을 수 없음. 러너 시작 실패 가능성, 사용자 확인 필요.
