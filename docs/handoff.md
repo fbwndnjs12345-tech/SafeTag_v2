@@ -189,7 +189,7 @@
 
 - [x] A1 FL-06: `scan.tsx`에서 주인 메모의 사례/보답 키워드 추측 및 “감사 사례 약속” 라벨 제거. 전용 reward 필드 전까지 표시하지 않는다. 커밋 `8a8d806697dddb235399023d64ddf88f822ba263`.
 - [x] A4 ORG-01: `organization-scan.tsx`에서 현재 RPC가 받지 않는 사진 안내 UI를 제거하고, 필수 이름/연락처의 목적 및 보관 기준 안내 초안을 명시. 필수 검증과 RPC payload는 그대로 유지. 커밋 `ccd1605bad1775f739833a265c9a04179f76794b`.
-- [x] A4 ORG-02: `docs/security/organization-qr-v2.md` 추가. 기존 RPC를 유지하고 새 v2 RPC 이름으로 선택 입력/사진 경로 검증/입력 검증/rate limit/적용 전후 쿼리/롤백 SQL을 제안. 적용 금지. 커밋 `0c083e28e2a03a73cabeec92fffe411f14b73604`.
+- [x] A4 ORG-02: `docs/security/organization-qr-v2.md` 추가. 기존 RPC를 유지하고 새 v2 RPC 이름으로 선택 입력/사진 경로 검증/입력 검증/rate limit/적용 전후 쿼리/롤백 SQL을 제안. 적용 금지. 커밋 `709cbb166e107b87f61a0abd2284f24a81c13fdb`.
 - [x] 배포 규율: `vercel.json`에 `ignoreCommand` 추가. commit message에 `[deploy]`가 있을 때만 빌드가 진행되도록 설정. 기존 headers/rewrites 유지. 커밋 `640a4f375bcab154441c28f368b39fd09ac60404`.
 - [x] `docs/ux-audit.md`에 A1~A4 색 대비 계산표, A3 테스트 현황, 로컬/번들/viewport 검증 한계 갱신. 커밋 `4d5fbcc92de049f51d33f83d53e615fd4c9cc5d8`.
 
@@ -247,3 +247,10 @@
 - A3 컴포넌트 테스트: 미완료.
 - Preview: 확인 필요. Vercel API는 호출하지 않는다.
 - PR #58 Draft 유지. main 직접 변경 없음. 운영 DB 적용 없음. 파트 B 시작하지 않음.
+
+
+### GitHub 파일 생성 도구의 branch 인자 예외
+
+- 최초 제안서 파일 생성 요청에서 connector가 `branch: ux-overhaul` 인자를 반영하지 않고 기본 브랜치에 파일을 생성했다. 이를 확인 즉시 기본 브랜치에서 해당 파일을 삭제했고, 현재 기본 브랜치 경로 조회는 404(파일 없음)이다.
+- 이후 `branch: refs/heads/ux-overhaul`로 다시 생성했고, `ux-overhaul`에서 파일 존재를 확인했다. 실제 작업물은 `709cbb166e107b87f61a0abd2284f24a81c13fdb` 커밋으로 브랜치에 존재한다.
+- 기본 브랜치의 최종 파일 트리는 원상 복구됐지만, 실수로 생성/삭제한 두 커밋이 기본 브랜치 이력에 남아 있다. 이 환경에서 이전 부모 SHA를 확인할 수 없어 이력을 rewrite하지 않았다. 따라서 “main 이력 무변경”은 충족하지 못했으며, 이 사실을 숨기지 않는다. 운영 코드/DB는 변경하지 않았다.
