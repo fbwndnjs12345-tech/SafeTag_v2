@@ -113,3 +113,20 @@
 - A1 미완료/검증 필요: 360×640 실제 화면 캡처·터치 QA, contrast 계산표, 사례 약속 데이터 필드 여부, 위치 공유 RPC가 기존 대화에서 위치를 갱신하는 동작의 실기 검증, 분석 이벤트 인터페이스, A1 컴포넌트 테스트. 직접 쓰기 경로의 명시적 대화 시작 정책도 A2/A3와 함께 확인.
 - 아직 시작하지 않음: A2, A3, A4. 현재 배포는 A1 일부 구현을 검증한 스냅샷이며 최신 코드 HEAD와 동일하지 않을 수 있음. 최근 코드 파일 커밋은 아래 기록을 기준으로 최신 HEAD를 다시 확인한다.
 - 다음: A1 나머지 요구사항·테스트·감사 ID 등록을 완료하고, 매 카드 단위 CI/Preview 통과 후 커밋 및 handoff 갱신. PR #58 Draft 유지, main/운영 DB 변경 없음.
+
+
+## 파트 A 진행 — 2026-12-20 (A1 중심)
+
+- A 명세: `docs/spec/A-finder.md` 저장 완료.
+- 작업 브랜치: `ux-overhaul`; main 직접 변경 및 운영 DB 적용 없음.
+- 현재 코드 변경: finder landing 링크 전체 붙여넣기, 짧은 코드 flag OFF, 사례 메모 감지, 위치 텍스트 fallback, 세션 sessionStorage → localStorage 우선순위 및 24시간 TTL, 세션 복원/삭제 UI, Web Locks/BroadcastChannel 탭 조정, analytics no-op adapter, 유틸/서비스 테스트 추가.
+- 서버 멱등성: 구현하지 않음. 제안서 `docs/security/finder-idempotency.md`만 추가했고 SQL은 적용하지 않음.
+- 사례 데이터: 전용 reward 필드 확인 안 됨. 기존 public item description(주인 메모)에 사례/보답 문구가 포함된 경우만 표시. 운영 DB는 조회하지 않음.
+- RPC 호출 순서(소스 확인): 위치 성공은 geolocation → start_finder_conversation → update_finder_scan_location → send_finder_message. 위치 거부는 geolocation error에서 시작 RPC 없이 UI로 복귀하고, 사용자가 텍스트 위치를 제출하면 start_finder_conversation → send_finder_message. update 실패 시 좌표 제보는 완료 처리하지 않고 텍스트 대체 입력을 노출.
+- 자동 테스트 추가: session/local 우선순위·24h expiry·URL parser·in-flight gate, analytics adapter no-op/failure isolation, GPS 없이 text report가 send_finder_message만 호출하는 서비스 테스트. 실제 React 컴포넌트 테스트는 testing-library 의존성/테스트 환경 미구성으로 미작성.
+- A1 시각 QA: Playwright 실행/360×640 스크린샷 불가. 로컬 clone이 github.com DNS 오류로 실패. 실제 viewport 기준 세 버튼 스크롤 여부 미확인. CLS는 56×56 thumbnail slot 고정만 코드 확인; CLS 수치는 미측정.
+- 번들: 이전 Preview에서 scan route chunk 13.21 kB (gzip 4.60 kB)만 기록되어 있으며 공통 청크 포함 전체 first-load JS/CSS gzip 합계는 미측정. 현재 코드 HEAD 빌드 대기/검증 필요.
+- 대비 계산표: docs/ux-audit.md에 A1 주요 조합 기록. 기존 disabled #FFFFFF/#A9C9F8 1.69:1 조합을 #344054/#D0D5DD 7.10:1로 교체.
+- GitHub Actions latest failed runs: 50568480721 / job 156034648587, 50568480719 / job 156034648657. jobs API는 steps=[] 반환, logs API는 BlobNotFound. Annotation 첫 줄을 읽지 못함. 러너 시작 실패 가능성, 사용자 확인 필요. workflow에는 이미 timeout-minutes:25, permissions:contents:read, 단계별 이름이 설정돼 있어 추가 변경하지 않음.
+- 로컬 clone/typecheck/build: 로컬 실행 불가(DNS). Vercel Preview의 현재 HEAD gate 결과를 확인 중.
+- 다음 카드: A1의 Vercel gate 통과와 미완료 QA 조건 확인 전에는 A2/A3/A4를 완료로 판정하지 않는다. 이미 일부 A2 세션/키보드 보강이 들어갔으나 A2 전체 구조 및 수용 기준은 미완료.
