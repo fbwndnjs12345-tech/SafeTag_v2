@@ -410,7 +410,7 @@ export default function ScanContactPage() {
               ) : locationState === "saved" ? (
                 <Check className="h-[18px] w-[18px] text-[#3182F6]" />
               ) : (
-                <MapPin className="h-[18px] w-[18px]" /><span className="text-[13px] font-semibold">위치</span>
+                <> <MapPin className="h-[18px] w-[18px]" /><span className="text-[13px] font-semibold">위치</span></>
               )}
             </button>
 
@@ -479,7 +479,6 @@ export default function ScanContactPage() {
               전달됐어요 · 창을 닫아도 돼요
             </div>
           )}
-}
           {draft.length >= 800 && <p className="mt-1 px-1 text-right text-[13px] tabular-nums text-[#596579]">{draft.length}/{MAX_MESSAGE_LENGTH}</p>}
           {!isOwnerPreview && <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-[#475467]"><a href="/support" className="min-h-11 inline-flex items-center underline">신고·차단·도움말</a><a href="/privacy" className="min-h-11 inline-flex items-center underline">개인정보처리방침</a><button type="button" className="min-h-11 underline" onClick={() => { clearFinderConversationToken(qrToken); window.location.href = `/scan/${encodeURIComponent(qrToken)}` }}>이 기기에서 대화 삭제</button></div>}
           
