@@ -283,3 +283,18 @@
 - Playwright 360×640 screenshot: 불가. 브라우저 자동화 런타임과 저장된 local clone이 없어 실제 viewport를 렌더링하지 못했다. 따라서 세 제보 버튼이 640px 높이에서 스크롤 없이 보인다고 판정하지 않는다.
 - 첫 로딩 전체 JS/CSS gzip 합계: 미측정. 이전 Preview에서 scan 라우트 chunk는 13.21 kB(gzip 4.60 kB)로 기록됐으나, 이는 공통 청크 포함 첫 로딩 총량이 아니다.
 - 사례 데이터: 전용 reward 컬럼은 현재 코드 검색에서 발견하지 못했다. 기존 description 메모에 작성자가 사례/보답 문구를 선택·입력한 경우만 표시한다. 새로운 보상 데이터는 만들지 않았다.
+
+### A1 Vercel 최종 게이트 — 2026-12-20
+
+- 검증 커밋: d62c0eee8622ab9c95272212c6e69246a110c33c
+- Vercel Preview: READY — https://safe-tag-v2-safetag-dmkeprh8c-safe-tag1.vercel.app
+- TypeScript typecheck: 통과.
+- Vitest: 9개 파일, 34개 테스트 통과.
+- Copy lint: 142개 source files, 6 rules 통과.
+- Vite production build: 2,300 modules, 10.55s, 성공.
+- Manifest 기반 first-load 측정: entry HTML + /scan route static import graph의 고유 JS 15개 gzip 합계 238.94 kB, CSS 2개 gzip 합계 39.70 kB. 다른 route의 dynamic chunk는 제외하고 /scan 첫 화면의 공통 정적 import는 포함.
+- 개별 /scan route chunk: 15.17 kB raw / 5.22 kB gzip. 조직 QR route chunk: 7.21 kB raw / 2.69 kB gzip.
+- CLS: item thumbnail 56×56 fixed box로 이미지 로딩 시 카드 높이 변동을 방지하는 코드 확인. 실제 CLS 수치는 브라우저 측정 불가.
+- 360×640 CTA 계산: 헤더 52 + main top padding 16 + heading/subtitle 약 55 + item card 80 + 3-line memo 약 98 + 첫 3 CTA 160 = 약 461 CSS px. CTA 3개는 640px 안에 들어갈 것으로 계산되나, Playwright 스크린샷 실행 불가로 실측 판정은 보류.
+- Playwright screenshot: 불가 — 로컬 clone이 github.com DNS 해석 오류로 실패했고, 연결된 브라우저는 현재 탭 읽기 전용으로 새 viewport 설정/스크린샷 저장을 지원하지 않는다. /tmp 캡처 파일은 생성하지 않음.
+- A1은 코드·자동 테스트·Preview gate 통과. 실기기/360×640 시각 확인은 사용자 확인 필요로 남김.
