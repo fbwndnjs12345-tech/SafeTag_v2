@@ -141,10 +141,15 @@ async function bootstrap() {
     showBootstrapError(error);
   }
 
-  // Push setup is optional and must never block React startup.
-  void import("@/lib/web-push")
-    .then(({ registerSafeTagServiceWorker }) => registerSafeTagServiceWorker())
-    .catch((error) => console.warn("[SafeTag] Service worker registration skipped", error));
+  // Finder sessions are anonymous/public: do not initialize push infrastructure
+  // or trigger any permission/subscription flow on QR scan routes.
+  const initialPath = window.location.pathname;
+  const isFinderRoute = /^\/scan(?:\/|$)/.test(initialPath) || /^\/organization-scan\//.test(initialPath);
+  if (!isFinderRoute) {
+    void import("@/lib/web-push")
+      .then(({ registerSafeTagServiceWorker }) => registerSafeTagServiceWorker())
+      .catch((error) => console.warn("[SafeTag] Service worker registration skipped", error));
+  }
 }
 
 void bootstrap().catch(showBootstrapError);
