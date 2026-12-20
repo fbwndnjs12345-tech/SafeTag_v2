@@ -41,7 +41,7 @@ for (const file of (await Promise.all(roots.map(walk))).flat()) {
   const source = await readFile(file, "utf8");
   const scanSource = source
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
-    .replace(/\bstyle\s*=\s*\{\{[\s\S]*?\}\}/g, " ")
+    .replace(/\b(?:style|animate)\s*=\s*\{\{[\s\S]*?\}\}/g, " ")
     .replace(/\b(?:width|height|minWidth|maxWidth)\s*:\s*["'][^"']*100%[^"']*["']/g, " ");
   const relativePath = path.relative(repoRoot, file).split(path.sep).join("/");
   for (const [rule, pattern] of rules) {
