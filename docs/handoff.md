@@ -367,3 +367,18 @@
 - 습득자 신고/도움말 /support는 FinderApp이 아니라 OwnerApp 경로다. SupportPage/SupportChatPage가 useAuth를 요구하므로 AuthProvider 없는 FinderApp에 두면 런타임 오류가 발생한다. 개인정보/약관은 FinderApp 경로다.
 - owner preview 확인이 끝나기 전 수동 위치 제보도 실행되지 않도록 guard를 추가했다.
 - 이 정정 이후에도 모든 실행 검증은 미검증이며, 사용자 PC verify 결과를 기다린다.
+
+
+## 외부 실행 결과 반영 — HEAD c08d6e3 (2026-12-20)
+- 외부 실행: typecheck 통과, lint:copy 통과, Vite build 통과.
+- Vitest 45개 중 2개 실패: 제거된 조직 사진 UI 문구 기대값, 직접 채팅 진입 시 명시적 시작 화면 누락.
+- gzip 측정: 일반 `/scan` 155.82 kB, `/chat` 157.13 kB, 조직 QR 144.30 kB. 목표 ≤150 kB, 가능하면 ≤120 kB.
+- 관련 chunk: index 60.13 kB, supabase 54.04 kB, service-features 9.91 kB, utils 9.06 kB.
+- 위 결과는 사용자가 제공한 c08d6e3 외부 실행 기록이며, 후속 커밋의 검증 결과가 아니다.
+
+## 후속 수정 — 2026-12-20
+- `6367f408b41b002014f44eec847c9bc164148bfc`: 조직 사진 UI 부재를 검사하도록 테스트 수정, `getChatViewState` 순수 함수 및 상태 단위 테스트, 명시적 채팅 시작 카드/로딩/오류 재시도/취소 구현.
+- Finder 기능 게이트는 `getFinderGateDecision`로 분리. 일반 QR·채팅·조직 QR에 ON/READ_ONLY/OFF 규칙을 적용하고 READ_ONLY 전송 UI를 비활성화.
+- Finder 진입점에서 전체 `service-features.ts` import를 제거하고 필요한 키만 조회한다. 최종 gzip 변화는 **측정 필요**.
+- 이번 후속 커밋의 typecheck/Vitest/lint/build는 실행하지 못했으므로 **미검증**.
+- PostgREST 경량 RPC 전환, 채팅 Realtime 동적 import, utils/supabase chunk 감량은 **미완료**.

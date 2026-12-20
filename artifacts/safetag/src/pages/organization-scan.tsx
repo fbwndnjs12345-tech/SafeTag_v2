@@ -7,6 +7,7 @@ import { ITEM_CATEGORIES } from "@/constants"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { FinderActionChip, FinderFooter, FinderLanguageToggle, FinderStatusCard } from "@/components/finder/finder-shared"
 import { getAccessibleForeground } from "@/lib/color-contrast"
+import { useFinderFeatureGate } from "@/lib/finder-feature-gate"
 
 type OrganizationScanData = {
   organization_id: string
@@ -41,6 +42,7 @@ export default function OrganizationScanPage() {
   const pathParts = path.split("/").filter(Boolean)
   const token = pathParts[pathParts.length - 1] || ""
   const { language, setLanguage, t } = useLanguage()
+  const finderGate = useFinderFeatureGate()
   const [data, setData] = useState<OrganizationScanData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
@@ -79,7 +81,7 @@ export default function OrganizationScanPage() {
 
   const submitFound = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (busy || !token) return
+    if (busy || finderGate.readOnly || !token) return
     setBusy(true)
     setError("")
     try {
@@ -102,7 +104,7 @@ export default function OrganizationScanPage() {
 
   const submitClaim = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (busy || !token) return
+    if (busy || finderGate.readOnly || !token) return
     setBusy(true)
     setError("")
     try {
@@ -202,9 +204,10 @@ export default function OrganizationScanPage() {
                 <span className="mt-1 block text-[12px] font-normal leading-5 text-[#475467]">{t("이름은 접수 내용 확인, 연락처는 담당자가 접수 확인과 반환 안내를 위해 사용합니다. 보관 기간은 조직의 개인정보 처리 기준 확인이 필요합니다.")}</span>
                 <input required minLength={4} maxLength={120} value={found.contact} onChange={event => setFound(value => ({ ...value, contact: event.target.value }))} className="mt-1 h-12 w-full rounded-xl border border-[#98A2B3] px-3 text-base font-normal" />
               </label>
+              {finderGate.readOnly && <p role="status" className="rounded-xl bg-amber-50 p-3 text-[13px] leading-5 text-amber-900">{finderGate.message}</p>}
               <div className="rounded-xl bg-[#F8FAFC] p-3 text-[12px] leading-5 text-[#475467]">{t("수집 목적: 습득물 접수, 담당자 연락, 반환 확인. 수집 항목: 물품명, 분류, 설명, 이름, 연락처. 보관 기간: 조직의 개인정보 처리 기준 확인 필요.")}</div>
               {error && <p role="alert" className="rounded-lg bg-[#FEF3F2] p-3 text-[13px] leading-5 text-[#B42318]">{error}</p>}
-              <button type="submit" disabled={busy} style={{ backgroundColor: actionBackground, color: brandTextColor }} className="min-h-12 w-full rounded-xl px-4 text-[15px] font-bold disabled:bg-[#D0D5DD] disabled:text-[#344054]">{busy ? t("접수 중…") : t("습득물 접수")}</button>
+              <button type="submit" disabled={busy || finderGate.readOnly} style={{ backgroundColor: actionBackground, color: brandTextColor }} className="min-h-12 w-full rounded-xl px-4 text-[15px] font-bold disabled:bg-[#D0D5DD] disabled:text-[#344054]">{busy ? t("접수 중…") : t("습득물 접수")}</button>
             </form>
             <FinderFooter t={t} trustCopy={false} />
           </section>
@@ -227,9 +230,10 @@ export default function OrganizationScanPage() {
               <label className="block text-[14px] font-semibold">{t("소유 확인에 도움이 되는 설명")}
                 <textarea maxLength={1000} rows={3} value={claim.message} onChange={event => setClaim(value => ({ ...value, message: event.target.value }))} className="mt-1 w-full rounded-xl border border-[#98A2B3] p-3 text-base font-normal" />
               </label>
+              {finderGate.readOnly && <p role="status" className="rounded-xl bg-amber-50 p-3 text-[13px] leading-5 text-amber-900">{finderGate.message}</p>}
               <div className="rounded-xl bg-[#F8FAFC] p-3 text-[12px] leading-5 text-[#475467]">{t("수집 목적: 반환 요청 확인과 담당자 연락. 수집 항목: 이름, 연락처, 소유 확인 설명. 보관 기간: 조직의 개인정보 처리 기준 확인 필요.")}</div>
               {error && <p role="alert" className="rounded-lg bg-[#FEF3F2] p-3 text-[13px] leading-5 text-[#B42318]">{error}</p>}
-              <button type="submit" disabled={busy} style={{ backgroundColor: actionBackground, color: brandTextColor }} className="min-h-12 w-full rounded-xl px-4 text-[15px] font-bold disabled:bg-[#D0D5DD] disabled:text-[#344054]">{busy ? t("접수 중…") : t("반환 요청")}</button>
+              <button type="submit" disabled={busy || finderGate.readOnly} style={{ backgroundColor: actionBackground, color: brandTextColor }} className="min-h-12 w-full rounded-xl px-4 text-[15px] font-bold disabled:bg-[#D0D5DD] disabled:text-[#344054]">{busy ? t("접수 중…") : t("반환 요청")}</button>
             </form>
             <FinderFooter t={t} trustCopy={false} />
           </section>

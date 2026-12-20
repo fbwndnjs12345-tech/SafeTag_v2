@@ -4,7 +4,7 @@ import { Route, Switch, useLocation } from "wouter"
 import { Suspense, lazy, useEffect, useState } from "react"
 import { LanguageProvider } from "@/lib/language"
 import { supabase } from "@/lib/supabase"
-import { getServiceFeaturesState } from "@/lib/service-features"
+import { getFinderGateDecision, FinderFeatureGateContext, type FinderFeatureState } from "@/lib/finder-feature-gate"
 
 const ScanPage = lazy(() => import("@/pages/scan"))
 const ScanContactPage = lazy(() => import("@/pages/scan-contact"))
@@ -15,32 +15,36 @@ const ALLOW_FINDER_REPORTS_DURING_MAINTENANCE = import.meta.env.VITE_FINDER_ALLO
 
 function FinderServiceGate({ children }: { children: React.ReactNode }) {
   const [location] = useLocation()
-  const [blocked, setBlocked] = useState<string | null>(null)
+  const [decision, setDecision] = useState({ blocked: null as string | null, readOnly: false, message: "" })
+  const [checking, setChecking] = useState(true)
   useEffect(() => {
     let active = true
     const pathname = location.split("?")[0]
-    const isChat = /\/scan\/[^/]+\/(chat|contact)\/?$/.test(pathname)
-    const featureKey = isChat ? "messages" : "qr_scan"
-    setBlocked(null)
-    void Promise.all([
-      supabase.rpc("get_maintenance_state"),
-      getServiceFeaturesState(),
-    ]).then(([maintenanceResult, features]) => {
-      if (!active) return
-      const maintenance = maintenanceResult.data as { enabled?: boolean } | null
-      if (maintenance?.enabled && !ALLOW_FINDER_REPORTS_DURING_MAINTENANCE) {
-        setBlocked("현재 SafeTag 서비스를 점검하고 있습니다. 잠시 후 다시 이용해 주세요.")
-        return
+    const route = /\/organization-scan\//.test(pathname) ? "organization" : /\/scan\/[^/]+\/(chat|contact)\/?$/.test(pathname) ? "chat" : pathname.startsWith("/scan") ? "landing" : "legal"
+    setChecking(true)
+    void (async () => {
+      try {
+        const keys = route === "chat" ? ["qr_scan", "contact_report", "messages"] : route === "organization" ? ["qr_scan", "contact_report"] : route === "landing" ? ["qr_scan", "contact_report", "messages"] : []
+        const [maintenanceResult, ...featureResults] = await Promise.all([
+          supabase.rpc("get_maintenance_state"),
+          ...keys.map(feature_key => supabase.rpc("get_service_feature", { p_feature_key: feature_key })),
+        ])
+        if (!active) return
+        const maintenance = maintenanceResult.data as { enabled?: boolean; message?: string } | null
+        const features = Object.fromEntries(keys.map((key, index) => [key, featureResults[index].data as FinderFeatureState | null]))
+        setDecision(getFinderGateDecision({ route, features, maintenance: !!maintenance?.enabled, allowReportsDuringMaintenance: ALLOW_FINDER_REPORTS_DURING_MAINTENANCE, maintenanceMessage: maintenance?.message }))
+      } catch (error) {
+        console.warn("[SafeTag] Finder service gate check failed; using available page", error)
+        if (active) setDecision({ blocked: null, readOnly: false, message: "" })
+      } finally {
+        if (active) setChecking(false)
       }
-      const feature = features[featureKey]
-      if (feature?.mode === "OFF") setBlocked(feature.maintenance_message || "현재 이 기능을 점검하고 있습니다. 잠시 후 다시 이용해 주세요.")
-    }).catch((error) => {
-      console.warn("[SafeTag] Finder service gate check failed; using available page", error)
-    })
+    })()
     return () => { active = false }
   }, [location])
-  if (blocked) return <main role="status" className="grid min-h-[100dvh] place-items-center p-6"><section className="max-w-sm text-center"><h1 className="text-lg font-bold">서비스 점검 안내</h1><p className="mt-3 whitespace-pre-line text-sm leading-6 text-[#475467]">{blocked}</p><a href="/" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[#1769E8] px-5 text-white">SafeTag 홈으로</a></section></main>
-  return <>{children}</>
+  if (checking) return <main role="status" className="grid min-h-[100dvh] place-items-center p-6 text-sm text-[#475467]">서비스 상태를 확인하고 있습니다…</main>
+  if (decision.blocked) return <main role="status" className="grid min-h-[100dvh] place-items-center p-6"><section className="max-w-sm text-center"><h1 className="text-lg font-bold">서비스 이용 안내</h1><p className="mt-3 whitespace-pre-line text-sm leading-6 text-[#475467]">{decision.blocked}</p><a href="/" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[#1769E8] px-5 text-white">SafeTag 홈으로</a></section></main>
+  return <FinderFeatureGateContext.Provider value={{ readOnly: decision.readOnly, message: decision.message }}>{children}</FinderFeatureGateContext.Provider>
 }
 
 export default function FinderApp() {

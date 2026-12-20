@@ -463,3 +463,19 @@ sRGB 상대휘도 기반 WCAG 2.x 대비 공식으로 코드에 사용된 고정
 - 순수 함수 `language-preload.ts`와 테스트 `language-preload.test.ts`를 추가하고 root Vitest 명령에 등록했다. 실행 결과는 사용자 PC verify 대기.
 - 종료 감사 패널과 제보 완료 안내를 별도 lazy 모듈로 추출하고, 해당 상태가 나타나기 시작할 때 모듈을 prefetch한다. 오프라인 청크 실패 시 각 영역에 fallback 문구를 표시한다.
 - 신고·차단 Dialog는 현재 Finder 화면에 구현되어 있지 않다. 새 Dialog 기능을 만들지 않았으며, 현재 신고/차단 링크는 lazy SupportPage로 연결된다.
+
+
+## Finder 기능 게이트 정합성 — 2026-12-20
+
+| 경로/행동 | 기능 키 | ON | READ_ONLY | OFF |
+|---|---|---|---|---|
+| 일반 QR 랜딩 | `qr_scan` | 물품 표시 | 물품 표시, 제보 전송 비활성 | 점검 안내 |
+| 랜딩 제보 칩·직접 대화·위치 | `contact_report`, `messages` | 전송 가능 | 화면 표시, 전송 비활성 및 안내 | 점검 안내 |
+| 익명 채팅 | `qr_scan`, `contact_report`, `messages` | 대화/전송 가능 | 화면 표시, 전송 비활성 및 안내 | 점검 안내 |
+| 조직 QR 조회 | `qr_scan` | 접수 화면 | 접수 화면 | 점검 안내 |
+| 조직 QR 접수/반환 요청 | `contact_report` | 제출 가능 | 폼 표시, 제출 비활성 및 안내 | 점검 안내 |
+
+- 순수 함수 `getFinderGateDecision` 및 단위 테스트 `finder-feature-gate.test.ts` 추가.
+- Finder는 전체 `service-features.ts` 모듈 대신 필요한 기능 키만 `get_service_feature` RPC로 조회한다.
+- RPC 오류 시 fail-open UX 정책을 유지한다. 서버 권한 검사를 대체하지 않는다.
+- 실제 운영 RPC 응답과 브라우저 동작은 **미검증**.

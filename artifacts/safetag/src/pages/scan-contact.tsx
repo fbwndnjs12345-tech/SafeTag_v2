@@ -20,6 +20,7 @@ import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { formatDateTime } from "@/lib/format-date"
 import { trackFinderEvent } from "@/lib/finder-analytics"
 import { getAvailableFinderQuickMessages, getChatViewState, getFinderLocationFallbackState } from "@/lib/finder-session"
+import { useFinderFeatureGate } from "@/lib/finder-feature-gate"
 
 const FINDER_ALIMTALK_ENABLED = false
 
@@ -120,6 +121,7 @@ export default function ScanContactPage() {
   const { qrToken } = useParams<{ qrToken: string }>()
   const queryClient = useQueryClient()
   const { resolvedTheme } = useTheme()
+  const finderGate = useFinderFeatureGate()
   const isDark = resolvedTheme === "dark"
   const { data: item, isLoading: itemLoading, isError: itemError } = usePublicItem(qrToken)
   const { data: stickerStatus } = useQrStickerStatus(qrToken)
@@ -129,7 +131,7 @@ export default function ScanContactPage() {
   const isReturned = item?.status === "recovered"
   const isConversationEnded = conversationBlocked && !isReturned
   const isReadOnly = isReturned || isConversationEnded
-  const conversationLocked = conversationBlocked || isReturned
+  const conversationLocked = conversationBlocked || isReturned || finderGate.readOnly
   const explicitStartRequested = new URLSearchParams(window.location.search).get("start") === "1"
   const conversation = useFinderConversationToken(qrToken, !!qrToken && !!item && !itemLoading && !itemError && !identityLoading && !identityError && !isOwnerPreview, explicitStartRequested && !isReturned)
   const {
@@ -333,8 +335,9 @@ export default function ScanContactPage() {
           <section className="rounded-2xl border border-[#EAECF0] bg-white p-5 text-center shadow-sm">
             <h2 className="text-[21px] font-bold leading-8 text-[#191F28]">이 물건의 주인에게 알려드릴까요?</h2>
             <p className="mt-2 text-[14px] leading-6 text-[#475467]">대화를 시작하면 발견 사실을 주인에게 전달하고 이 화면에서 답장을 확인할 수 있어요.</p>
+            {finderGate.readOnly && <p role="status" className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-left text-[13px] leading-5 text-amber-900">{finderGate.message}</p>}
             {chatViewState === "start-error" && <p role="alert" className="mt-3 rounded-lg bg-[#FEF3F2] px-3 py-2 text-left text-[13px] leading-5 text-[#B42318]">{conversation.startError?.message || "대화를 시작하지 못했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요."}</p>}
-            <button type="button" disabled={starting} onClick={() => void conversation.startConversation()} className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1769E8] px-4 text-[15px] font-bold text-white disabled:opacity-60">
+            <button type="button" disabled={starting || finderGate.readOnly} onClick={() => { if (!finderGate.readOnly) void conversation.startConversation() }} className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1769E8] px-4 text-[15px] font-bold text-white disabled:opacity-60">
               {starting && <Loader2 className="h-4 w-4 animate-spin" />}
               {starting ? "대화 시작 중…" : chatViewState === "start-error" ? "다시 시도" : "대화 시작하기"}
             </button>
@@ -355,6 +358,7 @@ export default function ScanContactPage() {
         {noticeExpanded && <p style={{margin:0,padding:"0 16px 12px",fontSize:13,lineHeight:1.55,color:isDark?"#D4D4D8":"#4E5968",whiteSpace:"pre-line"}}>{item.description}</p>}
       </section>}
       {identityError && <div role="alert" className="mx-4 mt-2 rounded-xl bg-[#FEF3F2] px-3 py-2 text-[13px] text-[#B42318]">소유자 미리보기 여부를 확인하지 못했습니다. 네트워크를 확인한 뒤 다시 열어 주세요.</div>}
+      {finderGate.readOnly && <div role="status" className="mx-4 mt-2 rounded-xl bg-amber-50 px-3 py-2 text-[13px] leading-5 text-amber-900">{finderGate.message}</div>}
       {isOwnerPreview && <div role="status" style={{margin:"12px 16px 0",padding:"12px 14px",borderRadius:12,backgroundColor:"#EFF6FF",color:"#245EA8",fontSize:13,fontWeight:650,lineHeight:1.5}}>내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
 
       {item.status === "lost" && <div role="alert" style={{margin:"8px 16px 0",padding:"8px 12px",borderRadius:10,backgroundColor:"#FFF0F1",border:"1px solid #FFC9CE",color:"#E03131",fontSize:14,fontWeight:750,lineHeight:1.55}}>🚨 분실 신고된 물건입니다 · 발견 시 즉시 연락해 주세요</div>}

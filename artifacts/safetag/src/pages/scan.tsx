@@ -9,6 +9,7 @@ import { getOrStartFinderConversation, sendFinderMessage, sendFinderLocationText
 import { useLanguage } from "@/lib/language"
 import { FinderActionChip, FinderFooter, FinderLanguageToggle, FinderStatusCard } from "@/components/finder/finder-shared"
 import { createInFlightGate, extractFinderQrTokenFromLink, FINDER_SHORT_CODE_ENABLED } from "@/lib/finder-session"
+import { useFinderFeatureGate } from "@/lib/finder-feature-gate"
 import { trackFinderEvent } from "@/lib/finder-analytics"
 
 const FinderLocationSheet = lazy(() => import("@/components/finder/finder-location-sheet"))
@@ -61,6 +62,7 @@ export default function ScanPage() {
   const qrToken = routeQrToken || new URLSearchParams(window.location.search).get("qr")?.trim() || ""
   const [, navigate] = useLocation()
   const { language, setLanguage, t } = useLanguage()
+  const finderGate = useFinderFeatureGate()
   const { data: item, isLoading, isError, refetch } = usePublicItem(qrToken)
   const { data: stickerStatus, isLoading: stickerStatusLoading } = useQrStickerStatus(qrToken)
   const { user, ownedItems, loading: identityLoading, error: identityError } = useFinderIdentity()
@@ -87,7 +89,7 @@ export default function ScanPage() {
   ]
 
   const handleQuickReport = async (message: string) => {
-    if (!qrToken || isReturned || identityLoading || identityError || isOwnerPreview || !reportLock.current.enter()) return
+    if (!qrToken || finderGate.readOnly || isReturned || identityLoading || identityError || isOwnerPreview || !reportLock.current.enter()) return
     trackFinderEvent("chip_tap", { choice: message })
     setReporting(true)
     setReportError("")
@@ -105,7 +107,7 @@ export default function ScanPage() {
   }
 
   const handleLocationShare = async () => {
-    if (locationBusy || !qrToken || isReturned || identityLoading || identityError || isOwnerPreview) return
+    if (locationBusy || finderGate.readOnly || !qrToken || isReturned || identityLoading || identityError || isOwnerPreview) return
     setLocationBusy(true)
     setLocationError("")
     try {
@@ -154,10 +156,11 @@ export default function ScanPage() {
         </div>
       </section>
       {showMemo && <section className="rounded-xl bg-[#F8FAFC] px-3 py-2.5" aria-label={t("주인의 메모")}><p className="text-[12px] font-semibold text-[#475467]">{t("주인의 메모")}</p><p className={`mt-1 whitespace-pre-line break-words text-[14px] leading-5 text-[#344054] ${memoExpanded ? "" : "line-clamp-3"}`}>{memo}</p>{memo.length > 120 && <button type="button" aria-expanded={memoExpanded} onClick={() => setMemoExpanded((value) => !value)} className="mt-1 min-h-8 text-[13px] font-semibold text-[#174EA6]">{memoExpanded ? t("접기") : t("더 보기")}</button>}</section>}
+      {finderGate.readOnly && <p role="status" className="rounded-xl bg-amber-50 px-3 py-3 text-[13px] leading-5 text-amber-900">{finderGate.message}</p>}
       {!isOwnerPreview && !isReturned && <section className="mt-auto space-y-2" aria-label={t("빠른 제보")}>
-        {reportChoices.map((choice) => <FinderActionChip key={choice.value} disabled={reporting || identityLoading || identityError} onClick={() => void handleQuickReport(choice.message)}>{reporting ? <Loader2 className="h-5 w-5 animate-spin text-[#344054]" /> : t(choice.value)}</FinderActionChip>)}
-        <button type="button" onClick={() => navigate("/scan/" + encodeURIComponent(qrToken) + "/chat?start=1")} className="min-h-11 w-full text-[14px] font-semibold text-[#174EA6]">{t("직접 쓰기")}</button>
-        <button type="button" onClick={() => { trackFinderEvent("location_prompted"); setLocationSheetOpen(true) }} disabled={identityLoading || identityError} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#98A2B3] bg-white text-[14px] font-semibold text-[#344054] disabled:opacity-50"><MapPin className="h-4 w-4" />{t("위치 공유")}</button>
+        {reportChoices.map((choice) => <FinderActionChip key={choice.value} disabled={finderGate.readOnly || reporting || identityLoading || identityError} onClick={() => void handleQuickReport(choice.message)}>{reporting ? <Loader2 className="h-5 w-5 animate-spin text-[#344054]" /> : t(choice.value)}</FinderActionChip>)}
+        <button type="button" disabled={finderGate.readOnly} onClick={() => navigate("/scan/" + encodeURIComponent(qrToken) + "/chat?start=1")} className="min-h-11 w-full text-[14px] font-semibold text-[#174EA6] disabled:opacity-50">{t("직접 쓰기")}</button>
+        <button type="button" onClick={() => { trackFinderEvent("location_prompted"); setLocationSheetOpen(true) }} disabled={finderGate.readOnly || identityLoading || identityError} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#98A2B3] bg-white text-[14px] font-semibold text-[#344054] disabled:opacity-50"><MapPin className="h-4 w-4" />{t("위치 공유")}</button>
         {reportError && <p role="alert" className="rounded-lg bg-[#FEF3F2] px-3 py-2 text-[13px] text-[#B42318]">{reportError}</p>}
       </section>}
       <FinderFooter t={t} />
@@ -171,7 +174,7 @@ export default function ScanPage() {
       onClose={() => setLocationSheetOpen(false)}
       onShare={() => void handleLocationShare()}
       onSendManual={() => void (async () => {
-        if (identityLoading || identityError || isOwnerPreview) return
+        if (finderGate.readOnly || identityLoading || identityError || isOwnerPreview) return
         setLocationBusy(true)
         try {
           const token = await getOrStartFinderConversation(qrToken)
