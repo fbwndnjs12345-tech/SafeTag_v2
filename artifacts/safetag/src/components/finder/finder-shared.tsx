@@ -22,9 +22,9 @@ export function FinderStatusCard({ title, description, children }: { title: stri
   </section>
 }
 
-export function FinderFooter({ t, trustCopy = true }: { t: Translator; trustCopy?: boolean }) {
+export function FinderFooter({ t, trustCopy = true, trustText }: { t: Translator; trustCopy?: boolean; trustText?: string }) {
   return <footer className="mt-1 border-t border-[#EAECF0] pt-2 text-center text-[12px] leading-5 text-[#475467]">
-    {trustCopy && <p>{t("위치는 주인에게만 전달돼요")}</p>}
+    {trustCopy && <p>{trustText ?? t("위치는 주인에게만 전달돼요")}</p>}
     <nav aria-label={t("관련 안내")} className="mt-1 flex flex-wrap justify-center gap-x-3 gap-y-1">
       <Link href="/privacy" className="min-h-8 underline underline-offset-2">{t("개인정보처리방침")}</Link>
       <Link href="/terms" className="min-h-8 underline underline-offset-2">{t("이용약관")}</Link>
