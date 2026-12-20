@@ -1,6 +1,7 @@
 import type { Item, MessageConversation } from "../types";
 
 export type ItemState = "completed" | "lost" | "reported" | "sticker-link-needed" | "normal";
+export const STICKER_LINK_STATE_ENABLED = false;
 export type ItemStateInput = Pick<Item, "id" | "status"> & {
   /**
    * Only set when a trusted data source explicitly confirms physical sticker
@@ -20,6 +21,7 @@ export function getItemState(
   item: ItemStateInput,
   scans: readonly ItemStateScan[],
   conversations: readonly ItemStateConversation[],
+  options: { enableStickerLinkState?: boolean } = {},
 ): ItemState {
   // Deliberately inspect neither scan count nor scan recency: a page view alone
   // must not create a report state or owner notification.
@@ -33,6 +35,7 @@ export function getItemState(
   );
   if (hasFinderReport) return "reported";
 
-  if (item.stickerLinked === false) return "sticker-link-needed";
+  const stickerLinkStateEnabled = options.enableStickerLinkState ?? STICKER_LINK_STATE_ENABLED;
+  if (stickerLinkStateEnabled && item.stickerLinked === false) return "sticker-link-needed";
   return "normal";
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getItemState } from "./item-state";
+import { getItemState, STICKER_LINK_STATE_ENABLED } from "./item-state";
 
 const item = { id: "item-1", status: "active" as const };
 const scan = [{ itemId: "item-1" }];
