@@ -31,9 +31,9 @@ export default function App() {
     if (!finderPath) setOwnerActivated(true)
   }, [finderPath, setOwnerActivated])
 
-  return <AppChunkBoundary><>
-    {finderPath && <Suspense fallback={<div role="status" className="min-h-[100dvh] p-6 text-sm text-[#475467]">습득자 화면을 준비하는 중…</div>}><FinderApp /></Suspense>}
-    {ownerActivated && <div style={{ display: finderPath ? "none" : "contents" }}><Suspense fallback={<div role="status" className="min-h-[100dvh] p-6 text-sm text-[#475467]">소유자 화면을 준비하는 중…</div>}><OwnerApp /></Suspense></div>}
-  </></AppChunkBoundary>
+  return <>
+    {finderPath && <AppChunkBoundary><Suspense fallback={<div role="status" className="min-h-[100dvh] p-6 text-sm text-[#475467]">습득자 화면을 준비하는 중…</div>}><FinderApp /></Suspense></AppChunkBoundary>}
+    {ownerActivated && <div style={{ display: finderPath ? "none" : "contents" }}><AppChunkBoundary><Suspense fallback={<div role="status" className="min-h-[100dvh] p-6 text-sm text-[#475467]">소유자 화면을 준비하는 중…</div>}><OwnerApp /></Suspense></AppChunkBoundary></div>}
+  </>
 }
 
