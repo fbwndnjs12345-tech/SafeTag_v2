@@ -308,3 +308,53 @@
 - `@testing-library/react` 및 `jsdom`은 package.json에 없다. 의존성 필요: 사용자가 설치해야 함. 기존 소스 계약 테스트는 유지했고 이를 컴포넌트 테스트라고 부르지 않는다.
 - 로컬 typecheck, Vitest, lint:copy, build, 번들 report는 실행하지 않았다. 모두 **미검증**이며 `docs/local-verify.md`의 `pnpm --dir artifacts/safetag run verify`를 사용자가 실행한다.
 - 번들 크기 개선 여부는 측정 필요. 실제 이전/이후 gzip 수치는 사용자 verify report를 받은 뒤 비교한다.
+
+## 파트 A 4차 검수 — 코드 반영 및 사용자 PC verify 대기 (2026-12-20)
+
+- 작업 브랜치: ux-overhaul.
+- 기준 코드 HEAD(이 handoff 갱신 직전): 043d4c7b75d73ec92ada6eec3afda7b7672f4308.
+- PR #58: Draft 유지. 병합 금지. main 변경 없음. 운영 DB/migration 적용 없음. Vercel API 호출·배포 없음. 새 의존성/lockfile 변경 없음. 파트 B 시작 안 함.
+- 사용자 PC에서 pnpm --dir artifacts/safetag run verify 실행 결과를 전달하기 전까지 새 기능 추가와 다음 카드 착수를 중단한다.
+
+### 이번 지시 완료 — 정적 코드 수정
+
+- [x] App.tsx는 wouter location 변화에 따라 FinderApp/OwnerApp 경계를 전환한다. OwnerApp을 한 번 활성화한 뒤에는 숨겨진 상태로 계속 마운트하고 앱별 Suspense/ErrorBoundary를 분리해 Finder chunk 로딩이 Owner Provider를 unmount하지 않게 했다.
+- [x] FinderApp은 /scan*, /organization-scan/:token, /terms, /privacy를 담당한다. OwnerApp에서 중복 scan/organization-scan/legal route를 제거했다. OwnerApp Router는 Finder path에서 route fallback을 렌더링하지 않는다.
+- [x] /terms, /privacy는 FinderApp의 lazy LegalDocumentPage로 제공한다. /support, /support/chat은 현재 페이지가 useAuth를 직접 요구하므로 OwnerApp에 남겼다. 습득자 신고/도움말 링크는 OwnerApp 번들을 로드한다. 이는 현재 AuthProvider 의존성상 필요한 로드다.
+- [x] OwnerApp을 Finder에서 숨겨도 AuthProvider/QueryClientProvider/AuthedShell 트리를 유지하도록 했다. getNavPolicy/AuthedShell 구현은 변경하지 않았다.
+- [x] FinderApp에 get_maintenance_state 및 get_service_features_state 조회 게이트를 추가했다. 기본은 점검 안내 화면이며 VITE_FINDER_ALLOW_REPORT_DURING_MAINTENANCE=true로 점검 중 제보 허용 선택지를 활성화할 수 있다. 두 선택지와 fail-open 네트워크 예외를 docs/ux-audit.md에 기록.
+- [x] main.tsx에서 Finder QR 및 legal route의 서비스 워커 정리·Web Push 등록을 건너뛴다. Support는 OwnerApp 경로이므로 기존 정책 유지.
+- [x] 앱별 ErrorBoundary와 main.tsx의 기존 Vite preload recovery가 앱 chunk 실패에 적용된다. 1회 reload 후 수동 새로고침 안내 정책 유지.
+- [x] owner preview 식별 훅에 loading/error 상태를 추가했다. 소유자 item 조회 완료 전 제보·위치 공유·대화 자동 시작을 막고, 조회 실패 시에도 fail-closed 처리한다.
+- [x] 영어가 localStorage에 저장되어 있으면 language 모듈 평가 시 dictionary import를 시작한다. 영어 사전 준비 전에는 한국어 문자열을 노출하지 않고 짧은 로딩 상태를 표시한다. 순수 함수 및 단위 테스트 추가, root test script에 등록.
+- [x] 종료 감사 화면/제보 완료 안내를 별도 lazy 모듈로 추출했다. 완료 상태가 임박하거나 전송 후 해당 모듈을 prefetch하고, 청크 실패 fallback 문구를 추가했다.
+- [x] Codespaces 실행 안내 및 사용자가 선택 의존성을 직접 설치할 때 생성되는 package.json 항목을 docs/local-verify.md에 추가했다.
+
+### 미완료 / 확인 필요
+
+- [ ] 신고·차단 Dialog는 현재 Finder 화면에 구현되어 있지 않다. 새 Dialog 기능을 추가하지 않았으므로 해당 Dialog의 lazy 분리는 미완료. 현재 신고 링크는 AuthProvider가 필요한 OwnerApp SupportPage로 연결된다.
+- [ ] 사용자 PC verify 결과: 대기. typecheck, Vitest, lint:copy, Vite build, bundle report는 모두 미검증.
+- [ ] 앱 간 클라이언트 내비게이션, Owner Provider 유지, 하단바 깜빡임, 로그인 소유자 preview의 스캔 미생성, maintenance flag 동작, push permission 미요청, offline chunk fallback은 브라우저에서 미검증.
+- [ ] Finder 서비스 게이트 RPC의 실제 응답/기능별 OFF 동작은 정적 호출만 확인. 운영 환경에서 미검증.
+- [ ] @testing-library/react, jsdom, rollup-plugin-visualizer 미설치. 의존성 추가 금지 유지. 컴포넌트 테스트 및 visualizer 실행은 미완료.
+- [ ] 사용자 PC verify 결과를 받기 전에는 추가 코드 수정/기능 작업을 하지 않는다. 오류가 있으면 해당 결과만 분석해 필요한 수정 범위를 제시한다.
+
+### 변경 파일
+
+- artifacts/safetag/src/App.tsx
+- artifacts/safetag/src/FinderApp.tsx
+- artifacts/safetag/src/OwnerApp.tsx
+- artifacts/safetag/src/main.tsx
+- artifacts/safetag/src/lib/language.tsx
+- artifacts/safetag/src/lib/language-preload.ts
+- artifacts/safetag/src/lib/language-preload.test.ts
+- artifacts/safetag/src/hooks/use-finder-data.ts
+- artifacts/safetag/src/pages/scan.tsx
+- artifacts/safetag/src/pages/scan-contact.tsx
+- artifacts/safetag/src/components/finder/finder-audit-panels.tsx
+- package.json
+- docs/local-verify.md
+- docs/ux-audit.md
+- docs/handoff.md
+
+다음 재개 조건: 사용자가 위 verify 명령의 전체 출력과 실행한 HEAD SHA를 전달해야 한다.
