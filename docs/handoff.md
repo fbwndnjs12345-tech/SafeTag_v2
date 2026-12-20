@@ -181,3 +181,69 @@
 - User action required: resolve the Vercel team/project plan or deployment quota, or wait for the 24-hour quota reset. No billing/security setting was changed automatically.
 - Last READY Preview (755e7a1...) predates A3/A4 code. A3/A4 must remain unverified until a new Preview or GitHub Actions run succeeds.
 - PR #58 remains Draft; no merge, main changes, or production DB changes.
+
+
+## 파트 A 2차 검수 — 2026-12-20
+
+### 적용한 수정과 커밋
+
+- [x] A1 FL-06: `scan.tsx`에서 주인 메모의 사례/보답 키워드 추측 및 “감사 사례 약속” 라벨 제거. 전용 reward 필드 전까지 표시하지 않는다. 커밋 `8a8d806697dddb235399023d64ddf88f822ba263`.
+- [x] A4 ORG-01: `organization-scan.tsx`에서 현재 RPC가 받지 않는 사진 안내 UI를 제거하고, 필수 이름/연락처의 목적 및 보관 기준 안내 초안을 명시. 필수 검증과 RPC payload는 그대로 유지. 커밋 `ccd1605bad1775f739833a265c9a04179f76794b`.
+- [x] A4 ORG-02: `docs/security/organization-qr-v2.md` 추가. 기존 RPC를 유지하고 새 v2 RPC 이름으로 선택 입력/사진 경로 검증/입력 검증/rate limit/적용 전후 쿼리/롤백 SQL을 제안. 적용 금지. 커밋 `0c083e28e2a03a73cabeec92fffe411f14b73604`.
+- [x] 배포 규율: `vercel.json`에 `ignoreCommand` 추가. commit message에 `[deploy]`가 있을 때만 빌드가 진행되도록 설정. 기존 headers/rewrites 유지. 커밋 `640a4f375bcab154441c28f368b39fd09ac60404`.
+- [x] `docs/ux-audit.md`에 A1~A4 색 대비 계산표, A3 테스트 현황, 로컬/번들/viewport 검증 한계 갱신. 커밋 `4d5fbcc92de049f51d33f83d53e615fd4c9cc5d8`.
+
+### Preview 요청 규칙
+
+- 기본 커밋은 Vercel 빌드를 건너뛴다.
+- 사용자가 Preview 검증을 명시적으로 요청한 경우에만 해당 커밋 메시지에 `[deploy]`를 넣는다.
+- 현재 세션에서는 Vercel API 배포를 호출하지 않았다. Preview 확인은 사용자 요청 후 수행하며, 지금은 Preview 확인 필요 상태다.
+
+### 로컬 실행 결과 — 전 항목 로컬 실행 불가
+
+현재 컨테이너는 저장소 clone이 없고 github.com DNS 해석이 실패했다. `pnpm`도 설치되어 있지 않다.
+
+| 단계 | 결과 | 오류/근거 |
+|---|---|---|
+| Git clone / ls-remote | 로컬 실행 불가 | `Could not resolve host: github.com` |
+| pnpm install --frozen-lockfile | 로컬 실행 불가 | `pnpm: command not found` (exit 127), 저장소/lockfile 없음 |
+| typecheck | 로컬 실행 불가 | `pnpm: command not found` (exit 127) |
+| `tsc --noEmit` | 로컬 실행 불가 | TypeScript 5.8.3 실행은 되지만 현재 디렉터리에 프로젝트/tsconfig가 없어 compiler help 출력 후 exit 1 |
+| Vitest | 로컬 실행 불가 | `pnpm: command not found` (exit 127) |
+| `lint:copy` | 로컬 실행 불가 | `pnpm: command not found` (exit 127) |
+| Vite production build | 로컬 실행 불가 | `pnpm: command not found` (exit 127) |
+
+따라서 A3/A4는 계속 **구현 반영** 상태다. typecheck/test/copy lint/build 통과 또는 완료로 판정하지 않는다.
+
+### 워크플로 구조 점검
+
+`.github/workflows/ci.yml`에서 다음만 확인했다.
+
+- `permissions: contents: read`: 있음.
+- `timeout-minutes: 25`: 있음.
+- 단계별 `name`: 있음 (package manager/lockfile, install, typecheck, build, tests, copy lint).
+- GitHub Actions 실행 결과의 원인·runner 상태는 이번 검수 범위에서 추측하거나 판정하지 않았다.
+
+### 습득자 번들 다이어트 — 미완료
+
+- 이전 비교 기준: A1 측정 JS 238.94 kB gzip (15 files), CSS 39.70 kB gzip (2 files). A2 Preview 기준 JS 239.01 kB gzip, CSS 39.64 kB gzip.
+- 이번에는 로컬 clone/의존성 설치가 불가능해 rollup-plugin-visualizer 설치, Vite manifest/visualizer 생성, `/scan` 및 `/scan/:token/chat` 정적 import graph 분석, 모듈별 gzip 순위, 같은 방법의 최신 HEAD 재측정을 수행하지 못했다.
+- 코드 구조에서 확인한 잠재 원인: `App.tsx` 최상위에 QueryClientProvider, AuthProvider, AdminAuthProvider, AdminPermissionProvider, TooltipProvider, ThemeProvider, LanguageProvider, Toaster가 전역 구성되어 있다. `language.tsx`는 전체 ko/en 번역 객체를 정적으로 보유한다. `App.tsx`에는 관리자/조직 페이지 lazy route 선언이 다수 존재한다. 이들이 finder first-load에 실제 포함되는지 여부는 번들 분석 없이는 확정하지 않는다.
+- Kakao Maps SDK와 Web Push, react-query devtools, Radix 전체 import가 finder 초기 그래프에 포함되는지 확인되지 않았다. 제거·분리 작업도 수행하지 않았다.
+- 이전/이후 비교 및 목표 ≤150/≤120 kB 판정은 미완료. Preview 확인 필요.
+
+### 화면/접근성 검증 현황
+
+- 360×640 Playwright screenshot: 불가. 저장소 clone과 Playwright 실행 환경이 없어 /tmp 캡처를 만들지 못했다. 이전 461px 배치 계산은 추정치이며 실측 판정이 아니다.
+- 대비 계산표: `docs/ux-audit.md`에 CTA, pressed, active/neutral chip, 보조 텍스트, footer, disabled, 조직 기본색/동적 브랜드 fallback을 기록했다. 계산한 고정 조합은 모두 4.5:1 이상이다. 실제 조직 브랜드색은 현재 RPC 응답에 없어 기본색만 사용한다.
+- A3 6개 예외 상태, 종료 감사 화면, 제보 완료 화면: `finder-landing.test.ts`에 source-contract assertions가 존재한다. 실제 React component render 테스트는 없다. Testing Library 설치 및 컴포넌트 테스트 추가는 로컬 의존성 부재로 수행하지 못했다.
+- A4 RPC는 이름/연락처 필수, 사진 경로 미지원 계약과 UI가 일치한다. 개인정보/보관기간 안내는 초안이며 법무 검토 필요.
+
+### 현재 판정 및 다음 조치
+
+- A1 사례 라벨 제거와 A4 폼 정합성 수정: 코드 반영, 로컬 검증 대기.
+- A3/A4: 구현 반영, 미완료.
+- 습득자 번들 목표/분석: 미완료.
+- A3 컴포넌트 테스트: 미완료.
+- Preview: 확인 필요. Vercel API는 호출하지 않는다.
+- PR #58 Draft 유지. main 직접 변경 없음. 운영 DB 적용 없음. 파트 B 시작하지 않음.
