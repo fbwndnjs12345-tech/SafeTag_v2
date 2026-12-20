@@ -158,7 +158,7 @@ const translations: Record<string, string> = {
   "물건 정보 불러오는 중": "Loading item information",
   "QR 코드를 다시 스캔하거나 코드를 직접 입력해 주세요.": "Scan the QR code again or enter the code manually.",
   "코드를 직접 입력": "Enter code manually",
-  "확인": "Continue",
+  "계속": "Continue",
   "제보를 전송하지 못했습니다. 다시 시도해 주세요.": "Couldn't send the report. Please try again.",
   "위치를 공유하지 못했습니다.": "Couldn't share your location.",
   "아직 주인이 등록하지 않은 태그예요": "This tag hasn't been registered by its owner yet.",
