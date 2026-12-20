@@ -41,6 +41,21 @@ function MessageState({ title, description, action, language, onLanguageChange, 
   return <ScanShell language={language} onLanguageChange={onLanguageChange} helpLabel={t("도움말")}><main className="mx-auto flex min-h-[calc(100svh-52px)] w-full max-w-md flex-col items-center justify-center px-6 pb-12 text-center"><div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F2F4F6]"><Package className="h-7 w-7 text-[#596579]" /></div><h1 className="mt-5 text-[22px] font-bold leading-[1.35]">{title}</h1><p className="mt-2 max-w-[290px] text-[15px] leading-6 text-[#475467]">{description}</p>{action && <div className="mt-6 w-full">{action}</div>}<ManualCodeForm t={t} /></main></ScanShell>
 }
 
+const FINDER_SHORT_CODE = false
+
+export function extractFinderQrTokenFromLink(value: string): string | null {
+  try {
+    const url = new URL(value.trim())
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null
+    const pathMatch = url.pathname.match(/\\/scan\\/([0-9a-f-]{36})(?:\\/|$)/i)
+    const queryToken = url.searchParams.get("qr")
+    const token = pathMatch?.[1] ?? queryToken
+    return token && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token) ? token : null
+  } catch {
+    return null
+  }
+}
+
 function ManualCodeForm({ t }: { t: (key: string) => string }) {
   const [, navigate] = useLocation()
   const [code, setCode] = useState("")
