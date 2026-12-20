@@ -59,7 +59,9 @@ export type FinderSessionLookup = {
   storageAvailable: boolean
 }
 
-export type FinderSessionLookup = { token: string | null; source: "session" | "local" | "none"; storageAvailable: boolean }\n\nexport function getFinderSession(qrToken: string): FinderSessionLookup {
+type FinderTokenRecord = { token: string; expiresAt: number }
+
+export function getFinderSession(qrToken: string): FinderSessionLookup {
   const key = finderConversationStorageKey(qrToken)
   let sessionRaw: string | null = null
   let localRaw: string | null = null
