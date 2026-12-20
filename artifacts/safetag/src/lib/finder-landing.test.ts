@@ -12,6 +12,14 @@ describe("finder route side-effect and analytics contracts", () => {
     expect(landing).toContain("const handleQuickReport")
     expect(landing).toContain("getOrStartFinderConversation(qrToken)")
   })
+  it("keeps chat recovery, keyboard and accessibility contracts in the chat route", () => {
+    expect(chat).toContain('role="log" aria-live="polite"')
+    expect(chat).toContain("getAvailableFinderQuickMessages")
+    expect(chat).toContain("visualViewport")
+    expect(chat).toContain("FINDER_ALIMTALK_ENABLED = false")
+    expect(chat).toContain("hasFinderMessage && <section")
+    expect(chat).toContain('trackFinderEvent("reply_seen")')
+  })
   it("keeps the requested finder analytics events wired to their route actions", () => {
     for (const event of ["finder_land", "chip_tap", "report_sent", "location_prompted", "location_granted", "location_denied"]) {
       expect(landing).toContain('trackFinderEvent("' + event + '"')
