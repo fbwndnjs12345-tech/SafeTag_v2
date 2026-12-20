@@ -79,21 +79,25 @@ export default function ScanPage() {
   const [manualLocation, setManualLocation] = useState("")
   const reportLock = useRef(createInFlightGate())
   const memo = item?.description?.trim() ?? ""
-  const showMemo = !!memo && memo.toLowerCase() !== "safetag" && memo !== item?.name?.trim()\n  const hasRewardPromise = /사례|보답/.test(memo)
-  useEffect(() => { trackFinderEvent("finder_land", { hasToken: Boolean(qrToken) }) }, [qrToken])\n\n  const reportChoices = [
+  const showMemo = !!memo && memo.toLowerCase() !== "safetag" && memo !== item?.name?.trim()
+  const hasRewardPromise = /사례|보답/.test(memo)
+  useEffect(() => { trackFinderEvent("finder_land", { hasToken: Boolean(qrToken) }) }, [qrToken])
+
+  const reportChoices = [
     { value: "제가 갖고 있어요", message: "제가 물건을 보관하고 있어요" },
     { value: "안내데스크·경비실에 맡겼어요", message: "안내데스크·경비실에 맡겼어요" },
     { value: "경찰서에 맡길게요", message: "경찰서에 맡겼어요" },
   ]
 
   const handleQuickReport = async (message: string) => {
-    if (reportLock.current || !qrToken || isReturned || isOwnerPreview) return
-    reportLock.current = true
+    if (!qrToken || isReturned || isOwnerPreview || !reportLock.current.enter()) return
+    trackFinderEvent("chip_tap", { choice: message })
     setReporting(true)
     setReportError("")
     try {
       const token = await getOrStartFinderConversation(qrToken)
       await sendFinderMessage(qrToken, token, message)
+      trackFinderEvent("report_sent", { source: "landing_chip" })
       navigate("/scan/" + encodeURIComponent(qrToken) + "/chat")
     } catch (error) {
       setReportError(error instanceof Error ? error.message : t("제보를 전송하지 못했습니다. 다시 시도해 주세요."))
@@ -109,13 +113,16 @@ export default function ScanPage() {
     setLocationError("")
     try {
       const location = await getFinderCurrentLocation()
+      trackFinderEvent("location_granted")
       const token = await getOrStartFinderConversation(qrToken)
       await updateFinderScanLocation(qrToken, token, location)
       await sendFinderMessage(qrToken, token, "현재 위치를 공유했어요.")
       setLocationSheetOpen(false)
       navigate("/scan/" + encodeURIComponent(qrToken) + "/chat")
     } catch (error) {
-      setLocationError(error instanceof Error ? error.message : t("위치를 공유하지 못했습니다."))
+      trackFinderEvent("location_denied", { code: (error as { code?: number })?.code ?? 0 })
+      const code = (error as { code?: number })?.code
+      setLocationError(code === 1 ? t("위치 권한이 거부됐어요. 위치 없이 제보하거나 장소를 글로 적어 보낼 수 있어요.") : code === 3 ? t("위치 확인 시간이 초과됐어요. 장소를 글로 적어 보낼 수 있어요.") : code === 2 ? t("이 브라우저에서는 위치를 사용할 수 없어요. 장소를 글로 적어 보낼 수 있어요.") : error instanceof Error ? error.message : t("위치를 공유하지 못했습니다."))
     } finally {
       setLocationBusy(false)
     }
@@ -144,7 +151,8 @@ export default function ScanPage() {
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13px] font-medium text-[#475467]">{t(categoryLabel(item.category))}</p>
           <h2 className="truncate text-[17px] font-bold text-[#191F28]">{item.name}</h2>
-          {isLost && <p className="mt-1 text-[13px] font-semibold text-[#B54708]">{t("주인이 지금 찾고 있어요")}</p>}\n          {hasRewardPromise && <p className="mt-1 text-[13px] font-semibold text-[#475467]">{t("감사 사례 약속")}</p>}
+          {isLost && <p className="mt-1 text-[13px] font-semibold text-[#B54708]">{t("주인이 지금 찾고 있어요")}</p>}
+          {hasRewardPromise && <p className="mt-1 text-[13px] font-semibold text-[#475467]">{t("감사 사례 약속")}</p>}
         </div>
       </section>
       {showMemo && <section className="rounded-xl bg-[#F8FAFC] px-3 py-2.5" aria-label={t("주인의 메모")}><p className="text-[12px] font-semibold text-[#475467]">{t("주인의 메모")}</p><p className={`mt-1 whitespace-pre-line break-words text-[14px] leading-5 text-[#344054] ${memoExpanded ? "" : "line-clamp-3"}`}>{memo}</p>{memo.length > 120 && <button type="button" aria-expanded={memoExpanded} onClick={() => setMemoExpanded((value) => !value)} className="mt-1 min-h-8 text-[13px] font-semibold text-[#174EA6]">{memoExpanded ? t("접기") : t("더 보기")}</button>}</section>}
