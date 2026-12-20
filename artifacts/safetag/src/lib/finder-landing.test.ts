@@ -22,6 +22,8 @@ describe("finder route side-effect and analytics contracts", () => {
   })
   it("requires an explicit CTA for a new direct chat and renders read-only completion states", () => {
     expect(landing).toContain("/chat?start=1")
+    expect(landing).toContain('stickerStatus === null')
+    expect(landing).toContain("잘못된 QR 코드예요")
     expect(chat).toContain("explicitStartRequested")
     expect(chat).toContain("conversation.requiresExplicitStart")
     expect(chat).toContain("도와주셔서 고맙습니다. 주인이 대화를 마무리했어요.")
