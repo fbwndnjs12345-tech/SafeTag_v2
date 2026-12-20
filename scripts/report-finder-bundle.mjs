@@ -20,12 +20,22 @@ try {
 
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"))
   const keys = Object.keys(manifest)
-  const findSource = (source, suffix, chunkPrefix) => keys.find(key =>
-    key.endsWith(suffix) || manifest[key]?.src?.endsWith(source) ||
-    (chunkPrefix && key.startsWith(chunkPrefix) && key.endsWith(".js"))
-  )
+  const findSource = (source, suffix, chunkPrefix) => {
+    const exact = keys.filter(key => manifest[key]?.src === source)
+    if (exact.length === 1) return exact[0]
+    if (exact.length > 1) { warn("Ambiguous exact manifest source " + source + "; skipping."); return null }
+    const fallback = keys.filter(key => key.endsWith(suffix))
+    if (fallback.length === 1) return fallback[0]
+    if (fallback.length > 1) { warn("Ambiguous fallback manifest source " + suffix + "; skipping."); return null }
+    if (chunkPrefix) {
+      const chunks = keys.filter(key => key.startsWith(chunkPrefix) && key.endsWith(".js"))
+      if (chunks.length === 1) return chunks[0]
+      if (chunks.length > 1) { warn("Ambiguous shared chunk " + chunkPrefix + "; skipping."); return null }
+    }
+    return null
+  }
   const entryKey = keys.find(key => key === "index.html") ?? keys.find(key => key.endsWith("/main.tsx"))
-  const finderAppKey = findSource("FinderApp.tsx", "/FinderApp.tsx", "_FinderApp-")
+  const finderAppKey = findSource("src/FinderApp.tsx", "/FinderApp.tsx", "_FinderApp-")
   if (!entryKey || !finderAppKey) {
     warn("app entry or FinderApp chunk is missing from manifest.")
     process.exit(0)
@@ -68,9 +78,9 @@ try {
     for (const item of js.slice(0, 15)) console.log(`  ${(item.bytes / 1024).toFixed(2)} kB gzip level 9  ${item.file}`)
   }
 
-  reportRoute("/scan", "scan.tsx", "/pages/scan.tsx")
-  reportRoute("/scan/:token/chat", "scan-contact.tsx", "/pages/scan-contact.tsx")
-  reportRoute("/organization-scan/:token", "organization-scan.tsx", "/pages/organization-scan.tsx")
+  reportRoute("/scan", "src/pages/scan.tsx", "/pages/scan.tsx")
+  reportRoute("/scan/:token/chat", "src/pages/scan-contact.tsx", "/pages/scan-contact.tsx")
+  reportRoute("/organization-scan/:token", "src/pages/organization-scan.tsx", "/pages/organization-scan.tsx")
 } catch (error) {
   warn(error instanceof Error ? error.message : String(error))
   process.exit(0)

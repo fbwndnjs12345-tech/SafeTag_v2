@@ -1125,6 +1125,7 @@ body {
 :where(.public-shell, .dashboard-shell, .admin-shell) :where(p, li, dd, dt, label, input, textarea, select) {
   line-height: 1.55;
 }
+/* Keep small utility text readable at the minimum supported size. */
 :where(.public-shell, .dashboard-shell, .admin-shell) :where(small, .text-xs, .text-\\[10px\\], .text-\\[11px\\]) {
   line-height: 1.45;
 }
