@@ -130,7 +130,7 @@ export default function ScanContactPage() {
   const isReadOnly = isReturned || isConversationEnded
   const conversationLocked = conversationBlocked || isReturned
   const explicitStartRequested = new URLSearchParams(window.location.search).get("start") === "1"
-  const conversation = useFinderConversationToken(qrToken, !!qrToken && !!item && !itemLoading && !itemError && !isOwnerPreview && item.status !== "recovered", explicitStartRequested)
+  const conversation = useFinderConversationToken(qrToken, !!qrToken && !!item && !itemLoading && !itemError && !isOwnerPreview, explicitStartRequested && !isReturned)
   const {
     data: publicMessages,
     isLoading: messagesLoading,
