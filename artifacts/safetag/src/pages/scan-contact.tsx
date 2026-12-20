@@ -272,18 +272,17 @@ export default function ScanContactPage() {
     setLocationMessage("기기의 현재 위치를 확인하고 있습니다.")
     try {
       const location = await getFinderCurrentLocation()
+      trackFinderEvent("location_granted")
       await updateFinderScanLocation(qrToken, token, location)
       setSharedLocation(location)
       setLocationState("saved")
       setLocationMessage("현재 위치를 주인에게 전달했습니다.")
     } catch (error) {
-      const denied = (error as { code?: number })?.code === 1
-      setLocationState(denied ? "denied" : "error")
-      setLocationMessage(
-        denied
-          ? "위치 권한이 꺼져 있습니다. 기기 설정에서 허용하거나 발견 장소를 직접 입력해 주세요."
-          : error instanceof Error ? error.message : "현재 위치를 확인하지 못했습니다. 다시 시도해 주세요.",
-      )
+      const code = (error as { code?: number })?.code
+      const denied = code === 1
+      setLocationState(denied ? "denied" : code === 3 ? "timeout" : code === 2 ? "unsupported" : "error")
+      trackFinderEvent("location_denied", { code: code ?? 0 })
+      setLocationMessage(denied ? "위치 권한이 허용되지 않았어요. 위치 없이도 제보할 수 있어요." : code === 3 ? "위치 확인 시간이 초과됐어요. 장소를 글로 적어 보낼 수 있어요." : code === 2 ? "이 브라우저에서는 위치를 사용할 수 없어요. 장소를 글로 적어 보낼 수 있어요." : error instanceof Error ? error.message : "현재 위치를 확인하지 못했습니다. 다시 시도해 주세요.")
       void markFinderScanLocationUnavailable(qrToken, token).catch(() => undefined)
     }
   }, [qrToken, conversation.conversationToken, locationState, conversationLocked])
@@ -382,7 +381,8 @@ export default function ScanContactPage() {
 
       <footer style={{ position: "sticky", bottom: 0, zIndex: 20, flexShrink: 0, borderTop: "1px solid #F2F4F6", backgroundColor: isDark ? "#101013" : "#FFFFFF", borderTopColor: isDark ? "#2C2C35" : "#F2F4F6", padding: "12px 16px max(env(safe-area-inset-bottom), 12px)", boxSizing: "border-box", width: "100%", maxWidth: "100%" }}>
         <div style={{ width: "100%", maxWidth: 448, margin: "0 auto", boxSizing: "border-box" }}>
-          <div style={{display:keyboardOpen || isOwnerPreview?"none":undefined}} className="mb-2 flex flex-nowrap gap-2 overflow-x-auto whitespace-nowrap pr-2 [scrollbar-width:none]">
+          {!keyboardOpen && <p className="mb-1 px-1 text-[12px] font-medium text-[#475467]">눌러서 바로 보내요</p>}
+          <div style={{display:keyboardOpen || isOwnerPreview?"none":undefined,maskImage:"linear-gradient(to right, #000 0%, #000 92%, transparent 100%)"}} className="mb-2 flex flex-nowrap gap-2 overflow-x-auto whitespace-nowrap pr-3 [scrollbar-width:none]">
             {QUICK_MESSAGES.filter(message => !sentQuickMessages.has(message)).map((message) => (
               <button
                 key={message}
@@ -399,17 +399,17 @@ export default function ScanContactPage() {
           <div style={{display:isOwnerPreview?"none":undefined}} className="flex items-end gap-2">
             <button
               type="button"
-              onClick={shareLocation}
+              onClick={()=>{trackFinderEvent("location_prompted");void shareLocation()}}
               disabled={conversationLocked || !conversation.conversationToken || locationState === "requesting" || locationState === "saved"}
-              aria-label="위치 공유" title="현재 발견 위치 공유"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F2F4F6] text-[#4E5968] transition-colors hover:bg-[#E9EDF2] disabled:opacity-60"
+              aria-label="위치" title="현재 발견 위치 공유"
+              className="flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#F2F4F6] px-3 text-[#344054] transition-colors hover:bg-[#E9EDF2] disabled:bg-[#D0D5DD] disabled:text-[#344054]"
             >
               {locationState === "requesting" ? (
                 <Loader2 className="h-[18px] w-[18px] animate-spin" />
               ) : locationState === "saved" ? (
                 <Check className="h-[18px] w-[18px] text-[#3182F6]" />
               ) : (
-                <MapPin className="h-[18px] w-[18px]" />
+                <MapPin className="h-[18px] w-[18px]" /><span className="text-[13px] font-semibold">위치</span>
               )}
             </button>
 
@@ -453,8 +453,9 @@ export default function ScanContactPage() {
               {locationMessage}
             </p>
           )}
-          {!conversationLocked && !isOwnerPreview && ["denied","timeout","unsupported","error"].includes(locationState) && <div style={{marginTop:10,padding:12,borderRadius:14,backgroundColor:isDark?"#302819":"#FFF7E8",border:"1px solid #E8D29C"}}><p style={{margin:0,fontSize:13,lineHeight:1.55,color:isDark?"#F2D89A":"#8A5A00"}}>위치를 공유하지 못했어요. 위치 없이도 제보할 수 있고, 장소를 글로 적어 보낼 수도 있어요.</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder="예: 서울역 2층 대합실 안내데스크" style={{width:"100%",height:44,marginTop:9,padding:"0 12px",border:"1px solid #D9C58D",borderRadius:10,boxSizing:"border-box",fontSize:16,color:isDark?"#F4F4F6":"#191F28",backgroundColor:isDark?"#1C1C22":"#FFFFFF"}}/><button type="button" disabled={conversationLocked || !manualLocation.trim()||manualLocationSending} onClick={()=>{const place=manualLocation.trim();if(!place)return;setManualLocationSending(true);void sendFinderLocationTextReport(qrToken, conversation.conversationToken!, place).then(()=>{setManualLocation("");setSent(true);void queryClient.invalidateQueries({queryKey:["public-messages",qrToken,conversation.conversationToken]})}).catch(()=>setDraft("발견 장소: "+place)).finally(()=>setManualLocationSending(false))}} style={{width:"100%",height:42,marginTop:8,border:0,borderRadius:10,backgroundColor:"#3182F6",color:"#FFFFFF",fontSize:13,fontWeight:700,opacity:!manualLocation.trim()||manualLocationSending ? 0.55 : 1}}>{manualLocationSending?"전달 중...":"발견 장소 전달하기"}</button></div>}
+          {!conversationLocked && !isOwnerPreview && ["denied","timeout","unsupported","error"].includes(locationState) && <div style={{marginTop:10,padding:12,borderRadius:14,backgroundColor:isDark?"#302819":"#FFF7E8",border:"1px solid #E8D29C"}}><p style={{margin:0,fontSize:13,lineHeight:1.55,color:isDark?"#F2D89A":"#8A5A00"}}>위치를 공유하지 못했어요. 위치 없이도 제보할 수 있고, 장소를 글로 적어 보낼 수도 있어요.</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder="예: 서울역 2층 대합실 안내데스크" style={{width:"100%",height:44,marginTop:9,padding:"0 12px",border:"1px solid #D9C58D",borderRadius:10,boxSizing:"border-box",fontSize:16,color:isDark?"#F4F4F6":"#191F28",backgroundColor:isDark?"#1C1C22":"#FFFFFF"}}/><button type="button" disabled={conversationLocked || !manualLocation.trim()||manualLocationSending} onClick={()=>{const place=manualLocation.trim();if(!place)return;setManualLocationSending(true);void sendFinderLocationTextReport(qrToken, conversation.conversationToken!, place).then(()=>{setManualLocation("");setSent(true);trackFinderEvent("report_sent",{source:"text_location"});void queryClient.invalidateQueries({queryKey:["public-messages",qrToken,conversation.conversationToken]})}).catch(()=>setDraft("발견 장소: "+place)).finally(()=>setManualLocationSending(false))}} style={{width:"100%",height:42,marginTop:8,border:0,borderRadius:10,backgroundColor:"#3182F6",color:"#FFFFFF",fontSize:13,fontWeight:700,opacity:!manualLocation.trim()||manualLocationSending ? 0.55 : 1}}>{manualLocationSending?"전달 중...":"발견 장소 전달하기"}</button></div>}
 
+          {draftContactWarning && <p role="alert" className="mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[13px] leading-5 text-amber-950">연락처·계좌 정보가 포함되어 있을 수 있어요. SafeTag 안에서 대화를 이어가세요.</p>}
           {sendMutation.isError && (
             <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-[#FFF0F1] px-3 py-2.5" role="alert">
               <p className="min-w-0 text-[13px] leading-5 text-[#D93645]">
