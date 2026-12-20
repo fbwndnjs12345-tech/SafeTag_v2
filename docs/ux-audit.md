@@ -244,3 +244,42 @@
 | ST-004 | 문구 검사 | Med | copy lint가 기본 금지 표현만 검사하고 용어집 금칙어 및 문서 기반 예외 형식을 지원하지 않는다. | 실제 저장소 루트에서 142개 pages/components 파일, 6개 규칙 검사와 문서 예외 파서 통과 확인. | 완료 |
 
 | ST-005 | CI 인프라 | High | GitHub Actions job이 runner_id=0, steps=[]로 종료되어 Actions green 확인 불가. | workflow runner를 ubuntu-24.04로 변경 후 재시도했으나 동일. Vercel Preview에서 동일한 4개 게이트 READY 확인. GitHub runner 문제는 외부 인프라 차단으로 추적. | 진행 |
+
+
+## 파트 A 신규 결함 및 검증 — 2026-12-20
+
+| ID | 카드 | 상태 | 조치/확인 |
+|---|---|---|---|
+| FL-01 | A1 랜딩·링크 입력 | 진행 | UUID 직접 입력을 제거하고 전체 HTTP(S) QR 링크 붙여넣기 및 UUID 추출로 변경. 짧은 코드 기능 플래그 FINDER_SHORT_CODE_ENABLED=false, 기본 OFF. URL 유틸 단위 테스트 추가. |
+| FL-02 | A1 랜딩 비즈니스 흐름 | 진행 | 랜딩 렌더링에서는 대화 시작 RPC를 호출하지 않으며, 명시적 제보 탭에서만 getOrStartFinderConversation → sendFinderMessage 순서. 이미지 썸네일 56px 고정. |
+| FL-03 | A1 세션 복원 | 진행 | sessionStorage → localStorage 순서, QR별 키, 24시간 TTL, 복원 표시·삭제 액션 추가. Web Locks 우선, 미지원 시 BroadcastChannel 경쟁자 조정. 시크릿/저장소 차단 실제 브라우저 검증 미완료. |
+| FL-04 | A1 위치 대체 | 진행 | 권한 거부/타임아웃/미지원 분기와 텍스트 위치 제보 service 추가. RPC 정적 순서는 start_finder_conversation → update_finder_scan_location → send_finder_message; 위치 거부 시 send_finder_message만 호출. 자동 컴포넌트 테스트는 미구성, 서비스 단위 테스트 추가. |
+| FL-05 | A1 멱등성 | 진행 | 클라이언트 중복 탭 가드와 브라우저 탭 조정 추가. 서버 idempotency는 구현하지 않고 docs/security/finder-idempotency.md에 제안/검증/롤백 SQL 작성. |
+| FL-06 | A1 상태·카피 | 진행 | 사례 전용 컬럼은 코드 검색에서 확인하지 못함. PublicItem의 description(주인 메모)에 사례/보답 문구가 있는 경우에만 "감사 사례 약속" 표시. 운영 DB 컬럼/데이터는 미조회. |
+| FL-07 | A1 대비·성능·레이아웃 | 진행 | 대비표 아래 기록. Playwright 브라우저 실행/360×640 캡처는 로컬 GitHub DNS 해석 실패로 불가. CLS: 물품 썸네일 56×56 고정 영역 확인, CLS 수치 실측은 미확인. 전체 공통 청크 포함 첫 로딩 JS/CSS 합계 미측정. |
+| FL-08 | A1 분석·테스트 | 진행 | finder analytics no-op adapter와 land/chip/report/location/reply/exit 호출 seam 추가. 유틸·서비스 테스트를 test command에 등록. 이벤트 호출 지점 통합 테스트 및 랜딩 부작용 회귀 테스트 미완료. |
+| FC-01~04 | A2 채팅 | 진행 | 세션 복원/삭제, 위치 텍스트 fallback, visualViewport 키보드 감지, 헤더 도움말 메뉴, 메시지 시각 위치 개선 일부 반영. 전체 구조/안내 카드/시스템 pill/통합 QA 미완료. |
+
+### A1 WCAG 대비 계산표
+
+상대휘도 기반 WCAG 2.x contrast ratio를 스크립트로 계산했다. 목표는 4.5:1 이상이다.
+
+| 용도 | 전경 | 배경 | 대비 | 판정 |
+|---|---|---|---:|---|
+| 기본 CTA | #FFFFFF | #1769E8 | 4.97:1 | 통과 |
+| CTA pressed | #FFFFFF | #1457C5 | 6.56:1 | 통과 |
+| 칩 텍스트 | #344054 | #FFFFFF | 10.46:1 | 통과 |
+| 보조 텍스트 | #475467 | #FFFFFF | 7.69:1 | 통과 |
+| 푸터 텍스트 | #475467 | #FFFFFF | 7.69:1 | 통과 |
+| 보조 중립 텍스트 | #667085 | #FFFFFF | 4.97:1 | 통과 |
+| 기존 비활성 조합 | #FFFFFF | #A9C9F8 | 1.69:1 | 미달 — 사용 중단 |
+| 교체 비활성 조합 | #344054 | #D0D5DD | 7.10:1 | 통과 |
+
+계산식: (L 밝은색 + 0.05) / (L 어두운색 + 0.05), sRGB 상대휘도 선형화 적용. 색상 토큰 자체의 조합 계산이며, 반투명 opacity/실제 화면 합성 상태는 별도 브라우저 픽셀 측정이 필요하다.
+
+### A1 현장 QA 제한
+
+- 로컬 clone: 불가 — github.com DNS 해석 실패.
+- Playwright 360×640 screenshot: 불가. 브라우저 자동화 런타임과 저장된 local clone이 없어 실제 viewport를 렌더링하지 못했다. 따라서 세 제보 버튼이 640px 높이에서 스크롤 없이 보인다고 판정하지 않는다.
+- 첫 로딩 전체 JS/CSS gzip 합계: 미측정. 이전 Preview에서 scan 라우트 chunk는 13.21 kB(gzip 4.60 kB)로 기록됐으나, 이는 공통 청크 포함 첫 로딩 총량이 아니다.
+- 사례 데이터: 전용 reward 컬럼은 현재 코드 검색에서 발견하지 못했다. 기존 description 메모에 작성자가 사례/보답 문구를 선택·입력한 경우만 표시한다. 새로운 보상 데이터는 만들지 않았다.
