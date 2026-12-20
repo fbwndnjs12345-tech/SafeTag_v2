@@ -5,9 +5,14 @@ import { resolveStoredLanguage, shouldHoldForLanguageDictionary, type AppLanguag
 const STORAGE_KEY = "safetag_lang"
 const LEGACY_STORAGE_KEY = "safetag-language"
 
+let englishDictionaryCache: Record<string, string> | null = null
+const initialLanguage = readStoredLanguage()
+let englishDictionaryPromise: Promise<Record<string, string>> | null = initialLanguage === "en"
+  ? import("./language-en").then(({ englishTranslations }) => { englishDictionaryCache = englishTranslations; return englishTranslations })
+  : null
+
 function readStoredLanguage(): AppLanguage {
   try {
-    const stored = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_STORAGE_KEY)
     return resolveStoredLanguage(window.localStorage.getItem(STORAGE_KEY), window.localStorage.getItem(LEGACY_STORAGE_KEY))
   } catch {
     return "ko"
