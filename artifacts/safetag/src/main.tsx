@@ -126,7 +126,9 @@ async function bootstrap() {
   if (!rootElement) throw new Error('Root element "#root" was not found.');
 
   const root = createRoot(rootElement);
-  await clearStaleServiceWorkers();
+  const initialPath = window.location.pathname;
+  const isFinderEntry = /^\/scan(?:\/|$)/.test(initialPath) || /^\/organization-scan\//.test(initialPath) || ["/terms", "/privacy", "/support", "/support/chat"].includes(initialPath);
+  if (!isFinderEntry) await clearStaleServiceWorkers();
   try {
     // Load the application as a recoverable async boundary. A missing export,
     // broken import, or module-evaluation exception can no longer strand index.html.
@@ -143,8 +145,7 @@ async function bootstrap() {
 
   // Finder sessions are anonymous/public: do not initialize push infrastructure
   // or trigger any permission/subscription flow on QR scan routes.
-  const initialPath = window.location.pathname;
-  const isFinderRoute = /^\/scan(?:\/|$)/.test(initialPath) || /^\/organization-scan\//.test(initialPath);
+  const isFinderRoute = isFinderEntry;
   if (!isFinderRoute) {
     void import("@/lib/web-push")
       .then(({ registerSafeTagServiceWorker }) => registerSafeTagServiceWorker())
