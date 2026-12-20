@@ -238,7 +238,9 @@
 
 | ID | 영역 | 심각도 | 결함 | 조치 | 상태 |
 |---|---|---|---|---|---|
-| ST-001 | 테스트 실행 | High | 기존 Vitest 실행 결과에서 nav-policy 테스트가 실행 목록에 나타나지 않아 테스트 누락 여부를 배포 로그로 확인할 수 없었다. | root test script에 필수 테스트 파일 경로를 명시하고 실행 목록을 확인한다. | 진행 |
-| ST-002 | 상태 파생 | High | 요구된 getItemState 우선순위와 스캔 단독 방문의 비제보 처리를 검증하는 순수 함수/테스트가 없다. | 상태 파생 helper와 우선순위·스캔 단독·스티커 데이터 미확인 테스트를 추가한다. | 진행 |
+| ST-001 | 테스트 실행 | High | 기존 Vitest 실행 결과에서 nav-policy 테스트가 실행 목록에 나타나지 않아 테스트 누락 여부를 배포 로그로 확인할 수 없었다. | root test script에 필수 테스트 파일 경로를 명시하고 5개 파일·22개 테스트 실행을 확인했다. | 완료 |
+| ST-002 | 상태 파생 | High | 요구된 getItemState 우선순위와 스캔 단독 방문의 비제보 처리를 검증하는 순수 함수/테스트가 없다. | helper 및 우선순위 테스트 완료. 실물 스티커 데이터 미확인으로 feature flag OFF 및 additive proposal 추가. | 완료 |
 | ST-003 | 브랜드 대비 | Med | 브랜드 CTA의 흰색/어두운 글자 대비를 계산하고 WCAG AA 기준 미달 시 fallback을 판정하는 테스트가 없다. | HEX 색 대비 계산 helper 및 AA 통과/미달 테스트를 추가한다. | 진행 |
-| ST-004 | 문구 검사 | Med | copy lint가 기본 금지 표현만 검사하고 용어집 금칙어 및 문서 기반 예외 형식을 지원하지 않는다. | 발견자·습득 제보 건수 금칙어와 docs/copy-guidelines.md 예외 allowlist 파서를 추가한다. | 진행 |
+| ST-004 | 문구 검사 | Med | copy lint가 기본 금지 표현만 검사하고 용어집 금칙어 및 문서 기반 예외 형식을 지원하지 않는다. | 실제 저장소 루트에서 142개 pages/components 파일, 6개 규칙 검사와 문서 예외 파서 통과 확인. | 완료 |
+
+| ST-005 | CI 인프라 | High | GitHub Actions job이 runner_id=0, steps=[]로 종료되어 Actions green 확인 불가. | workflow runner를 ubuntu-24.04로 변경 후 재시도했으나 동일. Vercel Preview에서 동일한 4개 게이트 READY 확인. GitHub runner 문제는 외부 인프라 차단으로 추적. | 진행 |

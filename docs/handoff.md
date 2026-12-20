@@ -1,77 +1,101 @@
-# SafeTag UX overhaul handoff
+# SafeTag UX overhaul handoff — master v4
 
-- 기준 브랜치: ux-overhaul (main 변경 없음)
-- 최신 작업 기준일: 2026-12-20
-- 마지막 코드 변경 커밋: 98d2e633f89a301fc8cf6c4b6a9464e1429ab355
-- 최신 핸드오프 기록은 본 커밋 다음 문서 커밋으로 갱신 예정
+- 작업 브랜치: `ux-overhaul` (main 직접 변경 없음)
+- 검증 기준 코드 HEAD: `8f773bb56998c304fd23ea080d91d67a659f5945`
+- 이 핸드오프 갱신은 별도 문서 커밋이며, 재개 시 `ux-overhaul`의 실제 최신 HEAD를 다시 확인한다.
+- 마스터 명세: `docs/spec/00-master.md`
 - 운영 DB 변경/적용: 없음
 - 비밀키/.env 열람: 없음
-- 결제·실제 SMS/알림톡 연동: 없음
+- 결제·실제 SMS/알림톡 발송 연동: 없음
+- PR #58: Draft 유지, 병합하지 않음
 
-## 완료한 작업(부분 완료)
+## 단계 0 — 검증 체계 결과
 
-- [x] Vercel Preview build pipeline에 typecheck → Vitest → lint:copy → Vite production build를 연결 (ad6bf81d). `b8d13729` Preview READY 확인.
-- [x] 소유자 홈의 보호 보장성 문구를 실제 기능 설명으로 교체: “등록한 물건 관리”, “등록한 소지품을 한곳에서 관리하세요”. (UX-OWNER-01, b8d13729)
-- [x] 조직 QR 접수 화면 footer의 검증되지 않은 개인정보 이용 보장 문구를 조직별 처리·보관 안내 확인 문구로 교체. (UX-B2B-02, 98d2e633)
+- [x] 마스터 프롬프트 v4를 `docs/spec/00-master.md`에 저장.
+- [x] `ux-overhaul`의 최근 5개 커밋 이력과 HEAD 확인.
+- [x] `.github/workflows/ci.yml`을 `ux-overhaul` push 및 `main/ux-overhaul` 대상 PR에서 실행하도록 구성.
+- [x] pnpm 10.28.0, lockfile 확인, `pnpm install --frozen-lockfile`, SafeTag typecheck/build, test, lint:copy 및 CI 전용 VITE 더미 값을 설정.
+- [x] root test script에 필수 테스트 파일 경로를 명시.
+- [x] `scripts/check-copy.mjs`가 저장소 루트 기준으로 실제 pages/components 142개 파일을 검사하도록 수정. CSS·motion 스타일 수치를 문구로 오인하지 않도록 제외하고, 금지 표현·보호 상태·용어집 금칙어·문서 기반 예외를 지원.
+- [x] 테스트 5개 파일 / 22개 테스트 통과: nav-policy, format-date, sensitive-message, item-state, color-contrast.
+- [x] copy lint 통과: 142 source files, 6 rules.
+- [x] Vite production build 통과: 2,298 modules transformed, 8.74s.
+- [x] 직전 배치 파일 `scan.tsx`, `scan-contact.tsx`, `organization-scan.tsx`, `push-notification-settings.tsx`는 SafeTag 전체 TypeScript 빌드 대상에 포함되어 typecheck 통과.
+- [ ] 로컬 install/typecheck/build: **로컬 실행 불가**. 저장소 복제 시 GitHub DNS 연결 오류로 clone 단계에서 중단되어 로컬 설치를 시작할 수 없었음.
+- [ ] GitHub Actions 실행: workflow는 트리거됐으나 GitHub 측 job이 `runner_id=0`, `runner_name=""`, `steps=[]` 상태로 실패. 로그 API도 `BlobNotFound`로 실제 step 로그를 제공하지 않음. `ubuntu-24.04`로 바꾸어 재시도했지만 같은 현상. 코드 실패로 단정할 근거는 없으나 Actions green은 미확인.
 
-- [x] 기존 nav policy, Radix Dialog sheet, AuthedShell, loading-preview 개발 전용 변경은 선행 커밋에 존재.
-- [x] 습득자 랜딩에 h1/부제, 원탭 제보 선택지, 직접 쓰기 경로를 추가.
-- [x] 원탭 제보는 getOrStartFinderConversation으로 대화 토큰을 재사용하고 sendFinderMessage를 한 번 호출하도록 구현.
-- [x] 채팅에 보낸 퀵칩 숨김, 날짜 구분선, 연락처/금융 패턴 경고, 답장 받기 안내 카드, 공유/PWA 안내를 추가.
-- [x] 조직 QR 접수 폼에 이름·연락처 수집 목적/항목/보관기간 확인 필요 안내 초안 추가.
-- [x] 푸시 설정의 스캔 알림 문구를 “습득자 제보 알림”으로 변경.
-- [x] docs/security/notification-merge.md에 현재 트리거 경로, 시나리오별 notification row/webhook dispatch 수, additive 개선안 및 롤백 검토 절차 작성.
-- [x] docs/legal-review.md에 조직 접수 항목과 학교/미성년자 검토 목록 추가.
+### 검증된 Preview
 
-## 남은 작업 체크리스트
+- Deployment: `dpl_Gn7P4KvfZvW5FdR4QKxEAYb4HM45`
+- Commit: `8f773bb56998c304fd23ea080d91d67a659f5945`
+- State: READY
+- Build chain: TypeScript → Vitest → copy lint → Vite production build
+- 비치명 경고: Browserslist 데이터 갱신 권고, tooltip sourcemap 원본 위치 경고. 배포 실패 원인은 아님.
+
+## 단계 0 — 추가된 검증 코드 및 제한
+
+- `getItemState(item, scans, conversations)` 순수 helper와 테스트를 추가. 우선순위는 완료 > 분실 중 > 제보 있음 > 스티커 연결 필요 > 정상.
+- 스캔 row만으로는 제보 상태를 만들지 않는다. 대화에 실제 메시지가 있을 때 제보 있음으로 파생한다.
+- 실물 스티커 연결 여부는 현재 데이터 소스가 미확인이다. `STICKER_LINK_STATE_ENABLED = false`; `qr_active`나 `qr_token`만으로 연결 상태를 추정하지 않는다. UI 통합은 보류하고 `docs/security/sticker-link-state-proposal.md`에 additive migration 제안, 적용 전/후 확인 쿼리와 롤백 SQL을 기록했다. 운영 DB에는 적용하지 않았다.
+- `getContrastRatio` / `getAccessibleForeground`와 브랜드 대비 테스트를 추가. 실제 조직 CTA 통합은 후속 Finder/B2B 카드에서 진행.
+- 보호 보장성 상태 문구와 일부 용어집 위반을 교체. 개인정보/위치정보 문구는 중립적인 검토 안내로 바꾸고 `docs/legal-review.md`에 법무 검토 항목을 기록.
+- `lint:copy`는 금지 표현, “보호 중”, “발견자”, “습득 제보 N건”을 검사한다. “물건/물품” 혼용은 각 페이지 카드 DoD에서 추가 점검한다.
+
+## 기존 완료 항목 — 재작업 금지, 확인만
+
+- getNavPolicy, AuthedShell, Radix sheet portal, 청크 복구 가드, 날짜 유틸 초안, 디자인 토큰 초안, 개발 전용 /loading-preview, 내부 주문 UI 비활성.
+- 습득자 랜딩의 제목 및 원탭 제보 일부.
+- 채팅 날짜 구분, 보낸 퀵칩 숨김, 금융정보 경고, 답장 받기 카드.
+- 조직 접수 안내 초안.
+- 기존 보안 확인 사실은 `docs/ux-audit.md` 및 `docs/security/` 참조. 운영 DB의 현재 적용 상태는 별도 확인 없이 단정하지 않는다.
+
+## 남은 작업 — Part A 입력 이후 카드 단위로 진행
 
 ### C — Finder
-- [ ] 랜딩 디자인 완성: 컴팩트 카드/메모 SafeTag 기본값 숨김, 언어 전환 UI, 신고/도움말 푸터, 위치 설명 중복 제거, 360x640 CTA 첫 화면 확인.
-- [ ] /scan의 미등록/비활성/잘못된 코드/반환 완료/네트워크 예외 상태를 상태별 전용 UI로 정리.
-- [ ] 채팅 상단 크롬 완전 통합, 시스템 메시지 구분, 알림톡 OFF 플래그, 공유 실패 대체 경로/복사, visualViewport 키보드 대응 및 저장소 차단 안내.
-- [ ] useFinderConversationToken은 직접 /chat 진입 시 자동 생성하는 현재 동작이 남아 있다. 명시적 CTA 전용 시작 정책과 직접 진입 fallback을 설계/테스트할 것.
-- [ ] 조직 QR 브랜드 색 대비 로직, CTA의 흰/검정 글자 자동 선택, 4.5:1 미달 시 기본색 fallback, 설정 UI 경고 및 유닛 테스트.
-- [ ] 조직 QR 응답의 브랜드 필드 이름/색상 데이터 타입을 실제 RPC 본문과 프런트 계약에 맞춰 확인.
+- [ ] 랜딩 디자인: 컴팩트 카드, 기본 메모 숨김, 언어 전환, 푸터, 위치 설명 중복 제거, 360×640 CTA 첫 화면 확인.
+- [ ] 미등록/비활성/잘못된 코드/반환 완료/네트워크 예외 상태 전용 UI.
+- [ ] 채팅 상단·시스템 메시지·알림 비활성 안내·공유 실패 fallback·복사·visualViewport 키보드·저장소 차단 안내.
+- [ ] 직접 /chat 진입과 명시적 CTA 시작 정책 정리 및 테스트.
+- [ ] 조직 QR 색 대비 helper를 실제 브랜드 CTA에 연결하고 4.5:1 미달 시 fallback 및 설정 경고 구현.
+- [ ] 조직 QR RPC 응답과 프런트 타입 계약 검증.
 
 ### D — Owner
-- [ ] 홈 분실 모드 상시 액션 및 확인, 히어로 카피/장식 개선, 새 제보·미읽음 카드, 스마트스토어 배너.
-- [ ] 최근 활동 이벤트 타입/삭제 물품 필터/기간 제한/상세 이동 정합성.
-- [ ] 무료 한도 3 단일 상수화 및 서버 측 한도와 일치 여부 확인.
-- [ ] 상태 머신 파생 및 목록 정렬.
-- [ ] 관리 시트의 분실/QR 비활성 확인, 등록/수정 카테고리/메모/사진 안내/검증.
-- [ ] 소유자 채팅 발신자 라벨/미리보기/읽지 않음/위치 카드/맥락 퀵답장/반환 2단계 확인.
-- [ ] 위치 역지오코딩 fallback/재시도, 설정의 위치 보관·삭제 진입점.
-- [ ] 스캔 알림 트리거가 현행 DB에서 제보 시점에만 작동하는지 운영 DB 적용 상태 확인(미확인).
+- [ ] 홈 분실 모드 액션·확인·히어로·제보/미읽음 카드·스마트스토어 외부 링크.
+- [ ] 최근 활동 이벤트 타입·필터·기간·상세 이동 정합성.
+- [ ] 무료 등록 3개 한도 상수화 및 서버 측 한도 정합성 확인.
+- [ ] getItemState 실제 화면 통합 및 목록 정렬.
+- [ ] 관리 시트의 분실/QR 비활성 확인, 등록·수정 카테고리/메모/사진 검증.
+- [ ] 소유자 채팅 발신자·미리보기·읽지 않음·위치·퀵답장·반환 완료 흐름.
+- [ ] 위치 역지오코딩 fallback/재시도 및 위치 보관·삭제 설정.
+- [ ] 알림 트리거가 제보 시점에만 작동하는지 운영 DB 상태 확인(현재 미확인).
 
 ### E — B2B / cleanup
-- [ ] staff RLS와 UI 버튼 권한 정합성 전수 확인.
-- [ ] 조직 QR 비활성화 확인은 현재 window.confirm 수준이며 공통 AlertDialog로 교체.
-- [ ] 초대 수락 완료 목록 접기/초대 버튼 중복 등 B2B 잔여 화면 검수.
-- [ ] /admin/orders 메뉴 노출 여부를 기능 플래그와 함께 검증.
-- [ ] /loading-preview production route 차단 결과 검증.
+- [ ] staff RLS와 UI 권한 전수 대조.
+- [ ] QR 비활성화 확인을 공통 AlertDialog로 교체.
+- [ ] 초대 수락 목록·중복 초대 버튼 등 워크스페이스 잔여 UX.
+- [ ] 관리자 주문 메뉴의 비활성 상태 검증.
+- [ ] /loading-preview production route 차단 검증.
 
-### Verification
-- [ ] 현재 최신 HEAD typecheck 통과 확인.
-- [ ] 최신 HEAD production build 통과 확인.
-- [ ] lint script 없음: package scripts 확인 후 copy lint와 정적 검사 스크립트를 lint 단계에 연결.
-- [ ] nav-policy, format-date, chip dedupe, brand contrast, dialog body-style restoration unit tests.
-- [ ] Playwright 360x640/390x844 screenshots (/tmp only).
-- [ ] scan route chunk size 측정 후 docs/ux-audit.md 기록.
-- [ ] 수동 QA: 새로고침, 뒤로가기, 시트 open/close, chat 복귀, keyboard focus, safe area, 360x640/390x844.
+### 페이지별 DoD
+- [ ] loading/empty/error-retry/offline/permission denied
+- [ ] ko/en i18n, 하드코딩 사용자 문구 제거
+- [ ] copy lint와 용어집, 44px 터치, 대비 AA, focus/aria/keyboard
+- [ ] 다크 모드, 360×640/390×844/768, safe-area 및 키보드
+- [ ] 로직 테스트와 Vercel CI gate
+- [ ] 가능하면 Playwright 스크린샷을 /tmp에 저장(커밋 금지)
+- [ ] docs/ux-audit.md 결함 상태 갱신
 
 ## Blockers / known risks
 
-0. GitHub Actions가 runner_id=0 / steps 없음으로 실패하는 문제는 지속. Vercel Preview를 실제 검증 경로로 사용하도록 변경했으며 GitHub Actions 원인 자체는 미해결.
+1. GitHub Actions runner 할당 문제가 지속된다. 최신 run도 runner_id=0 / steps=[] / no runner로 실패했으며 Actions green은 미확인. Vercel Preview는 동일한 typecheck/test/lint/build 명령을 실제 실행해 READY를 반환했다.
+2. 로컬 실행은 DNS 때문에 불가했다. 로컬 환경의 install/typecheck/build 결과는 미확인.
+3. 실물 스티커 연결 데이터 소스와 운영 DB migration 적용 상태는 미확인. 해당 상태 UI는 feature flag OFF.
+4. 운영 Supabase의 실제 트리거·푸시 delivery·rate limit 설정은 운영 DB 변경 없이 별도 검증이 필요.
+5. 학교/미성년자 개인정보 처리, 보관 기간, 약관 문구는 법률·개인정보 담당자 검토 전 미확정.
+6. 실제 브라우저 Playwright/모바일 스크린샷 및 수동 접근성 QA는 미수행.
 
-1. GitHub file contents API로 파일별 커밋을 생성했다. 변경 후 커밋마다 Preview 빌드를 확인하는 흐름이 필요하지만, 마지막으로 생성한 Vercel build dpl_AW9VJh3M28PHUTG328MS4hKCR4q9가 QUEUED 상태에 머물러 최신 C 변경의 typecheck/build를 확인하지 못했다. 검증되지 않은 변경이 포함된 커밋이 있으므로 완료로 간주하지 않는다.
-2. artifacts/safetag/package.json에 별도 lint 스크립트가 없으며 테스트 프레임워크 설치/설정 여부도 미확인.
-3. 운영 Supabase DB의 실제 migration 적용 상태, 알림 구독 수, webhook/push delivery 결과, IP rate limit 헤더 지원 여부는 미확인.
-4. 조직별 개인정보 보관 기간 및 학교·미성년자 처리 법적 근거는 법무/개인정보 담당자 확인 필요.
-5. UI 변경에 대한 실제 브라우저/모바일 스크린샷과 접근성 QA 미수행.
+## 재개 지시
 
-## 다음 재개 순서
-
-1. 최신 코드 HEAD 98d2e633의 Vercel Preview가 QUEUED 상태. 이전 코드 HEAD b8d13729 Preview는 READY. 최신 변경의 typecheck/test/lint/build 검증은 배포 완료 후 확인해야 함.
-2. C Finder 잔여 작업을 마무리하고 각 커밋마다 Preview build READY를 확인한다.
-3. D 소유자 앱을 진행하고 E 정리 작업을 진행한다.
-4. 테스트·lint·번들 측정·Playwright 및 수동 QA를 마친 후 최종 보고한다.
+1. 새 세션에서는 `docs/spec/00-master.md`와 이 파일을 먼저 읽는다.
+2. 사용자가 Part A를 제공할 때까지 Part A 구현을 시작하지 않는다.
+3. Part A부터 페이지 카드 하나씩 진행하며, 각 카드마다 검증 → 커밋 → handoff 갱신 → 다음 카드 순서를 지킨다.
