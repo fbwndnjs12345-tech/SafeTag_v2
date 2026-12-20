@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from "react"
+import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { useTheme } from "next-themes"
 import { useQueryClient } from "@tanstack/react-query"
 import {
@@ -21,7 +21,7 @@ import { formatDateTime } from "@/lib/format-date"
 import { trackFinderEvent } from "@/lib/finder-analytics"
 import { getAvailableFinderQuickMessages, getFinderLocationFallbackState } from "@/lib/finder-session"
 
-const FINDER_ALIMTALK_ENABLED = false
+const FINDER_ALIMTALK_ENABLED = false\n\nconst FinderReadOnlyAudit = lazy(() => import("@/components/finder/finder-audit-panels").then(module => ({ default: module.FinderReadOnlyAudit })))\nconst FinderReportCompletion = lazy(() => import("@/components/finder/finder-audit-panels").then(module => ({ default: module.FinderReportCompletion })))
 
 const QUICK_MESSAGES = [
   "제가 갖고 있어요",
@@ -323,17 +323,16 @@ export default function ScanContactPage() {
       {isOwnerPreview && <div role="status" style={{margin:"12px 16px 0",padding:"12px 14px",borderRadius:12,backgroundColor:"#EFF6FF",color:"#245EA8",fontSize:13,fontWeight:650,lineHeight:1.5}}>내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
 
       {item.status === "lost" && <div role="alert" style={{margin:"8px 16px 0",padding:"8px 12px",borderRadius:10,backgroundColor:"#FFF0F1",border:"1px solid #FFC9CE",color:"#E03131",fontSize:14,fontWeight:750,lineHeight:1.55}}>🚨 분실 신고된 물건입니다 · 발견 시 즉시 연락해 주세요</div>}
-      {conversation.restored && <div role="status" className="mx-4 mt-2 flex items-center justify-between gap-3 rounded-xl bg-[#EFF6FF] px-3 py-2 text-[13px] text-[#174EA6]"><span>이전 대화가 이어졌어요</span><button type="button" className="min-h-11 shrink-0 font-semibold underline" onClick={() => { clearFinderConversationToken(qrToken); window.location.href = `/scan/${encodeURIComponent(qrToken)}/chat?start=1` }}>새로 시작</button></div>}\n      {isReadOnly && <section className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-6 py-8 text-center" aria-live="polite">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#ECFDF3] text-[#067647]"><CheckCircle2 className="h-7 w-7" /></div>
-        <h2 className="text-[21px] font-bold leading-8 text-[#191F28]">{isReturned ? "이미 주인에게 돌아갔어요. 고맙습니다." : "도와주셔서 고맙습니다. 주인이 대화를 마무리했어요."}</h2>
-        <details className="w-full rounded-xl border border-[#D0D5DD] bg-white p-3 text-left">
-          <summary className="min-h-11 cursor-pointer py-2 text-[14px] font-semibold text-[#344054]">기존 대화 보기</summary>
-          <div role="log" aria-live="polite" className="mt-2 max-h-64 space-y-3 overflow-y-auto border-t border-[#EAECF0] pt-3">
-            {messages.map(message => <FinderMessageBubble key={message.id} message={message} />)}
-          </div>
-        </details>
-        <Link href={user ? "/items" : "/login?redirect=%2Fitems"} className="mt-2 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#1769E8] px-5 text-[14px] font-bold text-white">나도 내 소지품 지키기</Link>
-      </section>}
+      {conversation.restored && <div role="status" className="mx-4 mt-2 flex items-center justify-between gap-3 rounded-xl bg-[#EFF6FF] px-3 py-2 text-[13px] text-[#174EA6]"><span>이전 대화가 이어졌어요</span><button type="button" className="min-h-11 shrink-0 font-semibold underline" onClick={() => { clearFinderConversationToken(qrToken); window.location.href = `/scan/${encodeURIComponent(qrToken)}/chat?start=1` }}>새로 시작</button></div>}\n      {isReadOnly && <Suspense fallback={<section role="status" className="grid min-h-48 place-items-center px-6 text-sm text-[#475467]">감사 화면을 불러오지 못했습니다. 네트워크를 확인한 뒤 새로고침해 주세요.</section>}>
+        <FinderReadOnlyAudit title={isReturned ? "이미 주인에게 돌아갔어요. 고맙습니다." : "도와주셔서 고맙습니다. 주인이 대화를 마무리했어요."} growthHref={user ? "/items" : "/login?redirect=%2Fitems"}>
+          <details className="w-full rounded-xl border border-[#D0D5DD] bg-white p-3 text-left">
+            <summary className="min-h-11 cursor-pointer py-2 text-[14px] font-semibold text-[#344054]">기존 대화 보기</summary>
+            <div role="log" aria-live="polite" className="mt-2 max-h-64 space-y-3 overflow-y-auto border-t border-[#EAECF0] pt-3">
+              {messages.map(message => <FinderMessageBubble key={message.id} message={message} />)}
+            </div>
+          </details>
+        </FinderReadOnlyAudit>
+      </Suspense>}
       <main role="log" aria-live="polite" aria-relevant="additions text" ref={messageListRef} onScroll={handleMessageScroll} style={{ width: "100%", maxWidth: 448, minWidth: 0, margin: "0 auto", flex: "1 1 auto", display: isReadOnly ? "none" : "flex", flexDirection: "column", gap: 16, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", padding: "12px 20px 16px", boxSizing: "border-box", touchAction: "pan-y" }}> 
         {!isOwnerPreview && <section style={{alignSelf:"center",maxWidth:"100%",display:"flex",alignItems:"center",gap:8,padding:"8px 11px",borderRadius:12,backgroundColor:isDark?"#1C1C22":"#F8FAFC",color:isDark?"#A1A1AA":"#596579",fontSize:12,lineHeight:1.45}}>
           <ShieldCheck size={15} style={{flexShrink:0,color:"#3182F6"}}/><span>익명 대화 · 대화 링크를 저장해 다시 이어갈 수 있어요.</span>
@@ -376,7 +375,7 @@ export default function ScanContactPage() {
                 <FinderMessageBubble message={message} />
               </Fragment>
             })}
-            {hasFinderMessage && <section className="self-stretch rounded-2xl border border-[#D0D5DD] bg-[#F8FAFC] p-3" aria-label="제보 완료 안내"><p className="text-[15px] font-bold text-[#191F28]">도와주셔서 고맙습니다. 제보가 전달됐어요.</p></section>}
+            {hasFinderMessage && <Suspense fallback={<p role="status" className="text-[13px] text-[#475467]">제보 완료 안내를 불러오지 못했습니다. 제보 상태는 유지됩니다.</p>}><FinderReportCompletion /></Suspense>}
             {hasFinderMessage && <section className="self-stretch rounded-2xl border border-[#D0D5DD] bg-[#F8FAFC] p-3" aria-label="답장 받기 안내"><p className="text-[15px] font-bold text-[#191F28]">답장은 이 화면에 표시돼요</p><ol className="mt-2 space-y-2 text-[13px] leading-5 text-[#344054]"><li>① 이 화면을 열어두기</li><li>② 링크 저장·공유 <button type="button" className="font-semibold underline" onClick={async()=>{const url=window.location.href;try{if(navigator.share)await navigator.share({title:item.name+" SafeTag 대화",url});else{await navigator.clipboard.writeText(url);setLinkCopied(true)}}catch{try{await navigator.clipboard.writeText(url);setLinkCopied(true)}catch{setLinkCopied(false)}}}}>{linkCopied?"복사됨":"공유 또는 복사"}</button></li><li>③ 홈 화면에 추가 <button type="button" className="font-semibold underline" onClick={()=>setPwaHelpOpen(value=>!value)}>안내 보기</button></li></ol>{pwaHelpOpen && <p className="mt-2 text-[13px] leading-5 text-[#344054]">브라우저 메뉴에서 홈 화면에 추가 또는 앱 설치를 선택하세요.</p>}<p className="mt-2 rounded-lg bg-white px-3 py-2 text-[12px] text-[#475467]">{FINDER_ALIMTALK_ENABLED ? "알림톡 안내" : "알림톡 안내는 아직 제공되지 않아요."} <span className="sr-only">TODO: 알림톡 기능 플래그 OFF</span></p></section>}
             {hasFinderMessage && <Link href={user ? "/items" : "/login?redirect=%2Fitems"} className="self-center min-h-11 px-3 text-[13px] font-semibold text-[#174EA6] underline">나도 내 소지품 지키기</Link>}
             {sharedLocation && <div style={{alignSelf:"flex-end",width:260,maxWidth:"88%",borderRadius:16,border:"1px solid "+(isDark?"#2C2C35":"#DCE8F8"),backgroundColor:isDark?"#1C1C22":"#F4F8FF",padding:14,boxSizing:"border-box"}}>
