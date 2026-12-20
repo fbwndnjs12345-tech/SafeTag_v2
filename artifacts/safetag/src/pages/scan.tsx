@@ -84,7 +84,7 @@ export default function ScanPage() {
   useEffect(() => { trackFinderEvent("finder_land", { hasToken: Boolean(qrToken) }) }, [qrToken])
 
   const reportChoices = [
-    { value: "제가 갖고 있어요", message: "제가 물건을 보관하고 있어요" },
+    { value: "제가 갖고 있어요", message: "제가 갖고 있어요" },
     { value: "안내데스크·경비실에 맡겼어요", message: "안내데스크·경비실에 맡겼어요" },
     { value: "경찰서에 맡길게요", message: "경찰서에 맡겼어요" },
   ]
