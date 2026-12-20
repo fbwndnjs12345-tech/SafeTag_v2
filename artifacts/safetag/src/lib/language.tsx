@@ -235,6 +235,7 @@ const translations: Record<string, string> = {
   "조직 담당자가 소유 확인과 반환 일정을 안내하기 위해 사용합니다.": "The organization team uses this to verify ownership and coordinate the return.",
   "수집 목적: 반환 요청 확인과 담당자 연락. 수집 항목: 이름, 연락처, 소유 확인 설명. 보관 기간: 조직의 개인정보 처리 기준 확인 필요.": "Purpose: review the return request and contact you. Data: name, contact, and ownership details. Retention: confirm the organization's privacy policy.",
   "현재 접수 API는 이름과 연락처를 필수로 요구합니다. 선택 항목 전환은 서버 변경 승인 후 적용할 수 있습니다.": "The current intake API requires a name and contact. Making these optional requires an approved server change.",
+  "접수 내용은 조직 담당자에게 전달돼요": "Your report is sent to the organization contact.",
 }
 
 const reverseTranslations = Object.fromEntries(Object.entries(translations).map(([ko, en]) => [en, ko]))
