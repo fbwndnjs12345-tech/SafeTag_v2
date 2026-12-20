@@ -41,7 +41,7 @@ function LoadingState({ language, onLanguageChange, t }: { language: "ko" | "en"
 }
 
 function MessageState({ title, description, action, language, onLanguageChange, t }: { title: string; description: string; action?: React.ReactNode; language: "ko" | "en"; onLanguageChange: (value: "ko" | "en") => void; t: (key: string) => string }) {
-  return <ScanShell language={language} onLanguageChange={onLanguageChange} helpLabel={t("도움말")}><main className="mx-auto flex min-h-[calc(100svh-52px)] w-full max-w-md flex-col items-center justify-center px-6 pb-12 text-center"><div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F2F4F6]"><Package className="h-7 w-7 text-[#596579]" /></div><h1 className="mt-5 text-[22px] font-bold leading-[1.35]">{title}</h1><p className="mt-2 max-w-[290px] text-[15px] leading-6 text-[#475467]">{description}</p>{action && <div className="mt-6 w-full">{action}</div>}<ManualCodeForm t={t} /></main></ScanShell>
+  return <ScanShell language={language} onLanguageChange={onLanguageChange} helpLabel={t("도움말")}><main className="mx-auto flex min-h-[calc(100svh-52px)] w-full max-w-md flex-col justify-center gap-4 px-6 pb-12"><FinderStatusCard title={title} description={description}>{action}</FinderStatusCard><ManualCodeForm t={t} /></main></ScanShell>
 }
 
 
