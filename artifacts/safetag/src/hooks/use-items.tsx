@@ -8,7 +8,7 @@ import { fetchQrStickerStatus } from "@/lib/stickers"
 import { fetchMyItemTransfers } from "@/lib/transfers"
 import type { ItemStatus } from "@/constants"
 import { useQuery as useMessageQuery, useMutation as useMessageMutation } from "@tanstack/react-query"
-import { fetchPublicMessagesByConversation, getFinderSession, getOrStartFinderConversation, getStoredFinderConversationToken, sendFinderMessage, fetchOwnerMessageConversations, fetchOwnerMessages, sendOwnerMessage, markOwnerMessageRead, markOwnerConversationRead, markAllOwnerMessagesRead } from "@/lib/messages"
+import { fetchPublicMessagesByConversation, getFinderSession, getOrStartFinderConversation, sendFinderMessage, fetchOwnerMessageConversations, fetchOwnerMessages, sendOwnerMessage, markOwnerMessageRead, markOwnerConversationRead, markAllOwnerMessagesRead } from "@/lib/messages"
 
 const ITEMS_KEY = ["items"] as const
 let ownerMessageChannelSequence = 0
