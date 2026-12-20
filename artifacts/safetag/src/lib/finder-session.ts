@@ -75,7 +75,7 @@ export function getChatViewState(input: {
   if (input.ownerPreview) return "owner-preview"
   if (input.storageBlocked) return "storage-blocked"
   if (input.isStarting && !input.hasToken) return "start-loading"
-  if (input.startError) return "start-error"
+  if (input.startError && !input.hasToken) return "start-error"
   if (input.requiresExplicitStart && !input.hasToken) return "start-required"
   return "chat"
 }

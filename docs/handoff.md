@@ -382,3 +382,9 @@
 - Finder 진입점에서 전체 `service-features.ts` import를 제거하고 필요한 키만 조회한다. 최종 gzip 변화는 **측정 필요**.
 - 이번 후속 커밋의 typecheck/Vitest/lint/build는 실행하지 못했으므로 **미검증**.
 - PostgREST 경량 RPC 전환, 채팅 Realtime 동적 import, utils/supabase chunk 감량은 **미완료**.
+
+
+## 외부 실행 결과 및 후속 보정 — HEAD 87f005e / 31d8375 (2026-12-20)
+- 외부 실행: 54/54 테스트 통과, typecheck 통과, lint:copy 통과, Vite build 통과. `pnpm run build`는 번들 리포트 스크립트가 FinderApp 매니페스트 키를 찾지 못해 종료 코드 1로 실패했다.
+- 후속 수정: `artifacts/safetag/package.json`의 일반 `build`에서 번들 리포트를 제거하고 `verify`에만 유지했다. 리포트는 FinderApp 공유 청크 및 페이지 `src`/키 접미사를 탐색하고, 탐색/측정 실패는 경고 후 종료 코드 0으로 처리한다. gzip은 zlib level 9로 고정한다. 이 수정 후 `pnpm run build` 전체 실행 결과는 **미검증**.
+- 조직 QR 읽기 전용: 입력 비활성화 및 순수 분기 함수 테스트 추가. 채팅 상태는 토큰이 존재할 때 시작 오류보다 정상 채팅을 우선한다.

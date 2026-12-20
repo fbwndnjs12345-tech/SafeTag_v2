@@ -8,6 +8,7 @@ import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { FinderActionChip, FinderFooter, FinderLanguageToggle, FinderStatusCard } from "@/components/finder/finder-shared"
 import { getAccessibleForeground } from "@/lib/color-contrast"
 import { useFinderFeatureGate } from "@/lib/finder-feature-gate"
+import { getOrganizationIntakeGateState } from "@/lib/organization-intake-gate"
 
 type OrganizationScanData = {
   organization_id: string
@@ -43,6 +44,7 @@ export default function OrganizationScanPage() {
   const token = pathParts[pathParts.length - 1] || ""
   const { language, setLanguage, t } = useLanguage()
   const finderGate = useFinderFeatureGate()
+  const intakeGate = getOrganizationIntakeGateState(finderGate.readOnly)
   const [data, setData] = useState<OrganizationScanData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
@@ -186,25 +188,25 @@ export default function OrganizationScanPage() {
             </div>
             <form onSubmit={submitFound} className="space-y-3"><p className="rounded-xl bg-[#F8FAFC] p-3 text-[12px] leading-5 text-[#475467]">{t("현재 접수 API는 이름과 연락처를 필수로 요구합니다. 이름은 접수 내용 확인, 연락처는 담당자의 반환 안내에 사용됩니다. 보관 기간은 조직의 개인정보 처리 기준 확인이 필요합니다.")}</p>
               <label className="block text-[14px] font-semibold">{t("물품명")} *
-                <input required minLength={2} maxLength={120} value={found.title} onChange={event => setFound(value => ({ ...value, title: event.target.value }))} className="mt-1 h-12 w-full rounded-xl border border-[#98A2B3] px-3 text-base font-normal" />
+                <input required minLength={2} maxLength={120} disabled={intakeGate.disabled} value={found.title} onChange={event => setFound(value => ({ ...value, title: event.target.value }))} className="mt-1 h-12 w-full rounded-xl border border-[#98A2B3] px-3 text-base font-normal" />
               </label>
               <label className="block text-[14px] font-semibold">{t("분류")} *
-                <select required value={found.category} onChange={event => setFound(value => ({ ...value, category: event.target.value }))} className="mt-1 h-12 w-full rounded-xl border border-[#98A2B3] bg-white px-3 text-base font-normal">
+                <select required disabled={intakeGate.disabled} value={found.category} onChange={event => setFound(value => ({ ...value, category: event.target.value }))} className="mt-1 h-12 w-full rounded-xl border border-[#98A2B3] bg-white px-3 text-base font-normal">
                   <option value="">{t("분류 선택")}</option>
                   {ITEM_CATEGORIES.map(category => <option key={category.value} value={category.value}>{t(category.label)}</option>)}
                 </select>
               </label>
               <label className="block text-[14px] font-semibold">{t("설명")}
-                <textarea maxLength={1000} rows={3} value={found.description} onChange={event => setFound(value => ({ ...value, description: event.target.value }))} className="mt-1 w-full rounded-xl border border-[#98A2B3] p-3 text-base font-normal" />
+                <textarea maxLength={1000} rows={3} disabled={intakeGate.disabled} value={found.description} onChange={event => setFound(value => ({ ...value, description: event.target.value }))} className="mt-1 w-full rounded-xl border border-[#98A2B3] p-3 text-base font-normal" />
               </label>
               <label className="block text-[14px] font-semibold">{t("이름")} *
-                <input required minLength={1} maxLength={80} value={found.name} onChange={event => setFound(value => ({ ...value, name: event.target.value }))} className="mt-1 h-12 w-full rounded-xl border border-[#98A2B3] px-3 text-base font-normal" />
+                <input required minLength={1} maxLength={80} disabled={intakeGate.disabled} value={found.name} onChange={event => setFound(value => ({ ...value, name: event.target.value }))} className="mt-1 h-12 w-full rounded-xl border border-[#98A2B3] px-3 text-base font-normal" />
               </label>
               <label className="block text-[14px] font-semibold">{t("연락처")} *
                 <span className="mt-1 block text-[12px] font-normal leading-5 text-[#475467]">{t("이름은 접수 내용 확인, 연락처는 담당자가 접수 확인과 반환 안내를 위해 사용합니다. 보관 기간은 조직의 개인정보 처리 기준 확인이 필요합니다.")}</span>
-                <input required minLength={4} maxLength={120} value={found.contact} onChange={event => setFound(value => ({ ...value, contact: event.target.value }))} className="mt-1 h-12 w-full rounded-xl border border-[#98A2B3] px-3 text-base font-normal" />
+                <input required minLength={4} maxLength={120} disabled={intakeGate.disabled} value={found.contact} onChange={event => setFound(value => ({ ...value, contact: event.target.value }))} className="mt-1 h-12 w-full rounded-xl border border-[#98A2B3] px-3 text-base font-normal" />
               </label>
-              {finderGate.readOnly && <p role="status" className="rounded-xl bg-amber-50 p-3 text-[13px] leading-5 text-amber-900">{finderGate.message}</p>}
+              {intakeGate.showNotice && <p role="status" className="rounded-xl bg-amber-50 p-3 text-[13px] leading-5 text-amber-900">{finderGate.message}</p>}
               <div className="rounded-xl bg-[#F8FAFC] p-3 text-[12px] leading-5 text-[#475467]">{t("수집 목적: 습득물 접수, 담당자 연락, 반환 확인. 수집 항목: 물품명, 분류, 설명, 이름, 연락처. 보관 기간: 조직의 개인정보 처리 기준 확인 필요.")}</div>
               {error && <p role="alert" className="rounded-lg bg-[#FEF3F2] p-3 text-[13px] leading-5 text-[#B42318]">{error}</p>}
               <button type="submit" disabled={busy || finderGate.readOnly} style={{ backgroundColor: actionBackground, color: brandTextColor }} className="min-h-12 w-full rounded-xl px-4 text-[15px] font-bold disabled:bg-[#D0D5DD] disabled:text-[#344054]">{busy ? t("접수 중…") : t("습득물 접수")}</button>
@@ -221,16 +223,16 @@ export default function OrganizationScanPage() {
             </div>
             <form onSubmit={submitClaim} className="space-y-3">
               <label className="block text-[14px] font-semibold">{t("이름")} *
-                <input required minLength={1} maxLength={80} value={claim.name} onChange={event => setClaim(value => ({ ...value, name: event.target.value }))} className="mt-1 h-12 w-full rounded-xl border border-[#98A2B3] px-3 text-base font-normal" />
+                <input required minLength={1} maxLength={80} disabled={intakeGate.disabled} value={claim.name} onChange={event => setClaim(value => ({ ...value, name: event.target.value }))} className="mt-1 h-12 w-full rounded-xl border border-[#98A2B3] px-3 text-base font-normal" />
               </label>
               <label className="block text-[14px] font-semibold">{t("연락처")} *
                 <span className="mt-1 block text-[12px] font-normal leading-5 text-[#475467]">{t("이름은 소유 확인, 연락처는 담당자가 반환 일정 안내를 위해 사용합니다. 보관 기간은 조직의 개인정보 처리 기준 확인이 필요합니다.")}</span>
-                <input required minLength={4} maxLength={120} value={claim.contact} onChange={event => setClaim(value => ({ ...value, contact: event.target.value }))} className="mt-1 h-12 w-full rounded-xl border border-[#98A2B3] px-3 text-base font-normal" />
+                <input required minLength={4} maxLength={120} disabled={intakeGate.disabled} value={claim.contact} onChange={event => setClaim(value => ({ ...value, contact: event.target.value }))} className="mt-1 h-12 w-full rounded-xl border border-[#98A2B3] px-3 text-base font-normal" />
               </label>
               <label className="block text-[14px] font-semibold">{t("소유 확인에 도움이 되는 설명")}
-                <textarea maxLength={1000} rows={3} value={claim.message} onChange={event => setClaim(value => ({ ...value, message: event.target.value }))} className="mt-1 w-full rounded-xl border border-[#98A2B3] p-3 text-base font-normal" />
+                <textarea maxLength={1000} rows={3} disabled={intakeGate.disabled} value={claim.message} onChange={event => setClaim(value => ({ ...value, message: event.target.value }))} className="mt-1 w-full rounded-xl border border-[#98A2B3] p-3 text-base font-normal" />
               </label>
-              {finderGate.readOnly && <p role="status" className="rounded-xl bg-amber-50 p-3 text-[13px] leading-5 text-amber-900">{finderGate.message}</p>}
+              {intakeGate.showNotice && <p role="status" className="rounded-xl bg-amber-50 p-3 text-[13px] leading-5 text-amber-900">{finderGate.message}</p>}
               <div className="rounded-xl bg-[#F8FAFC] p-3 text-[12px] leading-5 text-[#475467]">{t("수집 목적: 반환 요청 확인과 담당자 연락. 수집 항목: 이름, 연락처, 소유 확인 설명. 보관 기간: 조직의 개인정보 처리 기준 확인 필요.")}</div>
               {error && <p role="alert" className="rounded-lg bg-[#FEF3F2] p-3 text-[13px] leading-5 text-[#B42318]">{error}</p>}
               <button type="submit" disabled={busy || finderGate.readOnly} style={{ backgroundColor: actionBackground, color: brandTextColor }} className="min-h-12 w-full rounded-xl px-4 text-[15px] font-bold disabled:bg-[#D0D5DD] disabled:text-[#344054]">{busy ? t("접수 중…") : t("반환 요청")}</button>

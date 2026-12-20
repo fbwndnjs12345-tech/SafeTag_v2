@@ -45,6 +45,7 @@ describe("finder session utilities", () => {
 describe("finder chat view state", () => {
   it("restores an existing conversation before asking for explicit start", () => expect(getChatViewState({ hasToken: true, requiresExplicitStart: true })).toBe("chat"))
   it("shows explicit start when no saved token exists", () => expect(getChatViewState({ requiresExplicitStart: true })).toBe("start-required"))
+  it("keeps normal chat when a token exists alongside a stale start error", () => expect(getChatViewState({ hasToken: true, startError: true })).toBe("chat"))
   it("shows progress while the user starts a conversation", () => expect(getChatViewState({ isStarting: true })).toBe("start-loading"))
   it("keeps retry visible after a start error", () => expect(getChatViewState({ requiresExplicitStart: true, startError: true })).toBe("start-error"))
   it("prioritizes storage restrictions and read-only states over start", () => {
