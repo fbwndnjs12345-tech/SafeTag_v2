@@ -22,10 +22,7 @@ function ScanHeader({ language, onLanguageChange, helpLabel }: { language: "ko" 
         <span className="text-base font-bold tracking-[-0.04em] text-[#191F28]">SafeTag</span>
       </Link>
       <div className="flex items-center gap-2">
-        <div className="flex h-11 items-center rounded-lg border border-[#D0D5DD] p-0.5" aria-label="Language">
-          <button type="button" onClick={() => onLanguageChange("ko")} aria-pressed={language === "ko"} className={`min-h-10 rounded-md px-2 text-xs font-semibold ${language === "ko" ? "bg-[#EAF2FF] text-[#174EA6]" : "text-[#344054]"}`}>한국어</button>
-          <button type="button" onClick={() => onLanguageChange("en")} aria-pressed={language === "en"} className={`min-h-10 rounded-md px-2 text-xs font-semibold ${language === "en" ? "bg-[#EAF2FF] text-[#174EA6]" : "text-[#344054]"}`}>English</button>
-        </div>
+        <FinderLanguageToggle language={language} onChange={onLanguageChange} />
         <a href="/support" aria-label={helpLabel} className="flex h-11 w-11 items-center justify-center rounded-lg text-[#344054] hover:bg-[#F2F4F7]"><CircleHelp className="h-5 w-5" /></a>
       </div>
     </header>
