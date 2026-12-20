@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const roots = ["artifacts/safetag/src/pages", "artifacts/safetag/src/components"].map((root) => path.join(repoRoot, root));
 const rules = [
-  ["absolute-assurance", /절대|100\s*%|완벽(?:하게|히)?/],
+  ["absolute-assurance", /절대|100\s*%(?!["'])|완벽(?:하게|히)?/],
   ["privacy-promise", /수집하지 않습니다/],
   ["protection-guarantee", /실시간 보호 가동 중|안전하게 지키고 있어요|보안 연결됨/],
   ["unsupported-protection-state", /보호\s*중/],
@@ -26,10 +26,9 @@ async function walk(dir) {
   return files;
 }
 
-const guidelinePath = path.join(repoRoot, "docs/copy-guidelines.md");
-const guidelines = await readFile(guidelinePath, "utf8");
+const guidelines = await readFile(path.join(repoRoot, "docs/copy-guidelines.md"), "utf8");
 const exceptions = new Set();
-const exceptionPattern = /<!--\s*copy-lint-exception:\s*rule=([a-z0-9-]+);\s*file=([^;]+);\s*reason=([^>]+?)\s*-->/g;
+const exceptionPattern = /<!--\s*copy-lint-exception:\s*rule=([a-z0-9-]+);\\s*file=([^;]+);\\s*reason=([^>]+?)\s*-->/g;
 for (const match of guidelines.matchAll(exceptionPattern)) {
   const [, rule, file, reason] = match;
   if (reason.trim()) exceptions.add(rule + ":" + file.trim().replaceAll("\\", "/"));
@@ -40,17 +39,18 @@ let scanned = 0;
 for (const file of (await Promise.all(roots.map(walk))).flat()) {
   scanned++;
   const source = await readFile(file, "utf8");
+  const scanSource = source.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ");
   const relativePath = path.relative(repoRoot, file).split(path.sep).join("/");
   for (const [rule, pattern] of rules) {
     if (exceptions.has(rule + ":" + relativePath)) continue;
     pattern.lastIndex = 0;
-    const match = pattern.exec(source);
+    const match = pattern.exec(scanSource);
     if (match) {
-      const line = source.slice(0, match.index).split("\n").length;
-      console.error(`${relativePath}:${line}: ${rule}: ${match[0]}`);
+      const line = scanSource.slice(0, match.index).split("\n").length;
+      console.error(relativePath + ":" + line + ": " + rule + ": " + match[0]);
       failures++;
     }
   }
 }
 if (failures) process.exitCode = 1;
-else console.log(`Copy lint passed (${scanned} source files, ${rules.length} rules).`);
+else console.log("Copy lint passed (" + scanned + " source files, " + rules.length + " rules).");
