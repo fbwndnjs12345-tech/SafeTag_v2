@@ -388,3 +388,11 @@
 - 외부 실행: 54/54 테스트 통과, typecheck 통과, lint:copy 통과, Vite build 통과. `pnpm run build`는 번들 리포트 스크립트가 FinderApp 매니페스트 키를 찾지 못해 종료 코드 1로 실패했다.
 - 후속 수정: `artifacts/safetag/package.json`의 일반 `build`에서 번들 리포트를 제거하고 `verify`에만 유지했다. 리포트는 FinderApp 공유 청크 및 페이지 `src`/키 접미사를 탐색하고, 탐색/측정 실패는 경고 후 종료 코드 0으로 처리한다. gzip은 zlib level 9로 고정한다. 이 수정 후 `pnpm run build` 전체 실행 결과는 **미검증**.
 - 조직 QR 읽기 전용: 입력 비활성화 및 순수 분기 함수 테스트 추가. 채팅 상태는 토큰이 존재할 때 시작 오류보다 정상 채팅을 우선한다.
+
+
+## 외부 실행 및 이번 수정 — 2026-12-21
+- 외부 실행 결과(사용자 제공): HEAD 98f1ba8에서 `pnpm run build` 종료 코드 0, 테스트 57/57 통과, `lint:copy` 통과.
+- 번들 리포트 페이지 탐색은 manifest의 `src` 정확 일치를 우선하고, 정확 후보가 없을 때만 suffix 후보를 확인한다. suffix 후보가 둘 이상이면 경고 후 해당 경로를 생략한다. /scan, /chat, /organization-scan 각각 `src/pages/<파일>`와 일치시킨다.
+- CSS 작은 글자 선택자의 이중 백슬래시를 단일 CSS escape로 수정하고, 작은 글자 최소 가독성 의도 주석을 추가했다.
+- 이번 변경의 번들 수치 재산출은 **측정 필요**이며, 외부 재측정 전까지 정답 수치와의 일치 여부는 **미검증**.
+- 요청한 Finder RPC fetch 전환, Supabase 동적 import 전환, 매니페스트 imports 구조 검증은 이번 변경에 반영하지 못했다. 해당 항목은 **미완료**. 게이트 통합/비차단 렌더 및 ko/en i18n도 **미완료**.
