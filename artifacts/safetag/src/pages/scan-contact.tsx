@@ -120,7 +120,7 @@ export default function ScanContactPage() {
   const isDark = resolvedTheme === "dark"
   const { data: item, isLoading: itemLoading, isError: itemError } = usePublicItem(qrToken)
   const { data: stickerStatus } = useQrStickerStatus(qrToken)
-  const { user, ownedItems } = useFinderIdentity()
+  const { user, ownedItems, loading: identityLoading } = useFinderIdentity()
   const isOwnerPreview = !!user && !!item && ownedItems.some(owned => owned.id === item.id)
   const [conversationBlocked, setConversationBlocked] = useState(false)
   const isReturned = item?.status === "recovered"
@@ -128,7 +128,7 @@ export default function ScanContactPage() {
   const isReadOnly = isReturned || isConversationEnded
   const conversationLocked = conversationBlocked || isReturned
   const explicitStartRequested = new URLSearchParams(window.location.search).get("start") === "1"
-  const conversation = useFinderConversationToken(qrToken, !!qrToken && !!item && !itemLoading && !itemError && !isOwnerPreview, explicitStartRequested && !isReturned)
+  const conversation = useFinderConversationToken(qrToken, !!qrToken && !!item && !itemLoading && !itemError && !identityLoading && !isOwnerPreview, explicitStartRequested && !isReturned)
   const {
     data: publicMessages,
     isLoading: messagesLoading,
