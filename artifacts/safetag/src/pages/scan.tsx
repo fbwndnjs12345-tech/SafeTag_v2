@@ -58,8 +58,14 @@ export function extractFinderQrTokenFromLink(value: string): string | null {
 
 function ManualCodeForm({ t }: { t: (key: string) => string }) {
   const [, navigate] = useLocation()
-  const [code, setCode] = useState("")
-  return <form className="mt-6 w-full border-t border-[#EAECF0] pt-4" onSubmit={(event) => { event.preventDefault(); const value = code.trim(); if (value) navigate("/scan/" + encodeURIComponent(value)) }}><label htmlFor="manual-qr-code" className="mb-2 block text-left text-sm font-semibold text-[#344054]">{t("코드를 직접 입력")}</label><div className="flex gap-2"><input id="manual-qr-code" value={code} onChange={(event) => setCode(event.target.value)} className="h-12 min-w-0 flex-1 rounded-xl border border-[#98A2B3] px-3 text-base outline-none focus:border-[#1769E8] focus:ring-2 focus:ring-[#1769E8]/20" autoCapitalize="none" autoCorrect="off" /><Button type="submit" disabled={!code.trim()} className="h-12 bg-[#1769E8] px-4 text-white hover:bg-[#1457C5]">{t("계속")}</Button></div></form>
+  const [link, setLink] = useState("")
+  const token = extractFinderQrTokenFromLink(link)
+  return <form className="mt-6 w-full border-t border-[#EAECF0] pt-4" onSubmit={(event) => { event.preventDefault(); if (token) navigate("/scan/" + encodeURIComponent(token)) }}>
+    <label htmlFor="manual-qr-link" className="mb-2 block text-left text-sm font-semibold text-[#344054]">{t("QR 링크 전체 붙여넣기")}</label>
+    <div className="flex gap-2"><input id="manual-qr-link" type="url" inputMode="url" value={link} onChange={(event) => setLink(event.target.value)} placeholder="https://…" className="h-12 min-w-0 flex-1 rounded-xl border border-[#98A2B3] px-3 text-base outline-none focus:border-[#1769E8] focus:ring-2 focus:ring-[#1769E8]/20" autoCapitalize="none" autoCorrect="off" /><Button type="submit" disabled={!token} className="h-12 bg-[#1769E8] px-4 text-white hover:bg-[#1457C5]">{t("계속")}</Button></div>
+    {link && !token && <p className="mt-2 text-left text-[13px] text-[#475467]" role="status">{t("QR 코드가 포함된 전체 링크를 붙여넣어 주세요.")}</p>}
+    {FINDER_SHORT_CODE && <p className="sr-only">TODO: short finder code support</p>}
+  </form>
 }
 
 /** Public finder landing. No conversation or scan is created until an explicit report action. */
