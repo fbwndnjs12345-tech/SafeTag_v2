@@ -172,3 +172,12 @@
 - Vercel deployment creation for latest commit was blocked by HTTP 402: api-deployments-free-per-day exceeded (>100/day), retry after 24 hours. No settings/billing changes made.
 - Latest GitHub Actions runs 50570417662 and 50570417681 failed with job steps=null and logs BlobNotFound. Annotation unavailable; runner start failure possible, user confirmation needed.
 - Therefore A3/A4 are implementation-in-progress, not build-verified. Do not merge PR #58 or promote to main.
+
+## 최신 차단 정보 및 사용자 조치
+
+- 최신 코드 commit: 9d77593e605c48c4f35904d79371a189c583efa3 (ux-overhaul).
+- Vercel create deployment returned HTTP 402 payment_required: api-deployments-free-per-day, more than 100/day, retryAfter 86400 seconds. This is an external deployment quota, not a build failure.
+- Vercel CLI fallback requires local project source; local git clone failed because github.com DNS could not resolve. No CLI deployment was attempted without verified source.
+- User action required: resolve the Vercel team/project plan or deployment quota, or wait for the 24-hour quota reset. No billing/security setting was changed automatically.
+- Last READY Preview (755e7a1...) predates A3/A4 code. A3/A4 must remain unverified until a new Preview or GitHub Actions run succeeds.
+- PR #58 remains Draft; no merge, main changes, or production DB changes.
