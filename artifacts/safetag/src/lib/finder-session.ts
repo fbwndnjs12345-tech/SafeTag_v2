@@ -35,7 +35,7 @@ export function extractFinderQrTokenFromLink(value: string): string | null {
   try {
     const url = new URL(value.trim())
     if (url.protocol !== "https:" && url.protocol !== "http:") return null
-    const pathToken = url.pathname.match(/\\/scan\\/([0-9a-f-]{36})(?:\\/|$)/i)?.[1]
+    const pathToken = url.pathname.match(/\/scan\/([0-9a-f-]{36})(?:\/|$)/i)?.[1]
     const token = pathToken ?? url.searchParams.get("qr")
     return isFinderUuid(token) ? token : null
   } catch {
