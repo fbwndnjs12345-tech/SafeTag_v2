@@ -183,8 +183,8 @@ export default function ScanContactPage() {
   }
 
   useEffect(() => {
-    if (isReadOnly || hasFinderMessage) void import("@/components/finder/finder-audit-panels").catch(() => undefined)
-  }, [isReadOnly, hasFinderMessage])
+    if (isReadOnly || hasFinderMessage || sent) void import("@/components/finder/finder-audit-panels").catch(() => undefined)
+  }, [isReadOnly, hasFinderMessage, sent])
 
   useEffect(() => {
     hasLoadedMessagesRef.current = false
