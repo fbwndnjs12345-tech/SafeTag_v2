@@ -358,3 +358,12 @@
 - docs/handoff.md
 
 다음 재개 조건: 사용자가 위 verify 명령의 전체 출력과 실행한 HEAD SHA를 전달해야 한다.
+
+
+### 4차 최종 정정
+
+- 최신 코드 수정 HEAD: e9694b38705fcbc6b0eb0f89b3771b8f92fef7e2.
+- Finder 최초 진입 시 OwnerApp을 불필요하게 import하지 않도록 초기 활성값을 false로 수정했다. OwnerApp이 이미 활성화된 이후의 Finder 왕복에서는 앱별 Suspense/ErrorBoundary 분리로 Provider 트리를 유지한다.
+- 습득자 신고/도움말 /support는 FinderApp이 아니라 OwnerApp 경로다. SupportPage/SupportChatPage가 useAuth를 요구하므로 AuthProvider 없는 FinderApp에 두면 런타임 오류가 발생한다. 개인정보/약관은 FinderApp 경로다.
+- owner preview 확인이 끝나기 전 수동 위치 제보도 실행되지 않도록 guard를 추가했다.
+- 이 정정 이후에도 모든 실행 검증은 미검증이며, 사용자 PC verify 결과를 기다린다.
