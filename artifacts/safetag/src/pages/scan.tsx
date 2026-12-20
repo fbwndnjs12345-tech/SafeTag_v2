@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link, useLocation, useParams } from "wouter"
 import { CircleHelp, Loader2, MapPin, Package, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
