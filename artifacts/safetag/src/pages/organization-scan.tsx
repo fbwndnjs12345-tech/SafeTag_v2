@@ -182,7 +182,7 @@ export default function OrganizationScanPage() {
               <h2 className="mt-1 text-[23px] font-bold">{data?.location?.name || t("습득물 접수")}</h2>
               <p className="mt-1 text-[14px] leading-6 text-[#475467]">{t("물품 정보를 남기면 조직 담당자가 확인합니다.")}</p>
             </div>
-            <form onSubmit={submitFound} className="space-y-3">
+            <form onSubmit={submitFound} className="space-y-3"><p className="rounded-xl bg-[#F8FAFC] p-3 text-[12px] leading-5 text-[#475467]">{t("현재 접수 API는 이름과 연락처를 필수로 요구합니다. 선택 항목 전환은 서버 변경 승인 후 적용할 수 있습니다.")}</p>
               <label className="block text-[14px] font-semibold">{t("물품명")} *
                 <input required minLength={2} maxLength={120} value={found.title} onChange={event => setFound(value => ({ ...value, title: event.target.value }))} className="mt-1 h-12 w-full rounded-xl border border-[#98A2B3] px-3 text-base font-normal" />
               </label>
