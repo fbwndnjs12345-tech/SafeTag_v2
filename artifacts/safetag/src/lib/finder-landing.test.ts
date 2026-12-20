@@ -20,6 +20,14 @@ describe("finder route side-effect and analytics contracts", () => {
     expect(chat).toContain("hasFinderMessage && <section")
     expect(chat).toContain('trackFinderEvent("reply_seen")')
   })
+  it("requires an explicit CTA for a new direct chat and renders read-only completion states", () => {
+    expect(landing).toContain("/chat?start=1")
+    expect(chat).toContain("explicitStartRequested")
+    expect(chat).toContain("conversation.requiresExplicitStart")
+    expect(chat).toContain("도와주셔서 고맙습니다. 주인이 대화를 마무리했어요.")
+    expect(chat).toContain("기존 대화 보기")
+    expect(chat).toContain("나도 내 소지품 지키기")
+  })
   it("keeps the requested finder analytics events wired to their route actions", () => {
     for (const event of ["finder_land", "chip_tap", "report_sent", "location_prompted", "location_granted", "location_denied"]) {
       expect(landing).toContain('trackFinderEvent("' + event + '"')
