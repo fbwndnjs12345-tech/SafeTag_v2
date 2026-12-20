@@ -135,10 +135,10 @@ export default function ScanContactPage() {
   const messages = publicMessages ?? []
   const hasFinderMessage = messages.some(message => message.senderType !== "owner")
   const sentQuickMessages = new Set(messages.filter(message => message.senderType !== "owner").map(message => message.message))
-  const draftContactWarning = /(?:01[016789][- ]?\d{3,4}[- ]?\d{4}|\d{2,4}-\d{3,4}-\d{4}|계좌|송금|입금|카카오뱅크|토스뱅크)/i.test(draft)
   const ownerContactWarning = messages.some(message => message.senderType === "owner" && /(?:01[016789][- ]?\d{3,4}[- ]?\d{4}|\d{2,4}-\d{3,4}-\d{4}|계좌|송금|입금|카카오뱅크|토스뱅크)/i.test(message.message))
   const sendMutation = useSendFinderMessage(qrToken, conversation.conversationToken)
   const [draft, setDraft] = useState("")
+  const draftContactWarning = /(?:01[016789][- ]?\d{3,4}[- ]?\d{4}|\d{2,4}-\d{3,4}-\d{4}|계좌|송금|입금|카카오뱅크|토스뱅크)/i.test(draft)
   const [manualLocation, setManualLocation] = useState("")
   const [manualLocationSending, setManualLocationSending] = useState(false)
   const [sent, setSent] = useState(false)
