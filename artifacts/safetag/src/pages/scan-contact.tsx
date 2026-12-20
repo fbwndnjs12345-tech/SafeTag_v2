@@ -20,6 +20,7 @@ import type { Message } from "@/types"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { formatDateTime } from "@/lib/format-date"
 import { trackFinderEvent } from "@/lib/finder-analytics"
+import { getAvailableFinderQuickMessages, getFinderLocationFallbackState } from "@/lib/finder-session"
 
 const FINDER_ALIMTALK_ENABLED = false
 
@@ -280,7 +281,7 @@ export default function ScanContactPage() {
     } catch (error) {
       const code = (error as { code?: number })?.code
       const denied = code === 1
-      setLocationState(denied ? "denied" : code === 3 ? "timeout" : code === 2 ? "unsupported" : "error")
+      setLocationState(getFinderLocationFallbackState(code))
       trackFinderEvent("location_denied", { code: code ?? 0 })
       setLocationMessage(denied ? "위치 권한이 허용되지 않았어요. 위치 없이도 제보할 수 있어요." : code === 3 ? "위치 확인 시간이 초과됐어요. 장소를 글로 적어 보낼 수 있어요." : code === 2 ? "이 브라우저에서는 위치를 사용할 수 없어요. 장소를 글로 적어 보낼 수 있어요." : error instanceof Error ? error.message : "현재 위치를 확인하지 못했습니다. 다시 시도해 주세요.")
       void markFinderScanLocationUnavailable(qrToken, token).catch(() => undefined)
@@ -383,7 +384,7 @@ export default function ScanContactPage() {
         <div style={{ width: "100%", maxWidth: 448, margin: "0 auto", boxSizing: "border-box" }}>
           {!keyboardOpen && <p className="mb-1 px-1 text-[12px] font-medium text-[#475467]">눌러서 바로 보내요</p>}
           <div style={{display:keyboardOpen || isOwnerPreview?"none":undefined,maskImage:"linear-gradient(to right, #000 0%, #000 92%, transparent 100%)"}} className="mb-2 flex flex-nowrap gap-2 overflow-x-auto whitespace-nowrap pr-3 [scrollbar-width:none]">
-            {QUICK_MESSAGES.filter(message => !sentQuickMessages.has(message)).map((message) => (
+            {getAvailableFinderQuickMessages(QUICK_MESSAGES, sentQuickMessages).map((message) => (
               <button
                 key={message}
                 type="button"
