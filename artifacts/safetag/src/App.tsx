@@ -23,7 +23,7 @@ class AppChunkBoundary extends Component<{ children: ReactNode }, { failed: bool
 export default function App() {
   const [location] = useLocation()
   const finderPath = isPublicFinderPath(location.split("?")[0])
-  const [ownerActivated, setOwnerActivated] = useState(finderPath)
+  const [ownerActivated, setOwnerActivated] = useState(!finderPath)
 
   useEffect(() => {
     if (!finderPath) setOwnerActivated(true)
