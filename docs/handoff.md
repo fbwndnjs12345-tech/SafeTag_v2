@@ -141,3 +141,11 @@
 - GitHub Actions run 50569374704 / job 156037468860, run 50569374528 / job 156037468297: steps=null, logs API BlobNotFound. annotation 첫 줄은 읽을 수 없음. 러너 시작 실패 가능성, 사용자 확인 필요. workflow에는 timeout-minutes:25, permissions contents:read, named steps가 이미 있어 별도 변경 불필요.
 - A1 자동 검증 게이트는 통과했으며, 실기기 시각 QA만 미확인으로 남긴다.
 - A2 진행: scan-contact.tsx에 세션 복원/삭제, 저장소 차단 안내, 위치 텍스트 fallback, visualViewport 감지, 헤더 메뉴/메시지 시각 개선이 일부 반영되어 있음. 다음은 A2 전용 안내 카드·시스템 pill·빠른 응답/키보드/읽기 전용/세션 복원 시나리오를 마무리하고 테스트·빌드·copy lint·handoff를 다시 실행한다.
+
+## A2 진행 기록 — 2026-12-20
+
+- A2 chat work: scan-contact.tsx header/menu, memo summary, central anonymous system pill, message timestamps below bubbles, date separators, timeline reply guide after first finder message, share/copy/PWA instructions, AlimTalk flag OFF TODO, five quick replies with sent-message suppression, labeled location control, denied/timeout/unsupported text fallback, owner/finder financial pattern warning, visualViewport keyboard handling, session restore/delete/storage-blocked state, log aria-live.
+- Quick reply payload now matches A1 first chip exactly; already-sent messages are filtered by getAvailableFinderQuickMessages.
+- Geolocation fallback state helper and tests added. A2 test gate at Preview commit 755e7a18654255b337ac312b9cb80fcd6adc0520 READY: typecheck pass, 9 files / 36 tests pass, copy lint 142 files / 6 rules pass, Vite production build pass. Bundle: JS 239.01 kB gzip / 15 files, CSS 39.64 kB gzip / 2 files.
+- Remaining manual QA: actual viewport ratio, keyboard/share/PWA behavior, cross-tab/private/storage blocked browser scenarios. reply_seen is emitted when owner message query data loads, not confirmed by viewport visibility.
+- GitHub Actions remains failure with steps/logs inaccessible as above. No Actions green claim.
