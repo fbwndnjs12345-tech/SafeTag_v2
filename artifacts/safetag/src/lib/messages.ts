@@ -54,10 +54,18 @@ function finderConversationStorageKey(qrToken: string) {
 }
 
 export function getStoredFinderConversationToken(qrToken: string): string | null {
+  const key = finderConversationStorageKey(qrToken)
   try {
-    const token = window.localStorage.getItem(finderConversationStorageKey(qrToken))
+    const sessionToken = window.sessionStorage.getItem(key)
+    if (isUuid(sessionToken)) return sessionToken
+    if (sessionToken) window.sessionStorage.removeItem(key)
+  } catch {
+    // Continue to the persistent store when session storage is unavailable.
+  }
+  try {
+    const token = window.localStorage.getItem(key)
     if (isUuid(token)) return token
-    if (token) window.localStorage.removeItem(finderConversationStorageKey(qrToken))
+    if (token) window.localStorage.removeItem(key)
   } catch {
     // The in-memory token returned by the start RPC still keeps the current
     // page usable when browser storage is unavailable.
@@ -66,11 +74,16 @@ export function getStoredFinderConversationToken(qrToken: string): string | null
 }
 
 export function storeFinderConversationToken(qrToken: string, token: string) {
+  const key = finderConversationStorageKey(qrToken)
   try {
-    window.localStorage.setItem(finderConversationStorageKey(qrToken), token)
+    window.sessionStorage.setItem(key, token)
   } catch {
-    // Normal browsers use localStorage; storage failures should not crash the
-    // contact page or reveal any database details.
+    // Session persistence is optional in restricted browsers.
+  }
+  try {
+    window.localStorage.setItem(key, token)
+  } catch {
+    // Persistent storage is optional; in-memory reuse still works in this tab.
   }
 }
 
