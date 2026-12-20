@@ -41,9 +41,9 @@ function FinderMessageBubble({ message }: { message: Message }) {
 
   return (
     <div className={`flex w-full ${isOwner ? "justify-start" : "justify-end"}`}>
-      <div className={`flex max-w-[78%] flex-row items-end gap-2 ${isOwner ? "flex-row" : "flex-row-reverse"}`}>
-        <p style={{maxWidth:"100%",margin:0,borderRadius:isOwner?"18px 18px 18px 4px":"18px 18px 4px 4px",backgroundColor:isOwner?(isDark?"#26262E":"#FFFFFF"):"#2563EB",color:isOwner?(isDark?"#F4F4F6":"#1E293B"):"#FFFFFF",padding:"11px 15px",fontSize:14.5,lineHeight:1.5,textAlign:"left",whiteSpace:"pre-wrap",overflowWrap:"anywhere",boxShadow:isOwner?"0 1px 2px rgba(15,23,42,.06)":"none"}}>{message.message}</p>
-        <span className="shrink-0 pb-0.5 text-[11px] text-[#64748B]">{formatMessageDate(message.createdAt)}</span>
+      <div className={`flex max-w-[78%] flex-col gap-1 ${isOwner ? "items-start" : "items-end"}`}>
+        <p style={{maxWidth:"100%",margin:0,borderRadius:isOwner?"18px 18px 18px 4px":"18px 18px 4px 4px",backgroundColor:isOwner?(isDark?"#26262E":"#FFFFFF"):"#1769E8",color:isOwner?(isDark?"#F4F4F6":"#1E293B"):"#FFFFFF",padding:"11px 15px",fontSize:14.5,lineHeight:1.5,textAlign:"left",whiteSpace:"pre-wrap",overflowWrap:"anywhere",boxShadow:isOwner?"0 1px 2px rgba(15,23,42,.06)":"none"}}>{message.message}</p>
+        <span className="text-[12px] text-[#475467]">{formatMessageDate(message.createdAt)}</span>
       </div>
     </div>
   )
@@ -61,7 +61,7 @@ function PageFrame({
   const { resolvedTheme } = useTheme()
   const isDark = resolvedTheme === "dark"
   return (
-    <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: isDark ? "#101013" : "#FFFFFF", color: isDark ? "#F4F4F6" : "#191F28", paddingTop: "env(safe-area-inset-top, 0px)" }}>
+    <div style={{ display: "flex", flexDirection: "column", minHeight: "var(--finder-visual-height, 100dvh)", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: isDark ? "#101013" : "#FFFFFF", color: isDark ? "#F4F4F6" : "#191F28", paddingTop: "env(safe-area-inset-top, 0px)" }}>
       <header style={{ height: 56, flexShrink: 0, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottom: `1px solid ${isDark ? "#2C2C35" : "#F2F4F6"}`, backgroundColor: isDark ? "#101013" : "#FFFFFF", padding: "0 16px", boxSizing: "border-box", maxWidth: "100%" }}>
         <div className="flex min-w-0 items-center gap-2.5">
           {qrToken ? (
@@ -356,7 +356,7 @@ export default function ScanContactPage() {
               const day = new Date(message.createdAt).toLocaleDateString("ko-KR")
               const previousDay = previous ? new Date(previous.createdAt).toLocaleDateString("ko-KR") : ""
               return <Fragment key={message.id}>
-                {day !== previousDay && <div className="my-1 self-center rounded-full bg-[#F2F4F6] px-3 py-1 text-[11px] text-[#667085]">{day}</div>}
+                {day !== previousDay && <div className="my-1 self-center rounded-full bg-[#F2F4F6] px-3 py-1 text-[12px] text-[#475467]">{day}</div>}
                 <FinderMessageBubble message={message} />
               </Fragment>
             })}
