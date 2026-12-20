@@ -63,7 +63,7 @@ export default function ScanPage() {
   const { language, setLanguage, t } = useLanguage()
   const { data: item, isLoading, isError, refetch } = usePublicItem(qrToken)
   const { data: stickerStatus, isLoading: stickerStatusLoading } = useQrStickerStatus(qrToken)
-  const { user, ownedItems, loading: identityLoading } = useFinderIdentity()
+  const { user, ownedItems, loading: identityLoading, error: identityError } = useFinderIdentity()
   const isOwnerPreview = !!user && !!item && ownedItems.some((owned) => owned.id === item.id)
   const isReturned = item?.status === "recovered"
   const isLost = item?.status === "lost"
@@ -87,7 +87,7 @@ export default function ScanPage() {
   ]
 
   const handleQuickReport = async (message: string) => {
-    if (!qrToken || isReturned || identityLoading || isOwnerPreview || !reportLock.current.enter()) return
+    if (!qrToken || isReturned || identityLoading || identityError || isOwnerPreview || !reportLock.current.enter()) return
     trackFinderEvent("chip_tap", { choice: message })
     setReporting(true)
     setReportError("")
@@ -142,7 +142,7 @@ export default function ScanPage() {
         <h1 className="text-[24px] font-bold leading-[1.3] tracking-[-0.04em]">{t("이 물건의 주인에게 알려주세요")}</h1>
         <p className="mt-1 text-[14px] leading-5 text-[#475467]">{t("가입 없이 30초 · 연락처는 공개되지 않아요")}</p>
       </div>
-      {isOwnerPreview && <p role="status" className="rounded-lg bg-[#EFF6FF] px-3 py-2 text-[13px] text-[#174EA6]">{t("내 소지품 미리보기입니다. 제보는 전송되지 않아요.")}</p>}
+      {identityError && <p role="alert" className="rounded-lg bg-[#FEF3F2] px-3 py-2 text-[13px] text-[#B42318]">소유자 미리보기 여부를 확인하지 못했습니다. 네트워크를 확인한 뒤 다시 열어 주세요.</p>}\n       {isOwnerPreview && <p role="status" className="rounded-lg bg-[#EFF6FF] px-3 py-2 text-[13px] text-[#174EA6]">{t("내 소지품 미리보기입니다. 제보는 전송되지 않아요.")}</p>}
       {isReturned && <p role="status" className="rounded-lg bg-[#ECFDF3] px-3 py-2 text-[13px] font-semibold text-[#067647]">{t("이미 주인에게 돌아갔어요. 고맙습니다.")}</p>}
       <section aria-label={t("물품 정보")} className="flex items-center gap-3 rounded-2xl border border-[#EAECF0] bg-white p-3">
         {item.imageUrl && !imageFailed ? <img src={item.imageUrl} alt="" loading="eager" decoding="async" className="h-14 w-14 shrink-0 rounded-xl bg-[#F2F4F7] object-cover" onError={() => setImageFailed(true)} /> : <div aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#F2F4F7] text-[#667085]"><Package className="h-6 w-6" /></div>}
@@ -154,7 +154,7 @@ export default function ScanPage() {
       </section>
       {showMemo && <section className="rounded-xl bg-[#F8FAFC] px-3 py-2.5" aria-label={t("주인의 메모")}><p className="text-[12px] font-semibold text-[#475467]">{t("주인의 메모")}</p><p className={`mt-1 whitespace-pre-line break-words text-[14px] leading-5 text-[#344054] ${memoExpanded ? "" : "line-clamp-3"}`}>{memo}</p>{memo.length > 120 && <button type="button" aria-expanded={memoExpanded} onClick={() => setMemoExpanded((value) => !value)} className="mt-1 min-h-8 text-[13px] font-semibold text-[#174EA6]">{memoExpanded ? t("접기") : t("더 보기")}</button>}</section>}
       {!isOwnerPreview && !isReturned && <section className="mt-auto space-y-2" aria-label={t("빠른 제보")}>
-        {reportChoices.map((choice) => <FinderActionChip key={choice.value} disabled={reporting || identityLoading} onClick={() => void handleQuickReport(choice.message)}>{reporting ? <Loader2 className="h-5 w-5 animate-spin text-[#344054]" /> : t(choice.value)}</FinderActionChip>)}
+        {reportChoices.map((choice) => <FinderActionChip key={choice.value} disabled={reporting || identityLoading || identityError} onClick={() => void handleQuickReport(choice.message)}>{reporting ? <Loader2 className="h-5 w-5 animate-spin text-[#344054]" /> : t(choice.value)}</FinderActionChip>)}
         <button type="button" onClick={() => navigate("/scan/" + encodeURIComponent(qrToken) + "/chat?start=1")} className="min-h-11 w-full text-[14px] font-semibold text-[#174EA6]">{t("직접 쓰기")}</button>
         <button type="button" onClick={() => { trackFinderEvent("location_prompted"); setLocationSheetOpen(true) }} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#98A2B3] bg-white text-[14px] font-semibold text-[#344054]"><MapPin className="h-4 w-4" />{t("위치 공유")}</button>
         {reportError && <p role="alert" className="rounded-lg bg-[#FEF3F2] px-3 py-2 text-[13px] text-[#B42318]">{reportError}</p>}
