@@ -1,7 +1,9 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const roots = ["artifacts/safetag/src/pages", "artifacts/safetag/src/components"];
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const roots = ["artifacts/safetag/src/pages", "artifacts/safetag/src/components"].map((root) => path.join(repoRoot, root));
 const rules = [
   ["absolute-assurance", /절대|100\s*%|완벽(?:하게|히)?/],
   ["privacy-promise", /수집하지 않습니다/],
@@ -24,7 +26,7 @@ async function walk(dir) {
   return files;
 }
 
-const guidelinePath = "docs/copy-guidelines.md";
+const guidelinePath = path.join(repoRoot, "docs/copy-guidelines.md");
 const guidelines = await readFile(guidelinePath, "utf8");
 const exceptions = new Set();
 const exceptionPattern = /<!--\s*copy-lint-exception:\s*rule=([a-z0-9-]+);\s*file=([^;]+);\s*reason=([^>]+?)\s*-->/g;
@@ -38,7 +40,7 @@ let scanned = 0;
 for (const file of (await Promise.all(roots.map(walk))).flat()) {
   scanned++;
   const source = await readFile(file, "utf8");
-  const relativePath = file.split(path.sep).join("/");
+  const relativePath = path.relative(repoRoot, file).split(path.sep).join("/");
   for (const [rule, pattern] of rules) {
     if (exceptions.has(rule + ":" + relativePath)) continue;
     pattern.lastIndex = 0;
