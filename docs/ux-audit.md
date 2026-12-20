@@ -410,7 +410,7 @@ sRGB 상대휘도 기반 WCAG 2.x 대비 공식으로 코드에 사용된 고정
 | `/`, `/landing` | OwnerApp | 랜딩 | 습득자 화면에서 이 링크로 이동하면 OwnerApp 청크가 필요하다. |
 | `/login`, `/signup`, `/email-signup`, `/verify-email`, `/forgot-password`, `/update-password`, `/auth/callback`, `/password-verify`, `/password-settings` | OwnerApp | 인증 | 인증 Provider 필요. |
 | `/terms`, `/privacy` | FinderApp | 공통 법적 문서 | LegalDocumentPage만 lazy-load; OwnerApp 미로드. |
-| `/support`, `/support/chat` | FinderApp | 신고/고객센터 | 각 화면 lazy-load; OwnerApp 미로드. `/help`, `/contact`는 OwnerApp의 기존 redirect를 거쳐 `/support`로 이동한다. |
+| `/support`, `/support/chat` | OwnerApp | 신고/고객센터 | `SupportPage`/`SupportChatPage`가 `useAuth`를 요구하므로 AuthProvider가 있는 OwnerApp 소속이 필요하다. |
 | `/scan`, `/scan/:qrToken` | FinderApp | QR 습득 랜딩 | OwnerApp 라우트 등록 제거. |
 | `/scan/:qrToken/chat`, `/scan/:qrToken/contact` | FinderApp | 익명 대화 | OwnerApp 라우트 등록 제거. |
 | `/organization-scan/:token` | FinderApp | 조직 QR 습득 접수 | OwnerApp 라우트 등록 제거. |
@@ -427,7 +427,7 @@ sRGB 상대휘도 기반 WCAG 2.x 대비 공식으로 코드에 사용된 고정
 ### 링크 경로 / 번들 영향
 
 - 습득자 랜딩/대화 footer의 개인정보처리방침 `/privacy`, 이용약관 `/terms`: FinderApp 공통 문서 라우트. OwnerApp/Auth/Admin 번들을 불러오지 않는다.
-- 습득자 신고·차단·도움말 `/support`: FinderApp의 lazy SupportPage. 별도 신고·차단 Dialog 컴포넌트는 현재 scan 화면 코드에 존재하지 않고 고객센터 링크만 존재한다. 존재하지 않는 Dialog를 추출하지 않았다.
+- 습득자 신고·차단·도움말 `/support`: OwnerApp의 lazy SupportPage. 현재 SupportPage/SupportChatPage가 `useAuth`를 직접 호출하므로 FinderApp에서 렌더하면 AuthProvider 누락으로 오류가 발생한다. OwnerApp 로드는 현재 구현상 필요한 의존성이다. 별도 신고·차단 Dialog 컴포넌트는 존재하지 않고 고객센터 링크만 존재하므로 새 기능을 만들지 않았다. `/help`, `/contact`도 OwnerApp에서 `/support`로 redirect한다.
 - 종료 감사 화면의 성장 링크: 로그인 상태면 `/items`, 비로그인 상태면 `/login?redirect=%2Fitems`. 둘 다 소유자 기능이므로 OwnerApp 로드가 의도된 동작이다.
 - 랜딩의 SafeTag 로고/소개 링크 `/landing`도 OwnerApp으로 이동한다.
 
@@ -447,7 +447,7 @@ sRGB 상대휘도 기반 WCAG 2.x 대비 공식으로 코드에 사용된 고정
 
 ### 서비스 워커 및 청크 오류
 
-- main.tsx는 Finder entry(`/scan*`, `/organization-scan/*`, `/terms`, `/privacy`, `/support*`)에서 기존 서비스 워커 정리와 Web Push 등록을 건너뛴다. `registerSafeTagServiceWorker`는 Notification.requestPermission/PushManager.subscribe를 호출하지 않으며, 권한 요청은 소유자 설정의 명시적 enable 흐름에서 수행된다.
+- main.tsx는 Finder entry(`/scan*`, `/organization-scan/*`, `/terms`, `/privacy`)에서 기존 서비스 워커 정리와 Web Push 등록을 건너뛴다. `/support*`는 AuthProvider가 필요한 OwnerApp 경로이므로 OwnerApp의 기존 등록 정책을 따른다. `registerSafeTagServiceWorker`는 Notification.requestPermission/PushManager.subscribe를 호출하지 않으며, 권한 요청은 소유자 설정의 명시적 enable 흐름에서 수행된다.
 - 앱 경계의 AppChunkBoundary가 FinderApp/OwnerApp lazy import 렌더 실패를 오류 안내+수동 새로고침으로 처리한다. main.tsx의 `vite:preloadError`는 1회 reload 후 재실패 시 수동 새로고침 안내를 표시한다.
 - 최초 bootstrap과 실제 브라우저의 offline chunk 실패는 **미검증**.
 
