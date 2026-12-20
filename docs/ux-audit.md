@@ -339,3 +339,10 @@
 - 마지막 READY Preview는 commit 755e7a18654255b337ac312b9cb80fcd6adc0520이며, A3/A4 변경 전 스냅샷이다.
 - 최신 코드에 대한 Vercel create_deployment 요청은 402 payment_required, resource api-deployments-free-per-day, retryAfter 86400(24시간)으로 거절됨. 현재 계정/프로젝트의 하루 API deployment 한도(100 초과)에 도달했다. Vercel 설정/결제는 자동 변경하지 않았다.
 - 최신 GitHub Actions run 50570417662 및 50570417681은 실패. job steps=null, logs API BlobNotFound로 annotation/runner log를 읽을 수 없음. 러너 시작 실패 가능성, 사용자 확인 필요.
+
+### 최신 코드 검증 요청 결과
+
+- 최신 구현 대상 commit: 9d77593e605c48c4f35904d79371a189c583efa3.
+- Vercel POST /v13/deployments 응답: HTTP 402 payment_required, resource api-deployments-free-per-day, more than 100/day, retryAfter 86400 seconds. 이는 현재 연결된 Vercel 팀/프로젝트의 API deployment free quota 제한이다.
+- CLI fallback은 로컬 프로젝트 소스가 필요하지만 github.com DNS 실패로 clone하지 못해 실행할 수 없다. Vercel 결제/플랜/팀 제한은 사용자 조치가 필요하며 자동 변경하지 않는다.
+- 마지막 READY Preview(755e7a1...)는 A3/A4 구현 이전 스냅샷이다. 최신 A3/A4 코드를 READY로 검증했다고 표현하지 않는다.
