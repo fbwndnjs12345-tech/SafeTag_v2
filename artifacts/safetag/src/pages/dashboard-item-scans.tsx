@@ -13,6 +13,10 @@ import { useItem } from "@/hooks/use-items"
 import { useToast } from "@/hooks/use-toast"
 import { deleteOwnedScan, fetchItemScans, type ScanRecord } from "@/lib/scans"
 
+const formatDateTime = (iso: string) => new Date(iso).toLocaleString("ko-KR", {
+  year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+})
+
 export default function DashboardItemScansPage() {
   const { id: routeId } = useParams<{ id: string }>(); const search = useSearch(); const id = routeId ?? new URLSearchParams(search).get("item") ?? undefined
   const { toast } = useToast()
