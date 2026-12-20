@@ -158,7 +158,7 @@ export default function OrganizationScanPage() {
             <FinderStatusCard title={done.kind === "found" ? t("습득물 접수가 완료됐어요") : t("반환 요청이 접수됐어요")} description={done.kind === "found" ? t("담당자가 접수 내용을 확인한 뒤 처리합니다.") : t("조직 담당자가 소유 확인 후 연락드립니다.")}>
               {done.id && <p className="rounded-lg bg-[#F8FAFC] px-3 py-2 text-[13px] text-[#344054]">{t("접수 번호")}: <span className="font-semibold tabular-nums">{done.id}</span></p>}
             </FinderStatusCard>
-            <FinderFooter t={t} trustCopy={false} />
+            <FinderFooter t={t} trustText={t("접수 내용은 조직 담당자에게 전달돼요")} />
           </section>
         ) : mode === "choose" ? (
           <section className="flex flex-1 flex-col justify-center gap-4 py-8">
