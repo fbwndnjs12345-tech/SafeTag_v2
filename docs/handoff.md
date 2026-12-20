@@ -1,7 +1,9 @@
 # SafeTag UX overhaul handoff — master v4
 
 - 작업 브랜치: `ux-overhaul` (main 직접 변경 없음)
-- 검증 기준 코드 HEAD: `8f773bb56998c304fd23ea080d91d67a659f5945`
+- 마지막으로 전체 검증된 코드 HEAD: `8f773bb56998c304fd23ea080d91d67a659f5945`
+- 직전 핸드오프 문서 커밋: `d62538a5bc6aa5852aa9b080397d63dec9738a76`
+- 본 갱신도 문서 전용 커밋이며, 재개 시 실제 브랜치 HEAD를 다시 확인한다.
 - 이 핸드오프 갱신은 별도 문서 커밋이며, 재개 시 `ux-overhaul`의 실제 최신 HEAD를 다시 확인한다.
 - 마스터 명세: `docs/spec/00-master.md`
 - 운영 DB 변경/적용: 없음
