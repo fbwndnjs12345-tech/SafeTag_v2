@@ -1,10 +1,9 @@
 # SafeTag UX overhaul handoff — master v4
 
 - 작업 브랜치: `ux-overhaul` (main 직접 변경 없음)
-- 마지막으로 전체 검증된 코드 HEAD: `8f773bb56998c304fd23ea080d91d67a659f5945`
-- 직전 핸드오프 문서 커밋: `d62538a5bc6aa5852aa9b080397d63dec9738a76`
-- 본 갱신도 문서 전용 커밋이며, 재개 시 실제 브랜치 HEAD를 다시 확인한다.
-- 이 핸드오프 갱신은 별도 문서 커밋이며, 재개 시 `ux-overhaul`의 실제 최신 HEAD를 다시 확인한다.
+- 마지막으로 검증된 코드 HEAD: `8f773bb56998c304fd23ea080d91d67a659f5945`
+- 검증된 최신 문서 HEAD: `6ac9c88afacb3875d0e147743e07e1c3548cbb23`
+- 이 커밋은 문서 전용 갱신이다. 세션 재개 시 `ux-overhaul`의 실제 최신 HEAD를 `git log --oneline -5`로 다시 확인한다.
 - 마스터 명세: `docs/spec/00-master.md`
 - 운영 DB 변경/적용: 없음
 - 비밀키/.env 열람: 없음
@@ -21,15 +20,15 @@
 - [x] `scripts/check-copy.mjs`가 저장소 루트 기준으로 실제 pages/components 142개 파일을 검사하도록 수정. CSS·motion 스타일 수치를 문구로 오인하지 않도록 제외하고, 금지 표현·보호 상태·용어집 금칙어·문서 기반 예외를 지원.
 - [x] 테스트 5개 파일 / 22개 테스트 통과: nav-policy, format-date, sensitive-message, item-state, color-contrast.
 - [x] copy lint 통과: 142 source files, 6 rules.
-- [x] Vite production build 통과: 2,298 modules transformed, 8.74s.
+- [x] Vite production build 통과: 2,298 modules transformed, 15.20s.
 - [x] 직전 배치 파일 `scan.tsx`, `scan-contact.tsx`, `organization-scan.tsx`, `push-notification-settings.tsx`는 SafeTag 전체 TypeScript 빌드 대상에 포함되어 typecheck 통과.
 - [ ] 로컬 install/typecheck/build: **로컬 실행 불가**. 저장소 복제 시 GitHub DNS 연결 오류로 clone 단계에서 중단되어 로컬 설치를 시작할 수 없었음.
 - [ ] GitHub Actions 실행: workflow는 트리거됐으나 GitHub 측 job이 `runner_id=0`, `runner_name=""`, `steps=[]` 상태로 실패. 로그 API도 `BlobNotFound`로 실제 step 로그를 제공하지 않음. `ubuntu-24.04`로 바꾸어 재시도했지만 같은 현상. 코드 실패로 단정할 근거는 없으나 Actions green은 미확인.
 
 ### 검증된 Preview
 
-- Deployment: `dpl_Gn7P4KvfZvW5FdR4QKxEAYb4HM45`
-- Commit: `8f773bb56998c304fd23ea080d91d67a659f5945`
+- Deployment: `dpl_7Bcah2rk8moJ9sWBSd4YGaMEMQVa`
+- Commit: `6ac9c88afacb3875d0e147743e07e1c3548cbb23` (docs-only update over verified code HEAD)
 - State: READY
 - Build chain: TypeScript → Vitest → copy lint → Vite production build
 - 비치명 경고: Browserslist 데이터 갱신 권고, tooltip sourcemap 원본 위치 경고. 배포 실패 원인은 아님.
