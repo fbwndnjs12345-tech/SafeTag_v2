@@ -18,13 +18,17 @@ describe("getItemState", () => {
   it("does not treat a page-view scan alone as a report", () => {
     expect(getItemState(item, scan, [])).toBe("normal");
   });
-  it("prioritizes a finder report over sticker-link-needed", () => {
-    expect(getItemState({ ...item, stickerLinked: false }, [], report)).toBe("reported");
+  it("keeps sticker-link state disabled until an authoritative source is verified", () => {
+    expect(STICKER_LINK_STATE_ENABLED).toBe(false);
+    expect(getItemState({ ...item, stickerLinked: false }, [], [])).toBe("normal");
   });
-  it("shows sticker-link-needed only with an explicit linked-state value", () => {
-    expect(getItemState({ ...item, stickerLinked: false }, [], [])).toBe("sticker-link-needed");
+  it("prioritizes a finder report over sticker-link-needed when explicitly enabled", () => {
+    expect(getItemState({ ...item, stickerLinked: false }, [], report, { enableStickerLinkState: true })).toBe("reported");
+  });
+  it("shows sticker-link-needed only when explicitly enabled and source says unlinked", () => {
+    expect(getItemState({ ...item, stickerLinked: false }, [], [], { enableStickerLinkState: true })).toBe("sticker-link-needed");
   });
   it("does not infer sticker linkage when the source is unknown", () => {
-    expect(getItemState(item, [], [])).toBe("normal");
+    expect(getItemState(item, [], [], { enableStickerLinkState: true })).toBe("normal");
   });
 });
