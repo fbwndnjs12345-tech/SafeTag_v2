@@ -8,7 +8,8 @@ import { useAuth } from "@/hooks/use-auth"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { getOrStartFinderConversation, sendFinderMessage, getFinderCurrentLocation, updateFinderScanLocation } from "@/lib/messages"
 import { useLanguage } from "@/lib/language"
-import { extractFinderQrTokenFromLink, FINDER_SHORT_CODE_ENABLED } from "@/lib/finder-session"
+import { createInFlightGate, extractFinderQrTokenFromLink, FINDER_SHORT_CODE_ENABLED } from "@/lib/finder-session"
+import { trackFinderEvent } from "@/lib/finder-analytics"
 
 const categoryLabel = (category: string) => ITEM_CATEGORIES.find((entry) => entry.value === category)?.label ?? category
 
@@ -76,10 +77,10 @@ export default function ScanPage() {
   const [locationBusy, setLocationBusy] = useState(false)
   const [locationError, setLocationError] = useState("")
   const [manualLocation, setManualLocation] = useState("")
-  const reportLock = useRef(false)
+  const reportLock = useRef(createInFlightGate())
   const memo = item?.description?.trim() ?? ""
   const showMemo = !!memo && memo.toLowerCase() !== "safetag" && memo !== item?.name?.trim()
-  const reportChoices = [
+  useEffect(() => { trackFinderEvent("finder_land", { hasToken: Boolean(qrToken) }) }, [qrToken])\n\n  const reportChoices = [
     { value: "제가 갖고 있어요", message: "제가 물건을 보관하고 있어요" },
     { value: "안내데스크·경비실에 맡겼어요", message: "안내데스크·경비실에 맡겼어요" },
     { value: "경찰서에 맡길게요", message: "경찰서에 맡겼어요" },
@@ -97,7 +98,7 @@ export default function ScanPage() {
     } catch (error) {
       setReportError(error instanceof Error ? error.message : t("제보를 전송하지 못했습니다. 다시 시도해 주세요."))
     } finally {
-      reportLock.current = false
+      reportLock.current.leave()
       setReporting(false)
     }
   }
@@ -150,7 +151,7 @@ export default function ScanPage() {
       {!isOwnerPreview && !isReturned && <section className="mt-auto space-y-2" aria-label={t("빠른 제보")}>
         {reportChoices.map((choice) => <button key={choice.value} type="button" disabled={reporting} onClick={() => void handleQuickReport(choice.message)} className="flex min-h-12 w-full items-center justify-center rounded-xl bg-[#1769E8] px-4 text-[15px] font-bold text-white shadow-sm transition-colors hover:bg-[#1457C5] active:bg-[#1457C5] disabled:opacity-60">{reporting ? <Loader2 className="h-5 w-5 animate-spin" /> : t(choice.value)}</button>)}
         <button type="button" onClick={() => navigate("/scan/" + encodeURIComponent(qrToken) + "/chat")} className="min-h-11 w-full text-[14px] font-semibold text-[#174EA6]">{t("직접 쓰기")}</button>
-        <button type="button" onClick={() => setLocationSheetOpen(true)} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#98A2B3] bg-white text-[14px] font-semibold text-[#344054]"><MapPin className="h-4 w-4" />{t("위치 공유")}</button>
+        <button type="button" onClick={() => { trackFinderEvent("location_prompted"); setLocationSheetOpen(true) }} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#98A2B3] bg-white text-[14px] font-semibold text-[#344054]"><MapPin className="h-4 w-4" />{t("위치 공유")}</button>
         {reportError && <p role="alert" className="rounded-lg bg-[#FEF3F2] px-3 py-2 text-[13px] text-[#B42318]">{reportError}</p>}
       </section>}
       <footer className="mt-1 border-t border-[#EAECF0] pt-2 text-center text-[12px] leading-5 text-[#475467]">
