@@ -199,6 +199,8 @@ const translations: Record<string, string> = {
   "발견 장소를 글로 적기": "Type where you found it",
   "예: 서울역 2층 안내데스크": "e.g. Main station, level 2 help desk",
   "글로 위치 보내기": "Send place as text",
+  "잘못된 QR 코드예요": "This QR code is invalid",
+  "QR 링크를 다시 확인하거나 전체 링크를 붙여넣어 주세요.": "Check the QR link or paste the complete link.",
 }
 
 const reverseTranslations = Object.fromEntries(Object.entries(translations).map(([ko, en]) => [en, ko]))
