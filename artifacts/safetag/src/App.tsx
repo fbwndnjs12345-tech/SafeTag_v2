@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, type ReactNode } from "react"
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react"
 import { useLocation } from "wouter"
 
 const FinderApp = lazy(() => import("./FinderApp"))
@@ -25,7 +25,7 @@ class AppChunkBoundary extends Component<{ children: ReactNode }, { failed: bool
 export default function App() {
   const [location] = useLocation()
   const finderPath = isPublicFinderPath(location.split("?")[0])
-  const [ownerActivated, setOwnerActivated] = ReactUseOwnerActivation(finderPath)
+  const [ownerActivated, setOwnerActivated] = useState(finderPath)
 
   useEffect(() => {
     if (!finderPath) setOwnerActivated(true)
@@ -39,6 +39,3 @@ export default function App() {
   </></AppChunkBoundary>
 }
 
-function ReactUseOwnerActivation(initial: boolean) {
-  return React.useState(initial)
-}
