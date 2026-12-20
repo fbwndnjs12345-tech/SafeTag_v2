@@ -1,6 +1,6 @@
 import { supabase } from "@/lib/supabase"
 import type { Message, MessageConversation, MessageSenderType } from "@/types"
-import { FINDER_SESSION_TTL_MS, isFinderUuid, selectFinderSession } from "@/lib/finder-session"
+import { FINDER_SESSION_TTL_MS, isFinderUuid, selectFinderSession } from "./finder-session"
 
 export const MAX_MESSAGE_LENGTH = 1000
 const FINDER_CONVERSATION_STORAGE_PREFIX = "safetag:finder-conversation:"
