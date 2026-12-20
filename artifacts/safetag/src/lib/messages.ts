@@ -135,24 +135,41 @@ async function withFinderCrossTabLock<T>(qrToken: string, task: () => Promise<T>
   if (typeof navigator !== "undefined" && "locks" in navigator && navigator.locks?.request) {
     return navigator.locks.request(lockName, { mode: "exclusive" }, task)
   }
-  if (typeof BroadcastChannel !== "undefined") {
-    const channel = new BroadcastChannel(lockName)
-    try {
-      // Give another tab already entering the critical section a chance to publish its token.
-      channel.postMessage({ type: "finder-start-request" })
-      await new Promise(resolve => window.setTimeout(resolve, 120))
-      const stored = getFinderSession(qrToken).token
-      if (stored) return await taskWithExistingToken(stored) as T
-      channel.postMessage({ type: "finder-start-owner" })
-      return await task()
-    } finally {
-      channel.close()
-    }
-  }
-  return task()
-}
+  if (typeof BroadcastChannel === "undefined") return task()
 
-async function taskWithExistingToken(token: string): Promise<string> { return token }
+  const channel = new BroadcastChannel(lockName)
+  const contenderId = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + Math.random()
+  const contenders = new Set<string>([contenderId])
+  let winnerToken: string | null = null
+  const onMessage = (event: MessageEvent) => {
+    const message = event.data as { type?: string; id?: string; token?: string }
+    if (message.type === "finder-start-contender" && message.id) contenders.add(message.id)
+    if (message.type === "finder-start-complete" && message.token) winnerToken = message.token
+  }
+  channel.addEventListener("message", onMessage)
+  try {
+    channel.postMessage({ type: "finder-start-contender", id: contenderId })
+    await new Promise(resolve => window.setTimeout(resolve, 140))
+    const existing = getFinderSession(qrToken).token
+    if (existing) return existing as T
+    const elected = [...contenders].sort()[0] === contenderId
+    if (elected) {
+      const result = await task()
+      if (typeof result === "string") channel.postMessage({ type: "finder-start-complete", token: result })
+      return result
+    }
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      await new Promise(resolve => window.setTimeout(resolve, 100))
+      const stored = getFinderSession(qrToken).token
+      if (stored) return stored as T
+      if (winnerToken) return winnerToken as T
+    }
+    return task()
+  } finally {
+    channel.removeEventListener("message", onMessage)
+    channel.close()
+  }
+}
 
 /** Reuse one QR conversation across screens and serialize same-QR starts across tabs. */
 export function getOrStartFinderConversation(qrToken: string): Promise<string> {
