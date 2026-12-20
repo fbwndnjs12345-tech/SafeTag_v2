@@ -171,6 +171,7 @@ export default function ScanPage() {
       onClose={() => setLocationSheetOpen(false)}
       onShare={() => void handleLocationShare()}
       onSendManual={() => void (async () => {
+        if (identityLoading || identityError || isOwnerPreview) return
         setLocationBusy(true)
         try {
           const token = await getOrStartFinderConversation(qrToken)
