@@ -283,6 +283,13 @@ export async function sendFinderMessage(
   return rowToMessage(row)
 }
 
+export async function sendFinderLocationTextReport(qrToken: string, conversationToken: string, place: string): Promise<Message> {
+  const trimmed = place.trim()
+  if (!trimmed) throw new Error("발견 장소를 입력해주세요.")
+  if (trimmed.length > 200) throw new Error("발견 장소는 200자 이내로 입력해주세요.")
+  return sendFinderMessage(qrToken, conversationToken, "발견 장소: " + trimmed)
+}
+
 export async function fetchOwnerMessageConversations(): Promise<MessageConversation[]> {
   const { data, error } = await supabase.rpc("get_owner_message_conversations")
   if (error) throw new Error("메시지 목록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.")
