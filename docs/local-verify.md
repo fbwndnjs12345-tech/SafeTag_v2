@@ -60,3 +60,32 @@ Remove-Item Env:ANALYZE
 - `VITE_SUPABASE_URL` 또는 anon key 누락: `.env.local`에 변수 이름과 본인 프로젝트 값을 설정합니다. 비밀키는 공유하지 않습니다.
 - TypeScript/Vitest/lint/build 실패: 첫 번째 실패 단계의 전체 오류와 커밋 SHA를 함께 전달합니다.
 - 번들 리포트에서 manifest 누락: verify 전체 실행이 아닌 경우 먼저 Vite build를 성공시킨 뒤 리포트를 실행합니다.
+
+
+## 7. GitHub Codespaces에서 검증
+1. GitHub 저장소에서 `ux-overhaul` 브랜치를 선택합니다.
+2. **Code → Codespaces → Create codespace on ux-overhaul**을 선택합니다.
+3. Codespace 터미널에서 저장소 루트인지 확인한 뒤 실행합니다.
+   ```bash
+   corepack enable
+   corepack prepare pnpm@10.28.0 --activate
+   pnpm install --frozen-lockfile
+   pnpm --dir artifacts/safetag run verify
+   ```
+4. Codespace가 중지되거나 다시 열려도 먼저 `git status --short --branch`와 `git rev-parse HEAD`로 브랜치/커밋을 확인합니다. 작업 파일을 수정하거나 커밋하지 말고 검증만 수행합니다.
+
+## 8. 선택 의존성 설치 절차 (사용자 승인 후 별도 작업)
+현재 저장소에는 아래 선택 의존성을 추가하지 않았습니다. 컴포넌트 테스트나 모듈 시각화가 필요할 때 사용자가 직접 설치하면 해당 패키지의 `package.json` 항목이 생성됩니다. 이 변경에서는 설치·lockfile 수정·의존성 추가를 수행하지 않습니다.
+
+- React 컴포넌트 테스트:
+  ```powershell
+  pnpm --dir artifacts/safetag add -D @testing-library/react jsdom
+  ```
+  설치 후 `artifacts/safetag/package.json`의 `devDependencies`에 `@testing-library/react`, `jsdom`이 기록됩니다. Vitest 테스트 파일에는 `// @vitest-environment jsdom`을 지정해야 합니다.
+- 번들 시각화:
+  ```powershell
+  pnpm --dir artifacts/safetag add -D rollup-plugin-visualizer
+  ```
+  설치 후 같은 `devDependencies`에 `rollup-plugin-visualizer`가 기록됩니다. 그 다음에만 `ANALYZE=1`(PowerShell은 `$env:ANALYZE="1"`) 실행이 시각화 파일을 생성합니다.
+
+선택 의존성 설치 시 lockfile도 함께 변경되므로, 설치 전 사용자 승인과 별도 코드 검수가 필요합니다.
