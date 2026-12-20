@@ -399,3 +399,67 @@ sRGB 상대휘도 기반 WCAG 2.x 대비 공식으로 코드에 사용된 고정
 - 사용자가 Preview 확인을 요청할 때만 해당 카드의 커밋 메시지에 `[deploy]`를 포함한다. 이 변경 이후 Vercel API 배포는 요청하지 않았다.
 - 분석 도구/모듈별 gzip 순위 및 A3/A4 최신 번들의 이전·이후 비교는 로컬 저장소/의존성 부재로 미측정이다. 기존 A1 238.94 kB gzip 값은 비교 기준일 뿐 최신 HEAD의 측정값이 아니다.
 - 360×640 Playwright screenshot: 불가. GitHub DNS 해석 실패로 clone할 수 없고 현재 실행 환경에 저장소와 Playwright 의존성이 없다. 이전 461px 레이아웃 산출은 추정 계산이며 실측으로 취급하지 않는다.
+
+
+## 파트 A 4차 앱 경계 회귀 검수 (2026-12-20)
+
+### 앱별 라우트 매핑
+
+| 라우트 | 소속 | 등록 화면/동작 | 비고 |
+|---|---|---|---|
+| `/`, `/landing` | OwnerApp | 랜딩 | 습득자 화면에서 이 링크로 이동하면 OwnerApp 청크가 필요하다. |
+| `/login`, `/signup`, `/email-signup`, `/verify-email`, `/forgot-password`, `/update-password`, `/auth/callback`, `/password-verify`, `/password-settings` | OwnerApp | 인증 | 인증 Provider 필요. |
+| `/terms`, `/privacy` | FinderApp | 공통 법적 문서 | LegalDocumentPage만 lazy-load; OwnerApp 미로드. |
+| `/support`, `/support/chat` | FinderApp | 신고/고객센터 | 각 화면 lazy-load; OwnerApp 미로드. `/help`, `/contact`는 OwnerApp의 기존 redirect를 거쳐 `/support`로 이동한다. |
+| `/scan`, `/scan/:qrToken` | FinderApp | QR 습득 랜딩 | OwnerApp 라우트 등록 제거. |
+| `/scan/:qrToken/chat`, `/scan/:qrToken/contact` | FinderApp | 익명 대화 | OwnerApp 라우트 등록 제거. |
+| `/organization-scan/:token` | FinderApp | 조직 QR 습득 접수 | OwnerApp 라우트 등록 제거. |
+| `/maintenance`, `/loading-preview`(DEV only) | OwnerApp | 점검/개발 프리뷰 | 점검 중 Finder는 FinderServiceGate 안내 화면을 표시. |
+| `/qr-order` | OwnerApp | QR 주문 안내 | 현재 OwnerApp 소속. Finder footer에는 직접 링크 없음. |
+| `/organizations`, `/organizations/:organizationId`, `/organizations/:organizationId/:section`, `/organizations/invite`, `/organizations/invite/:token` | OwnerApp | B2B 워크스페이스/초대 | 인증·조직 Provider 필요. |
+| `/home`, `/dashboard`, `/map`, `/items`, `/items/:id/qr`, `/items/:id/scans`, `/items/:id/scans/:scanId/edit`, `/items/claim`, `/register`, `/messages`, `/settings`, `/settings/profile`, `/activity`, `/transfers` | OwnerApp | 소유자 워크스페이스 | ProtectedRoute + AuthedShell. |
+| `/dashboard/*` | OwnerApp | 레거시 경로/redirect | 기존 레거시 redirect 및 fallback 유지. |
+| `/admin/*` | OwnerApp | 관리자 콘솔 | AdminAuthProvider + AdminPermissionProvider. |
+| 그 외 | OwnerApp | NotFound | OwnerApp의 404 fallback. |
+
+정적 라우트 선언을 기준으로 FinderApp에는 각 경로가 한 번씩만 등록된다. OwnerApp에서는 Finder의 scan, organization-scan, terms, privacy, support 라우트를 제거했다. 앱 선택은 wouter location 변경을 구독하므로 최초 URL뿐 아니라 클라이언트 내비게이션에도 반응한다. 실제 브라우저 라우팅·404는 **미검증**이다.
+
+### 링크 경로 / 번들 영향
+
+- 습득자 랜딩/대화 footer의 개인정보처리방침 `/privacy`, 이용약관 `/terms`: FinderApp 공통 문서 라우트. OwnerApp/Auth/Admin 번들을 불러오지 않는다.
+- 습득자 신고·차단·도움말 `/support`: FinderApp의 lazy SupportPage. 별도 신고·차단 Dialog 컴포넌트는 현재 scan 화면 코드에 존재하지 않고 고객센터 링크만 존재한다. 존재하지 않는 Dialog를 추출하지 않았다.
+- 종료 감사 화면의 성장 링크: 로그인 상태면 `/items`, 비로그인 상태면 `/login?redirect=%2Fitems`. 둘 다 소유자 기능이므로 OwnerApp 로드가 의도된 동작이다.
+- 랜딩의 SafeTag 로고/소개 링크 `/landing`도 OwnerApp으로 이동한다.
+
+### 상태 유지와 내비게이션 정책
+
+- App.tsx가 Finder/Owner를 조건부 전환하되 OwnerApp이 한 번 활성화된 뒤에는 display:none 상태로 계속 마운트한다. 따라서 OwnerApp 내부 AuthProvider, QueryClientProvider, AuthedShell, DashboardLayout의 상태는 Finder 왕복 중 언마운트되지 않도록 설계했다.
+- Finder 진입 전에는 OwnerApp을 로드하지 않아 최초 QR 습득 경로에서 소유자 번들을 강제하지 않는다. Finder 경로와 Owner 경로는 각 앱의 Switch에서 분리했다.
+- getNavPolicy와 AuthedShell 코드는 변경하지 않았다. Finder 화면은 OwnerApp의 AuthedShell 밖에 있고, Owner 화면은 기존 ProtectedRoute → AuthedShell 경로를 유지한다. 정적 구조상 충돌 없음; 실제 하단 내비게이션 표시/세션 깜빡임은 **미검증**.
+
+### 점검 모드 및 서비스 기능 게이트
+
+- 기존 OwnerApp 전역 트리에서는 MaintenanceGate가 `get_maintenance_state`를 호출하고 ServiceFeatureGate가 `get_service_features_state`를 조회한다.
+- 이전 FinderApp에는 두 게이트가 없어 이를 우회할 수 있었다. FinderApp에 별도 FinderServiceGate를 추가해 maintenance 및 route별 기능 플래그(`qr_scan`, `messages`, `contact_report`)를 조회한다.
+- 운영 선택지는 ① 점검 중에도 습득자 제보를 허용해 반환 접수만 계속 받기 ② 점검 안내 화면을 표시해 습득자 기능을 일시 중단하기다.
+- 기본값은 ② 점검 안내 화면. `VITE_FINDER_ALLOW_REPORT_DURING_MAINTENANCE=true`일 때 ①로 전환한다. 해당 플래그는 빌드 환경 설정이며 기본은 false/미설정이다.
+- RPC 오류·네트워크 실패 시에는 사용자 화면을 막지 않고 기존 페이지를 표시하는 fail-open 처리다. 서버 권한/보안 게이트를 대체하지 않는다.
+
+### 서비스 워커 및 청크 오류
+
+- main.tsx는 Finder entry(`/scan*`, `/organization-scan/*`, `/terms`, `/privacy`, `/support*`)에서 기존 서비스 워커 정리와 Web Push 등록을 건너뛴다. `registerSafeTagServiceWorker`는 Notification.requestPermission/PushManager.subscribe를 호출하지 않으며, 권한 요청은 소유자 설정의 명시적 enable 흐름에서 수행된다.
+- 앱 경계의 AppChunkBoundary가 FinderApp/OwnerApp lazy import 렌더 실패를 오류 안내+수동 새로고침으로 처리한다. main.tsx의 `vite:preloadError`는 1회 reload 후 재실패 시 수동 새로고침 안내를 표시한다.
+- 최초 bootstrap과 실제 브라우저의 offline chunk 실패는 **미검증**.
+
+### 소유자 미리보기 회귀
+
+- Finder 화면은 기존과 같이 현재 세션의 사용자 ID와 본인 item ID를 확인해 `isOwnerPreview`를 파생한다. QR 랜딩의 미리보기 안내, 제보 액션 비활성 및 대화 화면의 소유자 전용 안내/입력 숨김 조건을 유지한다.
+- 4차에서 identity 조회 완료 전에는 report chip 및 대화 세션 자동 시작을 막도록 `identityLoading`을 추가했다. 이전 훅의 auth loading 경계를 대체하는 보호다.
+- owner preview 상태의 실제 세션/스캔 미생성 여부는 브라우저와 DB 없이 확인할 수 없어 **미검증**.
+
+### 언어 로딩 및 지연 UI
+
+- localStorage의 `safetag_lang`/legacy key에서 영어가 확인되면 language 모듈 평가 시 영어 사전 import를 시작한다. Provider는 사전 준비 전 한국어 문자열을 잠깐 노출하지 않고 짧은 로딩 상태를 표시한다. 한국어→영어 전환은 사전 await 후 language state를 변경한다.
+- 순수 함수 `language-preload.ts`와 테스트 `language-preload.test.ts`를 추가하고 root Vitest 명령에 등록했다. 실행 결과는 사용자 PC verify 대기.
+- 종료 감사 패널과 제보 완료 안내를 별도 lazy 모듈로 추출하고, 해당 상태가 나타나기 시작할 때 모듈을 prefetch한다. 오프라인 청크 실패 시 각 영역에 fallback 문구를 표시한다.
+- 신고·차단 Dialog는 현재 Finder 화면에 구현되어 있지 않다. 새 Dialog 기능을 만들지 않았으며, 현재 신고/차단 링크는 lazy SupportPage로 연결된다.
