@@ -9,8 +9,6 @@ import { getServiceFeaturesState } from "@/lib/service-features"
 const ScanPage = lazy(() => import("@/pages/scan"))
 const ScanContactPage = lazy(() => import("@/pages/scan-contact"))
 const OrganizationScanPage = lazy(() => import("@/pages/organization-scan"))
-const SupportPage = lazy(() => import("@/pages/support"))
-const SupportChatPage = lazy(() => import("@/pages/support-chat"))
 const LegalDocumentPage = lazy(async () => ({ default: (await import("@/pages/legal-document")).LegalDocumentPage }))
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnReconnect: true } } })
 const ALLOW_FINDER_REPORTS_DURING_MAINTENANCE = import.meta.env.VITE_FINDER_ALLOW_REPORT_DURING_MAINTENANCE === "true"
@@ -22,8 +20,7 @@ function FinderServiceGate({ children }: { children: React.ReactNode }) {
     let active = true
     const pathname = location.split("?")[0]
     const isChat = /\/scan\/[^/]+\/(chat|contact)\/?$/.test(pathname)
-    const isSupport = pathname.startsWith("/support")
-    const featureKey = isSupport ? "contact_report" : isChat ? "messages" : "qr_scan"
+    const featureKey = isChat ? "messages" : "qr_scan"
     setBlocked(null)
     void Promise.all([
       supabase.rpc("get_maintenance_state"),
@@ -55,7 +52,5 @@ export default function FinderApp() {
     <Route path="/organization-scan/:token" component={OrganizationScanPage} />
     <Route path="/terms"><LegalDocumentPage documentType="terms" /></Route>
     <Route path="/privacy"><LegalDocumentPage documentType="privacy" /></Route>
-    <Route path="/support/chat" component={SupportChatPage} />
-    <Route path="/support" component={SupportPage} />
   </Switch></Suspense></FinderServiceGate></LanguageProvider></ThemeProvider></QueryClientProvider>
 }
