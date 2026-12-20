@@ -13,7 +13,7 @@ import {
 import { Link, useParams } from "wouter"
 import { useItems, usePublicItem, usePublicMessages, useFinderConversationToken, useSendFinderMessage, useQrStickerStatus } from "@/hooks/use-items"
 import { useAuth } from "@/hooks/use-auth"
-import { MAX_MESSAGE_LENGTH, getFinderCurrentLocation, markFinderScanLocationUnavailable, updateFinderScanLocation } from "@/lib/messages"
+import { MAX_MESSAGE_LENGTH, clearFinderConversationToken, getFinderCurrentLocation, markFinderScanLocationUnavailable, updateFinderScanLocation } from "@/lib/messages"
 import { supabase } from "@/lib/supabase"
 import type { Message } from "@/types"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
@@ -27,7 +27,7 @@ const QUICK_MESSAGES = [
   "어디에 두었는지 알려드릴게요",
 ]
 
-type LocationState = "idle" | "requesting" | "saved" | "error" | "denied"
+type LocationState = "idle" | "requesting" | "saved" | "error" | "denied" | "timeout" | "unsupported"
 
 function formatMessageDate(dateString: string) {
   return formatDateTime(dateString)
@@ -289,12 +289,12 @@ export default function ScanContactPage() {
       {isOwnerPreview && <div role="status" style={{margin:"12px 16px 0",padding:"12px 14px",borderRadius:12,backgroundColor:"#EFF6FF",color:"#245EA8",fontSize:13,fontWeight:650,lineHeight:1.5}}>내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
       {conversationLocked && <div role="status" style={{margin:"12px 16px 0",padding:"13px 15px",borderRadius:14,backgroundColor:isDark?"#302126":"#FFF0F1",border:"1px solid "+(isDark?"#60323A":"#FFC9CE"),color:isDark?"#FFC4CB":"#D93645",fontSize:13.5,fontWeight:750,lineHeight:1.55}}>{isReturned ? "반환 완료된 물품입니다. 추가 메시지와 위치 공유가 잠겨 있습니다." : "소유자에 의해 대화가 종료되었습니다"}</div>}
       {item.status === "lost" && <div role="alert" style={{margin:"8px 16px 0",padding:"8px 12px",borderRadius:10,backgroundColor:"#FFF0F1",border:"1px solid #FFC9CE",color:"#E03131",fontSize:14,fontWeight:750,lineHeight:1.55}}>🚨 분실 신고된 물건입니다 · 발견 시 즉시 연락해 주세요</div>}
-      <main role="log" aria-live="polite" aria-relevant="additions text" ref={messageListRef} onScroll={handleMessageScroll} style={{ width: "100%", maxWidth: 448, minWidth: 0, margin: "0 auto", flex: "1 1 auto", display: "flex", flexDirection: "column", gap: 16, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", padding: "12px 20px 16px", boxSizing: "border-box", touchAction: "pan-y" }}> 
+      {conversation.restored && <div role="status" className="mx-4 mt-2 flex items-center justify-between gap-3 rounded-xl bg-[#EFF6FF] px-3 py-2 text-[13px] text-[#174EA6]"><span>이전 대화가 이어졌어요</span><button type="button" className="min-h-11 shrink-0 font-semibold underline" onClick={() => { clearFinderConversationToken(qrToken); window.location.reload() }}>새로 시작</button></div>}\n      <main role="log" aria-live="polite" aria-relevant="additions text" ref={messageListRef} onScroll={handleMessageScroll} style={{ width: "100%", maxWidth: 448, minWidth: 0, margin: "0 auto", flex: "1 1 auto", display: "flex", flexDirection: "column", gap: 16, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", padding: "12px 20px 16px", boxSizing: "border-box", touchAction: "pan-y" }}> 
         {!isOwnerPreview && <section style={{alignSelf:"center",maxWidth:"100%",display:"flex",alignItems:"center",gap:8,padding:"8px 11px",borderRadius:12,backgroundColor:isDark?"#1C1C22":"#F8FAFC",color:isDark?"#A1A1AA":"#596579",fontSize:12,lineHeight:1.45}}>
           <ShieldCheck size={15} style={{flexShrink:0,color:"#3182F6"}}/><span>익명 대화 · 대화 링크를 저장해 다시 이어갈 수 있어요.</span>
           <button type="button" onClick={()=>{void navigator.clipboard.writeText(window.location.origin+"/scan/"+encodeURIComponent(qrToken)+"/chat").then(()=>setLinkCopied(true)).catch(()=>setLinkCopied(false))}} style={{border:0,borderRadius:8,padding:"6px 8px",backgroundColor:isDark?"#24456A":"#E8F3FF",color:isDark?"#A9CEFF":"#1B64DA",fontSize:12,fontWeight:750,whiteSpace:"nowrap"}}>{linkCopied?"복사됨":"링크 복사"}</button>
         </section>}
-        {isOwnerPreview ? <section style={{padding:16,borderRadius:14,backgroundColor:isDark?"#1C1C22":"#F8FAFC",color:isDark?"#F4F4F6":"#4E5968",fontSize:13,lineHeight:1.6}}>소유자 미리보기에서는 습득자 대화가 시작되거나 스캔 기록이 생성되지 않습니다.</section> : conversation.isStarting || messagesLoading ? (
+        {conversation.storageBlocked ? <section role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-950">브라우저 저장소를 사용할 수 없어 이전 대화를 복원하지 못했어요. 브라우저 설정에서 사이트 데이터 저장을 허용한 뒤 다시 열어 주세요.</section> : isOwnerPreview ? <section style={{padding:16,borderRadius:14,backgroundColor:isDark?"#1C1C22":"#F8FAFC",color:isDark?"#F4F4F6":"#4E5968",fontSize:13,lineHeight:1.6}}>소유자 미리보기에서는 습득자 대화가 시작되거나 스캔 기록이 생성되지 않습니다.</section> : conversation.isStarting || messagesLoading ? (
           <div className="space-y-3">
             <div className="h-24 animate-pulse rounded-2xl bg-[#F8FAFC]" />
             <div className="h-14 w-3/4 animate-pulse rounded-[18px] bg-[#F2F4F6]" />
@@ -419,7 +419,7 @@ export default function ScanContactPage() {
               {locationMessage}
             </p>
           )}
-          {!conversationLocked && !isOwnerPreview && locationState === "denied" && <div style={{marginTop:10,padding:12,borderRadius:14,backgroundColor:isDark?"#302819":"#FFF7E8",border:"1px solid #E8D29C"}}><p style={{margin:0,fontSize:13,lineHeight:1.55,color:isDark?"#F2D89A":"#8A5A00"}}>위치 권한이 차단되어 있어요. 발견 장소를 직접 입력해 주시면 소유자에게 전달됩니다</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder="예: 서울역 2층 대합실 안내데스크" style={{width:"100%",height:44,marginTop:9,padding:"0 12px",border:"1px solid #D9C58D",borderRadius:10,boxSizing:"border-box",fontSize:16,color:isDark?"#F4F4F6":"#191F28",backgroundColor:isDark?"#1C1C22":"#FFFFFF"}}/><button type="button" disabled={conversationLocked || !manualLocation.trim()||manualLocationSending} onClick={()=>{const place=manualLocation.trim();if(!place)return;setManualLocationSending(true);void handleSend("발견 장소: "+place).then(()=>setManualLocation("")).finally(()=>setManualLocationSending(false))}} style={{width:"100%",height:42,marginTop:8,border:0,borderRadius:10,backgroundColor:"#3182F6",color:"#FFFFFF",fontSize:13,fontWeight:700,opacity:!manualLocation.trim()||manualLocationSending ? 0.55 : 1}}>{manualLocationSending?"전달 중...":"발견 장소 전달하기"}</button></div>}
+          {!conversationLocked && !isOwnerPreview && ["denied","timeout","unsupported","error"].includes(locationState) && <div style={{marginTop:10,padding:12,borderRadius:14,backgroundColor:isDark?"#302819":"#FFF7E8",border:"1px solid #E8D29C"}}><p style={{margin:0,fontSize:13,lineHeight:1.55,color:isDark?"#F2D89A":"#8A5A00"}}>위치를 공유하지 못했어요. 위치 없이도 제보할 수 있고, 장소를 글로 적어 보낼 수도 있어요.</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder="예: 서울역 2층 대합실 안내데스크" style={{width:"100%",height:44,marginTop:9,padding:"0 12px",border:"1px solid #D9C58D",borderRadius:10,boxSizing:"border-box",fontSize:16,color:isDark?"#F4F4F6":"#191F28",backgroundColor:isDark?"#1C1C22":"#FFFFFF"}}/><button type="button" disabled={conversationLocked || !manualLocation.trim()||manualLocationSending} onClick={()=>{const place=manualLocation.trim();if(!place)return;setManualLocationSending(true);void handleSend("발견 장소: "+place).then(()=>setManualLocation("")).finally(()=>setManualLocationSending(false))}} style={{width:"100%",height:42,marginTop:8,border:0,borderRadius:10,backgroundColor:"#3182F6",color:"#FFFFFF",fontSize:13,fontWeight:700,opacity:!manualLocation.trim()||manualLocationSending ? 0.55 : 1}}>{manualLocationSending?"전달 중...":"발견 장소 전달하기"}</button></div>}
 
           {sendMutation.isError && (
             <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-[#FFF0F1] px-3 py-2.5" role="alert">
@@ -454,7 +454,7 @@ export default function ScanContactPage() {
             <div className="mt-2 rounded-lg bg-white px-3 py-2 text-xs text-[#98A2B3]">알림톡 안내는 준비 중입니다. 현재 발송 기능은 제공되지 않습니다.</div>
           </section>}
           {draft.length >= 800 && <p className="mt-1 px-1 text-right text-[13px] tabular-nums text-[#596579]">{draft.length}/{MAX_MESSAGE_LENGTH}</p>}
-          {!isOwnerPreview && <div className="mt-2 flex justify-center gap-4 text-xs text-[#667085]"><a href="/support" className="underline">신고·차단·도움말</a><a href="/privacy" className="underline">개인정보처리방침</a></div>}
+          {!isOwnerPreview && <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-[#475467]"><a href="/support" className="min-h-11 inline-flex items-center underline">신고·차단·도움말</a><a href="/privacy" className="min-h-11 inline-flex items-center underline">개인정보처리방침</a><button type="button" className="min-h-11 underline" onClick={() => { clearFinderConversationToken(qrToken); window.location.href = `/scan/${encodeURIComponent(qrToken)}` }}>이 기기에서 대화 삭제</button></div>}
           
         </div>
       </footer>
