@@ -8,7 +8,8 @@
     "build": "pnpm run typecheck && pnpm --dir ../.. test && pnpm --dir ../.. lint:copy && vite build --config vite.config.ts && node ../../scripts/report-finder-bundle.mjs",
     "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint:copy": "node ../../scripts/check-copy.mjs"
+    "lint:copy": "node ../../scripts/check-copy.mjs",
+    "verify": "pnpm run typecheck && pnpm --dir ../.. test && pnpm run lint:copy && vite build --config vite.config.ts && node ../../scripts/report-finder-bundle.mjs"
   },
   "devDependencies": {
     "@hookform/resolvers": "^3.10.0",

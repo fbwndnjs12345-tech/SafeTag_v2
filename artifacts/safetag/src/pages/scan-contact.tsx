@@ -12,8 +12,7 @@ import {
   MoreHorizontal,
 } from "lucide-react"
 import { Link, useParams } from "wouter"
-import { useItems, usePublicItem, usePublicMessages, useFinderConversationToken, useSendFinderMessage, useQrStickerStatus } from "@/hooks/use-items"
-import { useAuth } from "@/hooks/use-auth"
+import { useFinderIdentity, usePublicItem, usePublicMessages, useFinderConversationToken, useSendFinderMessage, useQrStickerStatus } from "@/hooks/use-finder-data"
 import { MAX_MESSAGE_LENGTH, clearFinderConversationToken, getFinderCurrentLocation, sendFinderLocationTextReport, markFinderScanLocationUnavailable, updateFinderScanLocation } from "@/lib/messages"
 import { supabase } from "@/lib/supabase"
 import type { Message } from "@/types"
@@ -121,8 +120,7 @@ export default function ScanContactPage() {
   const isDark = resolvedTheme === "dark"
   const { data: item, isLoading: itemLoading, isError: itemError } = usePublicItem(qrToken)
   const { data: stickerStatus } = useQrStickerStatus(qrToken)
-  const { user } = useAuth()
-  const { data: ownedItems = [] } = useItems()
+  const { user, ownedItems } = useFinderIdentity()
   const isOwnerPreview = !!user && !!item && ownedItems.some(owned => owned.id === item.id)
   const [conversationBlocked, setConversationBlocked] = useState(false)
   const isReturned = item?.status === "recovered"

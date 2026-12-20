@@ -254,3 +254,57 @@
 - 최초 제안서 파일 생성 요청에서 connector가 `branch: ux-overhaul` 인자를 반영하지 않고 기본 브랜치에 파일을 생성했다. 이를 확인 즉시 기본 브랜치에서 해당 파일을 삭제했고, 현재 기본 브랜치 경로 조회는 404(파일 없음)이다.
 - 이후 `branch: refs/heads/ux-overhaul`로 다시 생성했고, `ux-overhaul`에서 파일 존재를 확인했다. 실제 작업물은 `709cbb166e107b87f61a0abd2284f24a81c13fdb` 커밋으로 브랜치에 존재한다.
 - 기본 브랜치의 최종 파일 트리는 원상 복구됐지만, 실수로 생성/삭제한 두 커밋이 기본 브랜치 이력에 남아 있다. 이 환경에서 이전 부모 SHA를 확인할 수 없어 이력을 rewrite하지 않았다. 따라서 “main 이력 무변경”은 충족하지 못했으며, 이 사실을 숨기지 않는다. 운영 코드/DB는 변경하지 않았다.
+
+## 3차 보고 — 로컬 검증 도구 및 번들 분석 준비
+
+- 기준 브랜치: `ux-overhaul`; 이 작업은 이 브랜치에만 반영한다.
+- Vercel API 배포 요청은 하지 않는다. `[deploy]`는 사용자가 Preview 확인을 요청할 때만 커밋 메시지에 추가한다.
+- `artifacts/safetag/package.json`에 `verify`를 추가했다. 순서는 typecheck → root test → lint:copy → Vite build → `report-finder-bundle.mjs`이며 `&&`로 첫 실패에서 중단한다. 기존 스크립트 이름과 lockfile은 변경하지 않는다.
+- `vite.config.ts`의 `ANALYZE=1`에서만 optional `rollup-plugin-visualizer`를 동적 로드한다. 의존성이 없으면 경고 후 생략한다. 새 의존성은 추가하지 않는다.
+- 분석 HTML은 `artifacts/safetag/bundle-analysis.html`이며 루트 `.gitignore`에서 제외한다.
+- Windows용 clone/install/verify 및 오류 안내는 `docs/local-verify.md` 참조.
+- 이 환경에서는 사용자가 로컬 검증을 수행한다. 본 변경에 대해 typecheck, Vitest, copy lint, build, bundle report를 실행하지 않았다. 모두 **미검증**이다.
+- 습득자 라우트의 인증/Query Provider 분리, Finder 전용 RPC hook, 활성 언어 사전 분할, 비핵심 UI lazy 분리는 코드 의존성을 더 추적한 뒤 별도 작업으로 진행한다. 현재 아직 반영하지 않았다.
+
+
+## 3차 코드 작업 — Finder 공개 앱 분리
+
+- `App.tsx`를 최소 라우트 판별 진입점으로 축소하고, 기존 인증·관리자 앱을 `OwnerApp.tsx`로 이동했다. Finder URL은 별도 `FinderApp.tsx`를 동적 import한다.
+- `FinderApp`은 Finder 라우트만 등록하고 React Query client를 해당 영역 내부에만 제공한다. 전역 `AuthProvider`, 관리자 Provider, 소유자 라우트/관리자 라우트 모듈을 Finder 진입점에서 import하지 않는다.
+- Finder 페이지의 `use-items` / `use-auth` import를 `use-finder-data.ts`로 교체했다. 새 hook은 공개 물품·스티커 상태·메시지 RPC와 Finder 전용 query cache를 사용한다. owner-preview 판단에 필요한 로그인 사용자는 Supabase 세션과 본인 item id만 직접 조회한다.
+- 소유자 앱은 기존 구현을 `OwnerApp.tsx`로 그대로 이동해 기존 Provider 트리를 보존한다.
+- 이 구조의 TypeScript, 화면 동작, 실제 번들 분리 효과는 로컬에서 실행하지 않았으므로 **미검증**이다. 사용자가 `pnpm --dir artifacts/safetag run verify`로 확인해야 한다.
+- 번역 사전은 현재 `language.tsx`에 정적 객체로 남아 있다. 활성 언어만 동적 import하는 분리는 아직 미반영이며 다음 코드 변경 대상으로 남긴다.
+- `@testing-library/react` 및 `jsdom`은 `artifacts/safetag/package.json`에 없다. 의존성 추가는 하지 않았고 기존 소스 계약 테스트를 유지한다.
+
+
+## 3차 추가 — Finder 의존성 및 번역 분리
+
+- `src/App.tsx` → `FinderApp` / `OwnerApp` 동적 경로 분리.
+- Finder 화면의 use-items/use-auth import를 제거하고 `use-finder-data.ts`로 공개 RPC 및 Finder session/query hook을 이동.
+- 영어 사전을 `language-en.ts`로 분리하고 영어 선택 시 동적 import하도록 변경. 한국어 기본값은 별도 사전 로딩 없이 유지.
+- 변경 전후 import 설명: `docs/finder-import-graph.md`. 효과는 측정 필요.
+- 신고·위치 안내·감사·수동 입력 UI의 개별 lazy 분리는 아직 남아 있다.
+- `@testing-library/react` 및 `jsdom`은 package.json에 없어 컴포넌트 테스트 의존성 필요. 새 의존성은 추가하지 않았고 기존 소스 계약 테스트는 그대로 유지한다.
+- 최신 변경은 코드 리뷰 기반으로만 작성했다. typecheck, Vitest, lint:copy, build 및 번들 report는 **미검증**.
+
+
+## 3차 후속 정정
+
+- Finder 페이지 import 경로를 `@/hooks/use-finder-data`로 정리했다.
+- `language.tsx`의 구 사전 참조를 제거했다. 영어 사전은 `language-en.ts`의 동적 import로 로드한다.
+- 변경 전후 의존성 개요와 미완료 분리는 `docs/finder-import-graph.md`에 정리했다.
+- 이 코드는 정적 리뷰만 수행했다. typecheck, Vitest, copy lint, Vite build, bundle report 모두 **미검증**이다.
+
+## 3차 최종 인계 — 코드 반영 범위
+
+- `src/App.tsx`는 `/scan...` 및 `/organization-scan/:token` 요청을 `FinderApp`으로 동적 분기한다. 기존 ux-overhaul의 소유자/관리자 앱과 Provider 트리는 `OwnerApp.tsx`로 그대로 이동했다.
+- `FinderApp.tsx`는 공개 습득자 경로만 등록하고 React Query client를 이 하위 트리에서만 제공한다. Finder 라우트 모듈에서 `use-auth` 및 `use-items` import를 제거했다.
+- `use-finder-data.ts`는 공개 물품과 스티커 상태 RPC를 직접 호출하고, Finder 대화 세션·메시지 query/mutation을 제공한다. owner preview 여부에 필요한 현재 사용자와 item ID는 AuthProvider 없이 Supabase 세션/RLS 조회로 확인한다.
+- 영어 사전은 `language-en.ts`로 분리해 영어 언어 선택 시 동적 import한다. 기본 한국어는 현재 language 모듈에서 바로 사용할 수 있다.
+- 위치 안내/수동 위치 입력 sheet는 `FinderLocationSheet`로 추출하고 열 때만 `React.lazy`로 불러온다.
+- 신고/차단 다이얼로그와 A3 감사 화면은 아직 별도 lazy chunk로 추출하지 않았다.
+- visualizer는 package.json에 설치되어 있지 않다. 새 의존성을 추가하지 않았으며 `ANALYZE=1` 실행 시 optional dynamic import를 시도하고, 없으면 경고 후 건너뛴다.
+- `@testing-library/react` 및 `jsdom`은 package.json에 없다. 의존성 필요: 사용자가 설치해야 함. 기존 소스 계약 테스트는 유지했고 이를 컴포넌트 테스트라고 부르지 않는다.
+- 로컬 typecheck, Vitest, lint:copy, build, 번들 report는 실행하지 않았다. 모두 **미검증**이며 `docs/local-verify.md`의 `pnpm --dir artifacts/safetag run verify`를 사용자가 실행한다.
+- 번들 크기 개선 여부는 측정 필요. 실제 이전/이후 gzip 수치는 사용자 verify report를 받은 뒤 비교한다.

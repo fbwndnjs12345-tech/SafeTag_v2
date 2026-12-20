@@ -1,16 +1,17 @@
-import { useEffect, useRef, useState } from "react"
+import { lazy, Suspense, useEffect, useRef, useState } from "react"
 import { Link, useLocation, useParams } from "wouter"
 import { CircleHelp, Loader2, MapPin, Package, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ITEM_CATEGORIES } from "@/constants"
-import { useItems, usePublicItem, useQrStickerStatus } from "@/hooks/use-items"
-import { useAuth } from "@/hooks/use-auth"
+import { useFinderIdentity, usePublicItem, useQrStickerStatus } from "@/hooks/use-finder-data"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { getOrStartFinderConversation, sendFinderMessage, sendFinderLocationTextReport, getFinderCurrentLocation, updateFinderScanLocation } from "@/lib/messages"
 import { useLanguage } from "@/lib/language"
 import { FinderActionChip, FinderFooter, FinderLanguageToggle, FinderStatusCard } from "@/components/finder/finder-shared"
 import { createInFlightGate, extractFinderQrTokenFromLink, FINDER_SHORT_CODE_ENABLED } from "@/lib/finder-session"
 import { trackFinderEvent } from "@/lib/finder-analytics"
+
+const FinderLocationSheet = lazy(() => import("@/components/finder/finder-location-sheet"))
 
 const categoryLabel = (category: string) => ITEM_CATEGORIES.find((entry) => entry.value === category)?.label ?? category
 
@@ -62,8 +63,7 @@ export default function ScanPage() {
   const { language, setLanguage, t } = useLanguage()
   const { data: item, isLoading, isError, refetch } = usePublicItem(qrToken)
   const { data: stickerStatus, isLoading: stickerStatusLoading } = useQrStickerStatus(qrToken)
-  const { user } = useAuth()
-  const { data: ownedItems = [] } = useItems()
+  const { user, ownedItems } = useFinderIdentity()
   const isOwnerPreview = !!user && !!item && ownedItems.some((owned) => owned.id === item.id)
   const isReturned = item?.status === "recovered"
   const isLost = item?.status === "lost"
@@ -161,6 +161,27 @@ export default function ScanPage() {
       </section>}
       <FinderFooter t={t} />
     </main>
-    {locationSheetOpen && <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setLocationSheetOpen(false) }}><section role="dialog" aria-modal="true" aria-labelledby="location-share-title" className="w-full max-w-md rounded-t-2xl bg-white p-5 pb-[max(env(safe-area-inset-bottom),20px)]"><h2 id="location-share-title" className="text-[18px] font-bold">{t("위치를 공유할까요?")}</h2><p className="mt-2 text-[14px] leading-6 text-[#475467]">{t("지금 위치를 한 번만, 대략적으로 주인에게 보내요")}</p>{locationError && <div role="alert" className="mt-2 space-y-2 text-[13px] text-[#B42318]"><p>{locationError}</p><label className="block text-left text-sm font-semibold text-[#344054]">{t("발견 장소를 글로 적기")}<input value={manualLocation} onChange={event => setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder={t("예: 서울역 2층 안내데스크")} className="mt-1 h-12 w-full rounded-xl border border-[#98A2B3] px-3 text-base text-[#191F28]" /></label><button type="button" disabled={!manualLocation.trim() || locationBusy} onClick={() => void (async () => { setLocationBusy(true); try { const token = await getOrStartFinderConversation(qrToken); await sendFinderLocationTextReport(qrToken, token, manualLocation.trim()); setLocationSheetOpen(false); navigate("/scan/" + encodeURIComponent(qrToken) + "/chat") } catch (sendError) { setLocationError(sendError instanceof Error ? sendError.message : t("제보를 전송하지 못했습니다.")) } finally { setLocationBusy(false) } })()} className="min-h-11 w-full rounded-xl bg-[#1769E8] font-semibold text-white disabled:bg-[#D0D5DD] disabled:text-[#344054]">{t("글로 위치 보내기")}</button></div>}<div className="mt-4 grid grid-cols-2 gap-2"><button type="button" disabled={locationBusy} onClick={() => setLocationSheetOpen(false)} className="min-h-12 rounded-xl border border-[#98A2B3] text-[14px] font-semibold text-[#344054]">{t("나중에")}</button><button type="button" disabled={locationBusy} onClick={() => void handleLocationShare()} className="min-h-12 rounded-xl bg-[#1769E8] text-[14px] font-bold text-white disabled:bg-[#D0D5DD] disabled:text-[#344054] disabled:opacity-100">{locationBusy ? t("전송 중…") : t("허용하고 보내기")}</button></div></section></div>}
+    {locationSheetOpen && <Suspense fallback={null}><FinderLocationSheet
+      t={t}
+      locationError={locationError}
+      manualLocation={manualLocation}
+      onManualLocationChange={setManualLocation}
+      locationBusy={locationBusy}
+      onClose={() => setLocationSheetOpen(false)}
+      onShare={() => void handleLocationShare()}
+      onSendManual={() => void (async () => {
+        setLocationBusy(true)
+        try {
+          const token = await getOrStartFinderConversation(qrToken)
+          await sendFinderLocationTextReport(qrToken, token, manualLocation.trim())
+          setLocationSheetOpen(false)
+          navigate("/scan/" + encodeURIComponent(qrToken) + "/chat")
+        } catch (sendError) {
+          setLocationError(sendError instanceof Error ? sendError.message : t("제보를 전송하지 못했습니다."))
+        } finally {
+          setLocationBusy(false)
+        }
+      })()}
+    /></Suspense>}
   </ScanShell>
 }
