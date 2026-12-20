@@ -51,3 +51,14 @@ export function createInFlightGate() {
     get active() { return active },
   }
 }
+
+export function getAvailableFinderQuickMessages(quickMessages: string[], sentMessages: Set<string>): string[] {
+  return quickMessages.filter(message => !sentMessages.has(message))
+}
+
+export function getFinderLocationFallbackState(code: number | undefined): "denied" | "timeout" | "unsupported" | "error" {
+  if (code === 1) return "denied"
+  if (code === 3) return "timeout"
+  if (code === 2) return "unsupported"
+  return "error"
+}
