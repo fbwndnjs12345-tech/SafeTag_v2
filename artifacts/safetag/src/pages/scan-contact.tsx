@@ -18,6 +18,7 @@ import { supabase } from "@/lib/supabase"
 import type { Message } from "@/types"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { formatDateTime } from "@/lib/format-date"
+import { trackFinderEvent } from "@/lib/finder-analytics"
 
 const QUICK_MESSAGES = [
   "제가 물건을 보관하고 있어요",
@@ -146,6 +147,7 @@ export default function ScanContactPage() {
   const stickToBottomRef = useRef(true)
   const hasLoadedMessagesRef = useRef(false)
   const sendLockRef = useRef(false)
+  const trackedReplyIdsRef = useRef(new Set<string>())
 
   useEffect(() => {
     if (!qrToken || !conversation.conversationToken || isOwnerPreview || conversationLocked) return
@@ -172,6 +174,22 @@ export default function ScanContactPage() {
     hasLoadedMessagesRef.current = false
     stickToBottomRef.current = true
   }, [conversation.conversationToken])
+
+  useEffect(() => {
+    for (const message of messages) {
+      if (message.senderType === "owner" && !trackedReplyIdsRef.current.has(message.id)) {
+        trackedReplyIdsRef.current.add(message.id)
+        trackFinderEvent("reply_seen")
+      }
+    }
+  }, [messages])
+
+  useEffect(() => {
+    if (!sent) return
+    const onPageHide = () => trackFinderEvent("exit_after_send")
+    window.addEventListener("pagehide", onPageHide)
+    return () => window.removeEventListener("pagehide", onPageHide)
+  }, [sent])
 
   useEffect(() => {
     const textarea = textareaRef.current
