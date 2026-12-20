@@ -44,7 +44,7 @@ function MessageState({ title, description, action, language, onLanguageChange, 
 function ManualCodeForm({ t }: { t: (key: string) => string }) {
   const [, navigate] = useLocation()
   const [code, setCode] = useState("")
-  return <form className="mt-6 w-full border-t border-[#EAECF0] pt-4" onSubmit={(event) => { event.preventDefault(); const value = code.trim(); if (value) navigate("/scan/" + encodeURIComponent(value)) }}><label htmlFor="manual-qr-code" className="mb-2 block text-left text-sm font-semibold text-[#344054]">{t("코드를 직접 입력")}</label><div className="flex gap-2"><input id="manual-qr-code" value={code} onChange={(event) => setCode(event.target.value)} className="h-12 min-w-0 flex-1 rounded-xl border border-[#98A2B3] px-3 text-base outline-none focus:border-[#1769E8] focus:ring-2 focus:ring-[#1769E8]/20" autoCapitalize="none" autoCorrect="off" /><Button type="submit" disabled={!code.trim()} className="h-12 bg-[#1769E8] px-4 text-white hover:bg-[#1457C5]">{t("확인")}</Button></div></form>
+  return <form className="mt-6 w-full border-t border-[#EAECF0] pt-4" onSubmit={(event) => { event.preventDefault(); const value = code.trim(); if (value) navigate("/scan/" + encodeURIComponent(value)) }}><label htmlFor="manual-qr-code" className="mb-2 block text-left text-sm font-semibold text-[#344054]">{t("코드를 직접 입력")}</label><div className="flex gap-2"><input id="manual-qr-code" value={code} onChange={(event) => setCode(event.target.value)} className="h-12 min-w-0 flex-1 rounded-xl border border-[#98A2B3] px-3 text-base outline-none focus:border-[#1769E8] focus:ring-2 focus:ring-[#1769E8]/20" autoCapitalize="none" autoCorrect="off" /><Button type="submit" disabled={!code.trim()} className="h-12 bg-[#1769E8] px-4 text-white hover:bg-[#1457C5]">{t("계속")}</Button></div></form>
 }
 
 /** Public finder landing. No conversation or scan is created until an explicit report action. */
@@ -60,6 +60,7 @@ export default function ScanPage() {
   const isOwnerPreview = !!user && !!item && ownedItems.some((owned) => owned.id === item.id)
   const isReturned = item?.status === "recovered"
   const isLost = item?.status === "lost"
+  const [imageFailed, setImageFailed] = useState(false)
   const [reporting, setReporting] = useState(false)
   const [reportError, setReportError] = useState("")
   const [memoExpanded, setMemoExpanded] = useState(false)
@@ -129,7 +130,7 @@ export default function ScanPage() {
       {isOwnerPreview && <p role="status" className="rounded-lg bg-[#EFF6FF] px-3 py-2 text-[13px] text-[#174EA6]">{t("내 소지품 미리보기입니다. 제보는 전송되지 않아요.")}</p>}
       {isReturned && <p role="status" className="rounded-lg bg-[#ECFDF3] px-3 py-2 text-[13px] font-semibold text-[#067647]">{t("이미 주인에게 돌아갔어요. 고맙습니다.")}</p>}
       <section aria-label={t("물품 정보")} className="flex items-center gap-3 rounded-2xl border border-[#EAECF0] bg-white p-3">
-        {item.imageUrl && !false ? <img src={item.imageUrl} alt="" loading="eager" decoding="async" className="h-14 w-14 shrink-0 rounded-xl bg-[#F2F4F7] object-cover" onError={(event) => { event.currentTarget.style.visibility = "hidden" }} /> : <div aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#F2F4F7] text-[#667085]"><Package className="h-6 w-6" /></div>}
+        {item.imageUrl && !imageFailed ? <img src={item.imageUrl} alt="" loading="eager" decoding="async" className="h-14 w-14 shrink-0 rounded-xl bg-[#F2F4F7] object-cover" onError={() => setImageFailed(true)} /> : <div aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#F2F4F7] text-[#667085]"><Package className="h-6 w-6" /></div>}
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13px] font-medium text-[#475467]">{t(categoryLabel(item.category))}</p>
           <h2 className="truncate text-[17px] font-bold text-[#191F28]">{item.name}</h2>
