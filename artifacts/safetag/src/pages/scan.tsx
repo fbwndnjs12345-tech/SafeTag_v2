@@ -6,7 +6,7 @@ import { ITEM_CATEGORIES } from "@/constants"
 import { useItems, usePublicItem, useQrStickerStatus } from "@/hooks/use-items"
 import { useAuth } from "@/hooks/use-auth"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
-import { getOrStartFinderConversation, sendFinderMessage, getFinderCurrentLocation, startFinderConversation, storeFinderConversationToken } from "@/lib/messages"
+import { getOrStartFinderConversation, sendFinderMessage, getFinderCurrentLocation, updateFinderScanLocation } from "@/lib/messages"
 import { useLanguage } from "@/lib/language"
 
 const categoryLabel = (category: string) => ITEM_CATEGORIES.find((entry) => entry.value === category)?.label ?? category
@@ -99,8 +99,8 @@ export default function ScanPage() {
     setLocationError("")
     try {
       const location = await getFinderCurrentLocation()
-      const token = await startFinderConversation(qrToken, location)
-      storeFinderConversationToken(qrToken, token)
+      const token = await getOrStartFinderConversation(qrToken)
+      await updateFinderScanLocation(qrToken, token, location)
       await sendFinderMessage(qrToken, token, "현재 위치를 공유했어요.")
       setLocationSheetOpen(false)
       navigate("/scan/" + encodeURIComponent(qrToken) + "/chat")
