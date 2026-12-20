@@ -191,6 +191,14 @@ const translations: Record<string, string> = {
   "주인이 지금 찾고 있어요": "The owner is looking for this item",
   "QR 링크 전체 붙여넣기": "Paste the full QR link",
   "QR 코드가 포함된 전체 링크를 붙여넣어 주세요.": "Paste the complete link that contains the QR code.",
+  "QR 링크 전체를 붙여넣어 주세요.": "Paste the full QR link.",
+  "감사 사례 약속": "A thank-you offer is noted",
+  "위치 권한이 거부됐어요. 위치 없이 제보하거나 장소를 글로 적어 보낼 수 있어요.": "Location permission was denied. You can still report without location or type the place.",
+  "위치 확인 시간이 초과됐어요. 장소를 글로 적어 보낼 수 있어요.": "Location request timed out. You can type the place instead.",
+  "이 브라우저에서는 위치를 사용할 수 없어요. 장소를 글로 적어 보낼 수 있어요.": "Location isn't available in this browser. You can type the place instead.",
+  "발견 장소를 글로 적기": "Type where you found it",
+  "예: 서울역 2층 안내데스크": "e.g. Main station, level 2 help desk",
+  "글로 위치 보내기": "Send place as text",
 }
 
 const reverseTranslations = Object.fromEntries(Object.entries(translations).map(([ko, en]) => [en, ko]))
