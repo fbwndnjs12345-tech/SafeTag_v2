@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 import { supabase } from "@/lib/supabase"
-
-export type AppLanguage = "ko" | "en"
+import { resolveStoredLanguage, shouldHoldForLanguageDictionary, type AppLanguage } from "@/lib/language-preload"
 
 const STORAGE_KEY = "safetag_lang"
 const LEGACY_STORAGE_KEY = "safetag-language"
@@ -9,7 +8,7 @@ const LEGACY_STORAGE_KEY = "safetag-language"
 function readStoredLanguage(): AppLanguage {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_STORAGE_KEY)
-    return stored === "en" ? "en" : "ko"
+    return resolveStoredLanguage(window.localStorage.getItem(STORAGE_KEY), window.localStorage.getItem(LEGACY_STORAGE_KEY))
   } catch {
     return "ko"
   }
@@ -46,7 +45,7 @@ const LanguageContext = createContext<LanguageContextValue>({
 
 export function LanguageProvider({ children, syncUserLanguage = true }: { children: ReactNode; syncUserLanguage?: boolean }) {
   const [language, setLanguageState] = useState<AppLanguage>(readStoredLanguage)
-  const [englishDictionary, setEnglishDictionary] = useState<Record<string, string>>({})
+  const [englishDictionary, setEnglishDictionary] = useState<Record<string, string>>(englishDictionaryCache ?? {})
   const [authUser, setAuthUser] = useState<{ id: string } | null>(null)
 
   useEffect(() => {
@@ -104,7 +103,7 @@ export function LanguageProvider({ children, syncUserLanguage = true }: { childr
     },
   }), [language, authUser, englishDictionary])
 
-  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
+  if (shouldHoldForLanguageDictionary(language, Object.keys(englishDictionary).length > 0)) {\n    return <div role="status" aria-live="polite" className="grid min-h-[100dvh] place-items-center bg-white p-6 text-sm text-[#475467]">언어 설정을 불러오는 중…</div>\n  }\n\n  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
 }
 
 
