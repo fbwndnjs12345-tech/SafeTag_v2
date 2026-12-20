@@ -18,7 +18,7 @@ describe("organization QR intake contracts", () => {
     expect(page).toContain("접수 번호")
   })
   it("does not pretend optional photo upload or optional reporter fields are supported by the current RPC", () => {
-    expect(page).toContain("사진 첨부는 현재 조직 접수 API에서 저장을 지원하지 않습니다.")
+    expect(page).not.toMatch(/type=["\']file["\']|capture=|사진/)
     expect(page).toContain('required minLength={4} maxLength={120}')
   })
   it("shares finder language and footer components with the public QR flow", () => {

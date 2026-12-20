@@ -19,7 +19,7 @@ import type { Message } from "@/types"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { formatDateTime } from "@/lib/format-date"
 import { trackFinderEvent } from "@/lib/finder-analytics"
-import { getAvailableFinderQuickMessages, getFinderLocationFallbackState } from "@/lib/finder-session"
+import { getAvailableFinderQuickMessages, getChatViewState, getFinderLocationFallbackState } from "@/lib/finder-session"
 
 const FINDER_ALIMTALK_ENABLED = false
 
@@ -310,10 +310,37 @@ export default function ScanContactPage() {
 
   if (String(stickerStatus) === "retired" || (!item && stickerStatus === "registered")) return <PageFrame><InvalidQrState /></PageFrame>
 
+  const chatViewState = getChatViewState({
+    returned: isReturned, ended: isConversationEnded, ownerPreview: isOwnerPreview,
+    storageBlocked: conversation.storageBlocked, hasToken: !!conversation.conversationToken,
+    requiresExplicitStart: conversation.requiresExplicitStart, isStarting: conversation.isStarting,
+    startError: !!conversation.startError,
+  })
+
   if (itemError || !item) {
     return (
       <PageFrame>
         <InvalidQrState />
+      </PageFrame>
+    )
+  }
+
+  if (chatViewState === "start-required" || chatViewState === "start-loading" || chatViewState === "start-error") {
+    const starting = chatViewState === "start-loading"
+    return (
+      <PageFrame itemName={item.name} qrToken={qrToken}>
+        <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 px-6 py-8">
+          <section className="rounded-2xl border border-[#EAECF0] bg-white p-5 text-center shadow-sm">
+            <h2 className="text-[21px] font-bold leading-8 text-[#191F28]">이 물건의 주인에게 알려드릴까요?</h2>
+            <p className="mt-2 text-[14px] leading-6 text-[#475467]">대화를 시작하면 발견 사실을 주인에게 전달하고 이 화면에서 답장을 확인할 수 있어요.</p>
+            {chatViewState === "start-error" && <p role="alert" className="mt-3 rounded-lg bg-[#FEF3F2] px-3 py-2 text-left text-[13px] leading-5 text-[#B42318]">{conversation.startError?.message || "대화를 시작하지 못했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요."}</p>}
+            <button type="button" disabled={starting} onClick={() => void conversation.startConversation()} className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1769E8] px-4 text-[15px] font-bold text-white disabled:opacity-60">
+              {starting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {starting ? "대화 시작 중…" : chatViewState === "start-error" ? "다시 시도" : "대화 시작하기"}
+            </button>
+            <a href={`/scan/${encodeURIComponent(qrToken)}`} className="mt-3 inline-flex min-h-11 items-center justify-center px-4 text-[14px] font-semibold text-[#475467] underline underline-offset-2">취소</a>
+          </section>
+        </main>
       </PageFrame>
     )
   }

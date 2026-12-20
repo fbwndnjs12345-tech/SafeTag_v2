@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { createInFlightGate, extractFinderQrTokenFromLink, FINDER_SESSION_TTL_MS, getAvailableFinderQuickMessages, getFinderLocationFallbackState, selectFinderSession } from "./finder-session"
+import { createInFlightGate, extractFinderQrTokenFromLink, FINDER_SESSION_TTL_MS, getAvailableFinderQuickMessages, getChatViewState, getFinderLocationFallbackState, selectFinderSession } from "./finder-session"
 
 const first = "123e4567-e89b-12d3-a456-426614174000"
 const second = "223e4567-e89b-12d3-a456-426614174001"
@@ -38,5 +38,19 @@ describe("finder session utilities", () => {
     expect(gate.enter()).toBe(false)
     gate.leave()
     expect(gate.enter()).toBe(true)
+  })
+})
+
+
+describe("finder chat view state", () => {
+  it("restores an existing conversation before asking for explicit start", () => expect(getChatViewState({ hasToken: true, requiresExplicitStart: true })).toBe("chat"))
+  it("shows explicit start when no saved token exists", () => expect(getChatViewState({ requiresExplicitStart: true })).toBe("start-required"))
+  it("shows progress while the user starts a conversation", () => expect(getChatViewState({ isStarting: true })).toBe("start-loading"))
+  it("keeps retry visible after a start error", () => expect(getChatViewState({ requiresExplicitStart: true, startError: true })).toBe("start-error"))
+  it("prioritizes storage restrictions and read-only states over start", () => {
+    expect(getChatViewState({ storageBlocked: true, requiresExplicitStart: true })).toBe("storage-blocked")
+    expect(getChatViewState({ returned: true, requiresExplicitStart: true })).toBe("returned")
+    expect(getChatViewState({ ended: true, requiresExplicitStart: true })).toBe("ended")
+    expect(getChatViewState({ ownerPreview: true, requiresExplicitStart: true })).toBe("owner-preview")
   })
 })

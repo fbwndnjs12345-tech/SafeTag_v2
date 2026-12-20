@@ -62,3 +62,20 @@ export function getFinderLocationFallbackState(code: number | undefined): "denie
   if (code === 2) return "unsupported"
   return "error"
 }
+
+
+export type FinderChatViewState = "returned" | "ended" | "owner-preview" | "storage-blocked" | "start-loading" | "start-error" | "start-required" | "chat"
+
+export function getChatViewState(input: {
+  returned?: boolean; ended?: boolean; ownerPreview?: boolean; storageBlocked?: boolean;
+  hasToken?: boolean; requiresExplicitStart?: boolean; isStarting?: boolean; startError?: boolean
+}): FinderChatViewState {
+  if (input.returned) return "returned"
+  if (input.ended) return "ended"
+  if (input.ownerPreview) return "owner-preview"
+  if (input.storageBlocked) return "storage-blocked"
+  if (input.isStarting && !input.hasToken) return "start-loading"
+  if (input.startError) return "start-error"
+  if (input.requiresExplicitStart && !input.hasToken) return "start-required"
+  return "chat"
+}
