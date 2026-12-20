@@ -32,19 +32,26 @@ export function useFinderIdentity() {
   const [user, setUser] = useState<User | null>(null)
   const [ownedItems, setOwnedItems] = useState<Array<{ id: string }>>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
   useEffect(() => {
     let live = true
     const loadOwnedItems = async (userId: string) => {
-      const { data: rows, error } = await supabase.from("items").select("id").eq("user_id", userId)
-      if (live) setOwnedItems(error ? [] : (rows ?? []) as Array<{ id: string }>)
+      const { data: rows, error: queryError } = await supabase.from("items").select("id").eq("user_id", userId)
+      if (live && !queryError) setOwnedItems((rows ?? []) as Array<{ id: string }>)
+      return !queryError
     }
     const loadInitialUser = async () => {
       try {
-        const { data } = await supabase.auth.getUser()
+        const { data, error: authError } = await supabase.auth.getUser()
         if (!live) return
+        if (authError) throw authError
         setUser(data.user)
-        if (data.user) await loadOwnedItems(data.user.id)
-        else setOwnedItems([])
+        if (data.user) {
+          const ok = await loadOwnedItems(data.user.id)
+          if (live && !ok) setError(true)
+        } else setOwnedItems([])
+      } catch {
+        if (live) setError(true)
       } finally {
         if (live) setLoading(false)
       }
@@ -53,13 +60,14 @@ export function useFinderIdentity() {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       const nextUser = session?.user ?? null
       setLoading(true)
+      setError(false)
       setUser(nextUser)
-      if (nextUser) void loadOwnedItems(nextUser.id).finally(() => { if (live) setLoading(false) })
+      if (nextUser) void loadOwnedItems(nextUser.id).then(ok => { if (live && !ok) setError(true) }).finally(() => { if (live) setLoading(false) })
       else { setOwnedItems([]); setLoading(false) }
     })
     return () => { live = false; listener.subscription.unsubscribe() }
   }, [])
-  return { user, ownedItems, loading }
+  return { user, ownedItems, loading, error }
 }
 
 export function usePublicItem(qrToken: string | undefined) {
