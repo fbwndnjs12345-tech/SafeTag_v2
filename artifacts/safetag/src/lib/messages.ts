@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase"
 import type { Message, MessageConversation, MessageSenderType } from "@/types"
+import { FINDER_SESSION_TTL_MS, isFinderUuid, parseFinderSessionRecord, selectFinderSession } from "@/lib/finder-session"
 
 export const MAX_MESSAGE_LENGTH = 1000
 const FINDER_CONVERSATION_STORAGE_PREFIX = "safetag:finder-conversation:"
@@ -45,15 +46,11 @@ function publicRpcError(): Error {
   return new Error("메시지를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.")
 }
 
-function isUuid(value: string | null | undefined): value is string {
-  return !!value && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
-}
+const isUuid = isFinderUuid
 
 function finderConversationStorageKey(qrToken: string) {
   return `${FINDER_CONVERSATION_STORAGE_PREFIX}${qrToken}`
 }
-
-const FINDER_SESSION_TTL_MS = 24 * 60 * 60 * 1000
 
 type FinderTokenRecord = { token: string; expiresAt: number }
 export type FinderSessionLookup = {
@@ -62,49 +59,23 @@ export type FinderSessionLookup = {
   storageAvailable: boolean
 }
 
-function parseFinderTokenRecord(raw: string | null): FinderTokenRecord | null {
-  if (!raw) return null
-  try {
-    const parsed = JSON.parse(raw) as Partial<FinderTokenRecord>
-    if (isUuid(parsed.token) && typeof parsed.expiresAt === "number" && parsed.expiresAt > Date.now()) {
-      return { token: parsed.token, expiresAt: parsed.expiresAt }
-    }
-  } catch {
-    // A legacy raw UUID is migrated with a fresh 24-hour lifetime.
-    if (isUuid(raw)) return { token: raw, expiresAt: Date.now() + FINDER_SESSION_TTL_MS }
-  }
-  return null
-}
-
 export function getFinderSession(qrToken: string): FinderSessionLookup {
   const key = finderConversationStorageKey(qrToken)
+  let sessionRaw: string | null = null
+  let localRaw: string | null = null
   let storageAvailable = false
-  try {
-    const session = window.sessionStorage
-    storageAvailable = true
-    const record = parseFinderTokenRecord(session.getItem(key))
-    if (record) {
-      session.setItem(key, JSON.stringify(record))
-      return { token: record.token, source: "session", storageAvailable: true }
-    }
-    session.removeItem(key)
-  } catch {
-    // Continue with localStorage when sessionStorage is blocked.
+  try { sessionRaw = window.sessionStorage.getItem(key); storageAvailable = true } catch { /* blocked */ }
+  try { localRaw = window.localStorage.getItem(key); storageAvailable = true } catch { /* blocked */ }
+  const selected = selectFinderSession(sessionRaw, localRaw)
+  if (selected.record) {
+    const value = JSON.stringify(selected.record)
+    try { window.sessionStorage.setItem(key, value) } catch { /* optional session copy */ }
+    try { window.localStorage.setItem(key, value) } catch { /* optional persistent copy */ }
+  } else {
+    try { window.sessionStorage.removeItem(key) } catch { /* blocked */ }
+    try { window.localStorage.removeItem(key) } catch { /* blocked */ }
   }
-  try {
-    const local = window.localStorage
-    storageAvailable = true
-    const record = parseFinderTokenRecord(local.getItem(key))
-    if (record) {
-      try { window.sessionStorage.setItem(key, JSON.stringify(record)) } catch { /* optional session copy */ }
-      local.setItem(key, JSON.stringify(record))
-      return { token: record.token, source: "local", storageAvailable: true }
-    }
-    local.removeItem(key)
-  } catch {
-    // Both stores may be blocked in private or restricted browsing contexts.
-  }
-  return { token: null, source: "none", storageAvailable }
+  return { token: selected.token, source: selected.source, storageAvailable }
 }
 
 export function getStoredFinderConversationToken(qrToken: string): string | null {
