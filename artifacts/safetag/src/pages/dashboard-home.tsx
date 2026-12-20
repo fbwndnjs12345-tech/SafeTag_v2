@@ -65,7 +65,7 @@ export default function DashboardHomePage() {
         </header>
 
         <main style={{ padding: "10px 20px 0", display: "flex", flexDirection: "column", gap: 20 }}>
-          <section aria-label="보호 현황" style={{ position: "relative", overflow: "hidden", borderRadius: 24, padding: 24, color: "#FFFFFF", background: "linear-gradient(135deg,#2563EB 0%,#315FE8 52%,#4338CA 100%)", boxShadow: "0 12px 28px rgba(37,99,235,.22)" }}>
+          <section aria-label="소지품 현황" style={{ position: "relative", overflow: "hidden", borderRadius: 24, padding: 24, color: "#FFFFFF", background: "linear-gradient(135deg,#2563EB 0%,#315FE8 52%,#4338CA 100%)", boxShadow: "0 12px 28px rgba(37,99,235,.22)" }}>
             <div aria-hidden="true" style={{ position: "absolute", width: 190, height: 190, borderRadius: "50%", right: -72, top: -88, background: "rgba(255,255,255,.09)" }} />
             <div aria-hidden="true" style={{ position: "absolute", width: 130, height: 130, borderRadius: "50%", right: 18, bottom: -94, background: "rgba(165,180,252,.13)" }} />
             {showSkeleton ? <div aria-label="보호 현황 불러오는 중" style={{ height: 104, borderRadius: 14, background: "rgba(255,255,255,.16)" }} /> : isError ? <div style={{ position: "relative" }}><ErrorDiagnosticView error={itemsError} onRetry={() => void refetch()} /></div> : <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>

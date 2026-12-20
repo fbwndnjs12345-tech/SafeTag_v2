@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const roots = ["artifacts/safetag/src/pages", "artifacts/safetag/src/components"].map((root) => path.join(repoRoot, root));
 const rules = [
-  ["absolute-assurance", /절대|100\s*%(?!["'])|완벽(?:하게|히)?/],
+  ["absolute-assurance", /절대|100\s*%|완벽(?:하게|히)?/],
   ["privacy-promise", /수집하지 않습니다/],
   ["protection-guarantee", /실시간 보호 가동 중|안전하게 지키고 있어요|보안 연결됨/],
   ["unsupported-protection-state", /보호\s*중/],
@@ -39,7 +39,10 @@ let scanned = 0;
 for (const file of (await Promise.all(roots.map(walk))).flat()) {
   scanned++;
   const source = await readFile(file, "utf8");
-  const scanSource = source.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ");
+  const scanSource = source
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/\bstyle\s*=\s*\{\{[\s\S]*?\}\}/g, " ")
+    .replace(/\b(?:width|height|minWidth|maxWidth)\s*:\s*["'][^"']*100%[^"']*["']/g, " ");
   const relativePath = path.relative(repoRoot, file).split(path.sep).join("/");
   for (const [rule, pattern] of rules) {
     if (exceptions.has(rule + ":" + relativePath)) continue;
