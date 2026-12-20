@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/use-auth"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { getOrStartFinderConversation, sendFinderMessage, getFinderCurrentLocation, updateFinderScanLocation } from "@/lib/messages"
 import { useLanguage } from "@/lib/language"
+import { extractFinderQrTokenFromLink, FINDER_SHORT_CODE_ENABLED } from "@/lib/finder-session"
 
 const categoryLabel = (category: string) => ITEM_CATEGORIES.find((entry) => entry.value === category)?.label ?? category
 
@@ -41,20 +42,6 @@ function MessageState({ title, description, action, language, onLanguageChange, 
   return <ScanShell language={language} onLanguageChange={onLanguageChange} helpLabel={t("도움말")}><main className="mx-auto flex min-h-[calc(100svh-52px)] w-full max-w-md flex-col items-center justify-center px-6 pb-12 text-center"><div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F2F4F6]"><Package className="h-7 w-7 text-[#596579]" /></div><h1 className="mt-5 text-[22px] font-bold leading-[1.35]">{title}</h1><p className="mt-2 max-w-[290px] text-[15px] leading-6 text-[#475467]">{description}</p>{action && <div className="mt-6 w-full">{action}</div>}<ManualCodeForm t={t} /></main></ScanShell>
 }
 
-const FINDER_SHORT_CODE = false
-
-export function extractFinderQrTokenFromLink(value: string): string | null {
-  try {
-    const url = new URL(value.trim())
-    if (url.protocol !== "https:" && url.protocol !== "http:") return null
-    const pathMatch = url.pathname.match(/\\/scan\\/([0-9a-f-]{36})(?:\\/|$)/i)
-    const queryToken = url.searchParams.get("qr")
-    const token = pathMatch?.[1] ?? queryToken
-    return token && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token) ? token : null
-  } catch {
-    return null
-  }
-}
 
 function ManualCodeForm({ t }: { t: (key: string) => string }) {
   const [, navigate] = useLocation()
@@ -64,7 +51,7 @@ function ManualCodeForm({ t }: { t: (key: string) => string }) {
     <label htmlFor="manual-qr-link" className="mb-2 block text-left text-sm font-semibold text-[#344054]">{t("QR 링크 전체 붙여넣기")}</label>
     <div className="flex gap-2"><input id="manual-qr-link" type="url" inputMode="url" value={link} onChange={(event) => setLink(event.target.value)} placeholder="https://…" className="h-12 min-w-0 flex-1 rounded-xl border border-[#98A2B3] px-3 text-base outline-none focus:border-[#1769E8] focus:ring-2 focus:ring-[#1769E8]/20" autoCapitalize="none" autoCorrect="off" /><Button type="submit" disabled={!token} className="h-12 bg-[#1769E8] px-4 text-white hover:bg-[#1457C5]">{t("계속")}</Button></div>
     {link && !token && <p className="mt-2 text-left text-[13px] text-[#475467]" role="status">{t("QR 코드가 포함된 전체 링크를 붙여넣어 주세요.")}</p>}
-    {FINDER_SHORT_CODE && <p className="sr-only">TODO: short finder code support</p>}
+    {FINDER_SHORT_CODE_ENABLED && <p className="sr-only">TODO: short finder code support</p>}
   </form>
 }
 
