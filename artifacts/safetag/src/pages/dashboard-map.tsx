@@ -1,39 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react"
+import { loadKakaoMaps } from "@/lib/kakao-maps"
 import { Briefcase, Smartphone, Wallet, Key, Trophy, Tag, MapPin, ChevronRight, Loader2 } from "lucide-react"
 import { useItems } from "@/hooks/use-items"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import { fetchItemScans, type ScanRecord } from "@/lib/scans"
 import type { Item } from "@/types"
 
-declare global { interface Window { kakao?: any } }
-
-let kakaoMapPromise: Promise<any> | null = null
-function loadKakaoMap() {
-  const key = import.meta.env.VITE_KAKAO_MAPS_API_KEY as string | undefined
-  if (!key) return Promise.reject(new Error("카카오맵 설정을 확인할 수 없습니다."))
-  if (window.kakao?.maps) return Promise.resolve(window.kakao.maps)
-  if (kakaoMapPromise) return kakaoMapPromise
-  kakaoMapPromise = new Promise((resolve, reject) => {
-    const finish = () => {
-      if (!window.kakao?.maps?.load) return reject(new Error("카카오맵을 불러오지 못했습니다."))
-      window.kakao.maps.load(() => resolve(window.kakao.maps))
-    }
-    const existing = document.querySelector('script[data-safetag-kakao-maps]') as HTMLScriptElement | null
-    if (existing) {
-      if (window.kakao?.maps?.load) finish()
-      else { existing.addEventListener("load", finish, { once: true }); existing.addEventListener("error", () => reject(new Error("카카오맵을 불러오지 못했습니다.")), { once: true }) }
-      return
-    }
-    const script = document.createElement("script")
-    script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(key)}&autoload=false&libraries=services`
-    script.async = true
-    script.dataset.safetagKakaoMaps = "true"
-    script.onload = finish
-    script.onerror = () => reject(new Error("카카오맵을 불러오지 못했습니다."))
-    document.head.appendChild(script)
-  })
-  return kakaoMapPromise
-}
 const categoryIcon = (category: string) => {
   const value = category.toLowerCase()
   if (/electronics|phone|tablet/.test(value)) return Smartphone
@@ -63,7 +35,7 @@ export default function DashboardMapPage() {
   // Entering the location session always starts with a clean map: no selected item and no pins.
   useEffect(() => {
     let cancelled = false
-    void loadKakaoMap().then(maps => {
+    void loadKakaoMaps().then(maps => {
       if (cancelled || !mapElement.current) return
       mapInstance.current = new maps.Map(mapElement.current, {
         center: new maps.LatLng(0, 0),
@@ -122,7 +94,7 @@ export default function DashboardMapPage() {
       setLoadingScans(false)
       if (!located.length) return
       try {
-        const maps = await loadKakaoMap()
+        const maps = await loadKakaoMaps()
         if (cancelled || !mapInstance.current) return
         const geocoder = maps.services?.Geocoder ? new maps.services.Geocoder() : null
         if (!geocoder) return

@@ -44,6 +44,13 @@ Disallow: /admin
 Disallow: /api/
 Disallow: /scan/
 
+User-agent: Yeti
+Allow: /
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /api/
+Disallow: /scan/
+
 User-agent: GPTBot
 Allow: /
 Disallow: /dashboard

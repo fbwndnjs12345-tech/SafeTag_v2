@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { loadKakaoMaps } from "@/lib/kakao-maps"
 import { Link, useParams, useSearch } from "wouter"
 import { ArrowLeft, Clock3, Loader2, MapPin, MoreVertical, Pencil, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -11,47 +12,6 @@ import { StatusAlert } from "@/components/ui/feedback"
 import { useItem } from "@/hooks/use-items"
 import { useToast } from "@/hooks/use-toast"
 import { deleteOwnedScan, fetchItemScans, type ScanRecord } from "@/lib/scans"
-
-declare global {
-  interface Window { kakao?: any }
-}
-
-const formatDateTime = (iso: string) => new Date(iso).toLocaleString("ko-KR", {
-  year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
-})
-
-const formatAccuracy = (_accuracy: number | null) => ""
-
-let kakaoMapsPromise: Promise<any> | null = null
-function loadKakaoMaps() {
-  const key = import.meta.env.VITE_KAKAO_MAPS_API_KEY as string | undefined
-  if (!key) return Promise.reject(new Error("VITE_KAKAO_MAPS_API_KEY가 설정되지 않았습니다."))
-  if (window.kakao?.maps) return Promise.resolve(window.kakao.maps)
-  if (kakaoMapsPromise) return kakaoMapsPromise
-  kakaoMapsPromise = new Promise((resolve, reject) => {
-    const finish = () => {
-      if (!window.kakao?.maps?.load) { reject(new Error("Kakao Map SDK를 불러오지 못했습니다.")); return }
-      window.kakao.maps.load(() => resolve(window.kakao.maps))
-    }
-    const existing = document.querySelector('script[data-safetag-kakao-maps]') as HTMLScriptElement | null
-    if (existing) {
-      if (window.kakao?.maps?.load) finish()
-      else {
-        existing.addEventListener("load", finish, { once: true })
-        existing.addEventListener("error", () => reject(new Error("Kakao Map SDK를 불러오지 못했습니다.")), { once: true })
-      }
-      return
-    }
-    const script = document.createElement("script")
-    script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(key)}&autoload=false&libraries=services`
-    script.async = true
-    script.dataset.safetagKakaoMaps = "true"
-    script.onload = finish
-    script.onerror = () => reject(new Error("Kakao Map SDK를 불러오지 못했습니다."))
-    document.head.appendChild(script)
-  })
-  return kakaoMapsPromise
-}
 
 export default function DashboardItemScansPage() {
   const { id: routeId } = useParams<{ id: string }>(); const search = useSearch(); const id = routeId ?? new URLSearchParams(search).get("item") ?? undefined
