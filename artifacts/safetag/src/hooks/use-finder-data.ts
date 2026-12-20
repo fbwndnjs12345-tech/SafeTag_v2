@@ -31,28 +31,35 @@ async function fetchFinderStickerStatus(qrToken: string): Promise<FinderStickerS
 export function useFinderIdentity() {
   const [user, setUser] = useState<User | null>(null)
   const [ownedItems, setOwnedItems] = useState<Array<{ id: string }>>([])
+  const [loading, setLoading] = useState(true)
   useEffect(() => {
     let live = true
     const loadOwnedItems = async (userId: string) => {
-      const { data: rows } = await supabase.from("items").select("id").eq("user_id", userId)
-      if (live) setOwnedItems((rows ?? []) as Array<{ id: string }>)
+      const { data: rows, error } = await supabase.from("items").select("id").eq("user_id", userId)
+      if (live) setOwnedItems(error ? [] : (rows ?? []) as Array<{ id: string }>)
     }
     const loadInitialUser = async () => {
-      const { data } = await supabase.auth.getUser()
-      if (!live) return
-      setUser(data.user)
-      if (data.user) void loadOwnedItems(data.user.id)
+      try {
+        const { data } = await supabase.auth.getUser()
+        if (!live) return
+        setUser(data.user)
+        if (data.user) await loadOwnedItems(data.user.id)
+        else setOwnedItems([])
+      } finally {
+        if (live) setLoading(false)
+      }
     }
     void loadInitialUser()
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       const nextUser = session?.user ?? null
+      setLoading(true)
       setUser(nextUser)
-      if (nextUser) void loadOwnedItems(nextUser.id)
-      else setOwnedItems([])
+      if (nextUser) void loadOwnedItems(nextUser.id).finally(() => { if (live) setLoading(false) })
+      else { setOwnedItems([]); setLoading(false) }
     })
     return () => { live = false; listener.subscription.unsubscribe() }
   }, [])
-  return { user, ownedItems }
+  return { user, ownedItems, loading }
 }
 
 export function usePublicItem(qrToken: string | undefined) {
