@@ -100,3 +100,16 @@
 1. 새 세션에서는 `docs/spec/00-master.md`와 이 파일을 먼저 읽는다.
 2. 사용자가 Part A를 제공할 때까지 Part A 구현을 시작하지 않는다.
 3. Part A부터 페이지 카드 하나씩 진행하며, 각 카드마다 검증 → 커밋 → handoff 갱신 → 다음 카드 순서를 지킨다.
+
+
+## Part A — Finder 진행 기록 (2026-12-20)
+
+- Part A 원문 명세 저장: `docs/spec/A-finder.md`.
+- A1 진행 중: `scan.tsx`를 컴팩트 랜딩으로 재구성하고 ko/en 전환, 수동 코드 입력, 메모 기본값 숨김/3줄 접기, 3개 원탭 제보, 위치 설명 시트, 정책/약관/신고 푸터를 반영.
+- `lib/messages.ts`: 대화 토큰 복원에 sessionStorage 우선 저장/조회 추가, localStorage fallback 유지.
+- `lib/language.tsx`: A1 화면 문구 번역 추가.
+- Vercel Preview commit `93b47f41b8313d16e794dac65809590d14c41575` READY. TypeScript typecheck 통과(다음 단계 test 실행), Vitest 5 files / 22 tests 통과, copy lint 142 files / 6 rules 통과, Vite production build 통과(10.73s). Finder chunk `scan-*.js` 13.21 kB (gzip 4.60 kB), `scan-contact-*.js` 20.61 kB (gzip 7.52 kB). 번들 측정은 이 빌드의 전체 분할 chunk 결과이며 A1 전후 비교는 미측정.
+- GitHub Actions: run `50567531781` 실패, run `50567531789` 실패. job step 목록이 비어 있고 runner 상세 로그가 제공되지 않아 원인은 미확인. Actions green 미확인.
+- A1 미완료/검증 필요: 360×640 실제 화면 캡처·터치 QA, contrast 계산표, 사례 약속 데이터 필드 여부, 위치 공유 RPC가 기존 대화에서 위치를 갱신하는 동작의 실기 검증, 분석 이벤트 인터페이스, A1 컴포넌트 테스트. 직접 쓰기 경로의 명시적 대화 시작 정책도 A2/A3와 함께 확인.
+- 아직 시작하지 않음: A2, A3, A4. 현재 배포는 A1 일부 구현을 검증한 스냅샷이며 최신 코드 HEAD와 동일하지 않을 수 있음. 최근 코드 파일 커밋은 아래 기록을 기준으로 최신 HEAD를 다시 확인한다.
+- 다음: A1 나머지 요구사항·테스트·감사 ID 등록을 완료하고, 매 카드 단위 CI/Preview 통과 후 커밋 및 handoff 갱신. PR #58 Draft 유지, main/운영 DB 변경 없음.
