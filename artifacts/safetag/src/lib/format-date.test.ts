@@ -7,7 +7,9 @@ describe("date formatting", () => {
     expect(formatRelative(new Date(now.getTime() - 7 * 86400000), now)).toMatch(/2026/);
     expect(formatRelative(new Date(now.getTime() - 7 * 86400000 + 1), now)).toContain("일 전");
   });
-  it("uses a 12-hour clock", () => {
-    expect(formatDateTime("2026-12-20T13:05:00.000Z", "en-US")).toMatch(/AM|PM/);
+  it("uses a 12-hour clock in Korean and English", () => {
+    const localEvening = new Date(2026, 11, 20, 22, 10);
+    expect(formatDateTime(localEvening, "ko-KR")).toMatch(/오후\s*10:10/);
+    expect(formatDateTime(localEvening, "en-US")).toMatch(/10:10\s*PM/);
   });
 });

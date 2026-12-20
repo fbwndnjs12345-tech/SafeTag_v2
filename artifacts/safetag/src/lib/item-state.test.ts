@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import { getItemState } from "./item-state";
+
+const item = { id: "item-1", status: "active" as const };
+const scan = [{ itemId: "item-1" }];
+const report = [{ itemId: "item-1", latestMessage: "발견 장소를 전달합니다." }];
+
+describe("getItemState", () => {
+  it("prioritizes returned/completed over a finder report", () => {
+    expect(getItemState({ ...item, status: "recovered" }, scan, report)).toBe("completed");
+  });
+  it("prioritizes lost over a finder report", () => {
+    expect(getItemState({ ...item, status: "lost" }, scan, report)).toBe("lost");
+  });
+  it("shows reported only after a conversation contains a message", () => {
+    expect(getItemState(item, [], report)).toBe("reported");
+  });
+  it("does not treat a page-view scan alone as a report", () => {
+    expect(getItemState(item, scan, [])).toBe("normal");
+  });
+  it("shows sticker-link-needed only with an explicit linked-state value", () => {
+    expect(getItemState({ ...item, stickerLinked: false }, [], [])).toBe("sticker-link-needed");
+  });
+  it("does not infer sticker linkage when the source is unknown", () => {
+    expect(getItemState(item, [], [])).toBe("normal");
+  });
+});
