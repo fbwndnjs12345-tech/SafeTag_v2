@@ -267,7 +267,6 @@ export const UI_TRANSLATIONS: Record<string, string> = {
   "메시지를 입력하세요": "Type a message",
   "등록된 소지품이 없어요": "No items registered yet",
   "해당하는 소지품이 없어요": "No matching items",
-  "등록됨": "Registered",
   "분실 중": "Lost",
   "다시 시도": "Try again",
   "홈으로": "Home",

@@ -18,6 +18,9 @@ describe("getItemState", () => {
   it("does not treat a page-view scan alone as a report", () => {
     expect(getItemState(item, scan, [])).toBe("normal");
   });
+  it("prioritizes a finder report over sticker-link-needed", () => {
+    expect(getItemState({ ...item, stickerLinked: false }, [], report)).toBe("reported");
+  });
   it("shows sticker-link-needed only with an explicit linked-state value", () => {
     expect(getItemState({ ...item, stickerLinked: false }, [], [])).toBe("sticker-link-needed");
   });

@@ -28,7 +28,7 @@ async function walk(dir) {
 
 const guidelines = await readFile(path.join(repoRoot, "docs/copy-guidelines.md"), "utf8");
 const exceptions = new Set();
-const exceptionPattern = /<!--\s*copy-lint-exception:\s*rule=([a-z0-9-]+);\\s*file=([^;]+);\\s*reason=([^>]+?)\s*-->/g;
+const exceptionPattern = /<!--\s*copy-lint-exception:\s*rule=([a-z0-9-]+);\s*file=([^;]+);\s*reason=([^>]+?)\s*-->/g;
 for (const match of guidelines.matchAll(exceptionPattern)) {
   const [, rule, file, reason] = match;
   if (reason.trim()) exceptions.add(rule + ":" + file.trim().replaceAll("\\", "/"));
