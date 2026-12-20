@@ -79,7 +79,7 @@ export default function ScanPage() {
   const [manualLocation, setManualLocation] = useState("")
   const reportLock = useRef(createInFlightGate())
   const memo = item?.description?.trim() ?? ""
-  const showMemo = !!memo && memo.toLowerCase() !== "safetag" && memo !== item?.name?.trim()
+  const showMemo = !!memo && memo.toLowerCase() !== "safetag" && memo !== item?.name?.trim()\n  const hasRewardPromise = /사례|보답/.test(memo)
   useEffect(() => { trackFinderEvent("finder_land", { hasToken: Boolean(qrToken) }) }, [qrToken])\n\n  const reportChoices = [
     { value: "제가 갖고 있어요", message: "제가 물건을 보관하고 있어요" },
     { value: "안내데스크·경비실에 맡겼어요", message: "안내데스크·경비실에 맡겼어요" },
@@ -122,7 +122,7 @@ export default function ScanPage() {
   }
 
   const shellProps = { language, onLanguageChange: (value: "ko" | "en") => { void setLanguage(value) }, helpLabel: t("도움말") }
-  if (!qrToken) return <MessageState title={t("QR 정보를 확인할 수 없습니다.")} description={t("QR 코드를 다시 스캔하거나 코드를 직접 입력해 주세요.")} language={language} onLanguageChange={shellProps.onLanguageChange} t={t} />
+  if (!qrToken) return <MessageState title={t("QR 정보를 확인할 수 없습니다.")} description={t("QR 링크 전체를 붙여넣어 주세요.")} language={language} onLanguageChange={shellProps.onLanguageChange} t={t} />
   if (isLoading || stickerStatusLoading) return <LoadingState language={language} onLanguageChange={shellProps.onLanguageChange} t={t} />
 
   if (!item && !isError && stickerStatus === "delivered") {
@@ -144,7 +144,7 @@ export default function ScanPage() {
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13px] font-medium text-[#475467]">{t(categoryLabel(item.category))}</p>
           <h2 className="truncate text-[17px] font-bold text-[#191F28]">{item.name}</h2>
-          {isLost && <p className="mt-1 text-[13px] font-semibold text-[#B54708]">{t("주인이 지금 찾고 있어요")}</p>}
+          {isLost && <p className="mt-1 text-[13px] font-semibold text-[#B54708]">{t("주인이 지금 찾고 있어요")}</p>}\n          {hasRewardPromise && <p className="mt-1 text-[13px] font-semibold text-[#475467]">{t("감사 사례 약속")}</p>}
         </div>
       </section>
       {showMemo && <section className="rounded-xl bg-[#F8FAFC] px-3 py-2.5" aria-label={t("주인의 메모")}><p className="text-[12px] font-semibold text-[#475467]">{t("주인의 메모")}</p><p className={`mt-1 whitespace-pre-line break-words text-[14px] leading-5 text-[#344054] ${memoExpanded ? "" : "line-clamp-3"}`}>{memo}</p>{memo.length > 120 && <button type="button" aria-expanded={memoExpanded} onClick={() => setMemoExpanded((value) => !value)} className="mt-1 min-h-8 text-[13px] font-semibold text-[#174EA6]">{memoExpanded ? t("접기") : t("더 보기")}</button>}</section>}
