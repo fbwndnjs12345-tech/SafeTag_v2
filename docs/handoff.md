@@ -130,3 +130,14 @@
 - GitHub Actions latest failed runs: 50568480721 / job 156034648587, 50568480719 / job 156034648657. jobs API는 steps=[] 반환, logs API는 BlobNotFound. Annotation 첫 줄을 읽지 못함. 러너 시작 실패 가능성, 사용자 확인 필요. workflow에는 이미 timeout-minutes:25, permissions:contents:read, 단계별 이름이 설정돼 있어 추가 변경하지 않음.
 - 로컬 clone/typecheck/build: 로컬 실행 불가(DNS). Vercel Preview의 현재 HEAD gate 결과를 확인 중.
 - 다음 카드: A1의 Vercel gate 통과와 미완료 QA 조건 확인 전에는 A2/A3/A4를 완료로 판정하지 않는다. 이미 일부 A2 세션/키보드 보강이 들어갔으나 A2 전체 구조 및 수용 기준은 미완료.
+
+## A1 게이트 완료 — 2026-12-20
+
+- 검증 대상 commit: d62c0eee8622ab9c95272212c6e69246a110c33c (branch ux-overhaul).
+- Vercel Preview READY: https://safe-tag-v2-safetag-dmkeprh8c-safe-tag1.vercel.app
+- Typecheck 통과; Vitest 9 files / 34 tests 통과; copy lint 142 files / 6 rules 통과; Vite 2,300 modules / 10.55s 성공.
+- /scan first-load import graph: JS 238.94 kB gzip (15 files), CSS 39.70 kB gzip (2 files). 측정 스크립트 scripts/report-finder-bundle.mjs, Vite manifest 기반.
+- 360×640 Playwright screenshot은 불가. 계산상 CTA 세 개는 상단 약 461 CSS px 내에 배치되지만 실제 기기 확인은 미완료.
+- GitHub Actions run 50569374704 / job 156037468860, run 50569374528 / job 156037468297: steps=null, logs API BlobNotFound. annotation 첫 줄은 읽을 수 없음. 러너 시작 실패 가능성, 사용자 확인 필요. workflow에는 timeout-minutes:25, permissions contents:read, named steps가 이미 있어 별도 변경 불필요.
+- A1 자동 검증 게이트는 통과했으며, 실기기 시각 QA만 미확인으로 남긴다.
+- A2 진행: scan-contact.tsx에 세션 복원/삭제, 저장소 차단 안내, 위치 텍스트 fallback, visualViewport 감지, 헤더 메뉴/메시지 시각 개선이 일부 반영되어 있음. 다음은 A2 전용 안내 카드·시스템 pill·빠른 응답/키보드/읽기 전용/세션 복원 시나리오를 마무리하고 테스트·빌드·copy lint·handoff를 다시 실행한다.
