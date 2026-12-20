@@ -298,3 +298,17 @@
 - 360×640 CTA 계산: 헤더 52 + main top padding 16 + heading/subtitle 약 55 + item card 80 + 3-line memo 약 98 + 첫 3 CTA 160 = 약 461 CSS px. CTA 3개는 640px 안에 들어갈 것으로 계산되나, Playwright 스크린샷 실행 불가로 실측 판정은 보류.
 - Playwright screenshot: 불가 — 로컬 clone이 github.com DNS 해석 오류로 실패했고, 연결된 브라우저는 현재 탭 읽기 전용으로 새 viewport 설정/스크린샷 저장을 지원하지 않는다. /tmp 캡처 파일은 생성하지 않음.
 - A1은 코드·자동 테스트·Preview gate 통과. 실기기/360×640 시각 확인은 사용자 확인 필요로 남김.
+
+## A2 채팅 진행 및 검증 — 2026-12-20
+
+| ID | 상태 | 구현 |
+|---|---|---|
+| FC-01 | 진행 | 헤더 1개, 익명 칩, 신고·차단·도움말 메뉴, 메모 1줄 요약/더 보기, 중앙 시스템 pill, 날짜 구분선, 버블 아래 시각, 첫 습득자 메시지 뒤 답장 안내 카드. |
+| FC-02 | 진행 | 5개 맥락별 빠른 응답, 이미 전송된 동일 문구 숨김, 전송 힌트, 가로 스크롤 fade, 위치 라벨, 위치 실패 상태별 텍스트 입력, Web Share/clipboard fallback. |
+| FC-03 | 진행 | 소유자 메시지의 연락처/계좌 경고, 습득자 입력 중 패턴 경고, 전송 후 안내 문구, 신고·차단·도움말 링크, read receipt 생성 안 함. |
+| FC-04 | 진행 | visualViewport 기반 키보드 감지, 키보드 열릴 때 빠른 응답 접기, safe-area padding, aria-live log, 24h 세션 복원/삭제/저장소 차단 안내. |
+
+- A2 Preview commit 755e7a18654255b337ac312b9cb80fcd6adc0520 READY.
+- Typecheck 통과; Vitest 9 files / 36 tests 통과; copy lint 142 files / 6 rules 통과; Vite build 성공. Bundle report JS 239.01 kB gzip / 15 files, CSS 39.64 kB gzip / 2 files.
+- 미완료 검증: 실기기 360×640에서 대화영역 50% 확인, 시크릿/다른 탭/저장소 차단 수동 시나리오, 실제 Web Share fallback, 키보드 동작 캡처. Component-level testing-library test suite is not configured; current finder route contracts are utility/source tests.
+- reply_seen은 owner message가 public query에 로드된 시점에 emit한다. 실제 viewport 가시성 기반 노출 이벤트로 측정한 것은 아님.
