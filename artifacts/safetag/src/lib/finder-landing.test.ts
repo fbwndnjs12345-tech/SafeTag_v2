@@ -30,6 +30,14 @@ describe("finder route side-effect and analytics contracts", () => {
     expect(chat).toContain("기존 대화 보기")
     expect(chat).toContain("나도 내 소지품 지키기")
   })
+  it("keeps dedicated finder exception states distinct", () => {
+    expect(landing).toContain("아직 주인이 등록하지 않은 태그예요")
+    expect(landing).toContain('stickerStatus) === "retired"')
+    expect(landing).toContain("이미 주인에게 돌아갔어요. 고맙습니다.")
+    expect(landing).toContain("물품 정보를 불러오지 못했어요")
+    expect(landing).toContain("다시 시도")
+    expect(chat).toContain("이미 주인에게 돌아갔어요. 고맙습니다.")
+  })
   it("keeps the requested finder analytics events wired to their route actions", () => {
     for (const event of ["finder_land", "chip_tap", "report_sent", "location_prompted", "location_granted", "location_denied"]) {
       expect(landing).toContain('trackFinderEvent("' + event + '"')
