@@ -21,7 +21,10 @@ import { formatDateTime } from "@/lib/format-date"
 import { trackFinderEvent } from "@/lib/finder-analytics"
 import { getAvailableFinderQuickMessages, getFinderLocationFallbackState } from "@/lib/finder-session"
 
-const FINDER_ALIMTALK_ENABLED = false\n\nconst FinderReadOnlyAudit = lazy(() => import("@/components/finder/finder-audit-panels").then(module => ({ default: module.FinderReadOnlyAudit })))\nconst FinderReportCompletion = lazy(() => import("@/components/finder/finder-audit-panels").then(module => ({ default: module.FinderReportCompletion })))
+const FINDER_ALIMTALK_ENABLED = false
+
+const FinderReadOnlyAudit = lazy(() => import("@/components/finder/finder-audit-panels").then(module => ({ default: module.FinderReadOnlyAudit })))
+const FinderReportCompletion = lazy(() => import("@/components/finder/finder-audit-panels").then(module => ({ default: module.FinderReportCompletion })))
 
 const QUICK_MESSAGES = [
   "제가 갖고 있어요",
