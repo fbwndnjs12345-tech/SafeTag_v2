@@ -149,3 +149,26 @@
 - Geolocation fallback state helper and tests added. A2 test gate at Preview commit 755e7a18654255b337ac312b9cb80fcd6adc0520 READY: typecheck pass, 9 files / 36 tests pass, copy lint 142 files / 6 rules pass, Vite production build pass. Bundle: JS 239.01 kB gzip / 15 files, CSS 39.64 kB gzip / 2 files.
 - Remaining manual QA: actual viewport ratio, keyboard/share/PWA behavior, cross-tab/private/storage blocked browser scenarios. reply_seen is emitted when owner message query data loads, not confirmed by viewport visibility.
 - GitHub Actions remains failure with steps/logs inaccessible as above. No Actions green claim.
+
+## A3 / A4 진행 — 2026-12-20
+
+### A3
+- Direct /chat entry policy: existing 24h token restores; without a token, a direct URL shows an explicit start CTA. The landing "직접 쓰기" action routes with start=1.
+- Owner-ended and returned states now render a thank-you screen, collapsed read-only history, no input/chips/footer, and an in-app growth link.
+- Report completion card, reply guide, and growth link appear after finder messages. Invalid QR is separated from network errors. Analytics no-op events remain wired.
+- A3 source-level regression tests added. Build not verified after these changes.
+
+### A4
+- organization-scan.tsx rebuilt around the two-choice screen, QR-type-aware enabled action, found/claim forms, completion receipt UUID, retry/error states, language toggle and shared finder components.
+- Existing RPC signatures were inspected in repository migrations. organization_submit_found_item currently requires reporter_name and reporter_contact, so the form keeps them required rather than pretending they are optional.
+- organization_lost_found_items.image_paths exists, but current public intake RPC does not accept/store image paths. Photo upload is not represented as working; UI states this limitation.
+- organization_scan_qr does not return organization branding. Default blue is used; getAccessibleForeground chooses text color and falls back to the default action color if neither text candidate meets AA.
+- API contract proposal: docs/security/organization-intake-optional-fields.md. It proposes optional reporter fields, image paths, and allowlisted brand color, with verification and rollback SQL. Not applied.
+- Privacy/minor review note added to docs/legal-review.md. No production DB changes.
+- A4 source-level tests added to the root test command; not yet executed.
+
+### Verification block
+- Last READY Vercel Preview commit 755e7a18654255b337ac312b9cb80fcd6adc0520 predates A3/A4 changes.
+- Vercel deployment creation for latest commit was blocked by HTTP 402: api-deployments-free-per-day exceeded (>100/day), retry after 24 hours. No settings/billing changes made.
+- Latest GitHub Actions runs 50570417662 and 50570417681 failed with job steps=null and logs BlobNotFound. Annotation unavailable; runner start failure possible, user confirmation needed.
+- Therefore A3/A4 are implementation-in-progress, not build-verified. Do not merge PR #58 or promote to main.
