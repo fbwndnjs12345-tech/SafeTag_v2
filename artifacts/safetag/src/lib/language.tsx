@@ -189,6 +189,8 @@ const translations: Record<string, string> = {
   "허용하고 보내기": "Allow and send",
   "전송 중…": "Sending…",
   "주인이 지금 찾고 있어요": "The owner is looking for this item",
+  "QR 링크 전체 붙여넣기": "Paste the full QR link",
+  "QR 코드가 포함된 전체 링크를 붙여넣어 주세요.": "Paste the complete link that contains the QR code.",
 }
 
 const reverseTranslations = Object.fromEntries(Object.entries(translations).map(([ko, en]) => [en, ko]))
