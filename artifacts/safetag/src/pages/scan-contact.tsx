@@ -21,8 +21,6 @@ import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { formatDateTime } from "@/lib/format-date"
 import { trackFinderEvent } from "@/lib/finder-analytics"
 
-const FINDER_ALIMTALK_ENABLED = false
-
 const QUICK_MESSAGES = [
   "제가 갖고 있어요",
   "안내데스크·경비실에 맡겼어요",
@@ -133,8 +131,6 @@ export default function ScanContactPage() {
     isError: messagesError,
   } = usePublicMessages(qrToken, conversation.conversationToken)
   const messages = publicMessages ?? []
-  const hasFinderMessage = messages.some(message => message.senderType !== "owner")
-  const draftContactWarning = /(?:01[016789][- ]?\d{3,4}[- ]?\d{4}|\d{2,4}-\d{3,4}-\d{4}|계좌|송금|입금|카카오뱅크|토스뱅크)/i.test(draft)
   const sentQuickMessages = new Set(messages.filter(message => message.senderType !== "owner").map(message => message.message))
   const ownerContactWarning = messages.some(message => message.senderType === "owner" && /(?:01[016789][- ]?\d{3,4}[- ]?\d{4}|\d{2,4}-\d{3,4}-\d{4}|계좌|송금|입금|카카오뱅크|토스뱅크)/i.test(message.message))
   const sendMutation = useSendFinderMessage(qrToken, conversation.conversationToken)
@@ -381,7 +377,7 @@ export default function ScanContactPage() {
 
       <footer style={{ position: "sticky", bottom: 0, zIndex: 20, flexShrink: 0, borderTop: "1px solid #F2F4F6", backgroundColor: isDark ? "#101013" : "#FFFFFF", borderTopColor: isDark ? "#2C2C35" : "#F2F4F6", padding: "12px 16px max(env(safe-area-inset-bottom), 12px)", boxSizing: "border-box", width: "100%", maxWidth: "100%" }}>
         <div style={{ width: "100%", maxWidth: 448, margin: "0 auto", boxSizing: "border-box" }}>
-          <div style={{display:isOwnerPreview?"none":undefined}} className="mb-2 flex flex-nowrap gap-2 overflow-x-auto whitespace-nowrap pr-2 [scrollbar-width:none]">
+          <div style={{display:keyboardOpen || isOwnerPreview?"none":undefined}} className="mb-2 flex flex-nowrap gap-2 overflow-x-auto whitespace-nowrap pr-2 [scrollbar-width:none]">
             {QUICK_MESSAGES.filter(message => !sentQuickMessages.has(message)).map((message) => (
               <button
                 key={message}
