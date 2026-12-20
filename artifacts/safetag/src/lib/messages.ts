@@ -1,6 +1,6 @@
 import { supabase } from "@/lib/supabase"
 import type { Message, MessageConversation, MessageSenderType } from "@/types"
-import { FINDER_SESSION_TTL_MS, isFinderUuid, parseFinderSessionRecord, selectFinderSession } from "@/lib/finder-session"
+import { FINDER_SESSION_TTL_MS, isFinderUuid, selectFinderSession } from "@/lib/finder-session"
 
 export const MAX_MESSAGE_LENGTH = 1000
 const FINDER_CONVERSATION_STORAGE_PREFIX = "safetag:finder-conversation:"
@@ -59,7 +59,7 @@ export type FinderSessionLookup = {
   storageAvailable: boolean
 }
 
-export function getFinderSession(qrToken: string): FinderSessionLookup {
+export type FinderSessionLookup = { token: string | null; source: "session" | "local" | "none"; storageAvailable: boolean }\n\nexport function getFinderSession(qrToken: string): FinderSessionLookup {
   const key = finderConversationStorageKey(qrToken)
   let sessionRaw: string | null = null
   let localRaw: string | null = null
