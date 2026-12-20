@@ -21,6 +21,8 @@ import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { formatDateTime } from "@/lib/format-date"
 import { trackFinderEvent } from "@/lib/finder-analytics"
 
+const FINDER_ALIMTALK_ENABLED = false
+
 const QUICK_MESSAGES = [
   "제가 갖고 있어요",
   "안내데스크·경비실에 맡겼어요",
@@ -131,7 +133,9 @@ export default function ScanContactPage() {
     isError: messagesError,
   } = usePublicMessages(qrToken, conversation.conversationToken)
   const messages = publicMessages ?? []
+  const hasFinderMessage = messages.some(message => message.senderType !== "owner")
   const sentQuickMessages = new Set(messages.filter(message => message.senderType !== "owner").map(message => message.message))
+  const draftContactWarning = /(?:01[016789][- ]?\d{3,4}[- ]?\d{4}|\d{2,4}-\d{3,4}-\d{4}|계좌|송금|입금|카카오뱅크|토스뱅크)/i.test(draft)
   const ownerContactWarning = messages.some(message => message.senderType === "owner" && /(?:01[016789][- ]?\d{3,4}[- ]?\d{4}|\d{2,4}-\d{3,4}-\d{4}|계좌|송금|입금|카카오뱅크|토스뱅크)/i.test(message.message))
   const sendMutation = useSendFinderMessage(qrToken, conversation.conversationToken)
   const [draft, setDraft] = useState("")
@@ -360,6 +364,7 @@ export default function ScanContactPage() {
                 <FinderMessageBubble message={message} />
               </Fragment>
             })}
+            {hasFinderMessage && <section className="self-stretch rounded-2xl border border-[#D0D5DD] bg-[#F8FAFC] p-3" aria-label="답장 받기 안내"><p className="text-[15px] font-bold text-[#191F28]">답장은 이 화면에 표시돼요</p><ol className="mt-2 space-y-2 text-[13px] leading-5 text-[#344054]"><li>① 이 화면을 열어두기</li><li>② 링크 저장·공유 <button type="button" className="font-semibold underline" onClick={async()=>{const url=window.location.href;try{if(navigator.share)await navigator.share({title:item.name+" SafeTag 대화",url});else{await navigator.clipboard.writeText(url);setLinkCopied(true)}}catch{try{await navigator.clipboard.writeText(url);setLinkCopied(true)}catch{setLinkCopied(false)}}}}>{linkCopied?"복사됨":"공유 또는 복사"}</button></li><li>③ 홈 화면에 추가 <button type="button" className="font-semibold underline" onClick={()=>setPwaHelpOpen(value=>!value)}>안내 보기</button></li></ol>{pwaHelpOpen && <p className="mt-2 text-[13px] leading-5 text-[#344054]">브라우저 메뉴에서 홈 화면에 추가 또는 앱 설치를 선택하세요.</p>}<p className="mt-2 rounded-lg bg-white px-3 py-2 text-[12px] text-[#475467]">{FINDER_ALIMTALK_ENABLED ? "알림톡 안내" : "알림톡 안내는 아직 제공되지 않아요."} <span className="sr-only">TODO: 알림톡 기능 플래그 OFF</span></p></section>}
             {sharedLocation && <div style={{alignSelf:"flex-end",width:260,maxWidth:"88%",borderRadius:16,border:"1px solid "+(isDark?"#2C2C35":"#DCE8F8"),backgroundColor:isDark?"#1C1C22":"#F4F8FF",padding:14,boxSizing:"border-box"}}>
               <div style={{display:"flex",alignItems:"center",gap:9}}>
                 <div style={{width:38,height:38,flexShrink:0,borderRadius:12,display:"grid",placeItems:"center",backgroundColor:isDark?"#203B5B":"#E1EEFF",color:"#3182F6"}}><MapPin size={19}/></div>
@@ -472,16 +477,7 @@ export default function ScanContactPage() {
               전달됐어요 · 창을 닫아도 돼요
             </div>
           )}
-          {sent && <section className="mt-3 rounded-2xl border border-[#DCE8F8] bg-[#F7FAFF] p-3" aria-label="답장 받기 안내">
-            <p className="text-sm font-bold text-[#243B53]">답장 받기</p>
-            <p className="mt-1 text-xs leading-5 text-[#596579]">이 화면을 열어두면 새 메시지가 도착할 때 대화에 표시됩니다.</p>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <button type="button" onClick={async()=>{const url=window.location.href;try{if(navigator.share)await navigator.share({title:item.name+" SafeTag 대화",url});else{await navigator.clipboard.writeText(url);setLinkCopied(true)}}catch{try{await navigator.clipboard.writeText(url);setLinkCopied(true)}catch{setLinkCopied(false)}}}} className="min-h-11 rounded-xl border border-[#DCE3EB] bg-white px-2 text-xs font-semibold text-[#344054]">{linkCopied?"링크 복사됨":"링크 저장·공유"}</button>
-              <button type="button" onClick={()=>setPwaHelpOpen(value=>!value)} className="min-h-11 rounded-xl border border-[#DCE3EB] bg-white px-2 text-xs font-semibold text-[#344054]">홈 화면에 추가</button>
-            </div>
-            {pwaHelpOpen && <p className="mt-2 text-xs leading-5 text-[#596579]">브라우저 메뉴에서 ‘홈 화면에 추가’ 또는 ‘앱 설치’를 선택하면 이 대화 링크를 홈 화면에서 열 수 있습니다.</p>}
-            <div className="mt-2 rounded-lg bg-white px-3 py-2 text-xs text-[#98A2B3]">알림톡 안내는 준비 중입니다. 현재 발송 기능은 제공되지 않습니다.</div>
-          </section>}
+}
           {draft.length >= 800 && <p className="mt-1 px-1 text-right text-[13px] tabular-nums text-[#596579]">{draft.length}/{MAX_MESSAGE_LENGTH}</p>}
           {!isOwnerPreview && <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-[#475467]"><a href="/support" className="min-h-11 inline-flex items-center underline">신고·차단·도움말</a><a href="/privacy" className="min-h-11 inline-flex items-center underline">개인정보처리방침</a><button type="button" className="min-h-11 underline" onClick={() => { clearFinderConversationToken(qrToken); window.location.href = `/scan/${encodeURIComponent(qrToken)}` }}>이 기기에서 대화 삭제</button></div>}
           
