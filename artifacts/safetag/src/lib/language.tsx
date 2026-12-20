@@ -108,7 +108,11 @@ export function LanguageProvider({ children, syncUserLanguage = true }: { childr
     },
   }), [language, authUser, englishDictionary])
 
-  if (shouldHoldForLanguageDictionary(language, Object.keys(englishDictionary).length > 0)) {\n    return <div role="status" aria-live="polite" className="grid min-h-[100dvh] place-items-center bg-white p-6 text-sm text-[#475467]">언어 설정을 불러오는 중…</div>\n  }\n\n  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
+  if (shouldHoldForLanguageDictionary(language, Object.keys(englishDictionary).length > 0)) {
+    return <div role="status" aria-live="polite" className="grid min-h-[100dvh] place-items-center bg-white p-6 text-sm text-[#475467]">언어 설정을 불러오는 중…</div>
+  }
+
+  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
 }
 
 
