@@ -8,7 +8,7 @@ import { fetchQrStickerStatus } from "@/lib/stickers"
 import { fetchMyItemTransfers } from "@/lib/transfers"
 import type { ItemStatus } from "@/constants"
 import { useQuery as useMessageQuery, useMutation as useMessageMutation } from "@tanstack/react-query"
-import { fetchPublicMessagesByConversation, getOrStartFinderConversation, getStoredFinderConversationToken, sendFinderMessage, fetchOwnerMessageConversations, fetchOwnerMessages, sendOwnerMessage, markOwnerMessageRead, markOwnerConversationRead, markAllOwnerMessagesRead } from "@/lib/messages"
+import { fetchPublicMessagesByConversation, getFinderSession, getOrStartFinderConversation, getStoredFinderConversationToken, sendFinderMessage, fetchOwnerMessageConversations, fetchOwnerMessages, sendOwnerMessage, markOwnerMessageRead, markOwnerConversationRead, markAllOwnerMessagesRead } from "@/lib/messages"
 
 const ITEMS_KEY = ["items"] as const
 let ownerMessageChannelSequence = 0
@@ -28,9 +28,30 @@ export function usePublicItem(qrToken: string | undefined) { return useQuery({ q
 export function useQrStickerStatus(qrToken: string | undefined) { return useQuery({ queryKey: ["qr-sticker-status", qrToken], queryFn: () => fetchQrStickerStatus(qrToken as string), enabled: !!qrToken, retry: false }) }
 
 export function useFinderConversationToken(qrToken: string | undefined, enabled: boolean) {
-  const [conversationToken, setConversationToken] = useState<string | null>(null); const [isStarting, setIsStarting] = useState(false); const [startError, setStartError] = useState<Error | null>(null)
-  useEffect(() => { let cancelled = false; setConversationToken(null); setStartError(null); if (!enabled || !qrToken) { setIsStarting(false); return }; const storedToken = getStoredFinderConversationToken(qrToken); if (storedToken) { setConversationToken(storedToken); setIsStarting(false); return }; setIsStarting(true); getOrStartFinderConversation(qrToken).then((token) => { if (!cancelled) setConversationToken(token) }).catch((error: unknown) => { if (!cancelled) setStartError(error instanceof Error ? error : new Error("대화를 시작하지 못했습니다.")) }).finally(() => { if (!cancelled) setIsStarting(false) }); return () => { cancelled = true } }, [enabled, qrToken])
-  return { conversationToken, isStarting, startError }
+  const [conversationToken, setConversationToken] = useState<string | null>(null)
+  const [isStarting, setIsStarting] = useState(false)
+  const [startError, setStartError] = useState<Error | null>(null)
+  const [restored, setRestored] = useState(false)
+  const [storageBlocked, setStorageBlocked] = useState(false)
+  useEffect(() => {
+    let cancelled = false
+    setConversationToken(null); setStartError(null); setRestored(false); setStorageBlocked(false)
+    if (!enabled || !qrToken) { setIsStarting(false); return }
+    const lookup = getFinderSession(qrToken)
+    if (lookup.token) {
+      setConversationToken(lookup.token); setRestored(true); setIsStarting(false); return
+    }
+    if (!lookup.storageAvailable) {
+      setStorageBlocked(true); setIsStarting(false); return
+    }
+    setIsStarting(true)
+    getOrStartFinderConversation(qrToken)
+      .then(token => { if (!cancelled) setConversationToken(token) })
+      .catch((error: unknown) => { if (!cancelled) setStartError(error instanceof Error ? error : new Error("대화를 시작하지 못했습니다.")) })
+      .finally(() => { if (!cancelled) setIsStarting(false) })
+    return () => { cancelled = true }
+  }, [enabled, qrToken])
+  return { conversationToken, isStarting, startError, restored, storageBlocked }
 }
 export function usePublicMessages(qrToken: string | undefined, conversationToken: string | null | undefined) { return useMessageQuery({ queryKey: ["public-messages", qrToken, conversationToken], queryFn: () => fetchPublicMessagesByConversation(qrToken as string, conversationToken as string), enabled: !!qrToken && !!conversationToken, refetchOnWindowFocus: true, refetchOnReconnect: true, refetchInterval: 10000 }) }
 export function useSendFinderMessage(qrToken: string | undefined, conversationToken: string | null | undefined) { const queryClient = useQueryClient(); return useMessageMutation({ mutationFn: (message: string) => { if (!qrToken || !conversationToken) throw new Error("대화를 준비하지 못했습니다."); return sendFinderMessage(qrToken, conversationToken, message) }, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["public-messages", qrToken, conversationToken] }) } }) }
