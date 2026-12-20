@@ -127,7 +127,7 @@ async function bootstrap() {
 
   const root = createRoot(rootElement);
   const initialPath = window.location.pathname;
-  const isFinderEntry = /^\/scan(?:\/|$)/.test(initialPath) || /^\/organization-scan\//.test(initialPath) || ["/terms", "/privacy", "/support", "/support/chat"].includes(initialPath);
+  const isFinderEntry = /^\/scan(?:\/|$)/.test(initialPath) || /^\/organization-scan\//.test(initialPath) || ["/terms", "/privacy"].includes(initialPath);
   if (!isFinderEntry) await clearStaleServiceWorkers();
   try {
     // Load the application as a recoverable async boundary. A missing export,
