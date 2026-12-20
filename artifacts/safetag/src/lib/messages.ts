@@ -64,8 +64,22 @@ export function getFinderSession(qrToken: string): FinderSessionLookup {
   let sessionRaw: string | null = null
   let localRaw: string | null = null
   let storageAvailable = false
-  try { sessionRaw = window.sessionStorage.getItem(key); storageAvailable = true } catch { /* blocked */ }
-  try { localRaw = window.localStorage.getItem(key); storageAvailable = true } catch { /* blocked */ }
+  try {
+    const store = window.sessionStorage
+    sessionRaw = store.getItem(key)
+    const probe = key + ":probe"
+    store.setItem(probe, "1")
+    store.removeItem(probe)
+    storageAvailable = true
+  } catch { /* blocked or read-only */ }
+  try {
+    const store = window.localStorage
+    localRaw = store.getItem(key)
+    const probe = key + ":probe"
+    store.setItem(probe, "1")
+    store.removeItem(probe)
+    storageAvailable = true
+  } catch { /* blocked or read-only */ }
   const selected = selectFinderSession(sessionRaw, localRaw)
   if (selected.record) {
     const value = JSON.stringify(selected.record)
