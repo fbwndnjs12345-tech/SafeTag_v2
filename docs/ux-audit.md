@@ -255,7 +255,7 @@
 | FL-03 | A1 세션 복원 | 진행 | sessionStorage → localStorage 순서, QR별 키, 24시간 TTL, 복원 표시·삭제 액션 추가. Web Locks 우선, 미지원 시 BroadcastChannel 경쟁자 조정. 시크릿/저장소 차단 실제 브라우저 검증 미완료. |
 | FL-04 | A1 위치 대체 | 진행 | 권한 거부/타임아웃/미지원 분기와 텍스트 위치 제보 service 추가. RPC 정적 순서는 start_finder_conversation → update_finder_scan_location → send_finder_message; 위치 거부 시 send_finder_message만 호출. 자동 컴포넌트 테스트는 미구성, 서비스 단위 테스트 추가. |
 | FL-05 | A1 멱등성 | 진행 | 클라이언트 중복 탭 가드와 브라우저 탭 조정 추가. 서버 idempotency는 구현하지 않고 docs/security/finder-idempotency.md에 제안/검증/롤백 SQL 작성. |
-| FL-06 | A1 상태·카피 | 진행 | 사례 전용 컬럼은 코드 검색에서 확인하지 못함. PublicItem의 description(주인 메모)에 사례/보답 문구가 있는 경우에만 "감사 사례 약속" 표시. 운영 DB 컬럼/데이터는 미조회. |
+| FL-06 | A1 상태·카피 | 완료(코드 반영, 로컬 검증 대기) | 주인 메모의 사례/보답 키워드 추측 표시를 제거. 전용 reward 필드가 실제 API 계약에 포함되기 전까지 라벨을 렌더링하지 않음. |
 | FL-07 | A1 대비·성능·레이아웃 | 진행 | 대비표 아래 기록. Playwright 브라우저 실행/360×640 캡처는 로컬 GitHub DNS 해석 실패로 불가. CLS: 물품 썸네일 56×56 고정 영역 확인, CLS 수치 실측은 미확인. 전체 공통 청크 포함 첫 로딩 JS/CSS 합계 미측정. |
 | FL-08 | A1 분석·테스트 | 진행 | finder analytics no-op adapter와 land/chip/report/location/reply/exit 호출 seam 추가. 유틸·서비스 테스트를 test command에 등록. 이벤트 호출 지점 통합 테스트 및 랜딩 부작용 회귀 테스트 미완료. |
 | FC-01~04 | A2 채팅 | 진행 | 세션 복원/삭제, 위치 텍스트 fallback, visualViewport 키보드 감지, 헤더 도움말 메뉴, 메시지 시각 위치 개선 일부 반영. 전체 구조/안내 카드/시스템 pill/통합 QA 미완료. |
@@ -346,3 +346,56 @@
 - Vercel POST /v13/deployments 응답: HTTP 402 payment_required, resource api-deployments-free-per-day, more than 100/day, retryAfter 86400 seconds. 이는 현재 연결된 Vercel 팀/프로젝트의 API deployment free quota 제한이다.
 - CLI fallback은 로컬 프로젝트 소스가 필요하지만 github.com DNS 실패로 clone하지 못해 실행할 수 없다. Vercel 결제/플랜/팀 제한은 사용자 조치가 필요하며 자동 변경하지 않는다.
 - 마지막 READY Preview(755e7a1...)는 A3/A4 구현 이전 스냅샷이다. 최신 A3/A4 코드를 READY로 검증했다고 표현하지 않는다.
+
+
+## 파트 A 2차 검수 — 2026-12-20
+
+### A1~A4 WCAG AA 색 대비 재계산
+
+sRGB 상대휘도 기반 WCAG 2.x 대비 공식으로 코드에 사용된 고정 색 조합을 다시 계산했다. 일반 텍스트 기준은 4.5:1이다.
+
+| 화면/용도 | 전경 | 배경 | 대비 | 판정 |
+|---|---|---|---:|---|
+| A1/A2/A3 기본 CTA | #FFFFFF | #1769E8 | 4.97:1 | 통과 |
+| CTA pressed | #FFFFFF | #1457C5 | 6.56:1 | 통과 |
+| 활성 칩 | #174EA6 | #EAF2FF | 6.96:1 | 통과 |
+| 기본 칩 텍스트 | #344054 | #FFFFFF | 10.46:1 | 통과 |
+| 보조 텍스트 | #475467 | #FFFFFF | 7.69:1 | 통과 |
+| 푸터 텍스트 | #475467 | #FFFFFF | 7.69:1 | 통과 |
+| 푸터/캡션 보조색 | #667085 | #FFFFFF | 4.97:1 | 통과 |
+| 비활성 버튼 | #344054 | #D0D5DD | 7.10:1 | 통과 |
+| 조직 기본 CTA | #FFFFFF | #1769E8 | 4.97:1 | 통과 |
+| 조직 브랜드 CTA — 밝은 색 대체 후보 | #111827 | 브랜드 배경 | 배경색에 따라 변동 | 동적 계산 |
+| 조직 브랜드 CTA — 어두운 색 대체 후보 | #FFFFFF | 브랜드 배경 | 배경색에 따라 변동 | 동적 계산 |
+| 조직 브랜드색 후보 모두 미달 시 | #FFFFFF | #1769E8 fallback | 4.97:1 | 통과 |
+
+조직 브랜드 CTA는 `getAccessibleForeground`가 흰색과 #111827을 각각 계산해 4.5:1 이상인 후보만 선택한다. 둘 다 통과하지 않으면 브랜드 배경색을 사용하지 않고 기본 #1769E8로 대체한다. 동적 브랜드색은 실제 RPC 응답에 없으므로 현재 화면은 기본 파란색을 사용한다. 색상 opacity/합성·다크 모드 렌더링은 브라우저 실측 전까지 미확인이다.
+
+### A3 상태 화면 테스트 존재 여부
+
+| 상태/화면 | 현재 테스트 | 테스트 유형 | 판정 |
+|---|---|---|---|
+| 잘못된/폐기 QR | finder-landing.test.ts의 예외 상태 소스 계약 검사 | 소스 계약 테스트 | 컴포넌트 테스트 없음 |
+| 미등록 태그 | finder-landing.test.ts의 예외 상태 소스 계약 검사 | 소스 계약 테스트 | 컴포넌트 테스트 없음 |
+| 비활성/등록 상태 불일치 | finder-landing.test.ts의 예외 상태 소스 계약 검사 | 소스 계약 테스트 | 컴포넌트 테스트 없음 |
+| 반환 완료 | finder-landing.test.ts의 read-only 완료 상태 검사 | 소스 계약 테스트 | 컴포넌트 테스트 없음 |
+| 네트워크/조회 실패 | finder-landing.test.ts의 예외 상태 소스 계약 검사 | 소스 계약 테스트 | 컴포넌트 테스트 없음 |
+| 소유자 대화 종료 | finder-landing.test.ts의 read-only 종료 상태 검사 | 소스 계약 테스트 | 컴포넌트 테스트 없음 |
+| 종료 감사 화면 | finder-landing.test.ts의 직접 진입/읽기 전용 상태 검사 | 소스 계약 테스트 | 컴포넌트 테스트 없음 |
+| 제보 완료 카드 | finder-landing.test.ts의 완료 카드 소스 검사 | 소스 계약 테스트 | 컴포넌트 테스트 없음 |
+
+테스트 파일은 실제 React 컴포넌트를 렌더링하지 않는다. 로컬 clone과 의존성 설치가 불가능하므로 Testing Library 기반 컴포넌트 테스트를 추가·실행하지 못했다. A3 화면의 컴포넌트 테스트는 미완료로 남긴다.
+
+### A4 서버 계약 정합성 수정
+
+- 주인 메모의 `사례`/`보답` 키워드 탐지와 “감사 사례 약속” 라벨을 제거했다. 전용 reward 필드 전까지 라벨은 표시하지 않는다.
+- 현재 RPC에서 이름·연락처는 필수다. UI 필수 표기를 유지하고 이름/연락처 각각의 수집 목적 안내를 추가했다. 보관 기간은 조직별 개인정보 처리 기준을 확인해야 한다는 초안으로 제한한다.
+- 서버가 수신하지 않는 사진 경로 업로드/안내 UI를 접수 폼에서 제거했다. 실제 업로드 컨트롤은 존재하지 않는다.
+- 새 RPC 이름을 사용하는 additive 제안서: `docs/security/organization-qr-v2.md`. 기존 RPC 유지, 선택 입력, 사진 경로 검증, 입력 검증, rate limit, 적용 전/후 쿼리, 롤백 SQL을 포함한다. 제안서이며 운영 DB에 적용하지 않았다.
+
+### 2차 검수 배포 규율
+
+- Vercel `ignoreCommand`: commit message에 `[deploy]`가 있을 때만 빌드를 진행하도록 설정했다. 기본 커밋은 빌드를 건너뛴다.
+- 사용자가 Preview 확인을 요청할 때만 해당 카드의 커밋 메시지에 `[deploy]`를 포함한다. 이 변경 이후 Vercel API 배포는 요청하지 않았다.
+- 분석 도구/모듈별 gzip 순위 및 A3/A4 최신 번들의 이전·이후 비교는 로컬 저장소/의존성 부재로 미측정이다. 기존 A1 238.94 kB gzip 값은 비교 기준일 뿐 최신 HEAD의 측정값이 아니다.
+- 360×640 Playwright screenshot: 불가. GitHub DNS 해석 실패로 clone할 수 없고 현재 실행 환경에 저장소와 Playwright 의존성이 없다. 이전 461px 레이아웃 산출은 추정 계산이며 실측으로 취급하지 않는다.
