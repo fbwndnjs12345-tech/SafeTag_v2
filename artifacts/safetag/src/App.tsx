@@ -9,8 +9,6 @@ export function isPublicFinderPath(pathname: string) {
     || /^\/organization-scan\/[^/]+\/?$/.test(pathname)
     || pathname === "/terms"
     || pathname === "/privacy"
-    || pathname === "/support"
-    || pathname === "/support/chat"
 }
 
 class AppChunkBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
