@@ -150,7 +150,6 @@ const translations: Record<string, string> = {
   "첫 번째 물건을 등록하는 데\n1분이면 충분합니다.": "It only takes a minute to register your first item.",
   "법적 고지": "Legal",
   "신고": "Report",
-  "신고하기": "Report a problem",
 
   "QR코드가 비활성화되어 있습니다": "The QR code is currently deactivated.",
   "지금은 이 QR코드를 스캔해도 정보가 표시되지 않습니다. 다시 사용하려면 활성화하세요.": "This QR code will not display any information while deactivated. Activate it to use it again.",
