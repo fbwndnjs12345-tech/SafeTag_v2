@@ -123,7 +123,7 @@ export default function ScanContactPage() {
   const isDark = resolvedTheme === "dark"
   const { data: item, isLoading: itemLoading, isError: itemError } = usePublicItem(qrToken)
   const { data: stickerStatus } = useQrStickerStatus(qrToken)
-  const { user, ownedItems, loading: identityLoading } = useFinderIdentity()
+  const { user, ownedItems, loading: identityLoading, error: identityError } = useFinderIdentity()
   const isOwnerPreview = !!user && !!item && ownedItems.some(owned => owned.id === item.id)
   const [conversationBlocked, setConversationBlocked] = useState(false)
   const isReturned = item?.status === "recovered"
@@ -131,7 +131,7 @@ export default function ScanContactPage() {
   const isReadOnly = isReturned || isConversationEnded
   const conversationLocked = conversationBlocked || isReturned
   const explicitStartRequested = new URLSearchParams(window.location.search).get("start") === "1"
-  const conversation = useFinderConversationToken(qrToken, !!qrToken && !!item && !itemLoading && !itemError && !identityLoading && !isOwnerPreview, explicitStartRequested && !isReturned)
+  const conversation = useFinderConversationToken(qrToken, !!qrToken && !!item && !itemLoading && !itemError && !identityLoading && !identityError && !isOwnerPreview, explicitStartRequested && !isReturned)
   const {
     data: publicMessages,
     isLoading: messagesLoading,
@@ -323,7 +323,7 @@ export default function ScanContactPage() {
         </button>
         {noticeExpanded && <p style={{margin:0,padding:"0 16px 12px",fontSize:13,lineHeight:1.55,color:isDark?"#D4D4D8":"#4E5968",whiteSpace:"pre-line"}}>{item.description}</p>}
       </section>}
-      {isOwnerPreview && <div role="status" style={{margin:"12px 16px 0",padding:"12px 14px",borderRadius:12,backgroundColor:"#EFF6FF",color:"#245EA8",fontSize:13,fontWeight:650,lineHeight:1.5}}>내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
+      {identityError && <div role="alert" className="mx-4 mt-2 rounded-xl bg-[#FEF3F2] px-3 py-2 text-[13px] text-[#B42318]">소유자 미리보기 여부를 확인하지 못했습니다. 네트워크를 확인한 뒤 다시 열어 주세요.</div>}\n      {isOwnerPreview && <div role="status" style={{margin:"12px 16px 0",padding:"12px 14px",borderRadius:12,backgroundColor:"#EFF6FF",color:"#245EA8",fontSize:13,fontWeight:650,lineHeight:1.5}}>내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
 
       {item.status === "lost" && <div role="alert" style={{margin:"8px 16px 0",padding:"8px 12px",borderRadius:10,backgroundColor:"#FFF0F1",border:"1px solid #FFC9CE",color:"#E03131",fontSize:14,fontWeight:750,lineHeight:1.55}}>🚨 분실 신고된 물건입니다 · 발견 시 즉시 연락해 주세요</div>}
       {conversation.restored && <div role="status" className="mx-4 mt-2 flex items-center justify-between gap-3 rounded-xl bg-[#EFF6FF] px-3 py-2 text-[13px] text-[#174EA6]"><span>이전 대화가 이어졌어요</span><button type="button" className="min-h-11 shrink-0 font-semibold underline" onClick={() => { clearFinderConversationToken(qrToken); window.location.href = `/scan/${encodeURIComponent(qrToken)}/chat?start=1` }}>새로 시작</button></div>}\n      {isReadOnly && <Suspense fallback={<section role="status" className="grid min-h-48 place-items-center px-6 text-sm text-[#475467]">감사 화면을 불러오지 못했습니다. 네트워크를 확인한 뒤 새로고침해 주세요.</section>}>
