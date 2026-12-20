@@ -78,7 +78,6 @@ export default function ScanPage() {
   const reportLock = useRef(createInFlightGate())
   const memo = item?.description?.trim() ?? ""
   const showMemo = !!memo && memo.toLowerCase() !== "safetag" && memo !== item?.name?.trim()
-  const hasRewardPromise = /사례|보답/.test(memo)
   useEffect(() => { trackFinderEvent("finder_land", { hasToken: Boolean(qrToken) }) }, [qrToken])
 
   const reportChoices = [
@@ -151,7 +150,6 @@ export default function ScanPage() {
           <p className="truncate text-[13px] font-medium text-[#475467]">{t(categoryLabel(item.category))}</p>
           <h2 className="truncate text-[17px] font-bold text-[#191F28]">{item.name}</h2>
           {isLost && <p className="mt-1 text-[13px] font-semibold text-[#B54708]">{t("주인이 지금 찾고 있어요")}</p>}
-          {hasRewardPromise && <p className="mt-1 text-[13px] font-semibold text-[#475467]">{t("감사 사례 약속")}</p>}
         </div>
       </section>
       {showMemo && <section className="rounded-xl bg-[#F8FAFC] px-3 py-2.5" aria-label={t("주인의 메모")}><p className="text-[12px] font-semibold text-[#475467]">{t("주인의 메모")}</p><p className={`mt-1 whitespace-pre-line break-words text-[14px] leading-5 text-[#344054] ${memoExpanded ? "" : "line-clamp-3"}`}>{memo}</p>{memo.length > 120 && <button type="button" aria-expanded={memoExpanded} onClick={() => setMemoExpanded((value) => !value)} className="mt-1 min-h-8 text-[13px] font-semibold text-[#174EA6]">{memoExpanded ? t("접기") : t("더 보기")}</button>}</section>}
