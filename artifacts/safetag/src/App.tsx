@@ -194,15 +194,39 @@ function ScrollToTop() {
 }
 function NetworkStatusBanner() {
   const [online, setOnline] = useState(() => typeof navigator === "undefined" ? true : navigator.onLine);
+  const [retrying, setRetrying] = useState(false);
   useEffect(() => {
-    const onOnline = () => setOnline(true);
-    const onOffline = () => setOnline(false);
+    const onOnline = () => {
+      setOnline(true);
+      setRetrying(false);
+    };
+    const onOffline = () => {
+      setOnline(false);
+      setRetrying(false);
+    };
     window.addEventListener("online", onOnline);
     window.addEventListener("offline", onOffline);
     return () => { window.removeEventListener("online", onOnline); window.removeEventListener("offline", onOffline); };
   }, []);
   if (online) return null;
-  return <div role="status" aria-live="polite" style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 9999, padding: "10px 16px", backgroundColor: "#FFF0F1", color: "#D93645", textAlign: "center", fontSize: "13px", fontWeight: 600 }}>인터넷 연결이 끊어졌어요 · 연결되면 자동으로 동기화됩니다</div>;
+  const retry = async () => {
+    if (retrying) return;
+    setRetrying(true);
+    try {
+      await queryClient.refetchQueries({ type: "active" });
+    } finally {
+      setRetrying(false);
+    }
+    setOnline(typeof navigator === "undefined" ? true : navigator.onLine);
+  };
+  return (
+    <div role="status" aria-live="polite" style={{ position: "fixed", top: "env(safe-area-inset-top, 0px)", left: 0, right: 0, zIndex: 9999, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 10, padding: "10px 16px", backgroundColor: "#FFF0F1", color: "#8F1D2C", textAlign: "center", fontSize: "13px", fontWeight: 600, boxShadow: "0 2px 12px rgba(25,31,40,.12)" }}>
+      <span>인터넷 연결이 끊어졌어요. 연결 상태를 확인해 주세요.</span>
+      <button type="button" onClick={() => void retry()} disabled={retrying} style={{ minWidth: 44, minHeight: 44, padding: "0 14px", border: "1px solid #B42332", borderRadius: 10, background: "#FFFFFF", color: "#8F1D2C", fontWeight: 700, cursor: retrying ? "wait" : "pointer", opacity: retrying ? .7 : 1 }}>
+        {retrying ? "확인 중..." : "다시 시도"}
+      </button>
+    </div>
+  );
 }
 function RuntimeRecovery() {
   useEffect(() => {
@@ -263,9 +287,15 @@ html.dark input, html.dark textarea { color: #F4F4F6 !important; }
 @media (prefers-reduced-motion: reduce) { #root main { animation: none !important; } #root [aria-label*="불러오는 중"] *, #root [aria-label*="준비하는 중"] * { animation: none !important; } }
 html, body, #root { max-width: 100%; overflow-x: hidden; }
 body, button, input, textarea, select { word-break: keep-all; overflow-wrap: anywhere; }
-@media (max-width: 767px) {
-  button, [role="button"], a[role="button"] { min-width: 44px; min-height: 44px; }
-  input, select, textarea { min-height: 44px; }
-}
+#root :where(h1, h2, h3, h4, p, li, label, button, [role="status"], [role="alert"]) { word-break: keep-all; }
+button, [role="button"], a[role="button"], input, select, textarea { min-height: 44px; }
+.text-success { color: hsl(142 65% 30%) !important; }
+.text-warning { color: hsl(38 92% 32%) !important; }
+.text-destructive { color: hsl(0 84% 44%) !important; }
+.bg-destructive { background-color: hsl(0 84% 44%) !important; }
+.dark .text-success { color: hsl(142 65% 60%) !important; }
+.dark .text-warning { color: hsl(38 88% 65%) !important; }
+.dark .text-destructive { color: hsl(0 65% 65%) !important; }
+.dark .bg-destructive { background-color: hsl(0 65% 40%) !important; }
 `}</style><LanguageDomBridge /><TooltipProvider><MaintenanceGate><ServiceFeatureGate><Router /></ServiceFeatureGate></MaintenanceGate><Toaster /></TooltipProvider></LanguageProvider></AuthProvider></ThemeProvider></QueryClientProvider></AppErrorBoundary>; }
 export default App;
