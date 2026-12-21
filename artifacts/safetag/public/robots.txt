@@ -1,8 +1,22 @@
 User-agent: *
 Allow: /
-Disallow: /dashboard
-Disallow: /admin
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
 Disallow: /api/
+Disallow: /home
+Disallow: /dashboard
+Disallow: /items
+Disallow: /messages
+Disallow: /settings
+Disallow: /register
+Disallow: /map
+Disallow: /activity
+Disallow: /transfers
+Disallow: /admin
+Disallow: /organizations
+Disallow: /organization-scan
+Disallow: /scan/
 Disallow: /login
 Disallow: /signup
 Disallow: /email-signup
@@ -11,18 +25,29 @@ Disallow: /forgot-password
 Disallow: /update-password
 Disallow: /password-verify
 Disallow: /password-settings
-Disallow: /auth/callback
+Disallow: /auth/
 Disallow: /support/chat
 Disallow: /maintenance
-Disallow: /scan/
-Disallow: /qr-order
 
-# OpenAI search and user-triggered retrieval crawlers
 User-agent: OAI-SearchBot
 Allow: /
-Disallow: /dashboard
-Disallow: /admin
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
 Disallow: /api/
+Disallow: /home
+Disallow: /dashboard
+Disallow: /items
+Disallow: /messages
+Disallow: /settings
+Disallow: /register
+Disallow: /map
+Disallow: /activity
+Disallow: /transfers
+Disallow: /admin
+Disallow: /organizations
+Disallow: /organization-scan
+Disallow: /scan/
 Disallow: /login
 Disallow: /signup
 Disallow: /email-signup
@@ -31,53 +56,78 @@ Disallow: /forgot-password
 Disallow: /update-password
 Disallow: /password-verify
 Disallow: /password-settings
-Disallow: /auth/callback
+Disallow: /auth/
 Disallow: /support/chat
 Disallow: /maintenance
-Disallow: /scan/
-Disallow: /qr-order
-
-User-agent: ChatGPT-User
-Allow: /
-Disallow: /dashboard
-Disallow: /admin
-Disallow: /api/
-Disallow: /scan/
-
-User-agent: Yeti
-Allow: /
-Disallow: /dashboard
-Disallow: /admin
-Disallow: /api/
-Disallow: /scan/
 
 User-agent: GPTBot
 Allow: /
-Disallow: /dashboard
-Disallow: /admin
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
 Disallow: /api/
+Disallow: /admin
+Disallow: /organizations
+Disallow: /scan/
+Disallow: /items
+Disallow: /messages
+Disallow: /settings
+Disallow: /home
+
+User-agent: ChatGPT-User
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /api/
+Disallow: /admin
+Disallow: /organizations
 Disallow: /scan/
 
-# Other AI search crawlers
 User-agent: Claude-SearchBot
 Allow: /
-Disallow: /dashboard
-Disallow: /admin
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /api/
+Disallow: /admin
+Disallow: /organizations
 Disallow: /scan/
 
 User-agent: ClaudeBot
 Allow: /
-Disallow: /dashboard
-Disallow: /admin
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /api/
+Disallow: /admin
+Disallow: /organizations
 Disallow: /scan/
 
 User-agent: PerplexityBot
 Allow: /
-Disallow: /dashboard
-Disallow: /admin
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /api/
+Disallow: /admin
+Disallow: /organizations
+Disallow: /scan/
+
+User-agent: Googlebot
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
+Disallow: /api/
+Disallow: /admin
+Disallow: /organizations
+Disallow: /scan/
+
+User-agent: Yeti
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
+Disallow: /api/
+Disallow: /admin
+Disallow: /organizations
 Disallow: /scan/
 
 Sitemap: https://safetag.kr/sitemap.xml
