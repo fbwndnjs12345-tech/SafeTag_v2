@@ -31,7 +31,7 @@
     const page = publicPages[path];
     const isPrivate = privatePathPatterns.some((pattern) => pattern.test(path));
     const isIndexable = Boolean(page?.index) && !isPrivate;
-    const canonicalPath = page?.canonicalPath || path;
+    const canonicalPath = page?.canonicalPath || (isIndexable ? path : "/");
     const title = page?.title || (isIndexable ? "SafeTag | 분실물 QR 태그 서비스" : "SafeTag | 계정 및 서비스");
     const description = page?.description || (isIndexable ? "SafeTag 공식 분실물 QR 태그 서비스. 소지품을 등록하고 QR을 통해 발견자와 웹에서 연락하세요." : "SafeTag 계정 및 서비스 이용 화면입니다.");
     const canonicalUrl = "https://safetag.kr" + canonicalPath;
