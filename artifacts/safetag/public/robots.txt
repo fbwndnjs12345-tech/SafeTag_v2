@@ -16,7 +16,7 @@ Disallow: /transfers
 Disallow: /admin
 Disallow: /organizations
 Disallow: /organization-scan
-Disallow: /scan/
+Disallow: /scan
 Disallow: /login
 Disallow: /signup
 Disallow: /email-signup
@@ -28,6 +28,7 @@ Disallow: /password-settings
 Disallow: /auth/
 Disallow: /support/chat
 Disallow: /maintenance
+Disallow: /loading-preview
 
 User-agent: OAI-SearchBot
 Allow: /
@@ -47,7 +48,7 @@ Disallow: /transfers
 Disallow: /admin
 Disallow: /organizations
 Disallow: /organization-scan
-Disallow: /scan/
+Disallow: /scan
 Disallow: /login
 Disallow: /signup
 Disallow: /email-signup
@@ -59,6 +60,7 @@ Disallow: /password-settings
 Disallow: /auth/
 Disallow: /support/chat
 Disallow: /maintenance
+Disallow: /loading-preview
 
 User-agent: GPTBot
 Allow: /
@@ -78,7 +80,7 @@ Disallow: /transfers
 Disallow: /admin
 Disallow: /organizations
 Disallow: /organization-scan
-Disallow: /scan/
+Disallow: /scan
 Disallow: /login
 Disallow: /signup
 Disallow: /email-signup
@@ -90,6 +92,7 @@ Disallow: /password-settings
 Disallow: /auth/
 Disallow: /support/chat
 Disallow: /maintenance
+Disallow: /loading-preview
 
 User-agent: ChatGPT-User
 Allow: /
@@ -109,7 +112,7 @@ Disallow: /transfers
 Disallow: /admin
 Disallow: /organizations
 Disallow: /organization-scan
-Disallow: /scan/
+Disallow: /scan
 Disallow: /login
 Disallow: /signup
 Disallow: /email-signup
@@ -121,6 +124,7 @@ Disallow: /password-settings
 Disallow: /auth/
 Disallow: /support/chat
 Disallow: /maintenance
+Disallow: /loading-preview
 
 User-agent: Claude-SearchBot
 Allow: /
@@ -140,7 +144,7 @@ Disallow: /transfers
 Disallow: /admin
 Disallow: /organizations
 Disallow: /organization-scan
-Disallow: /scan/
+Disallow: /scan
 Disallow: /login
 Disallow: /signup
 Disallow: /email-signup
@@ -152,6 +156,7 @@ Disallow: /password-settings
 Disallow: /auth/
 Disallow: /support/chat
 Disallow: /maintenance
+Disallow: /loading-preview
 
 User-agent: ClaudeBot
 Allow: /
@@ -171,7 +176,7 @@ Disallow: /transfers
 Disallow: /admin
 Disallow: /organizations
 Disallow: /organization-scan
-Disallow: /scan/
+Disallow: /scan
 Disallow: /login
 Disallow: /signup
 Disallow: /email-signup
@@ -183,6 +188,7 @@ Disallow: /password-settings
 Disallow: /auth/
 Disallow: /support/chat
 Disallow: /maintenance
+Disallow: /loading-preview
 
 User-agent: PerplexityBot
 Allow: /
@@ -202,7 +208,7 @@ Disallow: /transfers
 Disallow: /admin
 Disallow: /organizations
 Disallow: /organization-scan
-Disallow: /scan/
+Disallow: /scan
 Disallow: /login
 Disallow: /signup
 Disallow: /email-signup
@@ -214,6 +220,7 @@ Disallow: /password-settings
 Disallow: /auth/
 Disallow: /support/chat
 Disallow: /maintenance
+Disallow: /loading-preview
 
 User-agent: Googlebot
 Allow: /
@@ -233,7 +240,7 @@ Disallow: /transfers
 Disallow: /admin
 Disallow: /organizations
 Disallow: /organization-scan
-Disallow: /scan/
+Disallow: /scan
 Disallow: /login
 Disallow: /signup
 Disallow: /email-signup
@@ -245,6 +252,7 @@ Disallow: /password-settings
 Disallow: /auth/
 Disallow: /support/chat
 Disallow: /maintenance
+Disallow: /loading-preview
 
 User-agent: Yeti
 Allow: /
@@ -264,7 +272,7 @@ Disallow: /transfers
 Disallow: /admin
 Disallow: /organizations
 Disallow: /organization-scan
-Disallow: /scan/
+Disallow: /scan
 Disallow: /login
 Disallow: /signup
 Disallow: /email-signup
@@ -276,5 +284,6 @@ Disallow: /password-settings
 Disallow: /auth/
 Disallow: /support/chat
 Disallow: /maintenance
+Disallow: /loading-preview
 
 Sitemap: https://safetag.kr/sitemap.xml
