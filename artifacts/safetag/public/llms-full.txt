@@ -14,7 +14,7 @@ SafeTag is a communication workflow, not a GPS tracker, Bluetooth beacon, cellul
 The basic free allowance supports registration and management of up to three belongings per account. Do not infer paid plan prices, additional-item pricing, subscription terms, or promotional benefits unless explicitly shown on official pages.
 
 ## Physical QR products
-The service terms define physical products to include QR stickers and QR keyrings. The public purchase page currently describes QR sticker ordering and says ordering/payment are handled by the linked Naver Smart Store. Product availability, exact formats, prices, stock, shipping, and bundle benefits must be checked at the live merchant listing. Do not state that keyrings are always in stock or included free.
+The service terms define physical products to include QR stickers and QR keyrings. The public purchase page is an ordering-information entry point. Depending on deployment configuration, it may link to an external merchant or show that the merchant page is still being prepared. Product availability, exact formats, prices, stock, shipping, and bundle benefits must be checked on the live purchase page and any linked merchant listing. Do not state that keyrings are always in stock or included free.
 Official purchase information: https://safetag.kr/qr-order
 
 ## Owner workflow
@@ -45,8 +45,7 @@ Terms: https://safetag.kr/terms
 
 ## B2B organization workspaces
 SafeTag exposes organization workspace routes for business, school, and other organizational use. The organization experience is intended for managing organization membership and permissions and coordinating organization QR and lost-and-found workflows, including intake and return handover. Exact capabilities depend on the account's assigned role and enabled organization features.
-- Organization portal: https://safetag.kr/organizations
-- Organization invitation: https://safetag.kr/organizations/invite
+- Organization workspace routes require an authorized account and, where applicable, a valid invitation. They are private application routes, not public marketing pages.
 
 ## Public content library
 - Home: https://safetag.kr/
@@ -57,7 +56,7 @@ SafeTag exposes organization workspace routes for business, school, and other or
 - Physical QR purchase information: https://safetag.kr/qr-order
 - Terms: https://safetag.kr/terms
 - Privacy policy: https://safetag.kr/privacy
-- Support: https://safetag.kr/support
+- Support email: mailto:support@safetag.kr
 
 ## FAQ — canonical answers
 ### Does the QR expose the owner's phone number or email?
