@@ -1,4 +1,5 @@
 import path from 'path';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
@@ -79,21 +80,13 @@ function buildStaticSeoHtml(source, page) {
 const seoStaticHtmlPlugin = {
   name: "safetag-static-seo-pages",
   apply: "build",
-  generateBundle(_options, bundle) {
-    const indexAsset = bundle["index.html"];
-    if (!indexAsset || indexAsset.type !== "asset") {
-      this.error("SafeTag SEO prerender could not find the built index.html asset.");
-      return;
-    }
-    const source = typeof indexAsset.source === "string"
-      ? indexAsset.source
-      : new TextDecoder().decode(indexAsset.source);
+  async closeBundle() {
+    const outputDirectory = path.resolve(import.meta.dirname, "dist/public");
+    const source = await readFile(path.join(outputDirectory, "index.html"), "utf8");
     for (const page of seoStaticPages) {
-      this.emitFile({
-        type: "asset",
-        fileName: page.path + "/index.html",
-        source: buildStaticSeoHtml(source, page)
-      });
+      const pageDirectory = path.join(outputDirectory, page.path);
+      await mkdir(pageDirectory, { recursive: true });
+      await writeFile(path.join(pageDirectory, "index.html"), buildStaticSeoHtml(source, page), "utf8");
     }
   }
 };
