@@ -32,14 +32,14 @@ function escapeHtmlAttribute(value) {
 }
 
 function upsertMetaTag(html, attribute, key, content) {
-  const pattern = new RegExp("<meta " + attribute + "=\\\"" + key + "\\\"[^>]*>", "i");
+  const pattern = new RegExp("<meta " + attribute + "=\\"" + key + "\\"[^>]*>", "i");
   const tag = '<meta ' + attribute + '="' + escapeHtmlAttribute(key) + '" content="' + escapeHtmlAttribute(content) + '" />';
   return pattern.test(html) ? html.replace(pattern, tag) : html.replace("</head>", "  " + tag + "\n  </head>");
 }
 
 function buildStaticSeoHtml(source, page) {
   const canonical = "https://safetag.kr/" + page.path;
-  let html = source.replace(/<title>[\\s\\S]*?<\\/title>/i, "<title>" + page.title + "</title>");
+  let html = source.replace(/<title>[\s\S]*?<\/title>/i, "<title>" + page.title + "</title>");
   html = upsertMetaTag(html, "name", "description", page.description);
   html = upsertMetaTag(html, "name", "robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
   html = upsertMetaTag(html, "property", "og:type", "website");
@@ -53,7 +53,7 @@ function buildStaticSeoHtml(source, page) {
   html = upsertMetaTag(html, "name", "twitter:description", page.description);
   html = upsertMetaTag(html, "name", "twitter:image", "https://safetag.kr/safetag-logo.png");
   const canonicalTag = '<link rel="canonical" href="' + canonical + '" />';
-  const canonicalPattern = /<link\\b(?=[^>]*\\brel=["']canonical["'])[^>]*>/i;
+  const canonicalPattern = /<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/i;
   html = canonicalPattern.test(html) ? html.replace(canonicalPattern, canonicalTag) : html.replace("</head>", "  " + canonicalTag + "\n  </head>");
 
   const structuredData = {
@@ -69,10 +69,10 @@ function buildStaticSeoHtml(source, page) {
     ]
   };
   const jsonLd = '<script type="application/ld+json">' + JSON.stringify(structuredData) + '</script>';
-  html = html.replace(/<script\\s+type=["']application\\/ld\\+json["']>[\\s\\S]*?<\\/script>/i, jsonLd);
+  html = html.replace(/<script\s+type=["']application\/ld\+json["']>[\s\S]*?<\/script>/i, jsonLd);
 
   const fallback = '<main id="safetag-seo-fallback" aria-label="' + escapeHtmlAttribute(page.fallbackTitle) + '" style="max-width:1080px;margin:0 auto;padding:48px 24px 64px;color:#172033;font-family:Inter,Arial,sans-serif;line-height:1.7"><h1 style="font-size:clamp(30px,5vw,52px);line-height:1.15;letter-spacing:-.04em;margin:0 0 18px">' + page.fallbackTitle + '</h1><p style="font-size:18px;max-width:760px;margin:0 0 28px">' + page.fallbackText + '</p><p><a href="/">SafeTag 공식 홈페이지</a> · <a href="/privacy">개인정보 처리방침</a> · <a href="/terms">이용약관</a></p></main>';
-  html = html.replace(/<main id="safetag-seo-fallback"[\\s\\S]*?<\\/main>/i, fallback);
+  html = html.replace(/<main id="safetag-seo-fallback"[\s\S]*?<\/main>/i, fallback);
   return html;
 }
 
