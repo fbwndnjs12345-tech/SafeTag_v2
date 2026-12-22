@@ -32,7 +32,7 @@ function escapeHtmlAttribute(value) {
 }
 
 function upsertMetaTag(html, attribute, key, content) {
-  const pattern = new RegExp("<meta " + attribute + "=\\"" + key + "\\"[^>]*>", "i");
+  const pattern = new RegExp('<meta ' + attribute + '="' + key + '"[^>]*>', "i");
   const tag = '<meta ' + attribute + '="' + escapeHtmlAttribute(key) + '" content="' + escapeHtmlAttribute(content) + '" />';
   return pattern.test(html) ? html.replace(pattern, tag) : html.replace("</head>", "  " + tag + "\n  </head>");
 }
