@@ -2,6 +2,7 @@ import path from 'path';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
+
 const seoStaticPages = [
   {
     path: "qr-order",
@@ -31,9 +32,9 @@ function escapeHtmlAttribute(value) {
 }
 
 function upsertMetaTag(html, attribute, key, content) {
-  const pattern = new RegExp('<meta\\\\b(?=[^>]*\\\\b' + attribute + '=["\\\\']' + key + '["\\\\'])[^>]*>', "i");
+  const pattern = new RegExp("<meta " + attribute + "=\\\"" + key + "\\\"[^>]*>", "i");
   const tag = '<meta ' + attribute + '="' + escapeHtmlAttribute(key) + '" content="' + escapeHtmlAttribute(content) + '" />';
-  return pattern.test(html) ? html.replace(pattern, tag) : html.replace("</head>", "  " + tag + "\\n  </head>");
+  return pattern.test(html) ? html.replace(pattern, tag) : html.replace("</head>", "  " + tag + "\n  </head>");
 }
 
 function buildStaticSeoHtml(source, page) {
@@ -53,7 +54,7 @@ function buildStaticSeoHtml(source, page) {
   html = upsertMetaTag(html, "name", "twitter:image", "https://safetag.kr/safetag-logo.png");
   const canonicalTag = '<link rel="canonical" href="' + canonical + '" />';
   const canonicalPattern = /<link\\b(?=[^>]*\\brel=["']canonical["'])[^>]*>/i;
-  html = canonicalPattern.test(html) ? html.replace(canonicalPattern, canonicalTag) : html.replace("</head>", "  " + canonicalTag + "\\n  </head>");
+  html = canonicalPattern.test(html) ? html.replace(canonicalPattern, canonicalTag) : html.replace("</head>", "  " + canonicalTag + "\n  </head>");
 
   const structuredData = {
     "@context": "https://schema.org",
