@@ -479,3 +479,13 @@ sRGB 상대휘도 기반 WCAG 2.x 대비 공식으로 코드에 사용된 고정
 - Finder는 전체 `service-features.ts` 모듈 대신 필요한 기능 키만 `get_service_feature` RPC로 조회한다.
 - RPC 오류 시 fail-open UX 정책을 유지한다. 서버 권한 검사를 대체하지 않는다.
 - 실제 운영 RPC 응답과 브라우저 동작은 **미검증**.
+
+## 2026-12-24 — main SEO 변경과 FinderApp/OwnerApp 통합 점검
+
+- **라우트 스냅샷 생성:** Vite의 `safetag-static-seo-pages` 플러그인은 빌드된 `dist/public/index.html`을 기반으로 `/qr-order`, `/terms`, `/privacy` 정적 스냅샷을 생성한다. React 런타임 라우터와 독립적이므로 FinderApp/OwnerApp 분리와 충돌하지 않는다. `/scan/*`, `/organization-scan/*`, 채팅, 계정 및 지원 경로는 정적 생성 목록에 없다.
+- **메타 noindex:** `public/seo.js`는 `/scan/*`, `/organization-scan/*`, `/organizations/*`, `/admin/*`, 대시보드/계정 경로를 private route로 판정해 `noindex, nofollow`를 설정한다. 클라이언트 메타 처리에만 의존하지 않도록 응답 헤더도 병행한다.
+- **크롤러 응답 헤더:** `vercel.json`에 scanner, organization-scan, organizations, support 하위 경로, 인증·계정·대시보드·관리자 경로의 `X-Robots-Tag: noindex, nofollow`를 추가했다. 기존 `/scan` 단일 경로 규칙은 그대로 두고 `/scan/(.*)` 및 `/organization-scan/(.*)` 하위 경로 규칙을 보완했다.
+- **robots.txt / sitemap:** main의 robots 정책은 `/scan`, `/organization-scan`, `/organizations`, `/login`, `/support/chat` 등을 Disallow하고 sitemap은 공개 안내 페이지 중심이다. Disallow는 크롤링 차단이지 색인 제거 보장이 아니므로 X-Robots-Tag와 메타 noindex를 함께 둔다.
+- **중복 설정:** `index.html`은 홈 canonical/robots/OG 기본값, `seo.js`는 현재 경로별 메타, Vite 스냅샷 플러그인은 공개 정적 페이지 메타를 담당한다. `vercel.json`은 라우트별 응답 헤더와 SPA rewrite를 담당한다. 기능은 분리되어 있으나 메타 값은 HTML·스크립트·빌드 플러그인에 중복 선언되므로 변경 시 세 군데 동기화가 필요하다. 중복 헤더 source는 추가하지 않았다.
+- **FinderApp/OwnerApp 경계:** `App.tsx`의 public finder 분기 구조를 유지했다. 인증 timeout 및 세션 복구 UI는 `OwnerApp.tsx`의 인증 보호 경로에만 두며 FinderApp에는 인증 로딩/timeout UI를 추가하지 않았다.
+- **검증 한계:** 소스 정적 점검만 수행했다. 실제 생성 snapshot, Vercel route matching, 검색엔진 크롤러 응답 헤더는 사용자의 외부 `pnpm run build` 및 배포 전 HTTP 확인이 필요하다.

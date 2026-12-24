@@ -20,6 +20,7 @@ import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { formatDateTime } from "@/lib/format-date"
 import { trackFinderEvent } from "@/lib/finder-analytics"
 import { getAvailableFinderQuickMessages, getChatViewState, getFinderLocationFallbackState } from "@/lib/finder-session"
+import { activateFinderSendCooldown } from "@/lib/finder-send-cooldown"
 import { useFinderFeatureGate } from "@/lib/finder-feature-gate"
 
 const FINDER_ALIMTALK_ENABLED = false
@@ -161,7 +162,14 @@ export default function ScanContactPage() {
   const stickToBottomRef = useRef(true)
   const hasLoadedMessagesRef = useRef(false)
   const sendLockRef = useRef(false)
+  const sendCooldownRef = useRef(false)
+  const sendCooldownTimerRef = useRef<number | null>(null)
+  const [sendCooldown, setSendCooldown] = useState(false)
   const trackedReplyIdsRef = useRef(new Set<string>())
+
+  useEffect(() => () => {
+    if (sendCooldownTimerRef.current !== null) window.clearTimeout(sendCooldownTimerRef.current)
+  }, [])
 
   useEffect(() => {
     if (!qrToken || !conversation.conversationToken || isOwnerPreview || conversationLocked) return
@@ -254,13 +262,19 @@ export default function ScanContactPage() {
 
   const handleSend = useCallback(async (message = draft) => {
     const trimmed = message.trim()
-    if (!trimmed || conversationLocked || sendLockRef.current || sendMutation.isPending || !conversation.conversationToken) return
+    if (!trimmed || conversationLocked || sendLockRef.current || sendCooldownRef.current || sendMutation.isPending || !conversation.conversationToken) return
     sendLockRef.current = true
     try {
       await sendMutation.mutateAsync(trimmed)
       setDraft("")
       setSent(true)
       setLocationMessage("")
+      if (sendCooldownTimerRef.current !== null) window.clearTimeout(sendCooldownTimerRef.current)
+      sendCooldownTimerRef.current = activateFinderSendCooldown(active => {
+        sendCooldownRef.current = active
+        setSendCooldown(active)
+        if (!active) sendCooldownTimerRef.current = null
+      }, (callback, delay) => window.setTimeout(callback, delay))
     } catch (error) {
       const messageText = error instanceof Error ? error.message : String(error)
       if (messageText.includes("CONVERSATION_BLOCKED")) {
@@ -442,7 +456,7 @@ export default function ScanContactPage() {
                 key={message}
                 type="button"
                 onClick={() => void handleSend(message)}
-                disabled={conversationLocked || sendMutation.isPending || !conversation.conversationToken}
+                disabled={conversationLocked || sendMutation.isPending || sendCooldown || !conversation.conversationToken}
                 className="flex min-h-11 shrink-0 items-center rounded-full border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-[13px] font-medium leading-4 text-[#334155] transition-colors hover:bg-[#F8FAFC] disabled:opacity-50"
               >
                 {message}
@@ -485,7 +499,7 @@ export default function ScanContactPage() {
                 }}
                 placeholder="메시지를 입력하세요"
                 aria-label="주인에게 보낼 메시지"
-                disabled={conversationLocked || sendMutation.isPending}
+                disabled={conversationLocked || sendMutation.isPending || sendCooldown}
                 rows={1}
                 style={{ width: "100%", maxWidth: "100%", minWidth: 0, minHeight: 30, maxHeight: 120, resize: "none", border: 0, background: "transparent", padding: "6px 0", fontSize: 16, lineHeight: "22px", color: isDark ? "#F4F4F6" : "#191F28", outline: "none", boxSizing: "border-box" }}
               />
@@ -495,7 +509,7 @@ export default function ScanContactPage() {
               type="button"
               aria-label="메시지 보내기"
               onClick={() => void handleSend()}
-              disabled={conversationLocked || sendMutation.isPending || !draft.trim() || !conversation.conversationToken}
+              disabled={conversationLocked || sendMutation.isPending || sendCooldown || !draft.trim() || !conversation.conversationToken}
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1769E8] text-white transition-colors hover:bg-[#1457C5] disabled:cursor-not-allowed disabled:bg-[#D0D5DD] disabled:text-[#344054]"
             >
               {sendMutation.isPending ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <Send className="h-[18px] w-[18px]" />}
@@ -518,7 +532,7 @@ export default function ScanContactPage() {
               <button
                 type="button"
                 onClick={() => void handleSend()}
-                disabled={conversationLocked || sendMutation.isPending || !draft.trim()}
+                disabled={conversationLocked || sendMutation.isPending || sendCooldown || !draft.trim()}
                 className="min-h-9 shrink-0 text-[13px] font-bold text-[#D93645] underline underline-offset-2 disabled:opacity-50"
               >
                 재시도

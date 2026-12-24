@@ -423,3 +423,5 @@
 - PR #58 및 `ux-overhaul` 작업 범위 유지. `main` 변경, DB 적용, 새 의존성 추가, 배포 API 직접 호출 없음.
 - 파트 B는 사용자 명시 지시 전까지 시작하지 않는다.
 - Preview 자동 생성 트리거 확인용 문서 커밋: `[deploy] docs: finalize Part A handoff and bundle follow-up spec`.
+
+- D1 외부 검증 완료(로컬 PostgreSQL 전후·롤백), 운영 적용은 사용자가 수행

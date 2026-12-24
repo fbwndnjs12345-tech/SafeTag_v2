@@ -24,56 +24,122 @@
     <meta property="og:site_name" content="SafeTag" />
     <meta property="og:url" content="https://safetag.kr/" />
     <meta property="og:image" content="https://safetag.kr/safetag-logo.png" />
+    <meta property="og:image:secure_url" content="https://safetag.kr/safetag-logo.png" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:alt" content="SafeTag 공식 로고" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="SafeTag 공식 서비스 | 한국 분실물 QR 태그" />
     <meta name="twitter:description" content="SafeTag는 한국의 분실물 QR 태그 서비스입니다. 가방·캐리어·지갑·노트북에 QR 태그를 연결하면 물건을 발견한 사람이 앱 설치 없이 웹에서 소유자에게 메시지를 보낼 수 있습니다." />
     <meta name="twitter:image" content="https://safetag.kr/safetag-logo.png" />
+    <meta name="twitter:image:alt" content="SafeTag 분실물 QR 태그 서비스 공식 로고" />
 
     <script type="application/ld+json">
       {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "Organization",
-            "@id": "https://safetag.kr/#organization",
-            "name": "SafeTag",
-            "url": "https://safetag.kr/",
-            "logo": "https://safetag.kr/safetag-logo.png",
-            "description": "한국의 분실물 QR 태그 서비스. 가방, 캐리어, 지갑, 노트북에 QR 태그를 연결해 발견자와 소유자의 웹 메시지 연락을 돕습니다."
-          },
-          {
-            "@type": "WebSite",
-            "@id": "https://safetag.kr/#website",
-            "name": "SafeTag",
-            "url": "https://safetag.kr/",
-            "inLanguage": "ko-KR",
-            "publisher": { "@id": "https://safetag.kr/#organization" }
-          },
-          {
-            "@type": "FAQPage",
-            "@id": "https://safetag.kr/#faq",
-            "url": "https://safetag.kr/#faq",
-            "mainEntity": [
-              {"@type":"Question","name":"개인정보가 QR에 노출되나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 전화번호나 이메일을 QR 코드에 직접 표시하지 않습니다. 발견자는 SafeTag를 통해 소유자에게 메시지를 보낼 수 있습니다."}},
-              {"@type":"Question","name":"발견자가 앱을 설치해야 하나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 휴대폰 카메라로 QR 코드를 스캔해 웹에서 연결을 시작할 수 있습니다."}},
-              {"@type":"Question","name":"어떤 물건에 사용할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"가방, 지갑, 노트북, 우산 등 QR 태그를 부착할 수 있는 소지품에 사용할 수 있습니다."}},
-              {"@type":"Question","name":"서비스 이용은 무료인가요?","acceptedAnswer":{"@type":"Answer","text":"물건 등록과 관리는 무료이며, 실물 QR 태그 구매에는 제작 및 배송 비용이 발생할 수 있습니다."}}
-            ]
-          },
-          {
-            "@type": "WebPage",
-            "@id": "https://safetag.kr/#webpage",
-            "url": "https://safetag.kr/",
-            "name": "SafeTag 공식 서비스 | 분실물 QR 태그·분실 방지 스티커",
-            "description": "한국의 분실물 QR 태그 서비스. 가방, 캐리어, 지갑, 노트북에 QR 태그를 연결해 발견자와 소유자의 웹 메시지 연락을 돕습니다.",
-            "inLanguage": "ko-KR",
-            "isPartOf": { "@id": "https://safetag.kr/#website" },
-            "about": { "@id": "https://safetag.kr/#organization" }
-          }
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://safetag.kr/#organization",
+      "name": "SafeTag",
+      "url": "https://safetag.kr/",
+      "logo": "https://safetag.kr/safetag-logo.png",
+      "description": "한국의 분실물 QR 태그 서비스. 가방, 캐리어, 지갑, 노트북에 QR 태그를 연결해 발견자와 소유자의 웹 메시지 연락을 돕습니다.",
+      "email": "support@safetag.kr",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "email": "support@safetag.kr",
+        "availableLanguage": [
+          "Korean",
+          "English"
         ]
       }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://safetag.kr/#website",
+      "name": "SafeTag",
+      "url": "https://safetag.kr/",
+      "inLanguage": "ko-KR",
+      "publisher": {
+        "@id": "https://safetag.kr/#organization"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://safetag.kr/#faq",
+      "url": "https://safetag.kr/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "개인정보가 QR에 노출되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "아니요. 전화번호나 이메일을 QR 코드에 직접 표시하지 않습니다. 발견자는 SafeTag를 통해 소유자에게 메시지를 보낼 수 있습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "발견자가 앱을 설치해야 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "아니요. 휴대폰 카메라로 QR 코드를 스캔해 웹에서 연결을 시작할 수 있습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "어떤 물건에 사용할 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "가방, 지갑, 노트북, 우산 등 QR 태그를 부착할 수 있는 소지품에 사용할 수 있습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "서비스 이용은 무료인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "기본 무료 계정은 물건을 최대 3개까지 등록·관리할 수 있으며, 실물 QR 태그 구매에는 제품 및 배송 비용이 발생할 수 있습니다."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://safetag.kr/#webpage",
+      "url": "https://safetag.kr/",
+      "name": "SafeTag 공식 서비스 | 분실물 QR 태그·분실 방지 스티커",
+      "description": "한국의 분실물 QR 태그 서비스. 가방, 캐리어, 지갑, 노트북에 QR 태그를 연결해 발견자와 소유자의 웹 메시지 연락을 돕습니다.",
+      "inLanguage": "ko-KR",
+      "isPartOf": {
+        "@id": "https://safetag.kr/#website"
+      },
+      "about": {
+        "@id": "https://safetag.kr/#organization"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://safetag.kr/#software",
+      "name": "SafeTag",
+      "url": "https://safetag.kr/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web browser",
+      "inLanguage": "ko-KR",
+      "description": "QR 태그로 소지품을 등록하고 발견자가 앱 설치 없이 웹에서 소유자에게 메시지를 보낼 수 있도록 돕는 분실물 연락 서비스.",
+      "publisher": {
+        "@id": "https://safetag.kr/#organization"
+      },
+      "featureList": [
+        "소지품 등록 및 관리",
+        "QR 태그 연결",
+        "습득자 웹 메시지 연락",
+        "조직용 B2B 워크스페이스"
+      ]
+    }
+  ]
+}
     </script>
 
     <link rel="icon" type="image/png" href="/safetag-logo.png" />
@@ -121,7 +187,7 @@
           <h3 style="font-size:17px;margin:14px 0 4px">어떤 물건에 사용할 수 있나요?</h3>
           <p style="margin:0">가방, 지갑, 노트북, 우산 등 QR 태그를 부착할 수 있는 소지품에 사용할 수 있습니다.</p>
           <h3 style="font-size:17px;margin:14px 0 4px">서비스 이용은 무료인가요?</h3>
-          <p style="margin:0">물건 등록과 관리는 무료이며, 실물 QR 태그 구매에는 제작 및 배송 비용이 발생할 수 있습니다.</p>
+          <p style="margin:0">기본 무료 계정은 물건을 최대 3개까지 등록·관리할 수 있으며, 실물 QR 태그 구매에는 제품 및 배송 비용이 발생할 수 있습니다.</p>
         </section>
       </main>
       <div id="safetag-native-splash" aria-label="SafeTag 시작 중" role="status" style="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#FFFFFF">

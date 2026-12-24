@@ -3,6 +3,7 @@ import { useLocation } from "wouter"
 import { ArrowLeft, Loader2, QrCode, Zap, ZapOff, ImagePlus } from "lucide-react"
 import { resolvePhysicalQrCode } from "@/lib/stickers"
 import jsQR from "jsqr"
+import { validateImageFile } from "@/lib/image"
 
 type DetectorResult = { rawValue?: string }
 type BarcodeDetectorLike = { detect: (source: HTMLVideoElement | HTMLImageElement) => Promise<DetectorResult[]> }
@@ -167,6 +168,8 @@ export default function ClaimQrPage() {
   }
 
   const readAlbumQr = async (file: File) => {
+    const validationError = validateImageFile(file)
+    if (validationError) { setError(validationError); return }
     let objectUrl = ""
     try {
       const image = new Image()
