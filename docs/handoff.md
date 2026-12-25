@@ -482,4 +482,19 @@
 - 테스트: `item-category-icon.test.ts`, `home-activity.test.ts`, `item-validation.test.ts`를 루트 테스트 명령에 등록. 컴포넌트 테스트 불가: 의존성 필요. 새 의존성은 추가하지 않았다.
 - 외부 검증: 사용자가 제공한 a9a30dff 빌드 결과 이후 새 커밋의 `pnpm run build` 결과는 아직 없다. 로컬 typecheck/Vitest/lint:copy/Vite build 모두 **미검증**.
 - Preview 미검증: 1220 이미지·투명 PNG·다크 모드, nav/sheet z-index, safe-area/44px 터치, 360×640, 홈 CTA fold 위치, lost selection→confirmation flow, QR disable confirmation, notifications feed dedupe.
-- 다음 외부 검증 명령: 사용자 PC에서 현재 HEAD `8ddc80243fc827e86533fca53358e5faf5858e09` 기준 `pnpm run build`. 오류가 나오면 전체 로그와 실행 HEAD를 전달한다.
+- 다음 외부 검증 명령: 사용자 PC에서 `ux-overhaul`의 최신 HEAD 기준 `pnpm run build`. 코드 변경 기준은 `8ddc80243fc827e86533fca53358e5faf5858e09`이며 이후 문서 전용 커밋만 추가되었다. 오류가 나오면 전체 로그와 실행 HEAD를 전달한다.
+
+
+### 커밋 전 copy-lint 자체 점검 절차
+
+- 매 커밋 전에 기준 HEAD와 parent를 다시 조회하고 해당 HEAD의 tree를 기준으로 commit을 만든다. 커밋 직후 branch HEAD, parent SHA, changed-file 목록과 실제 파일 내용을 재조회한다.
+- 추가·수정 라인을 아래 7개 패턴과 직접 대조한다. 하나라도 위반하면 커밋하지 않고 문구/코드를 먼저 수정한다.
+  1. `절대|100\\s*%|완벽(?:하게|히)?`
+  2. `수집하지 않습니다`
+  3. `실시간 보호 가동 중|안전하게 지키고 있어요|보안 연결됨`
+  4. `보호\\s*중`
+  5. `발견자`
+  6. `습득\\s*제보\\s*\\d+\\s*건`
+  7. 추가 점검: `수집하지 않`
+- CSS 속성값을 포함해 코드에 백분율 문자열 리터럴을 새로 쓰지 않는다. 필요한 폭은 상속 또는 Tailwind 폭 클래스를 사용한다.
+- `scripts/check-copy.mjs`의 검사 대상·패턴·예외를 약화하지 않는다.
