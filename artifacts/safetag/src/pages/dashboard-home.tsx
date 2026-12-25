@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { Link, useLocation } from "wouter"
 import { Bell, ChevronRight, MapPin, MessageCircle, PackagePlus, QrCode, ScanLine } from "lucide-react"
 import { useTheme } from "next-themes"
@@ -7,6 +8,7 @@ import { useNotifications } from "@/hooks/use-notifications"
 import { useLanguage } from "@/lib/language"
 import { ItemThumb } from "@/components/ui/item-thumb"
 import { getHomeActivity } from "@/lib/home-activity"
+import { fetchItemScans } from "@/lib/scans"
 
 function formatActivityDate(value: string) {
   const date = new Date(value)
@@ -23,8 +25,11 @@ export default function DashboardHomePage() {
   const { data: notifications = [], isLoading: notificationsLoading } = useNotifications()
   const [selectionOpen, setSelectionOpen] = useState(false)
   const lostItems = items.filter((item) => item.status === "lost")
+  const primaryLostItem = lostItems[0]
+  const { data: lostScans = [] } = useQuery({ queryKey: ["home-lost-scans", primaryLostItem?.id], queryFn: () => fetchItemScans(primaryLostItem!.id), enabled: !!primaryLostItem, staleTime: 30000 })
   const unreadCount = notifications.filter((notification) => !notification.read).length
   const activity = useMemo(() => getHomeActivity(notifications, new Set(items.map((item) => item.id))), [notifications, items])
+  const lastLostActivity = primaryLostItem ? activity.find((entry) => entry.itemId === primaryLostItem.id) : undefined
   const smartstoreUrl = import.meta.env.VITE_SMARTSTORE_PRODUCT_URL as string | undefined
   const smartstoreHref = useMemo(() => {
     if (!smartstoreUrl) return null
@@ -47,7 +52,7 @@ export default function DashboardHomePage() {
 
       <main className="space-y-4 pt-4">
         {isError ? <section role="alert" className="rounded-2xl border border-destructive/30 bg-card p-5"><p className="text-sm">{t("소지품 정보를 불러오지 못했습니다.")}</p><button type="button" onClick={() => void refetch()} className="mt-3 min-h-11 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">{t("다시 시도")}</button></section> : lostItems.length > 0 ? <Link href={`/items?item=${encodeURIComponent(lostItems[0].id)}`} className="block rounded-2xl border border-orange-300/60 bg-orange-50 p-4 text-slate-900 dark:border-orange-900 dark:bg-orange-950 dark:text-orange-50">
-          <div className="flex items-center gap-3"><ItemThumb imageUrl={lostItems[0].imageUrl} category={lostItems[0].category} size={52}/><div className="min-w-0 flex-1"><p className="text-xs font-semibold text-orange-700 dark:text-orange-300">{t("분실 중인 물건")}</p><h1 className="truncate text-lg font-bold">{lostItems[0].name}</h1><p className="mt-1 text-xs">{t("분실 상태를 확인하세요")}</p></div><ChevronRight size={20}/></div>
+          <div className="flex items-center gap-3"><ItemThumb imageUrl={lostItems[0].imageUrl} category={lostItems[0].category} size={52}/><div className="min-w-0 flex-1"><p className="text-xs font-semibold text-orange-700 dark:text-orange-300">{t("분실 중인 물건")}</p><h1 className="truncate text-lg font-bold">{lostItems[0].name}</h1><p className="mt-1 text-xs">{t("스캔")} {lostScans.length}{t("회")} · {lastLostActivity ? `${t("마지막 활동")} ${formatActivityDate(lastLostActivity.createdAt)}` : t("최근 활동 없음")}</p></div><ChevronRight size={20}/></div>
           <div className="mt-3 flex items-center justify-between border-t border-orange-300/50 pt-3 text-sm"><span>{lostItems.length > 1 ? `${lostItems.length}개 ${t("분실 중")}` : t("분실 중")}</span><span className="font-semibold">{t("대화 보기")} <ChevronRight className="inline" size={15}/></span></div>
         </Link> : <section className={`rounded-2xl border p-5 ${surface}`}>
           {isLoading ? <div className="h-16 animate-pulse rounded-xl bg-muted"/> : items.length === 0 ? <><div className="flex items-center gap-3"><PackagePlus className="text-primary" size={26}/><div><h1 className="text-lg font-bold">{t("첫 소지품을 등록해 보세요")}</h1><p className="mt-1 text-sm text-muted-foreground">{t("등록된 소지품이 없습니다.")}</p></div></div><Link href="/register?mode=create" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">{t("소지품 등록하기")}</Link></> : <><h1 className="text-lg font-bold">{t("등록된 소지품")} {items.length}{t("개")}</h1><p className="mt-1 text-sm text-muted-foreground">{t("소지품 정보를 확인하고 관리하세요")}</p></>}
