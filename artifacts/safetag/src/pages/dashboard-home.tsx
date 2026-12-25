@@ -31,7 +31,11 @@ export default function DashboardHomePage() {
   const unreadCount = notifications.filter((notification) => !notification.read).length
   const unreadReports = conversations.reduce((total, conversation) => total + conversation.unreadCount, 0)
   const notificationPermission = typeof Notification === "undefined" ? "unsupported" : Notification.permission
-  const todayTasks = [\n    ...(unreadReports > 0 ? [{ label: `${t("확인하지 않은 제보")} ${unreadReports}${t("건")}`, href: "/messages" }] : []),\n    ...(notificationPermission !== "granted" ? [{ label: t("알림이 꺼져 있어요"), href: "/settings" }] : []),\n  ]\n  const checklistItems = [
+  const todayTasks = [
+    ...(unreadReports > 0 ? [{ label: `${t("확인하지 않은 제보")} ${unreadReports}${t("건")}`, href: "/messages" }] : []),
+    ...(notificationPermission !== "granted" ? [{ label: t("알림이 꺼져 있어요"), href: "/settings" }] : []),
+  ]
+  const checklistItems = [
     ...(items.length === 0 ? [{ label: t("첫 소지품 등록"), href: "/register?mode=create" }] : []),
     ...(notificationPermission !== "granted" ? [{ label: t("알림 켜기"), href: "/settings" }] : []),
   ]
