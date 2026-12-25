@@ -31,7 +31,7 @@ export default function DashboardHomePage() {
   const unreadCount = notifications.filter((notification) => !notification.read).length
   const unreadReports = conversations.reduce((total, conversation) => total + conversation.unreadCount, 0)
   const notificationPermission = typeof Notification === "undefined" ? "unsupported" : Notification.permission
-  const checklistItems = [
+  const todayTasks = [\n    ...(unreadReports > 0 ? [{ label: `${t("확인하지 않은 제보")} ${unreadReports}${t("건")}`, href: "/messages" }] : []),\n    ...(notificationPermission !== "granted" ? [{ label: t("알림이 꺼져 있어요"), href: "/settings" }] : []),\n  ]\n  const checklistItems = [
     ...(items.length === 0 ? [{ label: t("첫 소지품 등록"), href: "/register?mode=create" }] : []),
     ...(notificationPermission !== "granted" ? [{ label: t("알림 켜기"), href: "/settings" }] : []),
   ]
@@ -69,7 +69,7 @@ export default function DashboardHomePage() {
         <div className="grid grid-cols-2 gap-3"><Link href="/items/claim" className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold ${surface}`}><QrCode size={17}/>{t("스티커 연결")}</Link><Link href="/register?mode=create" className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold ${surface}`}><PackagePlus size={17}/>{t("물건 추가")}</Link></div>
 
         {checklistItems.length > 0 && <section className={`rounded-2xl border p-4 ${surface}`}><h2 className="text-sm font-bold">{t("시작 체크리스트")}</h2><div className="mt-3 space-y-2">{checklistItems.map((entry) => <Link key={entry.label} href={entry.href} className="flex min-h-11 items-center justify-between rounded-xl bg-muted/60 px-3 text-sm font-medium">{entry.label}<ChevronRight size={16}/></Link>)}</div></section>}
-        {unreadReports > 0 && <section className={`rounded-2xl border p-4 ${surface}`}><h2 className="text-sm font-bold">{t("오늘 할 일")}</h2><Link href="/messages" className="mt-2 flex min-h-11 items-center justify-between text-sm"><span>{t("확인하지 않은 제보")} {unreadReports}{t("건")}</span><ChevronRight size={16}/></Link></section>}
+        {todayTasks.length > 0 && <section className={`rounded-2xl border p-4 ${surface}`}><h2 className="text-sm font-bold">{t("오늘 할 일")}</h2><div className="mt-2 space-y-2">{todayTasks.map((task) => <Link key={task.label} href={task.href} className="flex min-h-11 items-center justify-between text-sm"><span>{task.label}</span><ChevronRight size={16}/></Link>)}</div></section>}
 
         <section className={`overflow-hidden rounded-2xl border ${surface}`}>
           <div className="flex items-center justify-between px-4 py-4"><h2 className="font-bold">{t("최근 활동")}</h2><Link href="/activity" className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary">{t("전체 보기")} <ChevronRight size={16}/></Link></div>
