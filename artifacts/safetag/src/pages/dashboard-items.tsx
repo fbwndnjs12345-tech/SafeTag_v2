@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react"
 import { useTheme } from "next-themes"
 import { Link, useLocation } from "wouter"
 import { useSearch as useBrowserSearch } from "wouter/use-browser-location"
-import { ChevronRight, Briefcase, Smartphone, Wallet, Key, Trophy, Tag, QrCode, Pencil, MapPin, UsersRound, X, Search, SlidersHorizontal, type LucideIcon } from "lucide-react"
+import { ChevronRight, Tag, QrCode, Pencil, MapPin, UsersRound, X, Search, SlidersHorizontal, type LucideIcon } from "lucide-react"
 import { ITEM_CATEGORIES, type ItemStatus } from "@/constants"
 import { useItems, useDeleteItem, useUpdateItemStatus, useUpdateItem, useSetQrActive } from "@/hooks/use-items"
 import { useMySharedItems } from "@/hooks/use-item-sharing"
@@ -138,7 +138,7 @@ export default function ItemsPage(){
   </div>}
   {selected&&<div role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)closeSheet()}} style={{position:"fixed",inset:0,zIndex:80,backgroundColor:"rgba(25,31,40,.38)",display:"flex",alignItems:"flex-end",justifyContent:"center",padding:"16px 12px calc(12px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
    <section role="dialog" aria-modal="true" aria-label={selected.name+" 관리"} style={{width:"100%",maxWidth:500,maxHeight:"88dvh",overflowY:"auto",backgroundColor:isDark?"#101013":colors.page,borderRadius:26,padding:"18px 18px 20px",boxSizing:"border-box"}}>
-    <SheetHeader title={selected.name} description={selectedCategory} leading={<ItemThumb imageUrl={selected.imageUrl} category={selected.category} size={48} />}><button type="button" aria-label={t("닫기")} onClick={closeSheet} className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-background text-foreground"><X size={18}/></button></SheetHeader>
+    <SheetHeader title={selected.name} description={selectedCategory} leading={<ItemThumb imageUrl={selected.imageUrl} category={selected.category} size={48} />}><span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">{selected.status === "lost" ? t("분실 중") : selected.status === "recovered" ? t("반환 완료") : t("정상")}</span><button type="button" aria-label={t("닫기")} onClick={closeSheet} className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-background text-foreground"><X size={18}/></button></SheetHeader>
     <div style={{...card,backgroundColor:isDark?"#1C1C22":colors.white,border:isDark?"1px solid #26262E":"none",padding:16,display:"flex",alignItems:"center",gap:13}}>
      <ItemThumb imageUrl={selected.imageUrl} category={selected.category} size={64}/><div style={{minWidth:0,flex:1}}><strong style={{fontSize:17,display:"block",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{selected.name}</strong><span style={{fontSize:13,color:colors.subtle,display:"block",marginTop:4}}>{selectedCategory}</span><span style={{fontSize:13,fontWeight:700,color:selected.status==="lost"?colors.red:colors.green,display:"block",marginTop:5}}>{selected.status==="lost"?"분실 중":"반환 완료"}</span></div>
     </div>

@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from "react"
-import { ArrowLeft, Briefcase, KeyRound, Smartphone, Tag, Trophy, Wallet, X } from "lucide-react"
+import { ArrowLeft, Briefcase, KeyRound, Smartphone, Tag, Trophy, Wallet } from "lucide-react"
 import { getItemCategoryIcon } from "@/lib/item-category-icon"
 import { useLanguage } from "@/lib/language"
 
