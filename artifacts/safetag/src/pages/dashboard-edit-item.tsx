@@ -6,10 +6,10 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { ITEM_CATEGORIES, ACCEPTED_IMAGE_TYPES, type ItemCategory, type ItemStatus } from "@/constants"
 import { validateImageFile } from "@/lib/image"
-import { useItem, useUpdateItem, useDeleteItem } from "@/hooks/use-items"
+import { useItem, useUpdateItem, useDeleteItem } from "@/hooks/use-items"\nimport { getItemNameIssue } from "@/lib/item-validation"
 
 const schema = z.object({
-  name: z.string().min(1, "물건 이름을 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
+  name: z.string().trim().min(2, "물건 이름은 두 글자 이상 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
   brand: z.string().max(50, "최대 50자 이내로 입력해주세요.").optional(),
   color: z.string().max(20, "최대 20자 이내로 입력해주세요.").optional(),
   description: z.string().max(300, "최대 300자 이내로 입력해주세요.").optional(),
@@ -40,7 +40,7 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
     resolver: zodResolver(schema),
     defaultValues: { name: "", brand: "", color: "", description: "", category: "other", status: "active" },
   })
-  const category = watch("category")
+  const category = watch("category")\n  const itemNameIssue = getItemNameIssue(watch("name") ?? "")
   const status = watch("status")
   const hasUnsavedChanges = isDirty || photo !== null
 
@@ -128,7 +128,7 @@ export default function EditItemPage({ itemId: itemIdProp }: { itemId?: string }
           <h2 style={{ margin: "0 0 17px", fontSize: 15, fontWeight: 800 }}>기본 정보</h2>
           <label htmlFor="edit-name" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>물건 이름 *</label>
           <input id="edit-name" maxLength={50} placeholder="예: 에어팟 프로, 검정 백팩" {...register("name")} style={input}/>
-          {errors.name && <p style={{ color: C.red, fontSize: 12, margin: "6px 0 0" }}>{errors.name.message}</p>}
+          {errors.name && <p style={{ color: C.red, fontSize: 12, margin: "6px 0 0" }}>{errors.name.message}</p>}\n          {!errors.name && itemNameIssue === "digits-symbols-only" && <p role="status" style={{ color: C.muted, fontSize: 12, margin: "6px 0 0" }}>물건의 특징을 알아볼 수 있도록 이름에 글자를 포함해 주세요.</p>}
           <div style={{ marginTop: 18 }}>
             <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 9 }}>카테고리 <span style={{ color: C.red }}>*</span></div>
             <div role="group" aria-label="카테고리 선택" style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 7 }}>
