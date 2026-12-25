@@ -12,6 +12,7 @@ import { fetchItemQuota, type ItemQuota } from "@/lib/items"
 import DashboardEditItemPage from "@/pages/dashboard-edit-item"
 import DashboardItemQrPage from "@/pages/dashboard-item-qr"
 import DashboardItemScansPage from "@/pages/dashboard-item-scans"
+import { ItemThumb } from "@/components/ui/item-thumb"
 import DashboardEditScanPage from "@/pages/dashboard-edit-scan"
 
 type DisplayItem = Item & {isShared?:boolean;ownerName?:string;ownerEmail?:string}
@@ -21,11 +22,11 @@ const card:CSSProperties={backgroundColor:colors.white,borderRadius:22,boxShadow
 const lostMarker="\n\n[SafeTag 분실 안내] "
 function readLostNote(description:string){const index=description.lastIndexOf(lostMarker);return index<0?{base:description,note:""}:{base:description.slice(0,index),note:description.slice(index+lostMarker.length)}}
 function CategoryGlyph({category,size=20}:{category:string;size?:number}){const value=category.toLowerCase();const Icon=/electronics|phone|tablet/.test(value)?Smartphone:/bag|backpack/.test(value)?Briefcase:/wallet/.test(value)?Wallet:/key/.test(value)?Key:/sports|bicycle/.test(value)?Trophy:Tag;return <Icon size={size}/>}
-function ItemPhoto({item,size=44,isDark=false}:{item:DisplayItem;size?:number;isDark?:boolean}){const [failed,setFailed]=useState(false);return <span style={{width:size,height:size,borderRadius:12,backgroundColor:isDark?"#25252D":"#EFF6FF",border:isDark?"1px solid #2C2C35":"1px solid #E0ECFF",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",flexShrink:0,color:colors.muted}}>{item.imageUrl&&!failed?<img src={item.imageUrl} alt="" loading="lazy" onError={()=>setFailed(true)} style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<CategoryGlyph category={item.category} size={size*.42}/>}</span>}
+
 function ItemRow({item,onOpen,isDark=false}:{item:DisplayItem;onOpen:()=>void;isDark?:boolean}){
  const lost=item.status==="lost";const category=ITEM_CATEGORIES.find(c=>c.value===item.category)?.label??item.category
  return <button type="button" onClick={onOpen} style={{...resetButton,width:"100%",padding:"15px 16px",display:"flex",flexDirection:"row",alignItems:"center",gap:13,backgroundColor:isDark?"#1C1C22":colors.white,textAlign:"left",borderBottom:isDark?"1px solid #26262E":"1px solid #F2F4F6",color:isDark?"#F4F4F6":colors.ink}}>
-  <ItemPhoto item={item} isDark={isDark}/><span style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:15,fontWeight:600,color:isDark?"#F4F4F6":"#1E293B",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{item.name}</strong><span style={{display:"flex",alignItems:"center",gap:6,marginTop:5,fontSize:13,color:isDark?"#8E8E98":colors.subtle}}><span>{category}</span>{(lost||item.status==="recovered")&&<><span>·</span><span style={{color:lost?colors.red:colors.green,fontWeight:700}}>{lost?"분실 중":"반환 완료"}</span></>}{item.isShared&&<span style={{color:colors.blue}}>공동 사용</span>}</span></span><ChevronRight size={18} color="#B0B8C1"/>
+  <ItemThumb imageUrl={item.imageUrl} category={item.category} size={48} /><span style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:15,fontWeight:600,color:isDark?"#F4F4F6":"#1E293B",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{item.name}</strong><span style={{display:"flex",alignItems:"center",gap:6,marginTop:5,fontSize:13,color:isDark?"#8E8E98":colors.subtle}}><span>{category}</span>{(lost||item.status==="recovered")&&<><span>·</span><span style={{color:lost?colors.red:colors.green,fontWeight:700}}>{lost?"분실 중":"반환 완료"}</span></>}{item.isShared&&<span style={{color:colors.blue}}>공동 사용</span>}</span></span><ChevronRight size={18} color="#B0B8C1"/>
  </button>
 }
 function DetailAction({icon:Icon,label,description,onClick,danger=false,isDark=false}:{icon:LucideIcon;label:string;description?:string;onClick:()=>void;danger?:boolean;isDark?:boolean}){

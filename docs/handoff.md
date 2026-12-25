@@ -447,3 +447,11 @@
 - B0는 부분 구현 상태다. CI push workflow run 조회 결과가 비어 있어 typecheck/build/test/lint:copy 통과를 확인하지 못했다. 마스터 규칙에 따라 B1로 넘어가지 않는다.
 - 다음 세션은 먼저 브랜치 HEAD와 이 handoff를 확인하고, B0의 헤더 통합·공통 상태 컴포넌트 적용·스캔 위치 헤더 교체를 마무리한 뒤 CI gate를 확인한다.
 - 미완료 B0 결함: SH-002, SH-003, SH-004. 실제 1220 이미지 재현과 Preview z-index/터치 QA 미검증.
+
+
+## Part B 복구 정정 — 2026-12-25
+
+- 사용자 외부 검증에서 확인된 문서 전용 커밋의 오래된 기준 트리 문제를 정정한다. 이전 `af0f937`는 직전 코드 커밋 `909aa809`의 변경을 되돌렸으므로 B0 완료로 취급하지 않는다.
+- 이번 복구는 현재 HEAD `af0f937bec3841db30e427de24243e7993271ae4`를 기준 트리로 삼아 `909aa809`에서 아래 세 파일을 그대로 복구한다: `artifacts/safetag/src/components/ui/item-thumb.tsx`, `artifacts/safetag/src/components/layout/mobile-nav.tsx`, `artifacts/safetag/src/pages/dashboard-items.tsx`.
+- `docs/ux-audit.md`의 SH-001~004 기록을 복원하고 이 handoff의 기존 내용은 유지한다.
+- 이후 커밋은 매번 현재 브랜치 HEAD를 재조회하고, 그 HEAD의 tree를 기준으로 만든다. 커밋 직후 부모·변경 파일 목록·파일 내용을 검증한다.
