@@ -1,6 +1,6 @@
 // English dictionary is split from the default Korean runtime chunk.
 export const englishTranslations: Record<string, string> = {
-  "대시보드": "Dashboard", "내 물건": "My Items", "메시지": "Messages", "물건 등록": "Register Item", "설정": "Settings", "접기": "Collapse",
+  "뒤로 가기": "Go back", "닫기": "Close", "불러오지 못했어요": "Could not load this information", "다시 시도": "Try again", "총 {count}개": "{count} items",\n  "대시보드": "Dashboard", "내 물건": "My Items", "메시지": "Messages", "물건 등록": "Register Item", "설정": "Settings", "접기": "Collapse",
   "안녕하세요,": "Hello,", "빠른 실행": "Quick actions", "최근 활동": "Recent activity", "전체 보기": "View all", "최근 등록 물건": "Recently registered items",
   "등록된 물건": "Registered items", "분실 중": "Lost", "찾은 물건": "Recovered", "QR 스캔": "QR scans", "전체": "All", "확인 필요": "Needs attention", "아직 없음": "None yet",
   "새 물건에 QR 태그 달기": "Add a QR tag to a new item", "등록된 물건 관리하기": "Manage your registered items", "프로필 및 설정 관리": "Manage your profile and settings",

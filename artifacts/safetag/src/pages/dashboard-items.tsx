@@ -12,7 +12,7 @@ import { fetchItemQuota, type ItemQuota } from "@/lib/items"
 import DashboardEditItemPage from "@/pages/dashboard-edit-item"
 import DashboardItemQrPage from "@/pages/dashboard-item-qr"
 import DashboardItemScansPage from "@/pages/dashboard-item-scans"
-import { ItemThumb } from "@/components/ui/item-thumb"
+import { ItemThumb, SheetHeader, TabHeader } from "@/components/ui/item-thumb"\nimport { useLanguage } from "@/lib/language"
 import DashboardEditScanPage from "@/pages/dashboard-edit-scan"
 
 type DisplayItem = Item & {isShared?:boolean;ownerName?:string;ownerEmail?:string}
@@ -21,7 +21,7 @@ const resetButton:CSSProperties={border:0,cursor:"pointer",fontFamily:"inherit"}
 const card:CSSProperties={backgroundColor:colors.white,borderRadius:22,boxShadow:"0 1px 3px rgba(0,0,0,.025)"}
 const lostMarker="\n\n[SafeTag 분실 안내] "
 function readLostNote(description:string){const index=description.lastIndexOf(lostMarker);return index<0?{base:description,note:""}:{base:description.slice(0,index),note:description.slice(index+lostMarker.length)}}
-function CategoryGlyph({category,size=20}:{category:string;size?:number}){const value=category.toLowerCase();const Icon=/electronics|phone|tablet/.test(value)?Smartphone:/bag|backpack/.test(value)?Briefcase:/wallet/.test(value)?Wallet:/key/.test(value)?Key:/sports|bicycle/.test(value)?Trophy:Tag;return <Icon size={size}/>}
+
 
 function ItemRow({item,onOpen,isDark=false}:{item:DisplayItem;onOpen:()=>void;isDark?:boolean}){
  const lost=item.status==="lost";const category=ITEM_CATEGORIES.find(c=>c.value===item.category)?.label??item.category
@@ -36,7 +36,7 @@ function DetailAction({icon:Icon,label,description,onClick,danger=false,isDark=f
  </button>
 }
 export default function ItemsPage(){
- const {resolvedTheme,theme}=useTheme();const isDark=(resolvedTheme??theme)==="dark";
+ const {resolvedTheme,theme}=useTheme();const isDark=(resolvedTheme??theme)==="dark";\n const { t } = useLanguage();
  const searchQuery=useBrowserSearch();const [,navigate]=useLocation()
  const {data:items=[],isLoading,isError,error:itemsError,refetch}=useItems()
  const {data:sharedItems=[],isLoading:sharedLoading,isError:sharedError,error:sharedItemsError}=useMySharedItems()
@@ -138,7 +138,7 @@ export default function ItemsPage(){
   </div>}
   {selected&&<div role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)closeSheet()}} style={{position:"fixed",inset:0,zIndex:80,backgroundColor:"rgba(25,31,40,.38)",display:"flex",alignItems:"flex-end",justifyContent:"center",padding:"16px 12px calc(12px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
    <section role="dialog" aria-modal="true" aria-label={selected.name+" 관리"} style={{width:"100%",maxWidth:500,maxHeight:"88dvh",overflowY:"auto",backgroundColor:isDark?"#101013":colors.page,borderRadius:26,padding:"18px 18px 20px",boxSizing:"border-box"}}>
-    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:15}}><strong style={{fontSize:16}}>소지품 관리</strong><button type="button" aria-label="닫기" onClick={closeSheet} style={{...resetButton,width:44,height:44,borderRadius:11,backgroundColor:isDark?"#25252D":colors.white,color:isDark?"#F4F4F6":colors.ink,display:"flex",alignItems:"center",justifyContent:"center"}}><X size={18}/></button></div>
+    <SheetHeader title={selected.name} description={selectedCategory} leading={<ItemThumb imageUrl={selected.imageUrl} category={selected.category} size={48} />}><button type="button" aria-label={t("닫기")} onClick={closeSheet} className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-background text-foreground"><X size={18}/></button></SheetHeader>
     <div style={{...card,backgroundColor:isDark?"#1C1C22":colors.white,border:isDark?"1px solid #26262E":"none",padding:16,display:"flex",alignItems:"center",gap:13}}>
      <ItemThumb imageUrl={selected.imageUrl} category={selected.category} size={64}/><div style={{minWidth:0,flex:1}}><strong style={{fontSize:17,display:"block",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{selected.name}</strong><span style={{fontSize:13,color:colors.subtle,display:"block",marginTop:4}}>{selectedCategory}</span><span style={{fontSize:13,fontWeight:700,color:selected.status==="lost"?colors.red:colors.green,display:"block",marginTop:5}}>{selected.status==="lost"?"분실 중":"반환 완료"}</span></div>
     </div>

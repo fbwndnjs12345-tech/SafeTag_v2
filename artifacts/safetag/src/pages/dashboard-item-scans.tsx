@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { loadKakaoMaps } from "@/lib/kakao-maps"
-import { Link, useParams, useSearch } from "wouter"
+import { Link, useLocation, useParams, useSearch } from "wouter"
 import { ArrowLeft, Clock3, Loader2, MapPin, MoreVertical, Pencil, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { StatusAlert } from "@/components/ui/feedback"
+import { StatusAlert } from "@/components/ui/feedback"\nimport { DetailHeader } from "@/components/ui/item-thumb"
 import { useItem } from "@/hooks/use-items"
 import { useToast } from "@/hooks/use-toast"
 import { deleteOwnedScan, fetchItemScans, type ScanRecord } from "@/lib/scans"
@@ -19,7 +19,7 @@ const formatDateTime = (iso: string) => new Date(iso).toLocaleString("ko-KR", {
 
 export default function DashboardItemScansPage() {
   const { id: routeId } = useParams<{ id: string }>(); const search = useSearch(); const id = routeId ?? new URLSearchParams(search).get("item") ?? undefined
-  const { toast } = useToast()
+  const { toast } = useToast()\n  const [, navigate] = useLocation()
   const { data: item, isLoading: itemLoading, isError: itemError } = useItem(id)
   const [scans, setScans] = useState<ScanRecord[]>([])
   const [loading, setLoading] = useState(true)
