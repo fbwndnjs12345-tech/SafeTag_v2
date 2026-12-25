@@ -108,7 +108,7 @@ export default function ItemsPage(){
       {searchText.length>0&&<button type="button" aria-label="검색어 초기화" onClick={()=>setSearchText("")} style={{...resetButton,width:44,height:44,borderRadius:9999,backgroundColor:"#D1D6DB",color:"#FFFFFF",fontSize:13,flexShrink:0}}>✕</button>}
      </div>
      <button type="button" aria-label="필터 및 정렬 열기" aria-expanded={filterSheetOpen} onClick={()=>setFilterSheetOpen(true)} style={{...resetButton,position:"relative",minWidth:76,height:46,padding:"0 12px",borderRadius:14,backgroundColor:isDark?"#1C1C22":"#FFFFFF",color:isDark?"#F4F4F6":"#191F28",display:"inline-flex",alignItems:"center",justifyContent:"center",gap:7,flexShrink:0,boxShadow:isDark?"none":"0 1px 3px rgba(0,0,0,0.05)"}}>
-      <SlidersHorizontal size={17}/><span>필터</span>{(statusFilter!=="all"||categoryFilter!=="all"||sortOrder!=="latest")&&<span aria-label="필터 적용 중" style={{position:"absolute",top:8,right:8,width:8,height:8,borderRadius:99,backgroundColor:"#3182F6",border:"2px solid "+(isDark?"#1C1C22":"#FFFFFF")}}/>}
+      <SlidersHorizontal size={17}/><span>{t("필터")}</span>{(statusFilter!=="all"||categoryFilter!=="all"||sortOrder!=="latest")&&<span aria-label="필터 적용 중" style={{position:"absolute",top:8,right:8,width:8,height:8,borderRadius:99,backgroundColor:"#3182F6",border:"2px solid "+(isDark?"#1C1C22":"#FFFFFF")}}/>}
      </button>
     </div>
     <div className="mb-3 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="물품 상태 필터">
