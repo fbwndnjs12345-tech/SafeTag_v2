@@ -12,7 +12,8 @@ import { fetchItemQuota, type ItemQuota } from "@/lib/items"
 import DashboardEditItemPage from "@/pages/dashboard-edit-item"
 import DashboardItemQrPage from "@/pages/dashboard-item-qr"
 import DashboardItemScansPage from "@/pages/dashboard-item-scans"
-import { ItemThumb, SheetHeader, TabHeader } from "@/components/ui/item-thumb"\nimport { useLanguage } from "@/lib/language"
+import { ItemThumb, SheetHeader, TabHeader } from "@/components/ui/item-thumb"
+import { useLanguage } from "@/lib/language"
 import DashboardEditScanPage from "@/pages/dashboard-edit-scan"
 
 type DisplayItem = Item & {isShared?:boolean;ownerName?:string;ownerEmail?:string}
@@ -36,7 +37,8 @@ function DetailAction({icon:Icon,label,description,onClick,danger=false,isDark=f
  </button>
 }
 export default function ItemsPage(){
- const {resolvedTheme,theme}=useTheme();const isDark=(resolvedTheme??theme)==="dark";\n const { t } = useLanguage();
+ const {resolvedTheme,theme}=useTheme();const isDark=(resolvedTheme??theme)==="dark";
+ const { t } = useLanguage();
  const searchQuery=useBrowserSearch();const [,navigate]=useLocation()
  const {data:items=[],isLoading,isError,error:itemsError,refetch}=useItems()
  const {data:sharedItems=[],isLoading:sharedLoading,isError:sharedError,error:sharedItemsError}=useMySharedItems()
@@ -90,9 +92,7 @@ export default function ItemsPage(){
  const selectedCategory=selected?ITEM_CATEGORIES.find(c=>c.value===selected.category)?.label??selected.category:""
  return <div style={{minHeight:"100dvh",backgroundColor:isDark?"#101013":colors.page,color:isDark?"#F4F4F6":colors.ink,fontFamily:"Pretendard Variable, Pretendard, Inter, sans-serif",WebkitFontSmoothing:"antialiased",paddingBottom:"calc(28px + env(safe-area-inset-bottom))",boxSizing:"border-box"}}>
   <div style={{maxWidth:480,width:"100%",margin:"0 auto",boxSizing:"border-box"}}>
-   <header style={{display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"space-between",height:"56px",padding:"12px 20px 0",width:"100%",boxSizing:"border-box"}}>
-    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,width:"100%"}}><h1 style={{fontSize:"24px",fontWeight:800,color:isDark?"#F4F4F6":"#191F28",letterSpacing:"-0.02em",lineHeight:1.2,margin:0}}>내 물건</h1><span style={{fontSize:13,fontWeight:700,color:isDark?"#A1A1AA":"#596579",whiteSpace:"nowrap"}}>총 {displayItems.length}개 · 무료 등록 {quota?quota.itemCount+"/"+quota.itemLimit:"—/3"}개</span></div>
-   </header>
+   <TabHeader title={t("내 물건")} actions={<span className="whitespace-nowrap text-sm font-semibold text-muted-foreground">{t("총 {count}개").replace("{count}", String(displayItems.length))}</span>} />
    <main style={{padding:"0 20px 30px",width:"100%",boxSizing:"border-box"}}>
     <div style={{padding:"12px 0 16px",width:"100%",boxSizing:"border-box",display:"flex",alignItems:"center",gap:9}}>
      <div style={{flex:1,minWidth:0,height:46,borderRadius:14,backgroundColor:isDark?"#1C1C22":"#FFFFFF",padding:"0 14px",display:"flex",alignItems:"center",boxSizing:"border-box",boxShadow:isDark?"none":"0 1px 3px rgba(0,0,0,0.05)"}}>

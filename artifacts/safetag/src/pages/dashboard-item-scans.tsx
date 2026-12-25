@@ -8,7 +8,8 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { StatusAlert } from "@/components/ui/feedback"\nimport { DetailHeader } from "@/components/ui/item-thumb"
+import { StatusAlert } from "@/components/ui/feedback"
+import { DetailHeader } from "@/components/ui/item-thumb"
 import { useItem } from "@/hooks/use-items"
 import { useToast } from "@/hooks/use-toast"
 import { deleteOwnedScan, fetchItemScans, type ScanRecord } from "@/lib/scans"
@@ -19,7 +20,8 @@ const formatDateTime = (iso: string) => new Date(iso).toLocaleString("ko-KR", {
 
 export default function DashboardItemScansPage() {
   const { id: routeId } = useParams<{ id: string }>(); const search = useSearch(); const id = routeId ?? new URLSearchParams(search).get("item") ?? undefined
-  const { toast } = useToast()\n  const [, navigate] = useLocation()
+  const { toast } = useToast()
+  const [, navigate] = useLocation()
   const { data: item, isLoading: itemLoading, isError: itemError } = useItem(id)
   const [scans, setScans] = useState<ScanRecord[]>([])
   const [loading, setLoading] = useState(true)
@@ -262,16 +264,8 @@ export default function DashboardItemScansPage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5 px-1 animate-fade-in sm:px-0">
-      <div className="flex items-center gap-3">
-        <Link href="/items"><Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-xl"><ArrowLeft className="h-5 w-5" /></Button></Link>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="truncate text-xl font-extrabold tracking-tight sm:text-2xl">{item.name}</h1>
-            <Badge variant="secondary" className="shrink-0 rounded-full">스캔 위치</Badge>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">QR 코드가 스캔된 위치와 시간을 한눈에 확인하세요.</p>
-        </div>
-      </div>
+      <DetailHeader title={item.name} onBack={() => navigate("/items")} actions={<Badge variant="secondary" className="shrink-0 rounded-full">스캔 위치</Badge>} />
+      <p className="mt-1 text-sm text-muted-foreground">QR 코드가 스캔된 위치와 시간을 한눈에 확인하세요.</p>
 
       {(loadError || mapError) && <StatusAlert variant="error" title="정보를 불러오지 못했습니다">{loadError ?? mapError}</StatusAlert>}
 
