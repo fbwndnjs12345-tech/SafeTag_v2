@@ -467,3 +467,19 @@
 - B0 미검증: 로컬 typecheck/Vitest/lint:copy/Vite build 실행하지 않음. 컴포넌트 테스트 불가: 의존성 필요. 실제 1220 이미지, 투명 PNG, 다크 모드, 360×640 및 Preview z-index/터치 QA 미검증.
 - B1/B2/B3는 이 handoff 갱신 시점에 미착수.
 - 현재 브랜치 HEAD: `4c5255098b485767da99b24b7f93b8c335b0eae9` (이 문서 커밋 직전 기준).
+
+
+## Part B — B1/B2/B3 구현 인계 (2026-12-25)
+
+- 기준 코드 HEAD: `8ddc80243fc827e86533fca53358e5faf5858e09`. 작업 브랜치 `ux-overhaul`. main 변경, 운영 DB 적용, 배포 API 직접 호출, 새 의존성, 비밀키 열람, B4 이후 작업 없음.
+- B1 홈: 그라데이션 히어로와 빠른 실행 카드 제거. 로고/알림 unread badge, 분실 중 물품 카드(스캔 수·최근 알림 시각·대화 링크), 미등록 온보딩, 분실 CTA 및 물품 선택 시트, 스티커 연결/물건 추가, 조건부 체크리스트·오늘 할 일, notifications 기반 최근 활동, 스마트스토어 URL 설정 시 UTM 링크를 반영했다.
+- 최근 활동은 notifications query만 사용한다. 7일 필터·최대 5건·itemId 존재 확인을 적용하고, D1 병합 알림의 `scan_id`를 conversation ID로 사용해 같은 대화의 10분 이내 메시지를 합친다. 순수 함수 `getHomeActivity`와 3개 단위 테스트를 추가했다.
+- B1 제한: 체크리스트의 알림 상태는 현재 브라우저 `Notification.permission`을 기준으로 한다. 서버의 앱별 푸시 설정과 동일하다고 보장할 수 없다. 스티커 연결 체크리스트는 권위 있는 연결 상태가 없고 `STICKER_LINK_STATE_ENABLED=false`이므로 숨긴다. 분실 카드의 마지막 활동은 최근 7일 제한과 별도로 notifications 최신 행을 사용한다.
+- B2 내 물건: quota 표시 규칙(20 이하 무료 N/L, 초과 시 등록 개수만), 한도 도달 확장 CTA 및 등록 폼 quota dialog 연결, 상태 필터(전체/분실/제보) 카운트, 검색·카테고리 필터, 필터 라벨, getItemState 우선순위 정렬, 상태 뱃지, 이름 검증 helper와 등록/수정 폼 연결을 반영했다. helper 단위 테스트를 추가했다.
+- `docs/security/free-quota.md`에 기존 사용자 유지/조정 선택지, additive migration 제안, 적용 전후 확인 쿼리와 롤백을 기록했다. 기존 사용자 분포 데이터는 사용자 제공 대기이며 migration은 적용하지 않았다.
+- B3 관리/분실 확인: 관리 SheetHeader, 내부 스크롤, 하단 그라데이션 단서, 액션 순서(분실/스캔/QR/수정), 접힌 고급 QR 토글 및 비활성화 확인 시트를 구현했다. 분실 설정/해제 확인 시트, 선택형 사례 약속, 짧은 메모, 기존 `[SafeTag 분실 안내]` 구간 저장, 전화번호·금융정보 경고(`containsSensitivePaymentInfo` 재사용), 성공 토스트 및 items query 무효화를 반영했다. 홈 선택 시트에서 해당 확인 시트로 직접 진입한다.
+- 공식 유실물 신고 링크는 검증된 URL을 확인하지 못해 추가하지 않았다. TODO로 유지한다.
+- 테스트: `item-category-icon.test.ts`, `home-activity.test.ts`, `item-validation.test.ts`를 루트 테스트 명령에 등록. 컴포넌트 테스트 불가: 의존성 필요. 새 의존성은 추가하지 않았다.
+- 외부 검증: 사용자가 제공한 a9a30dff 빌드 결과 이후 새 커밋의 `pnpm run build` 결과는 아직 없다. 로컬 typecheck/Vitest/lint:copy/Vite build 모두 **미검증**.
+- Preview 미검증: 1220 이미지·투명 PNG·다크 모드, nav/sheet z-index, safe-area/44px 터치, 360×640, 홈 CTA fold 위치, lost selection→confirmation flow, QR disable confirmation, notifications feed dedupe.
+- 다음 외부 검증 명령: 사용자 PC에서 현재 HEAD `8ddc80243fc827e86533fca53358e5faf5858e09` 기준 `pnpm run build`. 오류가 나오면 전체 로그와 실행 HEAD를 전달한다.

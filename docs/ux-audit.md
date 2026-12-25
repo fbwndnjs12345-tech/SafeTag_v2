@@ -512,3 +512,16 @@ sRGB 상대휘도 기반 WCAG 2.x 대비 공식으로 코드에 사용된 고정
 
 - 카테고리 매핑: `bag → bag`, `electronics → electronics`, `wallet → wallet`, `keys → keys`, `bicycle/sports → sports`, `other/unknown → other`. 앱의 `ITEM_CATEGORIES` 실제 value를 사용한다.
 - `Skeleton`의 기본 width 제거로 copy lint false positive 수정. copy lint 정규식은 약화하지 않았다.
+
+
+## 2026-12-25 — Part B B1/B2/B3 구현 상태
+
+| 카드 | 상태 | 반영 사항 | 남은 사항 |
+|---|---|---|---|
+| B0 | 코드 보강 완료 / Preview 미검증 | ItemThumb semantic theme, 카테고리 pure mapping+tests, 3종 헤더 적용, 내 물건 목록 Empty/Error/Skeleton, Skeleton width lint false-positive 수정 | 1220 실사진, 투명 PNG, nav/sheet 겹침, 터치/safe-area |
+| B1 | 대부분 구현 / 부분 미완료 | 홈 재구성, notifications-only activity, 7일/5건/10분 대화 병합, 분실 스캔 수·최근 활동, 선택 시트, 체크리스트·오늘 할 일, UTM 스마트스토어 링크 | 브라우저 Notification.permission과 앱별 푸시 설정의 일치 여부 미확인. 스티커 연결 상태는 source 미확인이라 체크리스트에서 제외. |
+| B2 | 코드 구현 / 외부 검증 대기 | quota 표시/CTA, 검색·필터 칩과 카운트, 상태 우선순위 정렬, ItemState badge, 이름 validation+tests, free-quota 제안서 | 기존 사용자 item_limit 분포와 기존 행 유지/조정 결정은 사용자 제공 대기. |
+| B3 | 코드 구현 / 외부 검증 대기 | 관리/분실 확인 sheet, memo, 민감정보 경고, QR 비활성화 확인, action order, query invalidation | 공식 유실물 신고 URL은 검증 전이므로 TODO. |
+
+- 공식 유실물 신고 URL TODO: 주소 확인 후 별도 반영. 링크를 추정해 넣지 않는다.
+- 로컬 실행 검증은 하지 않았다. 컴포넌트 테스트 불가: 의존성 필요.
