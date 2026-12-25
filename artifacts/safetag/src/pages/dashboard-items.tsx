@@ -15,7 +15,7 @@ import DashboardItemScansPage from "@/pages/dashboard-item-scans"
 import { EmptyState, ErrorState, ItemThumb, SheetHeader, Skeleton, TabHeader } from "@/components/ui/item-thumb"
 import { useLanguage } from "@/lib/language"
 import { getItemQuotaLabel } from "@/lib/item-validation"
-import { getItemState } from "@/lib/item-state"
+import { getItemState, type ItemState } from "@/lib/item-state"
 import { containsSensitivePaymentInfo } from "@/lib/sensitive-message"
 import DashboardEditScanPage from "@/pages/dashboard-edit-scan"
 
@@ -27,10 +27,10 @@ const lostMarker="\n\n[SafeTag 분실 안내] "
 function readLostNote(description:string){const index=description.lastIndexOf(lostMarker);return index<0?{base:description,note:""}:{base:description.slice(0,index),note:description.slice(index+lostMarker.length)}}
 
 
-function ItemRow({item,onOpen,isDark=false}:{item:DisplayItem;onOpen:()=>void;isDark?:boolean}){
- const lost=item.status==="lost";const category=ITEM_CATEGORIES.find(c=>c.value===item.category)?.label??item.category
+function ItemRow({item,onOpen,isDark=false,state}:{item:DisplayItem;onOpen:()=>void;isDark?:boolean;state:ItemState}){
+ const lost=state==="lost";const reported=state==="reported";const recovered=state==="completed";const category=ITEM_CATEGORIES.find(c=>c.value===item.category)?.label??item.category
  return <button type="button" onClick={onOpen} style={{...resetButton,width:"100%",padding:"15px 16px",display:"flex",flexDirection:"row",alignItems:"center",gap:13,backgroundColor:isDark?"#1C1C22":colors.white,textAlign:"left",borderBottom:isDark?"1px solid #26262E":"1px solid #F2F4F6",color:isDark?"#F4F4F6":colors.ink}}>
-  <ItemThumb imageUrl={item.imageUrl} category={item.category} size={48} /><span style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:15,fontWeight:600,color:isDark?"#F4F4F6":"#1E293B",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{item.name}</strong><span style={{display:"flex",alignItems:"center",gap:6,marginTop:5,fontSize:13,color:isDark?"#8E8E98":colors.subtle}}><span>{category}</span>{(lost||item.status==="recovered")&&<><span>·</span><span style={{color:lost?colors.red:colors.green,fontWeight:700}}>{lost?"분실 중":"반환 완료"}</span></>}{item.isShared&&<span style={{color:colors.blue}}>공동 사용</span>}</span></span><ChevronRight size={18} color="#B0B8C1"/>
+  <ItemThumb imageUrl={item.imageUrl} category={item.category} size={48} /><span style={{flex:1,minWidth:0}}><strong style={{display:"block",fontSize:15,fontWeight:600,color:isDark?"#F4F4F6":"#1E293B",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{item.name}</strong><span style={{display:"flex",alignItems:"center",gap:6,marginTop:5,fontSize:13,color:isDark?"#8E8E98":colors.subtle}}><span>{category}</span>{(lost||reported||recovered)&&<><span>·</span><span style={{color:lost?colors.red:reported?colors.blue:colors.green,fontWeight:700}}>{lost?"분실 중":reported?"제보 있음":"반환 완료"}</span></>}{item.isShared&&<span style={{color:colors.blue}}>공동 사용</span>}</span></span><ChevronRight size={18} color="#B0B8C1"/>
  </button>
 }
 function DetailAction({icon:Icon,label,description,onClick,danger=false,isDark=false}:{icon:LucideIcon;label:string;description?:string;onClick:()=>void;danger?:boolean;isDark?:boolean}){
@@ -121,7 +121,7 @@ export default function ItemsPage(){
     : (isLoading || sharedLoading) && showSkeleton ? <div className="space-y-3 rounded-2xl border border-border bg-card p-4">{[0,1,2,3].map(index => <div key={index} className="flex items-center gap-3"><Skeleton width={48} height={48} /><div className="flex-1 space-y-2"><Skeleton width="58%" height={13} /><Skeleton width="82%" height={11} /></div></div>)}</div>
     : (isLoading || sharedLoading) ? <div className="h-0" aria-hidden="true" />
     : filtered.length === 0 ? <EmptyState title={displayItems.length ? t("검색 결과가 없어요") : t("등록된 소지품이 없어요")} description={displayItems.length ? t("검색어나 필터를 변경해 보세요") : t("첫 번째 SafeTag QR 태그를 연결해 보세요")} action={displayItems.length ? <button type="button" onClick={() => { setSearchText(""); setCategoryFilter("all"); setStatusFilter("all") }} className="min-h-11 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">{t("필터 초기화")}</button> : <Link href="/register" className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">{t("소지품 등록하기")}</Link>} />
-    : <div style={{...card,backgroundColor:isDark?"#1C1C22":colors.white,border:isDark?"1px solid #26262E":"none",overflow:"hidden"}}>{filtered.map(item=><ItemRow key={(item.isShared?"shared-":"owned-")+item.id} item={item} isDark={isDark} onOpen={()=>setSelectedId(item.id)}/>)}</div>}
+    : <div style={{...card,backgroundColor:isDark?"#1C1C22":colors.white,border:isDark?"1px solid #26262E":"none",overflow:"hidden"}}>{filtered.map(item=><ItemRow key={(item.isShared?"shared-":"owned-")+item.id} item={item} isDark={isDark} state={getItemState(item,[],reportConversations)} onOpen={()=>setSelectedId(item.id)}/>)}</div>}
    </main>
   </div>
   {filterSheetOpen&&<div role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setFilterSheetOpen(false)}} style={{position:"fixed",inset:0,zIndex:90,backgroundColor:"rgba(25,31,40,.42)",display:"flex",alignItems:"flex-end",justifyContent:"center",boxSizing:"border-box"}}>
