@@ -14,7 +14,8 @@ import DashboardItemQrPage from "@/pages/dashboard-item-qr"
 import DashboardItemScansPage from "@/pages/dashboard-item-scans"
 import { EmptyState, ErrorState, ItemThumb, SheetHeader, Skeleton, TabHeader } from "@/components/ui/item-thumb"
 import { useLanguage } from "@/lib/language"
-import { getItemQuotaLabel } from "@/lib/item-validation"\nimport { getItemState } from "@/lib/item-state"
+import { getItemQuotaLabel } from "@/lib/item-validation"
+import { getItemState } from "@/lib/item-state"
 import DashboardEditScanPage from "@/pages/dashboard-edit-scan"
 
 type DisplayItem = Item & {isShared?:boolean;ownerName?:string;ownerEmail?:string}
@@ -42,7 +43,8 @@ export default function ItemsPage(){
  const { t } = useLanguage();
  const searchQuery=useBrowserSearch();const [,navigate]=useLocation()
  const {data:items=[],isLoading,isError,error:itemsError,refetch}=useItems()
- const {data:sharedItems=[],isLoading:sharedLoading,isError:sharedError,error:sharedItemsError}=useMySharedItems()\n const {data:conversations=[]}=useOwnerMessageConversations()
+ const {data:sharedItems=[],isLoading:sharedLoading,isError:sharedError,error:sharedItemsError}=useMySharedItems()
+ const {data:conversations=[]}=useOwnerMessageConversations()
  const [showSkeleton,setShowSkeleton]=useState(false)
  useEffect(()=>{if(!isLoading&&!sharedLoading){setShowSkeleton(false);return}const timer=window.setTimeout(()=>setShowSkeleton(true),150);return()=>window.clearTimeout(timer)},[isLoading,sharedLoading])
  const deleteItem=useDeleteItem();const updateStatus=useUpdateItemStatus();const setQrActive=useSetQrActive();const updateItem=useUpdateItem()
@@ -55,7 +57,11 @@ export default function ItemsPage(){
  const ownItems:DisplayItem[]=items.map(item=>({...item,isShared:false}))
  const shared:DisplayItem[]=sharedItems.map(item=>({id:item.id,name:item.name,description:item.description,category:item.category as Item["category"],brand:item.brand,color:item.color,status:item.status as Item["status"],imageUrl:item.imageUrl,qrToken:item.qrToken,qrActive:item.qrActive,qrDesign:item.qrDesign,createdAt:item.createdAt,updatedAt:item.updatedAt,userId:item.userId,isShared:true,ownerName:item.ownerName,ownerEmail:item.ownerEmail}))
  const displayItems=Array.from(new Map([...ownItems,...shared].map(item=>[item.id,item])).values())
- const selected=displayItems.find(item=>item.id===selectedId)??null\n const reportConversations=conversations.map(conversation=>({itemId:conversation.itemId,latestMessage:conversation.latestMessage}))\n const reportedIds=new Set(displayItems.filter(item=>getItemState(item,[],reportConversations)==="reported").map(item=>item.id))\n const lostCount=displayItems.filter(item=>item.status==="lost").length\n const reportedCount=reportedIds.size
+ const selected=displayItems.find(item=>item.id===selectedId)??null
+ const reportConversations=conversations.map(conversation=>({itemId:conversation.itemId,latestMessage:conversation.latestMessage}))
+ const reportedIds=new Set(displayItems.filter(item=>getItemState(item,[],reportConversations)==="reported").map(item=>item.id))
+ const lostCount=displayItems.filter(item=>item.status==="lost").length
+ const reportedCount=reportedIds.size
  const selectedNote=selected?readLostNote(selected.description??""):{base:"",note:""}
  useEffect(()=>{setMemoDraft(selectedNote.note)},[selectedId,selected?.description])
  const categoryOptions=[["all","전체"],["bag","가방"],["electronics","전자기기"],["wallet","지갑·카드"],["keys","열쇠·차키"],["sports","스포츠 용품"],["other","기타"]] as const
