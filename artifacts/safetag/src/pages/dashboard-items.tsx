@@ -4,7 +4,7 @@ import { Link, useLocation } from "wouter"
 import { useSearch as useBrowserSearch } from "wouter/use-browser-location"
 import { ChevronRight, Tag, QrCode, Pencil, MapPin, UsersRound, X, Search, SlidersHorizontal, type LucideIcon } from "lucide-react"
 import { ITEM_CATEGORIES, type ItemStatus } from "@/constants"
-import { useItems, useDeleteItem, useUpdateItemStatus, useUpdateItem, useSetQrActive } from "@/hooks/use-items"
+import { useItems, useDeleteItem, useUpdateItemStatus, useUpdateItem, useSetQrActive, useOwnerMessageConversations } from "@/hooks/use-items"
 import { useMySharedItems } from "@/hooks/use-item-sharing"
 import type { Item } from "@/types"
 import { ErrorDiagnosticView } from "@/components/error-diagnostic-view"
@@ -14,7 +14,7 @@ import DashboardItemQrPage from "@/pages/dashboard-item-qr"
 import DashboardItemScansPage from "@/pages/dashboard-item-scans"
 import { EmptyState, ErrorState, ItemThumb, SheetHeader, Skeleton, TabHeader } from "@/components/ui/item-thumb"
 import { useLanguage } from "@/lib/language"
-import { getItemQuotaLabel } from "@/lib/item-validation"
+import { getItemQuotaLabel } from "@/lib/item-validation"\nimport { getItemState } from "@/lib/item-state"
 import DashboardEditScanPage from "@/pages/dashboard-edit-scan"
 
 type DisplayItem = Item & {isShared?:boolean;ownerName?:string;ownerEmail?:string}
@@ -42,7 +42,7 @@ export default function ItemsPage(){
  const { t } = useLanguage();
  const searchQuery=useBrowserSearch();const [,navigate]=useLocation()
  const {data:items=[],isLoading,isError,error:itemsError,refetch}=useItems()
- const {data:sharedItems=[],isLoading:sharedLoading,isError:sharedError,error:sharedItemsError}=useMySharedItems()
+ const {data:sharedItems=[],isLoading:sharedLoading,isError:sharedError,error:sharedItemsError}=useMySharedItems()\n const {data:conversations=[]}=useOwnerMessageConversations()
  const [showSkeleton,setShowSkeleton]=useState(false)
  useEffect(()=>{if(!isLoading&&!sharedLoading){setShowSkeleton(false);return}const timer=window.setTimeout(()=>setShowSkeleton(true),150);return()=>window.clearTimeout(timer)},[isLoading,sharedLoading])
  const deleteItem=useDeleteItem();const updateStatus=useUpdateItemStatus();const setQrActive=useSetQrActive();const updateItem=useUpdateItem()
@@ -55,18 +55,18 @@ export default function ItemsPage(){
  const ownItems:DisplayItem[]=items.map(item=>({...item,isShared:false}))
  const shared:DisplayItem[]=sharedItems.map(item=>({id:item.id,name:item.name,description:item.description,category:item.category as Item["category"],brand:item.brand,color:item.color,status:item.status as Item["status"],imageUrl:item.imageUrl,qrToken:item.qrToken,qrActive:item.qrActive,qrDesign:item.qrDesign,createdAt:item.createdAt,updatedAt:item.updatedAt,userId:item.userId,isShared:true,ownerName:item.ownerName,ownerEmail:item.ownerEmail}))
  const displayItems=Array.from(new Map([...ownItems,...shared].map(item=>[item.id,item])).values())
- const selected=displayItems.find(item=>item.id===selectedId)??null
+ const selected=displayItems.find(item=>item.id===selectedId)??null\n const reportConversations=conversations.map(conversation=>({itemId:conversation.itemId,latestMessage:conversation.latestMessage}))\n const reportedIds=new Set(displayItems.filter(item=>getItemState(item,[],reportConversations)==="reported").map(item=>item.id))\n const lostCount=displayItems.filter(item=>item.status==="lost").length\n const reportedCount=reportedIds.size
  const selectedNote=selected?readLostNote(selected.description??""):{base:"",note:""}
  useEffect(()=>{setMemoDraft(selectedNote.note)},[selectedId,selected?.description])
  const categoryOptions=[["all","전체"],["bag","가방"],["electronics","전자기기"],["wallet","지갑·카드"],["keys","열쇠·차키"],["sports","스포츠 용품"],["other","기타"]] as const
  const filterItems=(status:string,category:string)=>displayItems.filter(item=>{
-  const statusMatch=status==="all"||(status==="lost"?item.status==="lost":status==="safe"?item.status!=="lost":item.status===status)
+  const statusMatch=status==="all"||(status==="lost"?item.status==="lost":status==="reported"?reportedIds.has(item.id):status==="safe"?item.status!=="lost":item.status===status)
   const categoryMatch=category==="all"||(category==="other"?!["bag","electronics","wallet","keys","sports"].includes(item.category):item.category===category)
   const query=searchText.trim().toLocaleLowerCase()
   const categoryName=ITEM_CATEGORIES.find(c=>c.value===item.category)?.label??item.category
   const searchMatch=!query||item.name.toLocaleLowerCase().includes(query)||(item.brand??"").toLocaleLowerCase().includes(query)||categoryName.toLocaleLowerCase().includes(query)
   return statusMatch&&categoryMatch&&searchMatch
- });const filtered=filterItems(statusFilter,categoryFilter).sort((a,b)=>sortOrder==="name"?a.name.localeCompare(b.name,"ko"):new Date(b.createdAt).getTime()-new Date(a.createdAt).getTime());
+ });const filtered=filterItems(statusFilter,categoryFilter).sort((a,b)=>{if(sortOrder==="name")return a.name.localeCompare(b.name,"ko");const rank=(item:DisplayItem)=>item.status==="lost"?0:reportedIds.has(item.id)?1:item.status==="recovered"?2:3;const priority=rank(a)-rank(b);if(priority!==0)return priority;const activityTime=(item:DisplayItem)=>new Date(conversations.find(c=>c.itemId===item.id)?.latestMessageAt??item.updatedAt??item.createdAt).getTime();return activityTime(b)-activityTime(a)});
  const confirmDelete=()=>{if(deleteId){deleteItem.mutate(deleteId);if(selectedId===deleteId)setSelectedId(null);setDeleteId(null)}}
  const saveLostMemo=async()=>{
   if(!selected||selected.isShared)return
@@ -101,9 +101,12 @@ export default function ItemsPage(){
       <input type="search" value={searchText} onChange={e=>setSearchText(e.target.value)} placeholder="물건 이름, 브랜드, 카테고리 검색" aria-label="물건 이름, 브랜드, 카테고리 검색" style={{flex:1,minWidth:0,border:"none",backgroundColor:"transparent",fontSize:"16px",outline:"none",color:isDark?"#F4F4F6":"#191F28"}}/>
       {searchText.length>0&&<button type="button" aria-label="검색어 초기화" onClick={()=>setSearchText("")} style={{...resetButton,width:44,height:44,borderRadius:9999,backgroundColor:"#D1D6DB",color:"#FFFFFF",fontSize:13,flexShrink:0}}>✕</button>}
      </div>
-     <button type="button" aria-label="필터 및 정렬 열기" aria-expanded={filterSheetOpen} onClick={()=>setFilterSheetOpen(true)} style={{...resetButton,position:"relative",width:46,height:46,borderRadius:14,backgroundColor:isDark?"#1C1C22":"#FFFFFF",color:isDark?"#F4F4F6":"#191F28",display:"inline-flex",alignItems:"center",justifyContent:"center",flexShrink:0,boxShadow:isDark?"none":"0 1px 3px rgba(0,0,0,0.05)"}}>
-      <SlidersHorizontal size={19}/>{(statusFilter!=="all"||categoryFilter!=="all"||sortOrder!=="latest")&&<span aria-label="필터 적용 중" style={{position:"absolute",top:8,right:8,width:8,height:8,borderRadius:99,backgroundColor:"#3182F6",border:"2px solid "+(isDark?"#1C1C22":"#FFFFFF")}}/>}
+     <button type="button" aria-label="필터 및 정렬 열기" aria-expanded={filterSheetOpen} onClick={()=>setFilterSheetOpen(true)} style={{...resetButton,position:"relative",minWidth:76,height:46,padding:"0 12px",borderRadius:14,backgroundColor:isDark?"#1C1C22":"#FFFFFF",color:isDark?"#F4F4F6":"#191F28",display:"inline-flex",alignItems:"center",justifyContent:"center",gap:7,flexShrink:0,boxShadow:isDark?"none":"0 1px 3px rgba(0,0,0,0.05)"}}>
+      <SlidersHorizontal size={17}/><span>필터</span>{(statusFilter!=="all"||categoryFilter!=="all"||sortOrder!=="latest")&&<span aria-label="필터 적용 중" style={{position:"absolute",top:8,right:8,width:8,height:8,borderRadius:99,backgroundColor:"#3182F6",border:"2px solid "+(isDark?"#1C1C22":"#FFFFFF")}}/>}
      </button>
+    </div>
+    <div className="mb-3 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="물품 상태 필터">
+     {([{value:"all",label:t("전체"),count:displayItems.length},{value:"lost",label:t("분실 중"),count:lostCount},{value:"reported",label:t("제보 있음"),count:reportedCount}] as const).map(option=><button key={option.value} type="button" aria-pressed={statusFilter===option.value} onClick={()=>setStatusFilter(option.value)} className={["min-h-9 shrink-0 rounded-full border px-3 text-xs font-semibold",statusFilter===option.value?"border-primary bg-primary/10 text-primary":"border-border bg-card text-muted-foreground"].join(" ")}>{option.label} {option.count}</button>)}
     </div>
    {sharedError&&<div style={{marginBottom:12}}><ErrorDiagnosticView error={sharedItemsError} onRetry={()=>window.location.reload()} /></div>}
     {isError ? <ErrorState title={itemsError instanceof Error ? itemsError.message : t("불러오지 못했어요")} onRetry={() => void refetch()} />
@@ -126,7 +129,7 @@ export default function ItemsPage(){
     <div style={{marginBottom:23}}>
      <h3 style={{fontSize:14,fontWeight:750,margin:"0 0 11px"}}>보호 상태</h3>
      <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:8}}>
-      {([{value:"all",label:"전체"},{value:"safe",label:"등록됨"},{value:"lost",label:"분실 중"}] as const).map(option=><button key={option.value} type="button" aria-pressed={statusFilter===option.value} onClick={()=>setStatusFilter(option.value)} style={{...resetButton,minHeight:44,borderRadius:11,border:statusFilter===option.value?"1px solid #3182F6":"1px solid "+(isDark?"#34343D":"#E5E8EB"),backgroundColor:statusFilter===option.value?(isDark?"#1E3555":"#EAF2FF"):(isDark?"#222229":"#FFFFFF"),color:statusFilter===option.value?"#3182F6":isDark?"#D4D4D8":"#475467",fontSize:13,fontWeight:700}}>{option.label}</button>)}
+      {([{value:"all",label:"전체"},{value:"safe",label:"등록됨"},{value:"lost",label:"분실 중"},{value:"reported",label:"제보 있음"}] as const).map(option=><button key={option.value} type="button" aria-pressed={statusFilter===option.value} onClick={()=>setStatusFilter(option.value)} style={{...resetButton,minHeight:44,borderRadius:11,border:statusFilter===option.value?"1px solid #3182F6":"1px solid "+(isDark?"#34343D":"#E5E8EB"),backgroundColor:statusFilter===option.value?(isDark?"#1E3555":"#EAF2FF"):(isDark?"#222229":"#FFFFFF"),color:statusFilter===option.value?"#3182F6":isDark?"#D4D4D8":"#475467",fontSize:13,fontWeight:700}}>{option.label}</button>)}
      </div>
     </div>
     <div style={{marginBottom:22}}>
