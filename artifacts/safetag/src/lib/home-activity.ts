@@ -1,6 +1,7 @@
 export interface HomeNotification {
   id: string
   itemId: string | null
+  conversationId: string | null
   type: string
   title: string
   body: string | null
@@ -28,8 +29,8 @@ export function getHomeActivity(
   const merged: HomeActivityEntry[] = []
   for (const entry of ordered) {
     const timestamp = new Date(entry.createdAt).getTime()
-    const previous = entry.type === "message" && entry.itemId
-      ? merged.find((candidate) => candidate.type === "message" && candidate.itemId === entry.itemId
+    const previous = entry.type === "message" && entry.conversationId
+      ? merged.find((candidate) => candidate.type === "message" && candidate.conversationId === entry.conversationId
         && Math.abs(new Date(candidate.createdAt).getTime() - timestamp) <= 10 * 60 * 1000)
       : undefined
     if (previous) previous.count += 1

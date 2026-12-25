@@ -3,7 +3,7 @@ import { getHomeActivity, type HomeNotification } from "./home-activity"
 
 const now = Date.parse("2026-12-25T12:00:00.000Z")
 const notification = (id: string, type: string, createdAt: string, itemId: string | null = "item-1"): HomeNotification => ({
-  id, type, createdAt, itemId, title: id, body: null, actionUrl: null,
+  id, type, createdAt, itemId, conversationId: type === "message" ? "conversation-1" : null, title: id, body: null, actionUrl: null,
 })
 
 describe("getHomeActivity", () => {
@@ -19,7 +19,7 @@ describe("getHomeActivity", () => {
     const entries = [
       notification("newest", "message", "2026-12-25T11:58:00.000Z"),
       notification("older", "message", "2026-12-25T11:51:00.000Z"),
-      notification("other", "message", "2026-12-25T11:40:00.000Z", "item-2"),
+      { ...notification("other", "message", "2026-12-25T11:40:00.000Z", "item-2"), conversationId: "conversation-2" },
     ]
     const result = getHomeActivity(entries, new Set(["item-1", "item-2"]), now)
     expect(result).toHaveLength(2)
