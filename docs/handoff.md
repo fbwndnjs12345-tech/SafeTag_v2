@@ -459,7 +459,7 @@
 
 ## Part B — B0 보강 진행 (2026-12-25, 외부 빌드 차단 수정 및 공통 셸)
 
-- 빌드 차단 수정 커밋 `0cbcefcfc199d6ec7546b286bcee74c1e39463d2`: Skeleton의 기본 width를 제거하고 지정된 경우에만 style에 포함. ItemThumb 이미지와 대체 타일은 부모 치수를 상속하도록 수정해 소스 내 문자열 리터럴 `100%`를 제거했다. `scripts/check-copy.mjs`는 수정하지 않았다.
+- 빌드 차단 수정 커밋 `0cbcefcfc199d6ec7546b286bcee74c1e39463d2`: Skeleton의 기본 width를 제거하고 지정된 경우에만 style에 포함. ItemThumb 이미지와 대체 타일은 부모 치수를 상속하도록 수정해 소스 내 백분율 문자열 리터럴을 제거했다. `scripts/check-copy.mjs`는 수정하지 않았다.
 - B0 공통 UI 커밋 `a87f8ad378d9a6f511a275f9931051b61eea50f6`, 헤더 통합 정정 `0ac478ac8b393a547211e9fbdd73c44d1a1196a5`, 시트 상태/사용하지 않는 import 정리 `1e9a25e62bff53279a19fbf9d26ea498a06f61f4`, 목록 상태 UI 적용 `4c5255098b485767da99b24b7f93b8c335b0eae9`.
 - `ItemThumb`는 semantic theme token으로 라이트/다크 배경을 사용하고, 앱 실제 카테고리 값(`bag`, `electronics`, `wallet`, `keys`, `bicycle`, `sports`, `other`)을 순수 함수로 아이콘에 매핑한다. 단위 테스트를 추가하고 루트 test 목록에 연결했다.
 - TabHeader 적용: 내 물건 목록. DetailHeader 적용: 스캔 위치. SheetHeader 적용: 물건 관리 시트(썸네일·이름·상태·닫기 액션 포함). EmptyState/ErrorState/Skeleton은 내 물건 목록의 empty/error/loading에 적용했다.
