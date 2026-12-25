@@ -131,7 +131,7 @@ export default function ItemsPage(){
     <div style={{marginBottom:23}}>
      <h3 style={{fontSize:14,fontWeight:750,margin:"0 0 11px"}}>정렬 기준</h3>
      <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:8}}>
-      {([{value:"latest",label:"최신 등록순"},{value:"name",label:"이름순"}] as const).map(option=><button key={option.value} type="button" aria-pressed={sortOrder===option.value} onClick={()=>setSortOrder(option.value)} style={{...resetButton,minHeight:44,borderRadius:11,border:sortOrder===option.value?"1px solid #3182F6":"1px solid "+(isDark?"#34343D":"#E5E8EB"),backgroundColor:sortOrder===option.value?(isDark?"#1E3555":"#EAF2FF"):(isDark?"#222229":"#FFFFFF"),color:sortOrder===option.value?"#3182F6":isDark?"#D4D4D8":"#475467",fontSize:13,fontWeight:700}}>{option.label}</button>)}
+      {([{value:"latest",label:"상태 및 최근 활동순"}] as const).map(option=><button key={option.value} type="button" aria-pressed={sortOrder===option.value} onClick={()=>setSortOrder(option.value)} style={{...resetButton,minHeight:44,borderRadius:11,border:sortOrder===option.value?"1px solid #3182F6":"1px solid "+(isDark?"#34343D":"#E5E8EB"),backgroundColor:sortOrder===option.value?(isDark?"#1E3555":"#EAF2FF"):(isDark?"#222229":"#FFFFFF"),color:sortOrder===option.value?"#3182F6":isDark?"#D4D4D8":"#475467",fontSize:13,fontWeight:700}}>{option.label}</button>)}
      </div>
     </div>
     <div style={{marginBottom:23}}>

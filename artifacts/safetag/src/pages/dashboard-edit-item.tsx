@@ -10,7 +10,7 @@ import { useItem, useUpdateItem, useDeleteItem } from "@/hooks/use-items"
 import { getItemNameIssue } from "@/lib/item-validation"
 
 const schema = z.object({
-  name: z.string().trim().min(2, "물건 이름은 두 글자 이상 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
+  name: z.string().trim().min(1, "물건 이름을 입력해주세요.").refine(value => getItemNameIssue(value) !== "too-short", "물건 이름은 두 글자 이상 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
   brand: z.string().max(50, "최대 50자 이내로 입력해주세요.").optional(),
   color: z.string().max(20, "최대 20자 이내로 입력해주세요.").optional(),
   description: z.string().max(300, "최대 300자 이내로 입력해주세요.").optional(),
