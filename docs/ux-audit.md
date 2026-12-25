@@ -489,3 +489,13 @@ sRGB 상대휘도 기반 WCAG 2.x 대비 공식으로 코드에 사용된 고정
 - **중복 설정:** `index.html`은 홈 canonical/robots/OG 기본값, `seo.js`는 현재 경로별 메타, Vite 스냅샷 플러그인은 공개 정적 페이지 메타를 담당한다. 각 경로에서 기존 meta selector를 갱신하므로 동일 selector의 meta 태그가 중복 생성되지는 않는다. 메타 값은 HTML·스크립트·빌드 플러그인에 각각 기본값으로 존재해 변경 시 동기화가 필요하다. 루트 `vercel.json`은 SPA rewrite만, `artifacts/safetag/vercel.json`은 앱 응답 헤더와 rewrite를 담당한다. `/support/chat`의 개별 noindex 헤더는 `/support/(.*)`와 중복 매칭되므로 제거하고 wildcard 하나로 통일했다.
 - **FinderApp/OwnerApp 경계:** `App.tsx`의 public finder 분기 구조를 유지했다. 인증 timeout 및 세션 복구 UI는 `OwnerApp.tsx`의 인증 보호 경로에만 두며 FinderApp에는 인증 로딩/timeout UI를 추가하지 않았다.
 - **검증 한계:** 소스 정적 점검만 수행했다. 실제 생성 snapshot, Vercel route matching, 검색엔진 크롤러 응답 헤더는 사용자의 외부 `pnpm run build` 및 배포 전 HTTP 확인이 필요하다.
+
+
+## Part B — B0 공통 셸 결함 등록 (2026-12-25)
+
+| ID | 영역 | 결함 | 상태 | 수정 |
+|---|---|---|---|---|
+| SH-001 | 내비게이션 | 설정 탭이 '마이'로 표시되어 목적이 불명확 | 완료 | 설정 라벨로 변경, 활성 대비 강화 |
+| SH-002 | 물품 썸네일 | 다크 모드 배경 위 투명/어두운 사진이 검게 보일 수 있음 | 진행 | 흰색 고정 배경과 object-cover 공통 ItemThumb 적용 |
+| SH-003 | 공통 UI | 페이지 간 썸네일·헤더·빈/오류/스켈레톤 패턴이 분산 | 진행 | 공통 primitive 추가, 전체 화면 통합은 후속 B0 작업 |
+| SH-004 | 내비게이션 | 메시지 탭 읽음 뱃지 단일 소스 및 중복 렌더 검증 필요 | 미착수 | Preview 확인 필요 |

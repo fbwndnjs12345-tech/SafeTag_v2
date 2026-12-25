@@ -425,3 +425,17 @@
 - Preview 자동 생성 트리거 확인용 문서 커밋: `[deploy] docs: finalize Part A handoff and bundle follow-up spec`.
 
 - D1 외부 검증 완료(로컬 PostgreSQL 전후·롤백), 운영 적용은 사용자가 수행
+
+
+## Part B — B0 첫 세션 진행 기록 (2026-12-25)
+
+- 전체 B0~B3 명세를 사용자 제공 메시지와 대조해 `docs/spec/B-owner.md`를 전체 교체했다. 별도 원문은 필요하지 않다.
+- 작업 브랜치: `ux-overhaul`. 시작 HEAD `f294d3ae53d128fef825ee1bf16150c70deb02be`; 명세 갱신 커밋 `18ad3fd8a05e2042ce9a1320b515f0d4b37ad8f7`.
+- B0 진행: 모바일 내비 설정 탭 라벨을 '마이'에서 '설정'으로 변경하고 활성 대비를 강화. 메시지 뱃지는 현재 conversations unreadCount 단일 소스임을 코드에서 확인(알림 unread와 더하지 않음). 기존 내비는 safe-area 및 5열 44px 이상 터치 영역을 갖고, Radix dialog overlay/sheet z-index는 nav보다 높게 설정되어 있음.
+- 공통 `ItemThumb`, `TabHeader`, `DetailHeader`, `SheetHeader`, `EmptyState`, `ErrorState`, `Skeleton` primitive를 추가하고 내 물건 목록 썸네일을 공통 ItemThumb로 교체했다. 흰 배경으로 투명 PNG 및 어두운 사진의 다크 배경 혼합 문제를 완화한다.
+- 결함 ID: SH-001 완료, SH-002 진행, SH-003 진행, SH-004 Preview 미검증.
+- B0 미완료: 3종 헤더 전 화면 통합, 스캔 위치의 화살표 헤더 교체, 공통 Empty/Error/Skeleton의 주요 페이지 통합, 썸네일 '1220' 실제 사진 재현 검증.
+- B1/B2/B3: 미착수.
+- 로컬 실행: 로컬 환경에서 실행하지 못했으므로 코드 검증 및 빌드 **미검증**. 컴포넌트 테스트 불가: 의존성 필요(테스트 환경 설치/실행 미시도).
+- 운영 DB 적용 없음, main 변경 없음, 배포 API 호출 없음, 새 의존성 없음, 비밀키 열람 없음, B4 이후 작업 없음.
+- 다음: B0 잔여 통합을 끝내고 CI gate 결과 확인 후 B1로 이동. 현재 HEAD는 이 handoff 갱신 커밋 SHA를 참조한다.
