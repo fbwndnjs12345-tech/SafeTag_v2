@@ -16,6 +16,7 @@ import { EmptyState, ErrorState, ItemThumb, SheetHeader, Skeleton, TabHeader } f
 import { useLanguage } from "@/lib/language"
 import { getItemQuotaLabel } from "@/lib/item-validation"
 import { getItemState } from "@/lib/item-state"
+import { containsSensitivePaymentInfo } from "@/lib/sensitive-message"
 import DashboardEditScanPage from "@/pages/dashboard-edit-scan"
 
 type DisplayItem = Item & {isShared?:boolean;ownerName?:string;ownerEmail?:string}
@@ -51,6 +52,7 @@ export default function ItemsPage(){
  const [statusFilter,setStatusFilter]=useState("all");const [categoryFilter,setCategoryFilter]=useState("all");const [searchText,setSearchText]=useState("");const [sortOrder,setSortOrder]=useState<"latest"|"name">("latest");const [filterSheetOpen,setFilterSheetOpen]=useState(false)
  const [quota,setQuota]=useState<ItemQuota|null>(null);useEffect(()=>{let active=true;fetchItemQuota().then(value=>{if(active)setQuota(value)}).catch(()=>undefined);return()=>{active=false}},[])
  const [selectedId,setSelectedId]=useState<string|null>(null);const [deleteId,setDeleteId]=useState<string|null>(null);const [memoDraft,setMemoDraft]=useState("")
+ const [lostConfirmOpen,setLostConfirmOpen]=useState(false);const [promiseEnabled,setPromiseEnabled]=useState(false);const [qrDisableConfirmOpen,setQrDisableConfirmOpen]=useState(false)
  useEffect(()=>{if(!selectedId)return;window.history.pushState({...window.history.state,safetagItemSheet:true},"",window.location.href);const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape"){event.preventDefault();if(window.history.state?.safetagItemSheet)window.history.back();else setSelectedId(null)}};const onPopState=()=>setSelectedId(null);window.addEventListener("keydown",onKeyDown);window.addEventListener("popstate",onPopState);return()=>{window.removeEventListener("keydown",onKeyDown);window.removeEventListener("popstate",onPopState)}},[selectedId])
  const closeSheet=()=>{if(window.history.state?.safetagItemSheet)window.history.back();else setSelectedId(null)}
  const params=new URLSearchParams(searchQuery);const editId=params.get("edit");const itemId=params.get("item");const view=params.get("view")
@@ -74,24 +76,23 @@ export default function ItemsPage(){
   return statusMatch&&categoryMatch&&searchMatch
  });const filtered=filterItems(statusFilter,categoryFilter).sort((a,b)=>{if(sortOrder==="name")return a.name.localeCompare(b.name,"ko");const rank=(item:DisplayItem)=>item.status==="lost"?0:reportedIds.has(item.id)?1:item.status==="recovered"?2:3;const priority=rank(a)-rank(b);if(priority!==0)return priority;const activityTime=(item:DisplayItem)=>new Date(conversations.find(c=>c.itemId===item.id)?.latestMessageAt??item.updatedAt??item.createdAt).getTime();return activityTime(b)-activityTime(a)});
  const confirmDelete=()=>{if(deleteId){deleteItem.mutate(deleteId);if(selectedId===deleteId)setSelectedId(null);setDeleteId(null)}}
+ const memoHasSensitiveData=containsSensitivePaymentInfo(memoDraft)||/(?:01[016789][- ]?\\d{3,4}[- ]?\\d{4}|\\d{2,3}-\\d{3,4}-\\d{4})/.test(memoDraft)
  const saveLostMemo=async()=>{
   if(!selected||selected.isShared)return
-  const description=(selectedNote.base+ (memoDraft.trim()?lostMarker+memoDraft.trim():"")).trim()
+  const description=(selectedNote.base+(memoDraft.trim()?lostMarker+memoDraft.trim():"")).trim()
   try{await updateItem.mutateAsync({id:selected.id,name:selected.name,description,category:selected.category,brand:selected.brand,color:selected.color,status:"lost",photo:null})}catch{}
  }
- const toggleLost=async()=>{
+ const toggleLost=()=>{if(!selected||selected.isShared)return;setPromiseEnabled(false);setLostConfirmOpen(true)}
+ const confirmLostChange=async()=>{
   if(!selected||selected.isShared)return
   const nextStatus:ItemStatus=selected.status==="lost"?"active":"lost"
-   const confirmation=nextStatus==="lost"?"이 소지품을 분실 중으로 변경할까요? 분실 신고가 활성화됩니다.":"분실 신고를 해제할까요?"
-   if(!window.confirm(confirmation))return
-  const hasNote=!!memoDraft.trim()||!!selectedNote.note
-  if(hasNote){
-   const description=(selectedNote.base+(nextStatus==="lost"&&memoDraft.trim()?lostMarker+memoDraft.trim():"")).trim()
-   try{await updateItem.mutateAsync({id:selected.id,name:selected.name,description,category:selected.category,brand:selected.brand,color:selected.color,status:nextStatus,photo:null})}catch{}
-  }else{
-   updateStatus.mutate({id:selected.id,status:nextStatus})
-  }
+  const note=nextStatus==="lost"?[promiseEnabled?"찾아주시면 꼭 사례하겠습니다.":"",memoDraft.trim()].filter(Boolean).join(" "):""
+  const description=(selectedNote.base+(note?lostMarker+note:"")).trim()
+  try{await updateItem.mutateAsync({id:selected.id,name:selected.name,description,category:selected.category,brand:selected.brand,color:selected.color,status:nextStatus,photo:null});setLostConfirmOpen(false)}
+  catch{}
  }
+ const toggleQrActive=()=>{if(!selected||selected.isShared)return;if(selected.qrActive)setQrDisableConfirmOpen(true);else setQrActive.mutate({id:selected.id,active:true})}
+ const confirmDisableQr=()=>{if(!selected||selected.isShared)return;setQrActive.mutate({id:selected.id,active:false});setQrDisableConfirmOpen(false)}
  if(editId)return <DashboardEditItemPage itemId={editId}/>
  if(itemId&&view==="qr")return <DashboardItemQrPage/>
  if(itemId&&view==="scans")return <DashboardItemScansPage/>
@@ -154,18 +155,21 @@ export default function ItemsPage(){
      <ItemThumb imageUrl={selected.imageUrl} category={selected.category} size={64}/><div style={{minWidth:0,flex:1}}><strong style={{fontSize:17,display:"block",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{selected.name}</strong><span style={{fontSize:13,color:colors.subtle,display:"block",marginTop:4}}>{selectedCategory}</span><span style={{fontSize:13,fontWeight:700,color:selected.status==="lost"?colors.red:colors.green,display:"block",marginTop:5}}>{selected.status==="lost"?"분실 중":"반환 완료"}</span></div>
     </div>
     {!selected.isShared&&<div style={{...card,backgroundColor:isDark?"#1C1C22":colors.white,border:isDark?"1px solid #26262E":"none",padding:16,marginTop:12}}>
-     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}><div><strong style={{fontSize:14}}>분실 상태</strong><p style={{fontSize:13,color:colors.subtle,margin:"4px 0 0"}}>{selected.status==="lost"?"분실 신고가 활성화되었습니다":"현재 분실 신고가 해제된 상태입니다"}</p></div><button type="button" role="switch" aria-checked={selected.status==="lost"} disabled={updateStatus.isPending||updateItem.isPending} onClick={()=>void toggleLost()} style={{...resetButton,width:52,height:44,borderRadius:9999,padding:3,backgroundColor:selected.status==="lost"?"#F04438":"#D8DDE3",display:"flex",alignItems:"center",justifyContent:selected.status==="lost"?"flex-end":"flex-start"}}><span style={{width:24,height:24,borderRadius:9999,backgroundColor:colors.white,boxShadow:"0 1px 3px rgba(0,0,0,.18)"}}/></button></div>
-     {selected.status==="lost"&&<div style={{marginTop:14}}><label htmlFor="lost-note" style={{fontSize:13,fontWeight:700,display:"block",marginBottom:7}}>습득자에게 보여줄 분실 긴급 메모</label><textarea id="lost-note" value={memoDraft} onChange={e=>setMemoDraft(e.target.value)} maxLength={250} rows={3} placeholder="예: 검정 케이스가 씌워져 있습니다. 발견하시면 연락 부탁드립니다." style={{width:"100%",minHeight:78,boxSizing:"border-box",resize:"vertical",border:0,borderRadius:12,backgroundColor:isDark?"#25252D":colors.page,color:isDark?"#F4F4F6":colors.ink,padding:12,fontFamily:"inherit",fontSize:13,outline:"none"}}/><button type="button" disabled={updateItem.isPending} onClick={()=>void saveLostMemo()} style={{...resetButton,marginTop:8,padding:"9px 13px",borderRadius:10,backgroundColor:colors.blue,color:colors.white,fontSize:13,fontWeight:700}}>{updateItem.isPending?"저장 중...":"긴급 메모 저장"}</button><p style={{fontSize:13,color:colors.subtle,lineHeight:1.5,margin:"7px 0 0"}}>기존 물건 설명은 유지되며, 긴급 메모는 공개 QR 안내의 설명에 함께 표시됩니다.</p></div>}
+     <button type="button" disabled={updateItem.isPending||updateStatus.isPending} onClick={toggleLost} className="flex min-h-12 w-full items-center justify-center rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground">{selected.status==="lost"?"분실 신고 해제":"분실로 표시"}</button>
+     {selected.status==="lost"&&<div style={{marginTop:14}}><label htmlFor="lost-note" style={{fontSize:13,fontWeight:700,display:"block",marginBottom:7}}>습득자에게 보여줄 분실 긴급 메모</label><textarea id="lost-note" value={memoDraft} onChange={e=>setMemoDraft(e.target.value)} maxLength={250} rows={3} placeholder="예: 검정 케이스가 씌워져 있습니다. 발견하시면 연락 부탁드립니다." style={{width:"100%",minHeight:78,boxSizing:"border-box",resize:"vertical",border:0,borderRadius:12,backgroundColor:isDark?"#25252D":colors.page,color:isDark?"#F4F4F6":colors.ink,padding:12,fontFamily:"inherit",fontSize:13,outline:"none"}}/>{memoHasSensitiveData&&<p role="alert" className="mt-2 text-xs text-destructive">전화번호나 금융정보는 공개 메모에 입력하지 마세요.</p>}<button type="button" disabled={updateItem.isPending} onClick={()=>void saveLostMemo()} style={{...resetButton,marginTop:8,padding:"9px 13px",borderRadius:10,backgroundColor:colors.blue,color:colors.white,fontSize:13,fontWeight:700}}>{updateItem.isPending?"저장 중...":"긴급 메모 저장"}</button><p style={{fontSize:13,color:colors.subtle,lineHeight:1.5,margin:"7px 0 0"}}>기존 물건 설명은 유지되며, 긴급 메모는 공개 QR 안내의 설명에 함께 표시됩니다.</p></div>}
     </div>}
-    {!selected.isShared&&<div style={{...card,backgroundColor:isDark?"#1C1C22":colors.white,border:isDark?"1px solid #26262E":"none",padding:16,marginTop:12}}><div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}><div><strong style={{fontSize:14}}>QR 스티커 사용 상태</strong><p style={{fontSize:13,color:colors.subtle,margin:"4px 0 0"}}>{selected.qrActive?"스티커가 활성화되어 있어요.":"일시 정지된 태그입니다."}</p></div><button type="button" role="switch" aria-checked={selected.qrActive} disabled={setQrActive.isPending} onClick={()=>setQrActive.mutate({id:selected.id,active:!selected.qrActive})} style={{...resetButton,width:52,height:44,borderRadius:9999,padding:3,backgroundColor:selected.qrActive?colors.blue:"#D8DDE3",display:"flex",alignItems:"center",justifyContent:selected.qrActive?"flex-end":"flex-start"}}><span style={{width:24,height:24,borderRadius:9999,backgroundColor:colors.white,boxShadow:"0 1px 3px rgba(0,0,0,.18)"}}/></button></div></div>}
     <div style={{...card,backgroundColor:isDark?"#1C1C22":colors.white,border:isDark?"1px solid #26262E":"none",padding:"2px 16px",marginTop:12}}>
+     <DetailAction icon={MapPin} label="스캔 기록" description="QR 스캔 내역 확인" onClick={()=>navigate("/items?item="+encodeURIComponent(selected.id)+"&view=scans")} isDark={isDark}/>
      <DetailAction icon={QrCode} label="QR 코드 보기" description="QR 이미지 저장 및 공유" onClick={()=>navigate("/items?item="+encodeURIComponent(selected.id)+"&view=qr")} isDark={isDark}/>
      {!selected.isShared&&<DetailAction icon={Pencil} label="정보 수정" description="이름, 사진, 카테고리 및 설명" onClick={()=>navigate("/items?edit="+encodeURIComponent(selected.id))} isDark={isDark}/>}
-     <DetailAction icon={MapPin} label="스캔 위치 및 기록" description="QR 스캔 내역 확인" onClick={()=>navigate("/items?item="+encodeURIComponent(selected.id)+"&view=scans")} isDark={isDark}/>
-
     </div>
+    {!selected.isShared&&<details className="mt-3 rounded-2xl border border-border bg-card p-4 text-card-foreground"><summary className="cursor-pointer list-none text-sm font-semibold">고급</summary><div className="mt-3 flex items-center justify-between gap-3"><div><strong className="text-sm">QR 스티커 사용</strong><p className="mt-1 text-xs text-muted-foreground">{selected.qrActive?"스티커가 활성화되어 있어요.":"일시 정지된 태그입니다."}</p></div><button type="button" role="switch" aria-checked={selected.qrActive} disabled={setQrActive.isPending} onClick={toggleQrActive} className="min-h-11 rounded-xl border border-border px-3 text-xs font-semibold">{selected.qrActive?"비활성화":"활성화"}</button></div></details>}
     {selected.isShared&&<p style={{fontSize:13,color:colors.subtle,textAlign:"center",margin:"12px 4px 0"}}><UsersRound size={13} style={{verticalAlign:"middle",marginRight:4}}/>공유받은 소지품은 소유자만 수정하거나 삭제할 수 있습니다.</p>}
+    <div aria-hidden="true" className="pointer-events-none sticky bottom-[-20px] -mx-[18px] h-6 bg-gradient-to-t from-background to-transparent"/>
    </section>
+  </div>}
+  {lostConfirmOpen&&selected&&!selected.isShared&&<div role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setLostConfirmOpen(false)}} className="fixed inset-0 z-[100] flex items-end justify-center bg-black/45"><section role="dialog" aria-modal="true" aria-labelledby="lost-confirm-title" className="w-full max-w-[500px] rounded-t-3xl bg-background p-5 pb-[calc(20px+env(safe-area-inset-bottom))] text-foreground"><div className="mx-auto mb-4 h-1 w-9 rounded-full bg-muted"/><h2 id="lost-confirm-title" className="text-lg font-bold">{selected.status==="lost"?"분실 신고를 해제할까요?":"분실로 표시할까요?"}</h2><p className="mt-2 text-sm text-muted-foreground">습득자 화면에 '주인이 지금 찾고 있어요'가 표시돼요.</p>{selected.status!=="lost"&&<div className="mt-4 space-y-3"><label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={promiseEnabled} onChange={event=>setPromiseEnabled(event.target.checked)} className="h-4 w-4 accent-primary"/>찾아주시면 사례하겠습니다.</label><div><label htmlFor="lost-confirm-note" className="mb-2 block text-sm font-semibold">짧은 안내 메모 (선택)</label><textarea id="lost-confirm-note" value={memoDraft} onChange={event=>setMemoDraft(event.target.value)} maxLength={180} rows={3} className="w-full resize-y rounded-xl border border-border bg-card p-3 text-sm text-foreground" placeholder="물건의 특징이나 반환 방법을 적어주세요." />{memoHasSensitiveData&&<p role="alert" className="mt-2 text-xs text-destructive">전화번호나 금융정보는 공개 메모에 입력하지 마세요.</p>}</div></div>}<div className="mt-5 flex gap-2"><button type="button" onClick={()=>setLostConfirmOpen(false)} className="min-h-12 flex-1 rounded-xl border border-border text-sm font-semibold">취소</button><button type="button" disabled={updateItem.isPending} onClick={()=>void confirmLostChange()} className="min-h-12 flex-1 rounded-xl bg-primary text-sm font-bold text-primary-foreground">{selected.status==="lost"?"분실 해제":"분실로 표시"}</button></div></section></div>}
+  {qrDisableConfirmOpen&&selected&&!selected.isShared&&<div role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setQrDisableConfirmOpen(false)}} className="fixed inset-0 z-[100] flex items-end justify-center bg-black/45"><section role="dialog" aria-modal="true" className="w-full max-w-[500px] rounded-t-3xl bg-background p-5 pb-[calc(20px+env(safe-area-inset-bottom))] text-foreground"><h2 className="text-lg font-bold">QR 스티커를 비활성화할까요?</h2><p className="mt-2 text-sm text-muted-foreground">끄면 습득자에게 '비활성 태그' 화면이 보여요.</p><div className="mt-5 flex gap-2"><button type="button" onClick={()=>setQrDisableConfirmOpen(false)} className="min-h-11 flex-1 rounded-xl border border-border text-sm font-semibold">취소</button><button type="button" onClick={confirmDisableQr} className="min-h-11 flex-1 rounded-xl bg-destructive text-sm font-bold text-destructive-foreground">비활성화</button></div></section></div>}
   </div>}
  </div>
 }
