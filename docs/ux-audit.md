@@ -499,3 +499,16 @@ sRGB 상대휘도 기반 WCAG 2.x 대비 공식으로 코드에 사용된 고정
 | SH-002 | 물품 썸네일 | 투명 PNG·어두운 사진이 다크 배경에서 검게 보일 수 있음 | 진행 | ItemThumb 공통화 후 라이트/다크 배경 검증 |
 | SH-003 | 공통 UI | 헤더·빈 상태·오류·스켈레톤 패턴 분산 | 진행 | 공통 primitive 추가, 화면 적용 진행 |
 | SH-004 | 하단 내비 | 메시지 뱃지·터치·safe-area·시트 겹침 검증 필요 | 진행 | Preview 검증 대기 |
+
+
+## 2026-12-25 — B0 공통 셸 보강 상태
+
+| ID | 영역 | 상태 | 구현 / 남은 검증 |
+|---|---|---|---|
+| SH-001 | 하단 내비 | 코드 확인 완료 | 설정 라벨, 메시지 대화 unreadCount 단일 배지, 5열 터치 영역 및 safe-area 유지. Preview 겹침 확인 필요. |
+| SH-002 | ItemThumb | 코드 반영 완료 | 라이트/다크 semantic background, object-cover, 실제 카테고리 값 매핑 및 순수 함수 테스트 추가. 1220 실물 사진 재현·투명 PNG 실기기 검증은 미완료. |
+| SH-003 | 공통 UI | 부분 완료 | TabHeader(내 물건), DetailHeader(스캔 위치), SheetHeader(관리 시트), EmptyState/ErrorState/Skeleton(내 물건 목록) 적용. 다른 화면의 공통 상태 적용은 미완료. |
+| SH-004 | Preview QA | 미검증 | nav/sheet z-index, 44px 터치, safe-area, 다크 모드와 작은 화면 확인 필요. |
+
+- 카테고리 매핑: `bag → bag`, `electronics → electronics`, `wallet → wallet`, `keys → keys`, `bicycle/sports → sports`, `other/unknown → other`. 앱의 `ITEM_CATEGORIES` 실제 value를 사용한다.
+- `Skeleton`의 기본 width 제거로 copy lint false positive 수정. copy lint 정규식은 약화하지 않았다.

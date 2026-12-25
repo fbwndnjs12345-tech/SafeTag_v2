@@ -455,3 +455,15 @@
 - 이번 복구는 현재 HEAD `af0f937bec3841db30e427de24243e7993271ae4`를 기준 트리로 삼아 `909aa809`에서 아래 세 파일을 그대로 복구한다: `artifacts/safetag/src/components/ui/item-thumb.tsx`, `artifacts/safetag/src/components/layout/mobile-nav.tsx`, `artifacts/safetag/src/pages/dashboard-items.tsx`.
 - `docs/ux-audit.md`의 SH-001~004 기록을 복원하고 이 handoff의 기존 내용은 유지한다.
 - 이후 커밋은 매번 현재 브랜치 HEAD를 재조회하고, 그 HEAD의 tree를 기준으로 만든다. 커밋 직후 부모·변경 파일 목록·파일 내용을 검증한다.
+
+
+## Part B — B0 보강 진행 (2026-12-25, 외부 빌드 차단 수정 및 공통 셸)
+
+- 빌드 차단 수정 커밋 `0cbcefcfc199d6ec7546b286bcee74c1e39463d2`: Skeleton의 기본 width를 제거하고 지정된 경우에만 style에 포함. ItemThumb 이미지와 대체 타일은 부모 치수를 상속하도록 수정해 소스 내 문자열 리터럴 `100%`를 제거했다. `scripts/check-copy.mjs`는 수정하지 않았다.
+- B0 공통 UI 커밋 `a87f8ad378d9a6f511a275f9931051b61eea50f6`, 헤더 통합 정정 `0ac478ac8b393a547211e9fbdd73c44d1a1196a5`, 시트 상태/사용하지 않는 import 정리 `1e9a25e62bff53279a19fbf9d26ea498a06f61f4`, 목록 상태 UI 적용 `4c5255098b485767da99b24b7f93b8c335b0eae9`.
+- `ItemThumb`는 semantic theme token으로 라이트/다크 배경을 사용하고, 앱 실제 카테고리 값(`bag`, `electronics`, `wallet`, `keys`, `bicycle`, `sports`, `other`)을 순수 함수로 아이콘에 매핑한다. 단위 테스트를 추가하고 루트 test 목록에 연결했다.
+- TabHeader 적용: 내 물건 목록. DetailHeader 적용: 스캔 위치. SheetHeader 적용: 물건 관리 시트(썸네일·이름·상태·닫기 액션 포함). EmptyState/ErrorState/Skeleton은 내 물건 목록의 empty/error/loading에 적용했다.
+- 모바일 내비 코드는 기존 설정 라벨, 메시지 대화 unreadCount 단일 배지, 5열 44px 이상 터치 영역, safe-area 처리를 유지했다. nav/sheet 실제 겹침은 Preview 확인 필요.
+- B0 미검증: 로컬 typecheck/Vitest/lint:copy/Vite build 실행하지 않음. 컴포넌트 테스트 불가: 의존성 필요. 실제 1220 이미지, 투명 PNG, 다크 모드, 360×640 및 Preview z-index/터치 QA 미검증.
+- B1/B2/B3는 이 handoff 갱신 시점에 미착수.
+- 현재 브랜치 HEAD: `4c5255098b485767da99b24b7f93b8c335b0eae9` (이 문서 커밋 직전 기준).
