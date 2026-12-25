@@ -10,7 +10,8 @@ import { validateImageFile } from "@/lib/image"
 import { compressImageFile } from "@/lib/format-utils"
 import { useCreateItem, useUpdateItem } from "@/hooks/use-items"
 import { claimPhysicalQrSticker } from "@/lib/stickers"
-import { fetchItemQuota, type ItemQuota } from "@/lib/items"\nimport { getItemNameIssue } from "@/lib/item-validation"
+import { fetchItemQuota, type ItemQuota } from "@/lib/items"
+import { getItemNameIssue } from "@/lib/item-validation"
 
 const formSchema = z.object({
   name: z.string().trim().min(2, "물건 이름은 두 글자 이상 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
@@ -52,7 +53,8 @@ export default function RegisterPage() {
     defaultValues:{name:"",description:"",brand:"",category:undefined,color:""},
   })
   const selectedCategory = watch("category")
-  const itemName = watch("name") ?? ""\n  const itemNameIssue = getItemNameIssue(itemName)
+  const itemName = watch("name") ?? ""
+  const itemNameIssue = getItemNameIssue(itemName)
   const canSubmit = itemName.trim().length > 0 && !!selectedCategory
   const isSubmitting = createItem.isPending || updateItem.isPending || submitLockRef.current
   const handleClose = () => {
@@ -107,7 +109,8 @@ export default function RegisterPage() {
         <h2 style={{fontSize:15,fontWeight:800,color:isDark?"#F4F4F6":"#191F28",margin:"0 0 18px"}}>기본 정보</h2>
         <label htmlFor="item-name" style={{display:"block",fontSize:13,fontWeight:700,marginBottom:8}}>물건 이름 <span style={{color:palette.red}}>*</span></label>
         <input id="item-name" maxLength={50} placeholder="예: 에어팟 프로, 검정 백팩" {...register("name")} aria-invalid={!!errors.name} onFocus={e=>{e.currentTarget.style.border="1.5px solid #3182F6";e.currentTarget.style.backgroundColor=isDark?"#1C1C22":"#FFFFFF";e.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})}} onBlur={e=>{e.currentTarget.style.border=errors.name?"1px solid "+palette.red:"none";e.currentTarget.style.backgroundColor=isDark?"#25252D":palette.page}} style={{...inputStyle,backgroundColor:isDark?"#25252D":palette.page,border:errors.name?"1px solid "+palette.red:"none"}}/>
-        {errors.name && <p style={{fontSize:12,color:palette.red,margin:"6px 0 0"}}>{errors.name.message}</p>}\n        {!errors.name && itemNameIssue === "digits-symbols-only" && <p role="status" style={{fontSize:12,color:palette.muted,margin:"6px 0 0"}}>물건의 특징을 알아볼 수 있도록 이름에 글자를 포함해 주세요.</p>}
+        {errors.name && <p style={{fontSize:12,color:palette.red,margin:"6px 0 0"}}>{errors.name.message}</p>}
+        {!errors.name && itemNameIssue === "digits-symbols-only" && <p role="status" style={{fontSize:12,color:palette.muted,margin:"6px 0 0"}}>물건의 특징을 알아볼 수 있도록 이름에 글자를 포함해 주세요.</p>}
         <div style={{marginTop:20}}>
           <div style={{fontSize:13,fontWeight:700,marginBottom:9}}>카테고리 <span style={{color:palette.red}}>*</span></div>
           <div role="group" aria-label="카테고리 선택" style={{display:"flex",flexDirection:"row",flexWrap:"wrap",gap:7}}>

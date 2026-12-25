@@ -13,7 +13,8 @@ import DashboardEditItemPage from "@/pages/dashboard-edit-item"
 import DashboardItemQrPage from "@/pages/dashboard-item-qr"
 import DashboardItemScansPage from "@/pages/dashboard-item-scans"
 import { EmptyState, ErrorState, ItemThumb, SheetHeader, Skeleton, TabHeader } from "@/components/ui/item-thumb"
-import { useLanguage } from "@/lib/language"\nimport { getItemQuotaLabel } from "@/lib/item-validation"
+import { useLanguage } from "@/lib/language"
+import { getItemQuotaLabel } from "@/lib/item-validation"
 import DashboardEditScanPage from "@/pages/dashboard-edit-scan"
 
 type DisplayItem = Item & {isShared?:boolean;ownerName?:string;ownerEmail?:string}
