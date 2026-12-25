@@ -11,7 +11,7 @@ function CategoryIcon({ category, size }: { category: string; size: number }) {
 export function ItemThumb({ imageUrl, category, size = 48, className }: { imageUrl?: string; category: string; size?: number; className?: string }) {
   const [failed, setFailed] = useState(false)
   return <span className={className} aria-hidden="true" style={{ width: size, height: size, aspectRatio: "1", borderRadius: 12, background: "#FFFFFF", border: "1px solid #E5E7EB", display: "inline-flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0, color: "#667085", boxSizing: "border-box" }}>
-    {imageUrl && !failed ? <img src={imageUrl} alt="" loading="lazy" onError={() => setFailed(true)} style={{ width: "100%", height: "100%", objectFit: "cover", background: "#FFFFFF", display: "block" }} /> : <span style={{ width: "100%", height: "100%", display: "grid", placeItems: "center", background: "#F2F4F7" }}><CategoryIcon category={category} size={size * .42} /></span>}
+    {imageUrl && !failed ? <img src={imageUrl} alt="" loading="lazy" onError={() => setFailed(true)} style={{ width: "inherit", height: "inherit", objectFit: "cover", background: "#FFFFFF", display: "block" }} /> : <span style={{ width: "inherit", height: "inherit", display: "grid", placeItems: "center", background: "#F2F4F7" }}><CategoryIcon category={category} size={size * .42} /></span>}
   </span>
 }
 
@@ -35,6 +35,6 @@ export function ErrorState({ title = "불러오지 못했어요", onRetry }: { t
   return <section role="alert" style={{ padding: 24, textAlign: "center" }}><p style={{ margin: "0 0 12px", fontSize: 14 }}>{title}</p><button type="button" onClick={onRetry} style={{ minHeight: 44, paddingInline: 16, borderRadius: 12, border: 0, background: "#1769E8", color: "#FFFFFF", fontWeight: 700 }}>다시 시도</button></section>
 }
 
-export function Skeleton({ width = "100%", height = 16, style }: { width?: CSSProperties["width"]; height?: number; style?: CSSProperties }) {
-  return <span aria-hidden="true" style={{ display: "block", width, height, borderRadius: 8, background: "#EAECF0", ...style }} />
+export function Skeleton({ width, height = 16, style }: { width?: CSSProperties["width"]; height?: number; style?: CSSProperties }) {
+  return <span aria-hidden="true" style={{ display: "block", ...(width !== undefined ? { width } : {}), height, borderRadius: 8, background: "#EAECF0", ...style }} />
 }
