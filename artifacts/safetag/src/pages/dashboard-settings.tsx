@@ -51,7 +51,7 @@ export default function SettingsPage() {
   const { user, signOut } = useAuth();
   const [, navigate] = useLocation();
   const { language, setLanguage } = useLanguage();
-  const { setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const authName = getUserDisplayName(user);
   const authAvatarUrl = user?.user_metadata?.avatar_url as string | undefined;
   const linkedProviders = Array.from(new Set((user?.identities ?? []).map((i) => i.provider).filter((p): p is string => p in providerLabels)));
