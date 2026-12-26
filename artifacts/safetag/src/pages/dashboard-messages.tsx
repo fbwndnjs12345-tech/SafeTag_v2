@@ -36,12 +36,12 @@ function timeLabel(value: string) {
 function CategoryIcon({ category, size = 21 }: { category: string; size?: number }) {
   const value = category.toLowerCase()
   const Icon = /electronics|phone|tablet/.test(value) ? Smartphone : /bag|backpack/.test(value) ? BriefcaseBusiness : /key/.test(value) ? KeyRound : /wallet/.test(value) ? Wallet : /bicycle|sports|watch/.test(value) ? Watch : /accessor/.test(value) ? Headphones : /laptop|computer/.test(value) ? Laptop : Package
-  return <Icon aria-hidden="true"  strokeWidth={1.8}  className="block shrink-0"/>
+  return <Icon aria-hidden="true" strokeWidth={1.8} className="block h-5 w-5 shrink-0"/>
 }
 function ItemImage({ item, size = 48, round = false }: { item?: Item; size?: number; round?: boolean }) {
   const [failed, setFailed] = useState(false)
-  return <span  className="flex items-center justify-center text-[$1] overflow-hidden shrink-0">
-    {item?.imageUrl && !failed ? <img src={item.imageUrl} alt="" onError={() => setFailed(true)} loading="lazy"   className="block w-full"/> : <CategoryIcon category={item?.category ?? "other"} size={round ? 17 : 21} />}
+  return <span className="flex w-11 h-11 items-center justify-center rounded-[15px] overflow-hidden shrink-0 bg-[#F2F4F6] text-[#6B7684]">
+    {item?.imageUrl && !failed ? <img src={item.imageUrl} alt="" onError={() => setFailed(true)} loading="lazy"   className="block w-full h-full rounded-[15px] object-cover"/> : <CategoryIcon category={item?.category ?? "other"} size={round ? 17 : 21} />}
   </span>
 }
 function Segmented({ value, onChange, options }: { value: string; onChange: (value: any) => void; options: Array<[string,string]> }) {
@@ -55,18 +55,18 @@ function UnreadBadge({ count }: { count: number }) {
 }
 function ConversationRow({ conversation, item, isLast, hasLocation, onClick, editMode, selected, onSelect }: { conversation: MessageConversation; item?: Item; isLast: boolean; hasLocation: boolean; onClick: () => void; editMode:boolean; selected:boolean; onSelect:()=>void }) {
   const unread = conversation.unreadCount > 0
-  return <div  className="flex flex-row items-center w-full p-4 gap-3.5 box-border">
+  return <div className="flex w-full min-w-0 flex-row items-center gap-3.5 py-4">
     {editMode && <input type="checkbox" aria-label="대화 선택" checked={selected} onChange={onSelect}  className="shrink-0"/>}
-    <button type="button" onClick={()=>editMode?onSelect():onClick()}  className="flex flex-row items-center gap-3.5">
-      <span  className="flex items-center justify-center text-[$1] rounded-[16px] overflow-hidden shrink-0"><ItemImage item={item} size={44}/></span>
+    <button type="button" onClick={()=>editMode?onSelect():onClick()} className="flex min-w-0 flex-1 flex-row items-center gap-3.5 text-left">
+      <span className="flex w-11 h-11 items-center justify-center rounded-[15px] overflow-hidden shrink-0"><ItemImage item={item} size={44}/></span>
       <span  className="block">
         <span  className="flex flex-row items-center justify-between gap-2">
-          <span  className="text-[15px] font-semibold whitespace-nowrap overflow-hidden">{conversation.itemName}</span>
+          <span className="min-w-0 truncate text-[15px] font-semibold">{conversation.itemName}</span>
           <span  className="shrink-0">{timeAgo(conversation.latestMessageAt)}</span>
         </span>
         <span  className="flex flex-row items-center">
-          <span  className="text-sm whitespace-nowrap overflow-hidden">{conversation.latestMessage}</span>
-          {hasLocation && <span  className="bg-[$1] font-bold shrink-0">위치 첨부</span>}
+          <span className="min-w-0 truncate text-sm text-[#6B7684]">{conversation.latestMessage}</span>
+          {hasLocation && <span  className="bg-[#F2F4F6] font-bold shrink-0">위치 첨부</span>}
         </span>
       </span>
     </button>
@@ -79,7 +79,7 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
   const visibleGroup = showAllReports ? group : group.slice(0,4)
   const unreadSum = group.reduce((sum,c)=>sum+c.unreadCount,0)
   const latest = group[0]
-  return <div  className="rounded-[20px] overflow-hidden">
+  return <div className="rounded-[20px] bg-white p-4 overflow-hidden">
     <button type="button" onClick={onToggle} aria-expanded={expanded}  className="flex flex-row items-center justify-between w-full gap-3 box-border">
       <span  className="flex flex-row items-center gap-3">
         <ItemImage item={item} size={46}/>
@@ -96,20 +96,20 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
     {expanded && <>{visibleGroup.map((conversation,index)=><div key={conversation.conversationId}  className="flex flex-row items-center p-4 box-border">
       {editMode && <input aria-label={"발견자 제보 "+formatFinderDate(conversation.latestMessageAt)+" 선택"} type="checkbox" checked={selectedIds.includes(conversation.conversationId)} onChange={()=>onSelect(conversation.conversationId)}  className="shrink-0"/>}
       <button type="button" onClick={()=>!editMode&&onOpen(conversation.conversationId)}  className="flex flex-row items-center">
-        <span  className="flex items-center justify-center bg-[$1] text-[$1] shrink-0">{hasLocation(conversation.conversationId)?<MapPin size={18}/>:<MessageCircle size={18}/>}</span>
+        <span className="flex w-11 h-11 items-center justify-center rounded-[15px] bg-[#F2F4F6] text-[#6B7684] shrink-0">{hasLocation(conversation.conversationId)?<MapPin size={18}/>:<MessageCircle size={18}/>}</span>
         <span  className="flex flex-col">
           <span  className="flex items-center">
             <span  className="text-[13px] font-bold whitespace-nowrap">{"발견자 제보 · "+formatFinderDate(conversation.latestMessageAt)}</span>
-            {hasLocation(conversation.conversationId)&&<span  className="text-[$1] whitespace-nowrap">· 위치 공유됨</span>}
+            {hasLocation(conversation.conversationId)&&<span  className="text-[#6B7684] whitespace-nowrap">· 위치 공유됨</span>}
           </span>
           <span  className="text-[13px] whitespace-nowrap overflow-hidden">{conversation.latestMessage}</span>
         </span>
       </button>
       <span  className="flex flex-col shrink-0">
         
-        <span  className="flex flex-col gap-2 shrink-0"><span  className="whitespace-nowrap">{timeAgo(conversation.latestMessageAt)}</span>{conversation.unreadCount>0&&<span aria-label="읽지 않은 메시지"  className="bg-[$1]"/>}</span>
+        <span  className="flex flex-col gap-2 shrink-0"><span  className="whitespace-nowrap">{timeAgo(conversation.latestMessageAt)}</span>{conversation.unreadCount>0&&<span aria-label="읽지 않은 메시지"  className="bg-[#F2F4F6]"/>}</span>
       </span>
-    </div>)}    {group.length>4 && <button type="button" onClick={()=>setShowAllReports(value=>!value)}  className="w-full text-[$1]">{showAllReports?"이전 제보 접기":`이전 제보 ${group.length-4}건 더보기`}</button>}
+    </div>)}    {group.length>4 && <button type="button" onClick={()=>setShowAllReports(value=>!value)}  className="w-full text-[#6B7684]">{showAllReports?"이전 제보 접기":`이전 제보 ${group.length-4}건 더보기`}</button>}
     </>}
   </div>
 }
@@ -124,14 +124,14 @@ function TrashGroupedCard({ group, item, onOpen, onRestore, onDelete }: { group:
         <span  className="block">습득 제보 {group.length}건 · 최근 {timeAgo(latest.latestMessageAt)}</span>
       </span>
     </div>
-    {group.map((conversation,index)=><div key={conversation.conversationId}  className="flex flex-row items-center bg-[$1]">
+    {group.map((conversation,index)=><div key={conversation.conversationId}  className="flex flex-row items-center bg-[#F2F4F6]">
       <button type="button" onClick={()=>onOpen(conversation.conversationId)}  className="flex flex-col">
-        <span  className="text-[$1] text-[13px] font-bold">발견자 제보 · {formatFinderDate(conversation.latestMessageAt)}</span>
+        <span  className="text-[#6B7684] text-[13px] font-bold">발견자 제보 · {formatFinderDate(conversation.latestMessageAt)}</span>
         <span  className="text-[13px] whitespace-nowrap overflow-hidden">{conversation.latestMessage}</span>
       </button>
       <div  className="flex flex-row items-center shrink-0">
         <button type="button" onClick={()=>onRestore(conversation.conversationId)}  className="font-semibold">복원</button>
-        <button type="button" onClick={()=>onDelete(conversation.conversationId)}  className="bg-[$1] text-[$1] font-bold">이 기기에서 숨기기</button>
+        <button type="button" onClick={()=>onDelete(conversation.conversationId)}  className="bg-[#F2F4F6] text-[#6B7684] font-bold">이 기기에서 숨기기</button>
       </div>
     </div>)}
   </div>
@@ -142,31 +142,31 @@ function LocationEventGroup({ events }: { events: LocationScanEvent[] }) {
   const latest = events[events.length - 1]
   return <section  className="rounded-[16px] overflow-hidden">
     <button type="button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}  className="flex items-center justify-between w-full gap-3">
-      <span ><strong  className="block text-[13px]">방문 위치가 {events.length}회 업데이트되었어요</strong><span  className="block text-[$1]">최근 {timeAgo(latest.createdAt)}</span></span>
-      <span  className="text-[$1] font-bold shrink-0">{expanded ? "접기 ∧" : "펼치기 ∨"}</span>
+      <span ><strong  className="block text-[13px]">방문 위치가 {events.length}회 업데이트되었어요</strong><span  className="block text-[#6B7684]">최근 {timeAgo(latest.createdAt)}</span></span>
+      <span  className="text-[#6B7684] font-bold shrink-0">{expanded ? "접기 ∧" : "펼치기 ∨"}</span>
     </button>
-    {expanded && <div >{events.slice().reverse().map(event => <div key={event.id} ><div >{event.location?.trim() || "위치 주소를 확인할 수 없어요"}</div><div  className="text-[$1]">{timeLabel(event.createdAt)}</div><a href={"https://www.google.com/maps?q=" + event.latitude + "," + event.longitude} target="_blank" rel="noopener noreferrer"  className="text-[$1] font-bold">지도에서 보기</a></div>)}</div>}
+    {expanded && <div >{events.slice().reverse().map(event => <div key={event.id} ><div >{event.location?.trim() || "위치 주소를 확인할 수 없어요"}</div><div  className="text-[#6B7684]">{timeLabel(event.createdAt)}</div><a href={"https://www.google.com/maps?q=" + event.latitude + "," + event.longitude} target="_blank" rel="noopener noreferrer"  className="text-[#6B7684] font-bold">지도에서 보기</a></div>)}</div>}
   </section>
 }
 function MessageBubble({ message, previousMessage }: { message: TimelineEntry; previousMessage?: TimelineEntry }) {
   if(isLocationEvent(message)) return <div  className="overflow-hidden box-border">
     <div  className="overflow-hidden relative">
-      <div  className="bg-[$1] text-[$1]"><MapPin /></div>
+      <div  className="bg-[#F2F4F6] text-[#6B7684]"><MapPin /></div>
     </div>
     <div >
       <div  className="text-sm font-bold">발견 위치가 공유되었어요</div>
-      <div  className="text-[$1]">{message.location?.trim() || "위도 "+message.latitude.toFixed(4)+", 경도 "+message.longitude.toFixed(4)}</div>
+      <div  className="text-[#6B7684]">{message.location?.trim() || "위도 "+message.latitude.toFixed(4)+", 경도 "+message.longitude.toFixed(4)}</div>
     </div>
-    <a href={"https://www.google.com/maps?q="+message.latitude+","+message.longitude} target="_blank" rel="noopener noreferrer"  className="block text-[$1] text-[13px] font-bold text-center">지도에서 위치 보기 &gt;</a>
+    <a href={"https://www.google.com/maps?q="+message.latitude+","+message.longitude} target="_blank" rel="noopener noreferrer"  className="block text-[#6B7684] text-[13px] font-bold text-center">지도에서 위치 보기 &gt;</a>
   </div>
   const mine = message.senderType === "owner"
   const sameSender = previousMessage && !isLocationEvent(previousMessage) && previousMessage.senderType === message.senderType
-  return <div  className="flex flex-row w-full">
+  return <div className={`flex w-full ${mine ? "justify-end" : "justify-start"}`}>
     <div  className="flex flex-row">
       {mine && <span  className="flex items-center whitespace-nowrap shrink-0">{new Date(message.createdAt).toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}<CheckCheck   className="block"/></span>}
       <div  className="flex flex-col">
         
-        <div  className="text-sm">{message.message}</div>
+        <div className={`max-w-[82%] whitespace-pre-wrap break-words rounded-[20px] px-4 py-3 text-sm leading-6 ${mine ? "rounded-tr-[4px] bg-[#3182F6] text-white" : "rounded-tl-[4px] bg-white text-[#191F28]"}`}>{message.message}</div>
       </div>
       {!mine && <span  className="whitespace-nowrap shrink-0">{new Date(message.createdAt).toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}</span>}
     </div>
@@ -316,7 +316,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked }
         <div  className="gap-2">{["부적절한 메시지 또는 행동","사기 또는 금전 요구","개인정보 노출 또는 악용","기타 안전 문제"].map(reason=><label key={reason}  className="flex items-center w-full gap-3 text-sm box-border"><input type="radio" name="report-reason" value={reason} checked={reportReason===reason} onChange={()=>setReportReason(reason)}  className="shrink-0"/><span >{reason}</span></label>)}</div>
         <div  className="flex gap-2">
           <button type="button" onClick={()=>setReportOpen(false)}  className="text-[13px] font-semibold">취소</button>
-          <button type="button" onClick={()=>void handleReport()} disabled={actionBusy}  className="text-[$1] text-[13px] font-bold">{actionBusy?"접수 중":"신고 접수"}</button>
+          <button type="button" onClick={()=>void handleReport()} disabled={actionBusy}  className="text-[#6B7684] text-[13px] font-bold">{actionBusy?"접수 중":"신고 접수"}</button>
         </div>
       </div>
     </div>}
@@ -477,9 +477,9 @@ export default function DashboardMessagesPage() {
 
   return <div   className="min-h-dvh w-full bg-[#F2F4F6] text-[#191F28] pb-24">
     <div  className="mx-auto w-full max-w-[480px]">
-      <header  className="flex flex-row items-center justify-between w-full box-border">
+      <header className="flex w-full flex-row items-center justify-between py-2">
         <div  className="flex flex-row">
-          <h1  className="font-bold">메시지</h1>
+          <h1 className="text-[24px] font-bold tracking-tight">메시지</h1>
           {unreadCount>0 && <span  className="font-bold">{unreadCount>99?"99+":unreadCount}</span>}
         </div>
         <button type="button" onClick={()=>{setEditMode(value=>!value);setBulkSelectedIds([])}}  className="font-semibold">{editMode?"취소":"편집"}</button>
@@ -495,13 +495,13 @@ export default function DashboardMessagesPage() {
           return <button key={key} type="button" aria-pressed={active} onClick={()=>{if(key==="grouped"){setFilter("all");setViewMode("grouped")}else if(key==="all"){setFilter("all");setViewMode("timeline")}else{setFilter(key as Filter)}}}  className="text-[13px] shrink-0">{label}</button>
         })}
       </div>
-      {editMode && <div  className="flex items-center justify-between gap-2 box-border"><span >선택한 대화를 한 번에 정리합니다 · {bulkSelectedIds.length}개 선택</span><button type="button" disabled={!bulkSelectedIds.length} onClick={()=>{bulkSelectedIds.forEach(moveToTrash);setBulkSelectedIds([]);setEditMode(false)}}  className="text-[$1] font-bold">선택 정리</button></div>}
-      <section  className="box-border">
-        {filter === "trash" && <div  className="flex flex-row items-center bg-[$1]">
-          <span  className="text-[$1] text-[13px]">휴지통 항목은 30일 후 이 기기에서 자동 정리돼요. 서버 기록은 유지됩니다.</span>
+      {editMode && <div  className="flex items-center justify-between gap-2 box-border"><span >선택한 대화를 한 번에 정리합니다 · {bulkSelectedIds.length}개 선택</span><button type="button" disabled={!bulkSelectedIds.length} onClick={()=>{bulkSelectedIds.forEach(moveToTrash);setBulkSelectedIds([]);setEditMode(false)}}  className="text-[#6B7684] font-bold">선택 정리</button></div>}
+      <section className="box-border rounded-[24px] bg-white p-5">
+        {filter === "trash" && <div  className="flex flex-row items-center bg-[#F2F4F6]">
+          <span  className="text-[#6B7684] text-[13px]">휴지통 항목은 30일 후 이 기기에서 자동 정리돼요. 서버 기록은 유지됩니다.</span>
           <div  className="flex flex-row items-center shrink-0">
             <button type="button" onClick={restoreAll} disabled={trashed.length===0}  className="font-bold whitespace-nowrap">전체 복원</button>
-            {trashed.length>0 && <button type="button" onClick={()=>void permanentlyDeleteAll()}  className="text-[$1] font-semibold whitespace-nowrap">휴지통 비우기</button>}
+            {trashed.length>0 && <button type="button" onClick={()=>void permanentlyDeleteAll()}  className="text-[#6B7684] font-semibold whitespace-nowrap">휴지통 비우기</button>}
           </div>
         </div>}
         {filter !== "trash" && isError ? <ErrorDiagnosticView error={conversationsError} onRetry={() => void refetch()} /> : filter !== "trash" && isLoading && showSkeleton ? <div aria-label="메시지 불러오는 중"  className="rounded-[20px] overflow-hidden"><style>{`@keyframes safetagShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}`}</style>{[0,1,2,3].map(i=><div key={i}  className="flex flex-row items-center gap-3.5"><span  className="rounded-[16px]"/><span  className="flex flex-col"><span  className="block"/><span  className="block"/></span></div>)}</div> : filter !== "trash" && isLoading ? <div  aria-hidden="true"/>
@@ -509,7 +509,7 @@ export default function DashboardMessagesPage() {
           <div  className="flex items-center justify-center"><MessageCircle /></div>
           <strong  className="text-base font-bold">{filter==="trash" ? "휴지통이 비어 있어요" : filter==="unread" ? "읽지 않은 메시지가 없어요" : "아직 도착한 습득 메시지가 없어요"}</strong>
           {filter!=="trash" && <p  className="text-[13px]">{filter==="unread" ? "모든 대화를 확인했습니다." : "누군가 내 소지품의 QR을 스캔해 연락을 남기면 이곳에서 바로 대화할 수 있어요"}</p>}
-          {filter!=="trash" && <button type="button" onClick={()=>setFilter("all")}  className="bg-[$1] text-[$1] font-bold">필터 초기화</button>}
+          {filter!=="trash" && <button type="button" onClick={()=>setFilter("all")}  className="bg-[#F2F4F6] text-[#6B7684] font-bold">필터 초기화</button>}
         </div> : filter==="trash" ? (() => {
           const map = new Map<string,MessageConversation[]>()
           trashed.forEach(conversation => { const key=conversation.itemId || conversation.itemName; map.set(key,[...(map.get(key) ?? []),conversation]) })
@@ -520,7 +520,7 @@ export default function DashboardMessagesPage() {
         </div>}
       </section>
     </div>
-    {toastMessage && <div role="status" aria-live="polite"  className="text-[$1] font-semibold whitespace-nowrap"><span>{toastMessage.text}</span></div>}
+    {toastMessage && <div role="status" aria-live="polite"  className="text-[#6B7684] font-semibold whitespace-nowrap"><span>{toastMessage.text}</span></div>}
 
     <MobileNav />
   </div>

@@ -37,12 +37,12 @@ const DELETE_PHRASE = "탈퇴하겠습니다";
 const DELETE_ACKNOWLEDGEMENT = "이 내용을 충분히 숙지하였습니다";
 
 function SettingLink({ href, title, description, last = false }: { href: string; title: string; description?: string; last?: boolean }) {
-  return <Link href={href} >
+  return <Link href={href} className="flex items-center justify-between gap-3 py-3">
     <span  className="flex flex-col">
       <span  className="text-sm">{title}</span>
       {description && <span  className="text-[13px]">{description}</span>}
     </span>
-    <ChevronRight aria-hidden="true"   className="text-[$1] shrink-0"/>
+    <ChevronRight aria-hidden="true"   className="text-[#6B7684] shrink-0"/>
   </Link>;
 }
 
@@ -155,25 +155,25 @@ export default function SettingsPage() {
   };
 
   return (
-    <div   className="w-full min-h-dvh box-border">
-      <div  className="mx-auto w-full max-w-[480px] px-4 pb-28 font-sans text-[#191F28]">
-        <header  className="flex flex-row items-center justify-between w-full box-border">
-          <h1  className="font-bold">설정</h1>
+    <div className="w-full min-h-dvh box-border bg-[#F2F4F6] text-[#191F28]">
+      <div className="mx-auto flex w-full max-w-[480px] flex-col gap-4 px-4 pb-28 pt-5 font-sans text-[#191F28]">
+        <header className="flex w-full items-center justify-between py-2">
+          <h1 className="text-[24px] font-bold tracking-tight">설정</h1>
         </header>
 
-        <section aria-label="프로필"  className="rounded-[22px] box-border">
+        <section aria-label="프로필" className="rounded-[24px] bg-white p-6 box-border">
           <div  className="flex flex-row items-center justify-between gap-3">
             <div  className="flex flex-row items-center">
-              <button type="button" aria-label="아바타 이미지 변경" onClick={() => avatarInputRef.current?.click()}  className="relative shrink-0">
-                {avatarPreview || authAvatarUrl ? <img src={avatarPreview ?? authAvatarUrl} alt="프로필 아바타"   loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} className="block"/> : <span  className="flex items-center justify-center bg-[$1] font-bold">{name.slice(0, 1) || <UserRound size={22} />}</span>}
+              <button type="button" aria-label="아바타 이미지 변경" onClick={() => avatarInputRef.current?.click()} className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-[#F2F4F6]">
+                {avatarPreview || authAvatarUrl ? <img src={avatarPreview ?? authAvatarUrl} alt="프로필 아바타"   loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} className="block h-14 w-14 rounded-full object-cover"/> : <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F2F4F6] font-bold">{name.slice(0, 1) || <UserRound size={22} />}</span>}
                 <span  className="flex items-center justify-center box-border"><Camera size={11} strokeWidth={2.2} /></span>
               </button>
-              <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp"  onChange={(event) => { handleAvatarSelect(event.target.files?.[0]); event.currentTarget.value = ""; }} />
+              <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => { handleAvatarSelect(event.target.files?.[0]); event.currentTarget.value = ""; }} />
               <div >
                 <p  className="font-bold whitespace-nowrap overflow-hidden">{name || "사용자"}</p>
                 <p  className="text-[13px] whitespace-nowrap overflow-hidden">{maskedEmail}</p>
                 <div  className="flex flex-row items-center">
-                  {googleLinked ? <span  className="inline-flex items-center bg-[$1] text-[$1] font-bold"><ShieldCheck size={11} />Google 연동됨</span> : <span >Google 미연동</span>}
+                  {googleLinked ? <span  className="inline-flex items-center bg-[#F2F4F6] text-[#6B7684] font-bold"><ShieldCheck size={11} />Google 연동됨</span> : <span >Google 미연동</span>}
                   {linkedProviders.filter((provider) => provider !== "google").map((provider) => <span key={provider} >{providerLabels[provider].name} 연동됨</span>)}
                 </div>
               </div>
@@ -183,31 +183,31 @@ export default function SettingsPage() {
 
         </section>
 
-        <section aria-label="알림 설정" >
-          <h2 >알림 설정</h2>
+        <section aria-label="알림 설정" className="rounded-[24px] bg-white p-6 space-y-4">
+          <h2 className="text-[16px] font-bold">알림 설정</h2>
           {user?.id ? <PushNotificationSettings userId={user.id} variant="settings" /> : <div  className="text-[13px]">로그인 정보를 확인할 수 없습니다.</div>}
         </section>
 
-        <section aria-label="화면 및 언어" >
-          <h2 >화면 및 언어</h2>
+        <section aria-label="화면 및 언어" className="rounded-[24px] bg-white p-6 space-y-4">
+          <h2 className="text-[16px] font-bold">화면 및 언어</h2>
           <div >
             <div >
               <span  className="flex flex-col"><span  className="text-sm">테마</span><span  className="text-[13px]">기기 설정에 따라 자동으로 변경</span></span>
-              <div role="group" aria-label="테마 선택"  className="shrink-0 box-border">
-                {(["system", "light", "dark"] as const).map((mode) => { const active = theme === mode; return <button key={mode} type="button" aria-pressed={active} onClick={() => { writeThemePreference(mode); setTheme(mode); }}  className="text-[13px] font-bold">{mode === "system" ? "시스템" : mode === "light" ? "라이트" : "다크"}</button> })}
+              <div role="group" aria-label="테마 선택"  className="inline-flex shrink-0 rounded-full bg-[#F2F4F6] p-1 box-border">
+                {(["system", "light", "dark"] as const).map((mode) => { const active = theme === mode; return <button key={mode} type="button" aria-pressed={active} onClick={() => { writeThemePreference(mode); setTheme(mode); }}  className={`rounded-full px-3 py-2 text-[13px] font-bold ${active ? "bg-white text-[#3182F6]" : "text-[#6B7684]"}`}>{mode === "system" ? "시스템" : mode === "light" ? "라이트" : "다크"}</button> })}
               </div>
             </div>
             <div >
               <span  className="flex flex-col"><span  className="text-sm">언어</span><span  className="text-[13px]">앱 표시 언어</span></span>
               <div role="group" aria-label="앱 표시 언어"  className="shrink-0 box-border">
-                {(["ko", "en"] as const).map((lang) => <button key={lang} type="button" aria-pressed={language === lang} onClick={() => void handleLanguageChange(lang)}  className="font-bold">{lang === "ko" ? "한국어" : "English"}</button>)}
+                {(["ko", "en"] as const).map((lang) => <button key={lang} type="button" aria-pressed={language === lang} onClick={() => void handleLanguageChange(lang)}  className={`rounded-full px-3 py-2 text-[13px] font-bold ${language === lang ? "bg-white text-[#3182F6]" : "text-[#6B7684]"}`}>{lang === "ko" ? "한국어" : "English"}</button>)}
               </div>
             </div>
           </div>
         </section>
 
-        <section aria-label="고객지원 및 약관" >
-          <h2 >고객지원 및 약관</h2>
+        <section aria-label="고객지원 및 약관" className="rounded-[24px] bg-white p-6 space-y-4">
+          <h2 className="text-[16px] font-bold">고객지원 및 약관</h2>
           <div >
             <SettingLink href="/support" title="1:1 고객센터" description="자주 묻는 질문, 1:1 채팅 문의"  />
             <SettingLink href="/terms" title="이용약관"  />
@@ -217,12 +217,12 @@ export default function SettingsPage() {
 
 
 
-        <section aria-label="계정"  className="box-border">
+        <section aria-label="계정" className="box-border rounded-[24px] bg-white p-6 space-y-4">
           <button type="button" onClick={() => void signOut()}  className="w-full text-[15px] font-semibold">로그아웃</button>
           <div  className="rounded-[16px] px-4 py-3">
             <h2  className="text-[13px] font-bold">계정 관리</h2>
             <p  className="text-[13px]">계정과 연결된 데이터 삭제 등 계정 관련 작업을 관리합니다.</p>
-            <button type="button" onClick={() => setShowDeleteAccount(true)}  className="text-[$1] text-[13px] font-bold">회원 탈퇴</button>
+            <button type="button" onClick={() => setShowDeleteAccount(true)}  className="text-[#6B7684] text-[13px] font-bold">회원 탈퇴</button>
           </div>
           <div  className="text-center">
             <p  className="text-[13px]">SafeTag v{appVersion || "1.3.1"} · © 2026 SafeTag</p>
