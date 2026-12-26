@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { loadKakaoMaps } from "@/lib/kakao-maps"
 import { Briefcase, Smartphone, Wallet, Key, Trophy, Tag, MapPin, ChevronRight, Loader2 } from "lucide-react"
 import { useItems } from "@/hooks/use-items"
-import { MobileNav } from "@/components/layout/mobile-nav"
 import { fetchItemScans, type ScanRecord } from "@/lib/scans"
 import type { Item } from "@/types"
 
@@ -189,5 +188,5 @@ export default function DashboardMapPage() {
           </div>}
       </>}
     </section>
-  </main><MobileNav/></>
+  </main></>
 }

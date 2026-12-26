@@ -30,7 +30,7 @@ export function MobileNav() {
   return <>
     <nav
       aria-label={language === "en" ? "Main navigation" : "주요 메뉴"}
-      className="fixed bottom-0 inset-x-0 z-50 grid h-[calc(60px+env(safe-area-inset-bottom))] grid-cols-5 items-center border-t border-[#E5E8EB] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
+      className="safetag-mobile-nav fixed bottom-0 inset-x-0 z-50 grid h-[calc(60px+env(safe-area-inset-bottom))] grid-cols-5 items-center border-t border-[#E5E8EB] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
     >
       {[
         ...tabs.slice(0, 2),

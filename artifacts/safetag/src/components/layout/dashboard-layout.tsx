@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { useLocation } from "wouter"
 import { MobileNav } from "@/components/layout/mobile-nav"
+import { Sidebar } from "@/components/layout/sidebar"
 
 function normalizePath(value: string) {
   const path = (value.split(/[?#]/, 1)[0] || "/").replace(/\/+$/, "")
@@ -17,8 +18,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     (pathname === "/items" && searchParams.has("edit"))
   const shouldShowMobileNav = !isFormScreen && !isItemDetail && !isMessageDetail
   return (
-    <div style={{ minHeight: "100dvh", width: "100%", backgroundColor: "#F2F4F6", color: "#191F28", fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased", boxSizing: "border-box" }}>
-      <main id="dashboard-main" style={{ minHeight: "100dvh", paddingBottom: shouldShowMobileNav ? "calc(128px + env(safe-area-inset-bottom))" : "24px", boxSizing: "border-box" }}>
+    <div className="safetag-dashboard flex min-h-dvh w-full bg-[#F2F4F6] text-[#191F28]">
+      <Sidebar />
+      <main id="dashboard-main" className={`min-w-0 flex-1 ${shouldShowMobileNav ? "pb-[calc(76px+env(safe-area-inset-bottom))] lg:pb-6" : "pb-6"}`}>
         {children}
       </main>
       {shouldShowMobileNav && <MobileNav />}

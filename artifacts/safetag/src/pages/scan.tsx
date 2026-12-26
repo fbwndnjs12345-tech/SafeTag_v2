@@ -29,12 +29,12 @@ type LocationStatus = "idle" | "requesting" | "saved" | "denied" | "error"
 
 function ScanHeader() {
   return (
-    <header  className="flex flex-row items-center justify-between shrink-0 box-border">
-      <div  className="flex flex-row items-center gap-2">
+    <header className="flex w-full shrink-0 flex-row items-center justify-between gap-3 border-b border-[#E5E8EB] bg-white px-5 py-4 box-border">
+      <div className="flex flex-row items-center gap-2">
         <SafeTagLogo className="h-6 w-6" />
         <span className="text-[16px] font-bold tracking-[-0.04em] text-[#191F28]">SafeTag</span>
       </div>
-      <div  className="inline-flex items-center bg-[$1] text-[$1] font-semibold shrink-0">
+      <div className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#E8F3FF] px-3 py-1.5 text-xs text-[#1B64DA] font-semibold">
         <ShieldCheck className="h-3.5 w-3.5" />
         보안 연결됨
       </div>
@@ -44,7 +44,7 @@ function ScanHeader() {
 
 function ScanShell({ children }: { children: React.ReactNode }) {
   return (
-    <div   className="flex flex-col justify-between w-full min-h-dvh bg-[$1] text-[$1] box-border">
+    <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col bg-white text-[#191F28] box-border">
       <ScanHeader />
       {children}
     </div>
@@ -54,7 +54,7 @@ function ScanShell({ children }: { children: React.ReactNode }) {
 function LoadingState() {
   return (
     <ScanShell>
-      <main aria-label="물건 정보 불러오는 중"  className="w-full box-border">
+      <main aria-label="물건 정보 불러오는 중" className="w-full flex-1 px-5 py-6 box-border">
         <div className="h-[220px] animate-pulse rounded-2xl bg-[#F2F4F6]" />
         <div className="mt-6 h-4 w-24 animate-pulse rounded bg-[#F2F4F6]" />
         <div className="mt-3 h-8 w-2/3 animate-pulse rounded bg-[#F2F4F6]" />
@@ -257,10 +257,10 @@ export default function ScanPage() {
 
   return (
     <ScanShell>
-      <main   className="w-full box-border">
-        {isOwnerPreview && <div role="status"  className="bg-[$1] text-[$1] text-[13px]">내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
-        {isReturned && <div role="status"  className="bg-[$1] text-[$1] text-[13px] font-bold">반환 완료된 물품입니다. 습득자 메시지 및 위치 공유가 종료되었습니다.</div>}
-         {isLost && <div role="alert"  className="bg-[$1] text-[$1] text-sm font-bold">🚨 분실 신고된 물건입니다 · 발견 시 즉시 연락해 주세요</div>}
+      <main className="w-full flex-1 space-y-4 px-5 py-5 box-border">
+        {isOwnerPreview && <div role="status" className="rounded-xl bg-[#E8F3FF] p-3 text-[#1B64DA] text-[13px]">내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
+        {isReturned && <div role="status" className="rounded-xl bg-[#E8F3FF] p-3 text-[#1B64DA] text-[13px] font-bold">반환 완료된 물품입니다. 습득자 메시지 및 위치 공유가 종료되었습니다.</div>}
+         {isLost && <div role="alert" className="rounded-xl bg-[#FFEBEE] p-3 text-[#B42332] text-sm font-bold">🚨 분실 신고된 물건입니다 · 발견 시 즉시 연락해 주세요</div>}
         <section aria-label="분실물 정보">
           {item.imageUrl && !imageFailed ? (
             <div className="h-[220px] w-full overflow-hidden rounded-2xl bg-[#F8FAFC] p-4">
@@ -290,7 +290,7 @@ export default function ScanPage() {
           {item.description?.trim() && item.description.trim() !== item.name?.trim() && (
             <section
               
-              className="mt-3 rounded-2xl bg-white px-4 py-3.5 bg-[$1] rounded-[16px] box-border"
+              className="mt-3 rounded-2xl bg-white px-4 py-3.5 bg-[#F2F4F6] rounded-[16px] box-border"
               aria-label="주인의 메모"
             >
               <p className="text-[13px] font-semibold text-[#6B7684]">주인의 메모</p>
@@ -328,7 +328,7 @@ export default function ScanPage() {
 
         </section>
 
-        {locationStatus === "denied" && !isOwnerPreview && !isReturned && <section  className="bg-[$1]"><p  className="text-[$1] text-[13px]">위치 권한이 차단되어 있어요. 발견 장소를 직접 입력해 주시면 소유자에게 전달됩니다</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder="예: 서울역 2층 대합실 안내데스크"  className="w-full bg-[$1] text-[$1] text-base box-border"/><Button type="button" disabled={!manualLocation.trim()||manualLocationSaving||!scanToken} onClick={()=>{if(!scanToken)return;setManualLocationSaving(true);void sendFinderMessage(qrToken,scanToken,"발견 장소: "+manualLocation.trim()).then(()=>{setLocationMessage("입력한 발견 장소를 소유자에게 전달했습니다.");setManualLocation("");setLocationStatus("saved")}).catch(()=>setLocationMessage("발견 장소를 전달하지 못했습니다. 메시지로 다시 시도해 주세요.")).finally(()=>setManualLocationSaving(false))}} className="mt-2 h-11 w-full rounded-xl bg-[#3182F6] text-white">{manualLocationSaving?"전달 중...":"발견 장소 전달하기"}</Button></section>}
+        {locationStatus === "denied" && !isOwnerPreview && !isReturned && <section  className="bg-[#F2F4F6]"><p  className="text-[#475467] text-[13px]">위치 권한이 차단되어 있어요. 발견 장소를 직접 입력해 주시면 소유자에게 전달됩니다</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder="예: 서울역 2층 대합실 안내데스크"  className="w-full bg-[#F2F4F6] text-[#475467] text-base box-border"/><Button type="button" disabled={!manualLocation.trim()||manualLocationSaving||!scanToken} onClick={()=>{if(!scanToken)return;setManualLocationSaving(true);void sendFinderMessage(qrToken,scanToken,"발견 장소: "+manualLocation.trim()).then(()=>{setLocationMessage("입력한 발견 장소를 소유자에게 전달했습니다.");setManualLocation("");setLocationStatus("saved")}).catch(()=>setLocationMessage("발견 장소를 전달하지 못했습니다. 메시지로 다시 시도해 주세요.")).finally(()=>setManualLocationSaving(false))}} className="mt-2 h-11 w-full rounded-xl bg-[#3182F6] text-white">{manualLocationSaving?"전달 중...":"발견 장소 전달하기"}</Button></section>}
         {sessionError && (
           <p className="mt-4 rounded-xl bg-[#FFEBEE] px-3 py-2.5 text-[13px] leading-5 text-[#F04452]" role="status">
             연결을 준비하지 못했습니다. 메시지 화면에서 다시 연결할 수 있습니다.
@@ -336,8 +336,8 @@ export default function ScanPage() {
         )}
       </main>
 
-      <div  className="w-full box-border">
-        <div  className="w-full box-border">
+      <div className="sticky bottom-0 w-full border-t border-[#E5E8EB] bg-white px-5 pt-4 pb-[calc(16px+env(safe-area-inset-bottom))] box-border">
+        <div className="w-full space-y-2 box-border">
           {!isOwnerPreview && !isReturned && <Button
             type="button"
             onClick={() => navigate(`/scan/${qrToken}/contact`)}
@@ -353,8 +353,8 @@ export default function ScanPage() {
             message={locationMessage || (sessionError ? "연결이 준비되면 위치를 공유할 수 있습니다." : "")}
             onShare={requestLocation}
           />}
-          {!isOwnerPreview && !isReturned && <p  className="text-[$1] text-center">위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
-          <div  className="text-[$1] text-center"><p >SafeTag 공식 분실물 보호 태그 · 습득자의 개인정보는 수집하지 않습니다</p><Link href="/register"  className="text-[$1] font-bold">내 소지품도 SafeTag로 무료로 보호해 보세요 &gt;</Link></div>
+          {!isOwnerPreview && !isReturned && <p className="text-center text-xs leading-5 text-[#52606D]">위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
+          <div className="pt-2 text-center text-xs leading-5 text-[#52606D]"><p>SafeTag 공식 분실물 보호 태그 · 습득자의 개인정보는 수집하지 않습니다</p><Link href="/register" className="font-bold text-[#1B64DA]">내 소지품도 SafeTag로 무료로 보호해 보세요 &gt;</Link></div>
         </div>
       </div>
     </ScanShell>

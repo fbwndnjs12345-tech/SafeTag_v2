@@ -11,7 +11,7 @@ import { SafeTagLogo } from "@/components/ui/safetag-logo"
 import { getUserDisplayName } from "@/lib/user-display"
 
 const navItems = [
-  { href: "/dashboard", label: "대시보드", icon: LayoutDashboard, exact: true },
+  { href: "/home", label: "홈", icon: LayoutDashboard, exact: true },
   { href: "/items", label: "내 물건", icon: Package },
   { href: "/messages", label: "메시지", icon: MessageCircle },
   { href: "/qr-order", label: "QR 스티커 구매", icon: ShoppingBag },
@@ -26,11 +26,11 @@ export function Sidebar() {
   const displayName = getUserDisplayName(user)
   const avatarUrl = user?.user_metadata?.avatar_url as string | undefined
 
-  const isActive = (href: string, exact?: boolean) => exact ? pathname === href : pathname.startsWith(href)
+  const isActive = (href: string, exact?: boolean) => exact ? pathname === href || pathname === "/dashboard" : pathname === href || pathname.startsWith(href + "/")
 
   return (
     <aside className={cn(
-      "hidden lg:flex min-h-0 h-[100dvh] max-h-[100dvh] flex-col sticky top-0 overflow-hidden bg-card border-r border-border/80 transition-[width] duration-200 ease-out z-30",
+      "hidden lg:flex shrink-0 min-h-0 h-[100dvh] max-h-[100dvh] flex-col sticky top-0 overflow-hidden bg-card border-r border-border/80 transition-[width] duration-200 ease-out z-30",
       collapsed ? "w-[68px]" : "w-[232px]"
     )}>
       <div className={cn("flex h-14 items-center gap-3 px-4 border-b border-border/70 bg-background/40", collapsed && "justify-center px-2")}>

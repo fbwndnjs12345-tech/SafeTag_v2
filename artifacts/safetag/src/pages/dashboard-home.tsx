@@ -7,7 +7,6 @@ import { useItems, useOwnerMessageConversations } from "@/hooks/use-items"
 import { useAuth } from "@/hooks/use-auth"
 import { fetchDashboardActivity } from "@/lib/items"
 import { ErrorDiagnosticView } from "@/components/error-diagnostic-view"
-import { MobileNav } from "@/components/layout/mobile-nav"
 
 function formatActivityDate(value: string | number | Date) {
   const date = new Date(value)
@@ -43,12 +42,12 @@ export default function DashboardHomePage() {
   const hasUrgent = lostCount > 0 || unreadMessages > 0
 
   return (
-    <div className="min-h-dvh bg-[#F2F4F6] px-4 pb-32 pt-3 text-[#191F28] antialiased">
-      <div className="mx-auto w-full max-w-[480px]">
+    <div className="px-4 pt-3 text-[#191F28] antialiased sm:px-6 lg:px-10 lg:pt-8">
+      <div className="mx-auto w-full max-w-6xl">
         <header className="flex min-h-[54px] items-center justify-between pb-2">
           <div className="flex items-center gap-2">
-            <img src="/safetag-logo.png" alt="" width={25} height={25} className="object-contain" onError={event => { event.currentTarget.style.visibility = "hidden" }} />
-            <strong className="text-[19px] tracking-[-0.03em]">SafeTag</strong>
+            <img src="/safetag-logo.png" alt="" width={25} height={25} className="object-contain lg:hidden" onError={event => { event.currentTarget.style.visibility = "hidden" }} />
+            <strong className="text-[19px] tracking-[-0.03em] lg:text-[28px]">홈</strong>
           </div>
           <Link href="/activity" aria-label={`알림 모음${unreadNotifications + unreadMessages ? `, 읽지 않은 알림 ${unreadNotifications + unreadMessages}건` : ""}`} className="relative grid h-11 w-11 place-items-center rounded-full bg-white text-[#191F28] no-underline">
             <Bell size={19} />
@@ -56,8 +55,8 @@ export default function DashboardHomePage() {
           </Link>
         </header>
 
-        <main className="flex flex-col gap-3.5">
-          <section aria-label="보호 현황" className="rounded-[24px] bg-white p-6">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <section aria-label="보호 현황" className="rounded-[20px] bg-white p-5 sm:p-6 lg:col-span-2">
             <span className="text-xs font-semibold text-[#8B95A1]">내 소지품 보호 현황</span>
             {showSkeleton ? <div aria-label="보호 현황 불러오는 중" className="mt-3 h-8 w-3/4 animate-pulse rounded-lg bg-[#F2F4F6]" /> : isError ? <div className="mt-3"><ErrorDiagnosticView error={itemsError} onRetry={() => void refetch()} /></div> : <>
               <div className="mt-2 flex items-center gap-2">
@@ -119,9 +118,8 @@ export default function DashboardHomePage() {
               })}
             </div>}
           </section>
-        </main>
+        </div>
       </div>
-      <MobileNav />
     </div>
   )
 }

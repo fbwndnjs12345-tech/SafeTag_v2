@@ -44,16 +44,16 @@ export default function LoginPage() {
 
   return (
     <div style={{ minHeight: "100dvh", width: "100%", backgroundColor: "#FFFFFF", color: "#191F28", display: "flex", flexDirection: "column", padding: "calc(12px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom))", boxSizing: "border-box" }}>
-      <div style={{ maxWidth: "480px", width: "100%", margin: "0 auto", flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+      <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col">
         <div>
           <button type="button" onClick={() => navigate("/")} aria-label="홈으로 돌아가기" style={{ width: "42px", height: "42px", display: "flex", alignItems: "center", justifyContent: "flex-start", border: 0, background: "transparent", color: "#4E5968", cursor: "pointer", padding: 0 }}>
             <ArrowLeft size={23} />
           </button>
         </div>
 
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "36px 0" }}>
-          <div style={{ width: "92px", height: "92px", borderRadius: "26px", backgroundColor: "#FFFFFF", border: "1px solid #F2F4F6", boxShadow: "0 12px 32px rgba(25, 31, 40, 0.07)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-            <img src="/safetag-logo.png" alt="SafeTag 로고" style={{ width: "54px", height: "54px", objectFit: "contain" }}  loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/>
+        <div className="flex flex-1 flex-col items-center justify-center py-8 sm:py-12">
+          <div className="grid h-16 w-16 place-items-center overflow-hidden rounded-2xl bg-[#F2F4F6]">
+            <img src="/safetag-logo.png" alt="SafeTag 로고" className="h-10 w-10 object-contain" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/>
           </div>
           <div style={{ fontSize: "30px", fontWeight: 800, letterSpacing: "-0.03em", marginTop: "20px" }}>SafeTag</div>
           <div style={{ fontSize: "15.5px", fontWeight: 500, color: "#6B7684", marginTop: "8px", textAlign: "center" }}>내 물건을 지키는 가장 혁신적인 방법</div>

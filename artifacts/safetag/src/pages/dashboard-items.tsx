@@ -83,11 +83,11 @@ export default function ItemsPage(){
  if(itemId&&view==="scans")return <DashboardItemScansPage/>
  if(itemId&&view==="scan-edit"&&params.get("scan"))return <DashboardEditScanPage/>
  const selectedCategory=selected?ITEM_CATEGORIES.find(c=>c.value===selected.category)?.label??selected.category:""
- return <div className="min-h-dvh bg-[#F2F4F6] px-4 pb-32 pt-4 text-[#191F28] antialiased">
-  <div className="mx-auto max-w-lg space-y-4">
+ return <div className="px-4 pt-4 text-[#191F28] antialiased sm:px-6 lg:px-10 lg:pt-8">
+  <div className="mx-auto max-w-6xl space-y-5">
    <header className="flex items-center justify-between gap-3">
     <h1 className="text-[24px] font-bold tracking-tight text-[#191F28]">내 물건</h1>
-    <span className="text-right"><strong className="block whitespace-nowrap text-[20px] font-bold text-[#3182F6]">{displayItems.length}개</strong><span className="block text-[10px] text-[#8B95A1]">무료 등록 {quota?quota.itemCount+"/"+quota.itemLimit:"—/3"}</span></span>
+    <div className="flex items-center gap-3"><span className="text-right"><strong className="block whitespace-nowrap text-[20px] font-bold text-[#3182F6]">{displayItems.length}개</strong><span className="block text-xs text-[#6B7684]">무료 등록 {quota?quota.itemCount+"/"+quota.itemLimit:"—/3"}</span></span><Link href="/register" className="hidden min-h-11 items-center rounded-xl bg-[#3182F6] px-4 text-sm font-bold text-white no-underline lg:inline-flex">물건 등록</Link></div>
    </header>
    <main className="space-y-4">
     <div className="flex items-center gap-2">
@@ -104,7 +104,7 @@ export default function ItemsPage(){
     {isError?<ErrorDiagnosticView error={itemsError} onRetry={()=>void refetch()} />
     :(isLoading||sharedLoading)&&showSkeleton?<div aria-label="소지품 불러오는 중" className="space-y-3">{[0,1,2,3].map(i=><div key={i} className="flex items-center gap-3 rounded-[22px] bg-white p-5"><span className="h-12 w-12 animate-pulse rounded-[16px] bg-[#F2F4F6]"/><span className="flex-1 space-y-2"><span className="block h-4 w-1/2 animate-pulse rounded bg-[#F2F4F6]"/><span className="block h-3 w-1/3 animate-pulse rounded bg-[#F2F4F6]"/></span></div>)}</div>:isLoading||sharedLoading?<div className="h-0" aria-hidden="true"/>
     :filtered.length===0?<div className="rounded-[24px] bg-white px-5 py-12 text-center"><span className="mx-auto grid h-14 w-14 place-items-center rounded-[18px] bg-[#E8F3FF] text-[#3182F6]"><Tag size={25}/></span><h2 className="mt-4 text-base font-bold text-[#191F28]">{displayItems.length?"검색 결과가 없어요":"등록된 소지품이 없어요"}</h2><p className="mb-4 mt-1 text-[13px] text-[#8B95A1]">{displayItems.length?"검색어나 필터를 변경해 보세요":"첫 번째 SafeTag QR 태그를 연결해 보세요."}</p>{displayItems.length>0&&<button type="button" onClick={()=>{setSearchText("");setCategoryFilter("all");setStatusFilter("all")}} className="min-h-11 rounded-[12px] bg-[#E8F3FF] px-4 text-sm font-bold text-[#3182F6]">필터 초기화</button>}{!displayItems.length&&<Link href="/register" className="inline-flex h-11 items-center rounded-[12px] bg-[#3182F6] px-4 text-sm font-semibold text-white no-underline">소지품 등록하기</Link>}</div>
-    :<div className="space-y-3">{filtered.map(item=><ItemRow key={(item.isShared?"shared-":"owned-")+item.id} item={item} onOpen={()=>setSelectedId(item.id)}/>)}</div>}
+    :<div className="grid grid-cols-1 gap-3 xl:grid-cols-2">{filtered.map(item=><ItemRow key={(item.isShared?"shared-":"owned-")+item.id} item={item} onOpen={()=>setSelectedId(item.id)}/>)}</div>}
    </main>
   </div>
   {filterSheetOpen&&<div role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setFilterSheetOpen(false)}} className="fixed inset-0 z-[90] flex items-end justify-center bg-[#191F28]/40">

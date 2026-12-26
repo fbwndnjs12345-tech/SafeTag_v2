@@ -1125,7 +1125,7 @@ body {
 :where(.public-shell, .dashboard-shell, .admin-shell) :where(p, li, dd, dt, label, input, textarea, select) {
   line-height: 1.55;
 }
-:where(.public-shell, .dashboard-shell, .admin-shell) :where(small, .text-xs, .text-\\[10px\\], .text-\\[11px\\]) {
+:where(.public-shell, .dashboard-shell, .admin-shell) :where(small, .text-xs, [class~="text-[10px]"], [class~="text-[11px]"]) {
   line-height: 1.45;
 }
 :where(.public-shell, .dashboard-shell, .admin-shell) :where(.text-muted-foreground, .text-gray-400, .text-slate-400) {
@@ -1151,7 +1151,7 @@ body {
   :where(.public-shell, .dashboard-shell, .admin-shell) {
     font-size: 15px;
   }
-  :where(.public-shell, .dashboard-shell, .admin-shell) :where(.text-xs, .text-\\[10px\\], .text-\\[11px\\]) {
+  :where(.public-shell, .dashboard-shell, .admin-shell) :where(.text-xs, [class~="text-[10px]"], [class~="text-[11px]"]) {
     font-size: .75rem;
   }
 }
@@ -1478,4 +1478,42 @@ body {
 .safetag-scan-map .MapCopyright > div {
   bottom: 16px !important;
   padding-bottom: 16px !important;
+}
+/* A conversation owns the viewport, including the composer above the keyboard. */
+.safetag-dashboard:has([data-conversation-view]) .safetag-mobile-nav {
+  display: none;
+}
+.safetag-dashboard:has([data-conversation-view]) #dashboard-main {
+  padding-bottom: 0;
+}
+
+/* The personal dashboard uses explicit light utilities in its screens.
+   Resolve those surfaces together so the selected theme also applies to
+   dialogs and navigation instead of leaving isolated white panels. */
+.dark .safetag-dashboard,
+.dark .safetag-dashboard #dashboard-main {
+  background-color: var(--safetag-page, #101013) !important;
+  color: var(--safetag-text, #f4f4f6) !important;
+}
+.dark .safetag-dashboard :is([class~="bg-white"], [class~="bg-white/95"]) {
+  background-color: var(--safetag-card, #1c1c22) !important;
+}
+.dark .safetag-dashboard :is([class~="bg-[#F2F4F6]"], [class~="bg-[#E5E8EB]"]) {
+  background-color: var(--safetag-surface, #26262e) !important;
+}
+.dark .safetag-dashboard :is([class~="text-[#191F28]"], [class~="text-[#475467]"]) {
+  color: var(--safetag-text, #f4f4f6) !important;
+}
+.dark .safetag-dashboard :is([class~="text-[#6B7684]"], [class~="text-[#8B95A1]"]) {
+  color: var(--safetag-muted, #9e9ea8) !important;
+}
+.dark .safetag-dashboard [class~="border-[#E5E8EB]"] {
+  border-color: var(--safetag-border, #2c2c35) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .safetag-dashboard *, .safetag-dashboard *::before, .safetag-dashboard *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

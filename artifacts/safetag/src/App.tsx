@@ -109,9 +109,9 @@ function ProtectedRoute({ page }: { page?: "home" | "map" | "messages" | "items"
   if (!onboardingCompleted) return <Redirect to="/signup" />
   if (page === "organization") return <DashboardPageErrorBoundary page="/organizations"><OrganizationPortalPage /></DashboardPageErrorBoundary>
   if (page === "organizationWorkspace") return <DashboardPageErrorBoundary page="/organizations/workspace"><OrganizationWorkspacePage /></DashboardPageErrorBoundary>
-  if (page === "home") return <DashboardPageErrorBoundary page="/dashboard"><DashboardHomePage /></DashboardPageErrorBoundary>
-  if (page === "map") return <DashboardPageErrorBoundary page="/map"><DashboardMapPage /></DashboardPageErrorBoundary>
-  if (page === "messages") return <DashboardPageErrorBoundary page="/messages"><DashboardMessagesPage /></DashboardPageErrorBoundary>
+  if (page === "home") return <DashboardPageErrorBoundary page="/dashboard"><DashboardLayout><DashboardHomePage /></DashboardLayout></DashboardPageErrorBoundary>
+  if (page === "map") return <DashboardPageErrorBoundary page="/map"><DashboardLayout><DashboardMapPage /></DashboardLayout></DashboardPageErrorBoundary>
+  if (page === "messages") return <DashboardPageErrorBoundary page="/messages"><DashboardLayout><DashboardMessagesPage /></DashboardLayout></DashboardPageErrorBoundary>
   if (page) {
     const pageComponent = page === "items" ? <DashboardItemsPage /> : page === "register" ? <DashboardRegisterPage /> : page === "claim" ? <DashboardClaimQrPage /> : page === "profile" ? <DashboardProfileEditPage /> : page === "settings" ? <DashboardSettingsPage /> : page === "activity" ? <DashboardActivityPage /> : page === "itemQr" ? <DashboardItemQrPage /> : page === "itemScans" ? <DashboardItemScansPage /> : page === "editScan" ? <DashboardEditScanPage /> : <DashboardTransfersPage />
     return <DashboardPageErrorBoundary key={currentPath} page={currentPath}><DashboardLayout>{pageComponent}</DashboardLayout></DashboardPageErrorBoundary>
