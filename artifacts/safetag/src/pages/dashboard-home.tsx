@@ -8,6 +8,7 @@ import { useNotifications } from "@/hooks/use-notifications"
 import { useLanguage } from "@/lib/language"
 import { ItemThumb } from "@/components/ui/item-thumb"
 import { getHomeActivity } from "@/lib/home-activity"
+import { getItemState } from "@/lib/item-state"
 import { fetchItemScans } from "@/lib/scans"
 
 function formatActivityDate(value: string) {
@@ -25,7 +26,7 @@ export default function DashboardHomePage() {
   const { data: notifications = [], isLoading: notificationsLoading } = useNotifications()
   const { data: conversations = [] } = useOwnerMessageConversations()
   const [selectionOpen, setSelectionOpen] = useState(false)
-  const lostItems = items.filter((item) => item.status === "lost")
+  const lostItems = items.filter((item) => getItemState(item, [], conversations) === "lost")
   const primaryLostItem = lostItems[0]
   const { data: lostScans = [] } = useQuery({ queryKey: ["home-lost-scans", primaryLostItem?.id], queryFn: () => fetchItemScans(primaryLostItem!.id), enabled: !!primaryLostItem, staleTime: 30000 })
   const unreadCount = notifications.filter((notification) => !notification.read).length
@@ -79,7 +80,7 @@ export default function DashboardHomePage() {
           <div className="flex items-center justify-between px-4 py-4"><h2 className="font-bold">{t("최근 활동")}</h2><Link href="/activity" className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary">{t("전체 보기")} <ChevronRight size={16}/></Link></div>
           {notificationsLoading ? <div className="space-y-3 px-4 pb-4"><div className="h-10 animate-pulse rounded-lg bg-muted"/><div className="h-10 animate-pulse rounded-lg bg-muted"/></div> : activity.length === 0 ? <p className="px-4 pb-5 text-center text-sm text-muted-foreground">{t("아직 활동이 없어요")}</p> : activity.map((entry) => {
             const item = items.find((candidate) => candidate.id === entry.itemId)
-            const title = entry.type === "message" ? t("새 메시지") : entry.type.includes("report") ? t("제보 도착") : entry.type.includes("location") ? t("위치 공유") : entry.type.includes("item") ? t("물품 등록") : entry.title
+            const title = entry.type === "message" ? t("새 메시지") : entry.type.includes("report") ? t("제보 도착") : entry.type.includes("location") ? t("위치 공유하기") : entry.type.includes("item") ? t("물품 등록") : entry.title
             const href = entry.type === "message" ? "/messages" : entry.actionUrl?.startsWith("/") ? entry.actionUrl : entry.itemId ? `/items?item=${encodeURIComponent(entry.itemId)}` : "/activity"
             const Icon = entry.type === "message" ? MessageCircle : entry.type.includes("location") ? MapPin : entry.type.includes("report") ? ScanLine : PackagePlus
             return <Link key={entry.id} href={href} className="flex items-center gap-3 border-t border-border px-4 py-3 text-foreground">

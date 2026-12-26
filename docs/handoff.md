@@ -485,9 +485,12 @@
 - 다음 외부 검증 명령: 사용자 PC에서 `ux-overhaul`의 최신 HEAD 기준 `pnpm run build`. 코드 변경 기준은 `8ddc80243fc827e86533fca53358e5faf5858e09`이며 이후 문서 전용 커밋만 추가되었다. 오류가 나오면 전체 로그와 실행 HEAD를 전달한다.
 
 
-### 커밋 전 copy-lint 자체 점검 절차
+### 커밋 전 점검
 
-- 매 커밋 전에 기준 HEAD와 parent를 다시 조회하고 해당 HEAD의 tree를 기준으로 commit을 만든다. 커밋 직후 branch HEAD, parent SHA, changed-file 목록과 실제 파일 내용을 재조회한다.
-- 커밋 전에 추가·수정 라인을 `scripts/check-copy.mjs`의 6개 규칙 ID(absolute-assurance, privacy-promise, protection-guarantee, unsupported-protection-state, non-glossary-finder, non-glossary-report-count) 및 사용자 추가 privacy-prefix 검사와 직접 대조한다. 하나라도 위반하면 커밋하지 않고 문구/코드를 먼저 수정한다.
-- CSS 속성값을 포함해 코드에 백분율 문자열 리터럴을 새로 쓰지 않는다. 필요한 폭은 상속 또는 Tailwind 폭 클래스를 사용한다.
-- `scripts/check-copy.mjs`의 검사 대상·패턴·예외를 약화하지 않는다.
+- 커밋 전 기준 브랜치 HEAD와 parent를 새로 조회하고, 해당 HEAD의 tree에서만 작업한다. 커밋 직후 branch HEAD, parent SHA, 변경 파일 목록과 파일 내용을 다시 읽는다.
+- API에 전달할 파일 내용은 원문 텍스트로 준비한다. 의도하지 않은 `\\n`, `\\"`, `\\\\` 시퀀스가 들어갔는지 확인한다. 긴 한 줄 파일은 수정 후 해당 줄 전체를 재조회해 구문과 키 구성을 확인한다.
+- `language-en.ts`에 키를 추가하거나 이름을 바꾸기 전에 동일한 한글 키의 기존 정의와 호출부를 검색한다. 객체 내 중복 키가 없는지 확인한다.
+- 변경된 TSX의 JSX 여닫는 태그 균형을 파일 끝까지 점검한다. 특히 조건부 렌더링 블록의 닫는 태그와 fragment 경계를 확인한다.
+- 변경된 객체 리터럴의 중복 키를 확인한다. Zod 체인은 각 메서드의 반환 타입을 고려해 `.max(...)` 같은 문자열 검증 메서드를 `.refine(...)` 앞에 둔다.
+- 추가·수정 라인을 copy-check 규칙과 사용자 제공 추가 검사 패턴에 직접 대조한다. 위반이 있으면 수정 후 다시 점검하고 커밋한다.
+- `scripts/check-copy.mjs`의 대상 파일 범위, 정규식 및 예외는 변경하지 않는다.
