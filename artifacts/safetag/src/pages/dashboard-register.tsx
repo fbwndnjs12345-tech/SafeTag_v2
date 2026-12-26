@@ -14,7 +14,7 @@ import { fetchItemQuota, type ItemQuota } from "@/lib/items"
 import { getItemNameIssue } from "@/lib/item-validation"
 
 const formSchema = z.object({
-  name: z.string().trim().min(1, "물건 이름을 입력해주세요.").refine(value => getItemNameIssue(value) !== "too-short", "물건 이름은 두 글자 이상 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요."),
+  name: z.string().trim().min(1, "물건 이름을 입력해주세요.").max(50, "최대 50자 이내로 입력해주세요.").refine(value => getItemNameIssue(value) !== "too-short", "물건 이름은 두 글자 이상 입력해주세요."),
   description: z.string().trim().max(300, "최대 300자 이내로 입력해주세요.").optional(),
   brand: z.string().trim().max(50, "최대 50자 이내로 입력해주세요.").optional(),
   category: z.enum(["electronics", "bag", "clothing", "accessories", "keys", "wallet", "bicycle", "pet", "sports", "other"], { errorMap: () => ({ message: "카테고리를 선택해주세요." }) }),
