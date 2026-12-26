@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase"
 import type { Message, MessageConversation, MessageSenderType } from "@/types"
+import { FINDER_SESSION_TTL_MS, isFinderUuid, selectFinderSession } from "./finder-session"
 
 export const MAX_MESSAGE_LENGTH = 1000
 const FINDER_CONVERSATION_STORAGE_PREFIX = "safetag:finder-conversation:"
@@ -45,49 +46,129 @@ function publicRpcError(): Error {
   return new Error("메시지를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.")
 }
 
-function isUuid(value: string | null | undefined): value is string {
-  return !!value && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
-}
+const isUuid = isFinderUuid
 
 function finderConversationStorageKey(qrToken: string) {
   return `${FINDER_CONVERSATION_STORAGE_PREFIX}${qrToken}`
 }
 
-export function getStoredFinderConversationToken(qrToken: string): string | null {
+type FinderTokenRecord = { token: string; expiresAt: number }
+export type FinderSessionLookup = {
+  token: string | null
+  source: "session" | "local" | "none"
+  storageAvailable: boolean
+}
+
+export function getFinderSession(qrToken: string): FinderSessionLookup {
+  const key = finderConversationStorageKey(qrToken)
+  let sessionRaw: string | null = null
+  let localRaw: string | null = null
+  let storageAvailable = false
   try {
-    const token = window.localStorage.getItem(finderConversationStorageKey(qrToken))
-    if (isUuid(token)) return token
-    if (token) window.localStorage.removeItem(finderConversationStorageKey(qrToken))
-  } catch {
-    // The in-memory token returned by the start RPC still keeps the current
-    // page usable when browser storage is unavailable.
+    const store = window.sessionStorage
+    sessionRaw = store.getItem(key)
+    const probe = key + ":probe"
+    store.setItem(probe, "1")
+    store.removeItem(probe)
+    storageAvailable = true
+  } catch { /* blocked or read-only */ }
+  try {
+    const store = window.localStorage
+    localRaw = store.getItem(key)
+    const probe = key + ":probe"
+    store.setItem(probe, "1")
+    store.removeItem(probe)
+    storageAvailable = true
+  } catch { /* blocked or read-only */ }
+  const selected = selectFinderSession(sessionRaw, localRaw)
+  if (selected.record) {
+    const value = JSON.stringify(selected.record)
+    try { window.sessionStorage.setItem(key, value) } catch { /* optional session copy */ }
+    try { window.localStorage.setItem(key, value) } catch { /* optional persistent copy */ }
+  } else {
+    try { window.sessionStorage.removeItem(key) } catch { /* blocked */ }
+    try { window.localStorage.removeItem(key) } catch { /* blocked */ }
   }
-  return null
+  return { token: selected.token, source: selected.source, storageAvailable }
+}
+
+export function getStoredFinderConversationToken(qrToken: string): string | null {
+  return getFinderSession(qrToken).token
 }
 
 export function storeFinderConversationToken(qrToken: string, token: string) {
-  try {
-    window.localStorage.setItem(finderConversationStorageKey(qrToken), token)
-  } catch {
-    // Normal browsers use localStorage; storage failures should not crash the
-    // contact page or reveal any database details.
-  }
+  if (!isUuid(token)) return
+  const key = finderConversationStorageKey(qrToken)
+  const record: FinderTokenRecord = { token, expiresAt: Date.now() + FINDER_SESSION_TTL_MS }
+  const value = JSON.stringify(record)
+  try { window.sessionStorage.setItem(key, value) } catch { /* session storage is optional */ }
+  try { window.localStorage.setItem(key, value) } catch { /* persistent storage is optional */ }
+}
+
+export function clearFinderConversationToken(qrToken: string): void {
+  const key = finderConversationStorageKey(qrToken)
+  try { window.sessionStorage.removeItem(key) } catch { /* ignore blocked storage */ }
+  try { window.localStorage.removeItem(key) } catch { /* ignore blocked storage */ }
+  pendingFinderConversationStarts.delete(qrToken)
 }
 
 const pendingFinderConversationStarts = new Map<string, Promise<string>>()
+const FINDER_LOCK_PREFIX = "safetag:finder-start-lock:"
 
-/** Reuse one QR conversation across screens and concurrent route transitions. */
+async function withFinderCrossTabLock<T>(qrToken: string, task: () => Promise<T>): Promise<T> {
+  const lockName = FINDER_LOCK_PREFIX + qrToken
+  if (typeof navigator !== "undefined" && "locks" in navigator && navigator.locks?.request) {
+    return navigator.locks.request(lockName, { mode: "exclusive" }, task)
+  }
+  if (typeof BroadcastChannel === "undefined") return task()
+
+  const channel = new BroadcastChannel(lockName)
+  const contenderId = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + Math.random()
+  const contenders = new Set<string>([contenderId])
+  let winnerToken: string | null = null
+  const onMessage = (event: MessageEvent) => {
+    const message = event.data as { type?: string; id?: string; token?: string }
+    if (message.type === "finder-start-contender" && message.id) contenders.add(message.id)
+    if (message.type === "finder-start-complete" && message.token) winnerToken = message.token
+  }
+  channel.addEventListener("message", onMessage)
+  try {
+    channel.postMessage({ type: "finder-start-contender", id: contenderId })
+    await new Promise(resolve => window.setTimeout(resolve, 140))
+    const existing = getFinderSession(qrToken).token
+    if (existing) return existing as T
+    const elected = [...contenders].sort()[0] === contenderId
+    if (elected) {
+      const result = await task()
+      if (typeof result === "string") channel.postMessage({ type: "finder-start-complete", token: result })
+      return result
+    }
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      await new Promise(resolve => window.setTimeout(resolve, 100))
+      const stored = getFinderSession(qrToken).token
+      if (stored) return stored as T
+      if (winnerToken) return winnerToken as T
+    }
+    return task()
+  } finally {
+    channel.removeEventListener("message", onMessage)
+    channel.close()
+  }
+}
+
+/** Reuse one QR conversation across screens and serialize same-QR starts across tabs. */
 export function getOrStartFinderConversation(qrToken: string): Promise<string> {
   const stored = getStoredFinderConversationToken(qrToken)
   if (stored) return Promise.resolve(stored)
   const pending = pendingFinderConversationStarts.get(qrToken)
   if (pending) return pending
-  const request = startFinderConversation(qrToken)
-    .then((token) => {
-      storeFinderConversationToken(qrToken, token)
-      return token
-    })
-    .finally(() => pendingFinderConversationStarts.delete(qrToken))
+  const request = withFinderCrossTabLock(qrToken, async () => {
+    const latest = getStoredFinderConversationToken(qrToken)
+    if (latest) return latest
+    const token = await startFinderConversation(qrToken)
+    storeFinderConversationToken(qrToken, token)
+    return token
+  }).finally(() => pendingFinderConversationStarts.delete(qrToken))
   pendingFinderConversationStarts.set(qrToken, request)
   return request
 }
@@ -214,6 +295,13 @@ export async function sendFinderMessage(
   const row = (data as MessageRow[] | null)?.[0]
   if (!row) throw publicRpcError()
   return rowToMessage(row)
+}
+
+export async function sendFinderLocationTextReport(qrToken: string, conversationToken: string, place: string): Promise<Message> {
+  const trimmed = place.trim()
+  if (!trimmed) throw new Error("발견 장소를 입력해주세요.")
+  if (trimmed.length > 200) throw new Error("발견 장소는 200자 이내로 입력해주세요.")
+  return sendFinderMessage(qrToken, conversationToken, "발견 장소: " + trimmed)
 }
 
 export async function fetchOwnerMessageConversations(): Promise<MessageConversation[]> {

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useTheme } from "next-themes"
-import { MobileNav } from "@/components/layout/mobile-nav"
 import {
   ArrowLeft, BriefcaseBusiness, CheckCheck, MoreVertical, Flag, Ban, ChevronRight,
   Headphones, KeyRound, Laptop, MapPin, MessageCircle, Package, Send,
@@ -102,12 +101,12 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
       </span>
     </button>
     {expanded && <>{visibleGroup.map((conversation,index)=><div key={conversation.conversationId} style={{padding:"16px",backgroundColor:isDark?"#1C1C22":"#FFFFFF",borderTop:"1px solid "+(isDark?"#30303A":"#F2F4F6"),display:"flex",flexDirection:"row",alignItems:"center",gap:11,boxSizing:"border-box"}}>
-      {editMode && <input aria-label={"발견자 제보 "+formatFinderDate(conversation.latestMessageAt)+" 선택"} type="checkbox" checked={selectedIds.includes(conversation.conversationId)} onChange={()=>onSelect(conversation.conversationId)} style={{width:17,height:17,accentColor:"#3182F6",flexShrink:0}}/>}
+      {editMode && <input aria-label={"습득자 제보 "+formatFinderDate(conversation.latestMessageAt)+" 선택"} type="checkbox" checked={selectedIds.includes(conversation.conversationId)} onChange={()=>onSelect(conversation.conversationId)} style={{width:17,height:17,accentColor:"#3182F6",flexShrink:0}}/>}
       <button type="button" onClick={()=>!editMode&&onOpen(conversation.conversationId)} style={{...S.reset,flex:1,minWidth:0,display:"flex",flexDirection:"row",alignItems:"center",gap:11,textAlign:"left",backgroundColor:"transparent"}}>
         <span style={{width:42,height:42,borderRadius:"9999px",backgroundColor:"#EDF4FF",color:"#3182F6",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>{hasLocation(conversation.conversationId)?<MapPin size={18}/>:<MessageCircle size={18}/>}</span>
         <span style={{display:"flex",flexDirection:"column",gap:4,minWidth:0,flex:1}}>
           <span style={{display:"flex",alignItems:"center",gap:5,minWidth:0}}>
-            <span style={{fontSize:13.5,fontWeight:750,color:isDark?"#F4F4F6":"#191F28",whiteSpace:"nowrap"}}>{"발견자 제보 · "+formatFinderDate(conversation.latestMessageAt)}</span>
+            <span style={{fontSize:13.5,fontWeight:750,color:isDark?"#F4F4F6":"#191F28",whiteSpace:"nowrap"}}>{"습득자 제보 · "+formatFinderDate(conversation.latestMessageAt)}</span>
             {hasLocation(conversation.conversationId)&&<span style={{fontSize:12,fontWeight:650,color:"#3182F6",whiteSpace:"nowrap"}}>· 위치 공유됨</span>}
           </span>
           <span style={{fontSize:13,color:isDark?"#A1A1AA":"#596579",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{conversation.latestMessage}</span>
@@ -134,7 +133,7 @@ function TrashGroupedCard({ group, item, onOpen, onRestore, onDelete, isDark }: 
     </div>
     {group.map((conversation,index)=><div key={conversation.conversationId} style={{ padding:"12px 16px 12px 22px", borderTop:"1px solid #F2F4F6", display:"flex", flexDirection:"row", alignItems:"center", gap:9, backgroundColor:"#F8FAFC" }}>
       <button type="button" onClick={()=>onOpen(conversation.conversationId)} style={{ ...S.reset, flex:1, minWidth:0, textAlign:"left", background:"transparent", display:"flex", flexDirection:"column", gap:4 }}>
-        <span style={{ fontSize:13, fontWeight:700, color:"#333D4B" }}>발견자 제보 · {formatFinderDate(conversation.latestMessageAt)}</span>
+        <span style={{ fontSize:13, fontWeight:700, color:"#333D4B" }}>습득자 제보 · {formatFinderDate(conversation.latestMessageAt)}</span>
         <span style={{ fontSize:13, color:C.muted, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{conversation.latestMessage}</span>
       </button>
       <div style={{ display:"flex", flexDirection:"row", alignItems:"center", gap:6, flexShrink:0 }}>
@@ -270,7 +269,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
     returnLockRef.current = true
     try {
       await updateStatus.mutateAsync({ id: item.id, status: "recovered" })
-      toast({ title: "반환 완료", description: "물품 상태를 보호 중으로 변경했습니다." })
+      toast({ title: "반환 완료", description: "물품 상태를 반환 완료로 변경했습니다." })
       setConfirmReturn(false)
       onReturned()
     } catch (error) { toast({ title: "반환 처리에 실패했습니다.", description: error instanceof Error ? error.message : "잠시 후 다시 시도해주세요.", variant: "destructive" }) }
@@ -283,7 +282,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
         <ItemImage item={item} size={32} round />
         <span style={{ display: "flex", flexDirection: "column", minWidth: 0, gap: 2 }}>
           <span style={{ fontSize: 16, fontWeight: 700, color: isDark ? "#F4F4F6" : C.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{conversation.itemName}</span>
-          <span style={{ fontSize: 12, color: item?.status === "recovered" ? C.muted : C.green }}>{item?.status === "recovered" ? "반환 완료됨" : "익명 보호 중"}</span>
+          <span style={{ fontSize: 12, color: item?.status === "recovered" ? C.muted : C.green }}>{item?.status === "recovered" ? "반환 완료됨" : "익명 대화"}</span>
         </span>
       </div>
       <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
@@ -292,7 +291,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
       </div>
     </header>
 
-    <div style={{flexShrink:0,display:"flex",alignItems:"center",gap:10,padding:"8px 16px",backgroundColor:isDark?"#17171C":"#FFFFFF",borderBottom:"1px solid "+(isDark?"#2C2C35":"#E9EDF2")}}><ItemImage item={item} size={34}/><div style={{minWidth:0,flex:1}}><div style={{fontSize:13.5,fontWeight:650,color:isDark?"#F4F4F6":"#1E293B",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{conversation.itemName}</div><div style={{fontSize:11.5,color:isDark?"#A1A1AA":"#64748B"}}>{item?.status==="lost"?"분실 중":item?.status==="recovered"?"반환 완료됨":"보호 중"}</div></div></div><main aria-label="메시지 대화 내용" ref={messageScrollRef} style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "0 16px 20px", backgroundColor: isDark ? "#101013" : "#F4F6F8", boxSizing: "border-box" }}>
+    <div style={{flexShrink:0,display:"flex",alignItems:"center",gap:10,padding:"8px 16px",backgroundColor:isDark?"#17171C":"#FFFFFF",borderBottom:"1px solid "+(isDark?"#2C2C35":"#E9EDF2")}}><ItemImage item={item} size={34}/><div style={{minWidth:0,flex:1}}><div style={{fontSize:13.5,fontWeight:650,color:isDark?"#F4F4F6":"#1E293B",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{conversation.itemName}</div><div style={{fontSize:11.5,color:isDark?"#A1A1AA":"#64748B"}}>{item?.status==="lost"?"분실 중":item?.status==="recovered"?"반환 완료":""}</div></div></div><main aria-label="메시지 대화 내용" ref={messageScrollRef} style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "0 16px 20px", backgroundColor: isDark ? "#101013" : "#F4F6F8", boxSizing: "border-box" }}>
       <div style={{ display: "flex", justifyContent: "center" }}><span style={{ backgroundColor: isDark?"rgba(71,85,105,.28)":"rgba(226,232,240,.72)", color: isDark?"#CBD5E1":"#475569", fontSize: 12, padding: "5px 13px", borderRadius: 9999, margin: "16px auto", textAlign: "center" }}>QR 스캔을 통해 습득자와의 익명 대화가 시작되었어요</span></div>
       {isLoading ? <div aria-label="대화 내용 불러오는 중" style={{ display: "flex", flexDirection: "column", gap: 14, paddingTop: 12 }}><style>{`@keyframes safetagMessageShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}@media(prefers-reduced-motion:reduce){.safetag-message-shimmer{animation:none!important}}`}</style>{["72%","66%","55%"].map((width,index)=><span key={width} className="safetag-message-shimmer" style={{ width, height: 54, borderRadius: 20, background: isDark ? "linear-gradient(90deg,#1C1C22 25%,#26262E 50%,#1C1C22 75%)" : "linear-gradient(90deg,#EAECEF 25%,#F5F6F8 50%,#EAECEF 75%)", backgroundSize: "200% 100%", animation: "safetagMessageShimmer 1.35s ease-in-out infinite", alignSelf: index === 1 ? "flex-end" : "flex-start" }} />)}</div>
       : isError && timeline.length === 0 ? <ErrorDiagnosticView error={messagesError} onRetry={() => window.location.reload()} />
@@ -331,7 +330,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
     {confirmReturn && <div role="presentation" onClick={() => setConfirmReturn(false)} style={{ position: "fixed", inset: 0, zIndex: 100, backgroundColor: "rgba(25,31,40,.42)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, boxSizing: "border-box" }}>
       <div role="dialog" aria-modal="true" aria-labelledby="return-title" onClick={event => event.stopPropagation()} style={{ width: "100%", maxWidth: 340, borderRadius: 22, padding: 22, backgroundColor: C.white, boxSizing: "border-box" }}>
         <h2 id="return-title" style={{ margin: 0, fontSize: 17, fontWeight: 750, color: C.ink }}>반환 완료 처리</h2>
-        <p style={{ margin: "9px 0 20px", fontSize: 13, lineHeight: 1.55, color: C.muted }}>물건을 돌려받았나요? 상태를 ‘보호 중’으로 변경합니다.</p>
+        <p style={{ margin: "9px 0 20px", fontSize: 13, lineHeight: 1.55, color: C.muted }}>소지품을 돌려받았나요? 반환 완료로 표시합니다.</p>
         <div style={{ display: "flex", flexDirection: "row", gap: 8 }}>
           <button type="button" onClick={() => setConfirmReturn(false)} style={{ ...S.reset, flex: 1, height: 42, borderRadius: 12, backgroundColor: C.page, color: C.ink, fontSize: 13, fontWeight: 600 }}>취소</button>
           <button type="button" onClick={() => void handleReturn()} disabled={updateStatus.isPending} style={{ ...S.reset, flex: 1, height: 42, borderRadius: 12, backgroundColor: C.blue, color: C.white, fontSize: 13, fontWeight: 700, opacity: updateStatus.isPending ? .6 : 1 }}>완료 처리</button>
@@ -531,7 +530,5 @@ export default function DashboardMessagesPage() {
       </section>
     </div>
     {toastMessage && <div role="status" aria-live="polite" style={{ position:"fixed", bottom:"84px", left:"50%", transform:"translateX(-50%)", zIndex:9999, backgroundColor:"rgba(25, 31, 40, 0.92)", color:"#FFFFFF", padding:"10px 18px", borderRadius:"9999px", fontSize:"13.5px", fontWeight:600, boxShadow:"0 4px 16px rgba(0,0,0,0.18)", whiteSpace:"nowrap" }}><span>{toastMessage.text}</span></div>}
-
-    <MobileNav />
   </div>
 }

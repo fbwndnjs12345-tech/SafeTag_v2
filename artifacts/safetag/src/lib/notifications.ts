@@ -6,6 +6,7 @@ const MESSAGE_NOTIFICATION_BODY = "새 메시지를 확인해보세요."
 export interface Notification {
   id: string
   itemId: string | null
+  conversationId: string | null
   type: string
   title: string
   body: string | null
@@ -17,6 +18,7 @@ export interface Notification {
 interface NotificationRow {
   id: string
   item_id: string | null
+  scan_id: string | null
   type: string
   title: string
   body: string | null
@@ -58,7 +60,7 @@ export async function fetchNotifications(): Promise<Notification[]> {
 
   const { data, error } = await supabase
     .from("notifications")
-    .select("id, item_id, type, title, body, read, created_at, action_url")
+    .select("id, item_id, scan_id, type, title, body, read, created_at, action_url")
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
 
@@ -67,6 +69,7 @@ export async function fetchNotifications(): Promise<Notification[]> {
   return ((data ?? []) as NotificationRow[]).map((row) => ({
     id: row.id,
     itemId: row.item_id,
+    conversationId: row.scan_id,
     type: row.type,
     title: getNotificationDisplayTitle(row),
     body: getNotificationDisplayBody(row),

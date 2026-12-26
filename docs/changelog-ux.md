@@ -15,3 +15,8 @@
 - `/qr-order` 경로와 구매 안내는 존재하므로 “구매 경로 없음”으로 단정하지 않고 상시 진입점/배포 URL 확인을 남김.
 - 코드, CSS, DB, migration은 수정하지 않음. 빌드·테스트·Lighthouse·실기기 QA는 수행하지 않음.
 - 조사 기준: GitHub `main`, 2026-12-18.
+
+## 2026-12-20 — 단계 2~4 배치 진행 (A~E 부분 구현)
+- `ux-overhaul`에 공통 nav policy/AuthedShell/Radix 등록 시트/내비 라벨, QR 대화 지연 생성, 공통 날짜·디자인 토큰과 용어·QA·법률 검토 문서를 반영.
+- 관리자 내부 주문 UI 비활성화, loading-preview 개발 전용, B2B 빠른 수정과 조직 QR/일반 QR 보안 호출 경로 기록을 반영(기존 DB/RLS/RPC는 변경하지 않음).
+- 미완료: A~E 전체 구현·자동 테스트·lint/build 통과·scan 번들/실기기 측정은 아직 완료되지 않음. Preview 빌드 검증 진행 중.

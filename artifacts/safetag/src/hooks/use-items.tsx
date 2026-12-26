@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useAuth } from "@/hooks/use-auth"
 import { supabase } from "@/lib/supabase"
 import { useToast } from "@/hooks/use-toast"
@@ -8,7 +8,7 @@ import { fetchQrStickerStatus } from "@/lib/stickers"
 import { fetchMyItemTransfers } from "@/lib/transfers"
 import type { ItemStatus } from "@/constants"
 import { useQuery as useMessageQuery, useMutation as useMessageMutation } from "@tanstack/react-query"
-import { fetchPublicMessagesByConversation, getOrStartFinderConversation, getStoredFinderConversationToken, sendFinderMessage, fetchOwnerMessageConversations, fetchOwnerMessages, sendOwnerMessage, markOwnerMessageRead, markOwnerConversationRead, markAllOwnerMessagesRead } from "@/lib/messages"
+import { fetchPublicMessagesByConversation, getFinderSession, getOrStartFinderConversation, sendFinderMessage, fetchOwnerMessageConversations, fetchOwnerMessages, sendOwnerMessage, markOwnerMessageRead, markOwnerConversationRead, markAllOwnerMessagesRead } from "@/lib/messages"
 
 const ITEMS_KEY = ["items"] as const
 let ownerMessageChannelSequence = 0
@@ -27,10 +27,50 @@ export function useItem(id: string | undefined) {
 export function usePublicItem(qrToken: string | undefined) { return useQuery({ queryKey: ["public-item", qrToken], queryFn: () => fetchPublicItemByQrToken(qrToken as string), enabled: !!qrToken }) }
 export function useQrStickerStatus(qrToken: string | undefined) { return useQuery({ queryKey: ["qr-sticker-status", qrToken], queryFn: () => fetchQrStickerStatus(qrToken as string), enabled: !!qrToken, retry: false }) }
 
-export function useFinderConversationToken(qrToken: string | undefined, enabled: boolean) {
-  const [conversationToken, setConversationToken] = useState<string | null>(null); const [isStarting, setIsStarting] = useState(false); const [startError, setStartError] = useState<Error | null>(null)
-  useEffect(() => { let cancelled = false; setConversationToken(null); setStartError(null); if (!enabled || !qrToken) { setIsStarting(false); return }; const storedToken = getStoredFinderConversationToken(qrToken); if (storedToken) { setConversationToken(storedToken); setIsStarting(false); return }; setIsStarting(true); getOrStartFinderConversation(qrToken).then((token) => { if (!cancelled) setConversationToken(token) }).catch((error: unknown) => { if (!cancelled) setStartError(error instanceof Error ? error : new Error("대화를 시작하지 못했습니다.")) }).finally(() => { if (!cancelled) setIsStarting(false) }); return () => { cancelled = true } }, [enabled, qrToken])
-  return { conversationToken, isStarting, startError }
+export function useFinderConversationToken(qrToken: string | undefined, enabled: boolean, allowStart = true) {
+  const [conversationToken, setConversationToken] = useState<string | null>(null)
+  const [isStarting, setIsStarting] = useState(false)
+  const [startError, setStartError] = useState<Error | null>(null)
+  const [restored, setRestored] = useState(false)
+  const [storageBlocked, setStorageBlocked] = useState(false)
+  const [requiresExplicitStart, setRequiresExplicitStart] = useState(false)
+  useEffect(() => {
+    let cancelled = false
+    setConversationToken(null); setStartError(null); setRestored(false); setStorageBlocked(false); setRequiresExplicitStart(false)
+    if (!enabled || !qrToken) { setIsStarting(false); return }
+    const lookup = getFinderSession(qrToken)
+    if (lookup.token) {
+      setConversationToken(lookup.token); setRestored(true); setIsStarting(false); return
+    }
+    if (!lookup.storageAvailable) {
+      setStorageBlocked(true); setIsStarting(false); return
+    }
+    if (!allowStart) {
+      setRequiresExplicitStart(true); setIsStarting(false); return
+    }
+    setIsStarting(true)
+    getOrStartFinderConversation(qrToken)
+      .then(token => { if (!cancelled) setConversationToken(token) })
+      .catch((error: unknown) => { if (!cancelled) setStartError(error instanceof Error ? error : new Error("대화를 시작하지 못했습니다.")) })
+      .finally(() => { if (!cancelled) setIsStarting(false) })
+    return () => { cancelled = true }
+  }, [enabled, qrToken, allowStart])
+  const startConversation = useCallback(async () => {
+    if (!qrToken) return null
+    setIsStarting(true); setStartError(null); setRequiresExplicitStart(false)
+    try {
+      const token = await getOrStartFinderConversation(qrToken)
+      setConversationToken(token)
+      return token
+    } catch (error) {
+      setRequiresExplicitStart(true)
+      setStartError(error instanceof Error ? error : new Error("대화를 시작하지 못했습니다."))
+      return null
+    } finally {
+      setIsStarting(false)
+    }
+  }, [qrToken])
+  return { conversationToken, isStarting, startError, restored, storageBlocked, requiresExplicitStart, startConversation }
 }
 export function usePublicMessages(qrToken: string | undefined, conversationToken: string | null | undefined) { return useMessageQuery({ queryKey: ["public-messages", qrToken, conversationToken], queryFn: () => fetchPublicMessagesByConversation(qrToken as string, conversationToken as string), enabled: !!qrToken && !!conversationToken, refetchOnWindowFocus: true, refetchOnReconnect: true, refetchInterval: 10000 }) }
 export function useSendFinderMessage(qrToken: string | undefined, conversationToken: string | null | undefined) { const queryClient = useQueryClient(); return useMessageMutation({ mutationFn: (message: string) => { if (!qrToken || !conversationToken) throw new Error("대화를 준비하지 못했습니다."); return sendFinderMessage(qrToken, conversationToken, message) }, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["public-messages", qrToken, conversationToken] }) } }) }

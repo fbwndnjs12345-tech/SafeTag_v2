@@ -4,6 +4,8 @@ import AdminLayout from "@/components/admin/admin-layout"
 import { supabase } from "@/lib/supabase"
 import { useAdminPermissions } from "@/hooks/use-admin-permissions"
 
+const INTERNAL_ORDER_ADMIN_ENABLED = false
+
 type Order = {
   id: string
   order_number: string
@@ -54,6 +56,7 @@ export default function AdminOrdersPage() {
   const [creating, setCreating] = useState(false)
 
   const load = useCallback(async () => {
+    if (!INTERNAL_ORDER_ADMIN_ENABLED) { setLoading(false); return }
     setLoading(true);setError("");
     try {
       const { data, error } = await supabase.rpc("admin_list_qr_orders", {
@@ -91,6 +94,18 @@ export default function AdminOrdersPage() {
       setError(message.includes("USER_NOT_FOUND") ? "해당 이메일로 가입한 사용자를 찾을 수 없습니다." : message.includes("INSUFFICIENT_QR_STOCK") ? "주문 수량보다 QR 재고가 부족합니다. QR 재고를 먼저 생성해주세요." : message);
     } finally { setCreating(false); }
   };
+
+  if (!INTERNAL_ORDER_ADMIN_ENABLED) {
+    return (
+      <AdminLayout>
+        <section className="mx-auto max-w-3xl rounded-2xl border border-[#E5E8EB] bg-white p-6">
+          <h1 className="text-xl font-bold">QR 주문 관리</h1>
+          <p className="mt-3 text-sm leading-6 text-[#596579]">스마트스토어 전환으로 내부 주문 기능은 사용되지 않습니다. 기존 주문 이력 데이터는 보존되며, 이 화면에서는 신규 주문 생성이나 상태 변경을 수행하지 않습니다.</p>
+          <a href="/qr-order" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[#1769E8] px-4 text-sm font-semibold text-white">스마트스토어 안내 보기</a>
+        </section>
+      </AdminLayout>
+    )
+  }
 
   return (
     <AdminLayout>

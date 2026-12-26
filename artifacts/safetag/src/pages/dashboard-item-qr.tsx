@@ -33,7 +33,7 @@ export default function ItemQrPage(){
     <section className="safetag-qr-print" style={{backgroundColor:colors.white,borderRadius:24,padding:"22px 20px 20px",boxSizing:"border-box"}}>
      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,marginBottom:18}}>
       <h2 style={{fontSize:22,fontWeight:800,color:colors.ink,letterSpacing:"-.03em",lineHeight:1.25,margin:0,overflowWrap:"anywhere"}}>{item.name}</h2>
-      <span style={{display:"inline-flex",alignItems:"center",justifyContent:"center",flexShrink:0,height:28,padding:"0 11px",borderRadius:9999,backgroundColor:lost?"#FFF0F1":"#E8F8F0",color:lost?colors.red:colors.green,fontSize:12,fontWeight:800}}>{lost?"분실 신고됨":"보호 중"}</span>
+      {lost&&<span style={{display:"inline-flex",alignItems:"center",justifyContent:"center",flexShrink:0,height:28,padding:"0 11px",borderRadius:9999,backgroundColor:"#FFF4E5",color:"#9A6700",fontSize:12,fontWeight:800}}>분실 중</span>}
      </div>
      <div style={{width:"100%",maxWidth:280,aspectRatio:"1 / 1",margin:"0 auto",padding:20,borderRadius:20,border:"1px solid #E5E8EB",backgroundColor:colors.white,display:"flex",alignItems:"center",justifyContent:"center",boxSizing:"border-box",overflow:"hidden",opacity:item.qrActive?1:.32}}>
       {qrDataUrl?<img src={qrDataUrl} alt={item.name+" QR 코드"} style={{width:"100%",height:"100%",objectFit:"contain",display:"block"}} loading="lazy" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}/>:<span style={{fontSize:12,color:colors.subtle}}>QR 생성 중...</span>}

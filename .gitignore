@@ -53,3 +53,6 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Local bundle analysis output (generated only with ANALYZE=1)
+/artifacts/safetag/bundle-analysis.html

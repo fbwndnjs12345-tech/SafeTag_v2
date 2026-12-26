@@ -1,0 +1,45 @@
+name: SafeTag CI
+
+on:
+  push:
+    branches: [ux-overhaul]
+  pull_request:
+    branches: [main, ux-overhaul]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_ANON_KEY: ci-dummy-anon-key
+      VITE_KAKAO_MAPS_API_KEY: ci-dummy-kakao-key
+      VITE_SMARTSTORE_PRODUCT_URL: https://example.invalid/store
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+          run_install: false
+      - name: Verify package manager and lockfile
+        run: |
+          node --version
+          pnpm --version
+          test -f pnpm-lock.yaml
+          test -f pnpm-workspace.yaml
+      - name: Install frozen workspace
+        run: pnpm install --frozen-lockfile
+      - name: SafeTag typecheck
+        run: pnpm --filter @workspace/safetag typecheck
+      - name: SafeTag production build
+        run: pnpm --filter @workspace/safetag build
+      - name: Unit tests
+        run: pnpm test
+      - name: Copy lint
+        run: pnpm lint:copy

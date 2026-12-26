@@ -27,7 +27,7 @@ export function PushNotificationSettings({ userId, variant = "default" }: Props)
   const permissionText=permission==="granted"?"기기 알림 활성화됨":permission==="denied"?"브라우저에서 차단됨":permission==="default"?"알림 권한을 허용해주세요":support.reason;
   const compact=variant==="settings";
   const rows=[
-    {key:"push_scan_notifications_enabled" as const,label:"QR 스캔 알림",description:"내 QR이 스캔되면 알림",icon:Smartphone,checked:scanEnabled,setter:setScanEnabled,title:"QR 스캔"},
+    {key:"push_scan_notifications_enabled" as const,label:"습득자 제보 알림",description:"습득자가 제보를 시작하면 알림",icon:Smartphone,checked:scanEnabled,setter:setScanEnabled,title:"습득자 제보"},
     {key:"push_message_notifications_enabled" as const,label:"새 메시지 알림",description:"습득자 메시지 도착 알림",icon:MessageCircle,checked:messageEnabled,setter:setMessageEnabled,title:"새 메시지"},
     {key:"push_support_notifications_enabled" as const,label:"고객센터 답변 알림",description:"1:1 문의에 답변이 등록되면 알림",icon:Headphones,checked:supportEnabled,setter:setSupportEnabled,title:"고객센터 답변"},
     {key:"push_share_notifications_enabled" as const,label:"공유·공동 사용 알림",description:"물품 공유 요청과 처리 결과 알림",icon:Share2,checked:shareEnabled,setter:setShareEnabled,title:"공유·공동 사용"},

@@ -1,362 +1,192 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { lazy, Suspense, useEffect, useRef, useState } from "react"
 import { Link, useLocation, useParams } from "wouter"
-import {
-  Check,
-  Loader2,
-  MapPin,
-  MessageCircle,
-  Package,
-  RefreshCw,
-  ShieldCheck,
-} from "lucide-react"
+import { CircleHelp, Loader2, MapPin, Package, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ITEM_CATEGORIES } from "@/constants"
-import { useItems, usePublicItem, useQrStickerStatus, useFinderConversationToken } from "@/hooks/use-items"
-import { useAuth } from "@/hooks/use-auth"
-import {
-  getFinderCurrentLocation,
-  markFinderScanLocationUnavailable,
-  updateFinderScanLocation,
-} from "@/lib/messages"
+import { useFinderIdentity, usePublicItem, useQrStickerStatus } from "@/hooks/use-finder-data"
 import { SafeTagLogo } from "@/components/ui/safetag-logo"
-import { sendFinderMessage } from "@/lib/messages"
+import { getOrStartFinderConversation, sendFinderMessage, sendFinderLocationTextReport, getFinderCurrentLocation, updateFinderScanLocation } from "@/lib/messages"
+import { useLanguage } from "@/lib/language"
+import { FinderActionChip, FinderFooter, FinderLanguageToggle, FinderStatusCard } from "@/components/finder/finder-shared"
+import { createInFlightGate, extractFinderQrTokenFromLink, FINDER_SHORT_CODE_ENABLED } from "@/lib/finder-session"
+import { useFinderFeatureGate } from "@/lib/finder-feature-gate"
+import { trackFinderEvent } from "@/lib/finder-analytics"
 
-const categoryLabel = (category: string) =>
-  ITEM_CATEGORIES.find((entry) => entry.value === category)?.label ?? category
+const FinderLocationSheet = lazy(() => import("@/components/finder/finder-location-sheet"))
 
+const categoryLabel = (category: string) => ITEM_CATEGORIES.find((entry) => entry.value === category)?.label ?? category
 
-type LocationStatus = "idle" | "requesting" | "saved" | "denied" | "error"
-
-function ScanHeader() {
+function ScanHeader({ language, onLanguageChange, helpLabel }: { language: "ko" | "en"; onLanguageChange: (value: "ko" | "en") => void; helpLabel: string }) {
   return (
-    <header style={{ height: 52, flexShrink: 0, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #F2F4F6", padding: "0 20px", boxSizing: "border-box", maxWidth: "100%" }}>
-      <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0 }}>
+    <header className="flex h-[52px] shrink-0 items-center justify-between border-b border-[#E4E7EC] bg-white px-5">
+      <Link href="/landing" aria-label="SafeTag" className="flex min-h-11 items-center gap-2">
         <SafeTagLogo className="h-6 w-6" />
-        <span className="text-[16px] font-bold tracking-[-0.04em] text-[#191F28]">SafeTag</span>
-      </div>
-      <div style={{ display: "inline-flex", height: 28, alignItems: "center", gap: 6, borderRadius: 9999, backgroundColor: "#EFF6FF", padding: "0 10px", color: "#3182F6", fontSize: 12, fontWeight: 600, flexShrink: 0 }}>
-        <ShieldCheck className="h-3.5 w-3.5" />
-        보안 연결됨
+        <span className="text-base font-bold tracking-[-0.04em] text-[#191F28]">SafeTag</span>
+      </Link>
+      <div className="flex items-center gap-2">
+        <FinderLanguageToggle language={language} onChange={onLanguageChange} />
+        <a href="/support" aria-label={helpLabel} className="flex h-11 w-11 items-center justify-center rounded-lg text-[#344054] hover:bg-[#F2F4F7]"><CircleHelp className="h-5 w-5" /></a>
       </div>
     </header>
   )
 }
 
-function ScanShell({ children }: { children: React.ReactNode }) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: "#FFFFFF", color: "#191F28", paddingTop: "env(safe-area-inset-top, 0px)" }}>
-      <ScanHeader />
-      {children}
-    </div>
-  )
+function ScanShell({ children, language, onLanguageChange, helpLabel }: { children: React.ReactNode; language: "ko" | "en"; onLanguageChange: (value: "ko" | "en") => void; helpLabel: string }) {
+  return <div className="flex min-h-[100dvh] w-full flex-col overflow-x-hidden bg-white pb-[env(safe-area-inset-bottom)] text-[#191F28]" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}><ScanHeader language={language} onLanguageChange={onLanguageChange} helpLabel={helpLabel} />{children}</div>
 }
 
-function LoadingState() {
-  return (
-    <ScanShell>
-      <main aria-label="물건 정보 불러오는 중" style={{ width: "100%", maxWidth: 448, margin: "0 auto", padding: "20px 20px 192px", boxSizing: "border-box" }}>
-        <div className="h-[220px] animate-pulse rounded-2xl bg-[#F2F4F6]" />
-        <div className="mt-6 h-4 w-24 animate-pulse rounded bg-[#F2F4F6]" />
-        <div className="mt-3 h-8 w-2/3 animate-pulse rounded bg-[#F2F4F6]" />
-        <div className="mt-8 h-16 animate-pulse rounded-xl bg-[#F2F4F6]" />
-      </main>
-      <div className="fixed inset-x-0 bottom-0 border-t border-[#F2F4F6] bg-white/95 px-5 pt-4 backdrop-blur">
-        <div className="mx-auto h-14 max-w-md animate-pulse rounded-[14px] bg-[#F2F4F6]" />
-        <div style={{ height: "max(env(safe-area-inset-bottom), 12px)" }} />
-      </div>
-    </ScanShell>
-  )
+function LoadingState({ language, onLanguageChange, t }: { language: "ko" | "en"; onLanguageChange: (value: "ko" | "en") => void; t: (key: string) => string }) {
+  return <ScanShell language={language} onLanguageChange={onLanguageChange} helpLabel={t("도움말")}><main aria-label={t("물건 정보 불러오는 중")} className="mx-auto w-full max-w-md flex-1 space-y-4 px-5 py-5"><div className="flex items-center gap-3 rounded-2xl border border-[#EAECF0] p-3"><div className="h-14 w-14 shrink-0 animate-pulse rounded-xl bg-[#EAECF0]" /><div className="flex-1 space-y-2"><div className="h-4 w-1/3 animate-pulse rounded bg-[#EAECF0]" /><div className="h-5 w-2/3 animate-pulse rounded bg-[#EAECF0]" /></div></div><div className="h-12 animate-pulse rounded-xl bg-[#EAECF0]" /><div className="h-12 animate-pulse rounded-xl bg-[#EAECF0]" /><div className="h-12 animate-pulse rounded-xl bg-[#EAECF0]" /></main></ScanShell>
 }
 
-function MessageState({
-  title,
-  description,
-  action,
-}: {
-  title: string
-  description: string
-  action?: React.ReactNode
-}) {
-  return (
-    <ScanShell>
-      <main className="mx-auto flex min-h-[calc(100svh-52px)] w-full max-w-md flex-col items-center justify-center px-6 pb-12 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F2F4F6]">
-          <Package className="h-7 w-7 text-[#596579]" />
-        </div>
-        <h1 className="mt-6 text-[22px] font-bold leading-[1.35] tracking-[-0.04em]">{title}</h1>
-        <p className="mt-2 max-w-[280px] text-[15px] leading-6 text-[#596579]">{description}</p>
-        {action && <div className="mt-7 w-full">{action}</div>}
-      </main>
-    </ScanShell>
-  )
+function MessageState({ title, description, action, language, onLanguageChange, t }: { title: string; description: string; action?: React.ReactNode; language: "ko" | "en"; onLanguageChange: (value: "ko" | "en") => void; t: (key: string) => string }) {
+  return <ScanShell language={language} onLanguageChange={onLanguageChange} helpLabel={t("도움말")}><main className="mx-auto flex min-h-[calc(100svh-52px)] w-full max-w-md flex-col justify-center gap-4 px-6 pb-12"><FinderStatusCard title={title} description={description}>{action}</FinderStatusCard><ManualCodeForm t={t} /></main></ScanShell>
 }
 
-function LocationOnlyAction({
-  disabled,
-  status,
-  message,
-  onShare,
-}: {
-  disabled: boolean
-  status: LocationStatus
-  message: string
-  onShare: () => void
-}) {
-  return (
-    <div className="mt-1">
-      <button
-        type="button"
-        onClick={onShare}
-        disabled={disabled || status === "requesting" || status === "saved"}
-        className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-3 text-[14px] font-semibold text-[#596579] transition-colors hover:bg-[#F7F8FA] hover:text-[#3182F6] disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {status === "requesting" ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : status === "saved" ? (
-          <Check className="h-4 w-4 text-[#3182F6]" />
-        ) : (
-          <MapPin className="h-4 w-4" />
-        )}
-        {status === "requesting"
-          ? "발견 위치 공유 중"
-          : status === "saved"
-            ? "발견 위치를 공유했습니다"
-            : "현재 발견 위치만 빠르게 공유하기"}
-      </button>
-      {message && (
-        <p className="px-2 pb-1 text-center text-[13px] leading-5 text-[#596579]" role="status" aria-live="polite">
-          {message}
-        </p>
-      )}
-    </div>
-  )
+
+function ManualCodeForm({ t }: { t: (key: string) => string }) {
+  const [, navigate] = useLocation()
+  const [link, setLink] = useState("")
+  const token = extractFinderQrTokenFromLink(link)
+  return <form className="mt-6 w-full border-t border-[#EAECF0] pt-4" onSubmit={(event) => { event.preventDefault(); if (token) navigate("/scan/" + encodeURIComponent(token)) }}>
+    <label htmlFor="manual-qr-link" className="mb-2 block text-left text-sm font-semibold text-[#344054]">{t("QR 링크 전체 붙여넣기")}</label>
+    <div className="flex gap-2"><input id="manual-qr-link" type="url" inputMode="url" value={link} onChange={(event) => setLink(event.target.value)} placeholder="https://…" className="h-12 min-w-0 flex-1 rounded-xl border border-[#98A2B3] px-3 text-base outline-none focus:border-[#1769E8] focus:ring-2 focus:ring-[#1769E8]/20" autoCapitalize="none" autoCorrect="off" /><Button type="submit" disabled={!token} className="h-12 bg-[#1769E8] px-4 text-white hover:bg-[#1457C5]">{t("계속")}</Button></div>
+    {link && !token && <p className="mt-2 text-left text-[13px] text-[#475467]" role="status">{t("QR 코드가 포함된 전체 링크를 붙여넣어 주세요.")}</p>}
+    {FINDER_SHORT_CODE_ENABLED && <p className="sr-only">TODO: short finder code support</p>}
+  </form>
 }
 
-/** Public item landing page opened after scanning a SafeTag QR code. */
+/** Public finder landing. No conversation or scan is created until an explicit report action. */
 export default function ScanPage() {
   const { qrToken: routeQrToken } = useParams<{ qrToken: string }>()
-  const qrToken =
-    routeQrToken || new URLSearchParams(window.location.search).get("qr")?.trim() || ""
+  const qrToken = routeQrToken || new URLSearchParams(window.location.search).get("qr")?.trim() || ""
   const [, navigate] = useLocation()
+  const { language, setLanguage, t } = useLanguage()
+  const finderGate = useFinderFeatureGate()
   const { data: item, isLoading, isError, refetch } = usePublicItem(qrToken)
   const { data: stickerStatus, isLoading: stickerStatusLoading } = useQrStickerStatus(qrToken)
-  const { user } = useAuth()
-  const { data: ownedItems = [] } = useItems()
-  const isOwnerPreview = !!user && !!item && ownedItems.some(owned => owned.id === item.id)
+  const { user, ownedItems, loading: identityLoading, error: identityError } = useFinderIdentity()
+  const isOwnerPreview = !!user && !!item && ownedItems.some((owned) => owned.id === item.id)
   const isReturned = item?.status === "recovered"
-  const finderConversation = useFinderConversationToken(qrToken, !!qrToken && !!item && !isLoading && !isError && !isOwnerPreview && item.status !== "recovered")
-  const scanToken = finderConversation.conversationToken
-  const sessionError = !!finderConversation.startError
-  const [manualLocation, setManualLocation] = useState("")
+  const isLost = item?.status === "lost"
   const [imageFailed, setImageFailed] = useState(false)
-  const [manualLocationSaving, setManualLocationSaving] = useState(false)
+  const [reporting, setReporting] = useState(false)
+  const [reportError, setReportError] = useState("")
+  const [memoExpanded, setMemoExpanded] = useState(false)
+  const [locationSheetOpen, setLocationSheetOpen] = useState(false)
+  const [locationBusy, setLocationBusy] = useState(false)
+  const [locationError, setLocationError] = useState("")
+  const [manualLocation, setManualLocation] = useState("")
+  const reportLock = useRef(createInFlightGate())
+  const memo = item?.description?.trim() ?? ""
+  const showMemo = !!memo && memo.toLowerCase() !== "safetag" && memo !== item?.name?.trim()
+  useEffect(() => { trackFinderEvent("finder_land", { hasToken: Boolean(qrToken) }) }, [qrToken])
 
-  const [locationStatus, setLocationStatus] = useState<LocationStatus>("idle")
-  const [locationMessage, setLocationMessage] = useState("")
-  const locationAttemptedForToken = useRef<string | null>(null)
+  const reportChoices = [
+    { value: "제가 갖고 있어요", message: "제가 갖고 있어요" },
+    { value: "안내데스크·경비실에 맡겼어요", message: "안내데스크·경비실에 맡겼어요" },
+    { value: "경찰서에 맡길게요", message: "경찰서에 맡겼어요" },
+  ]
 
-  const requestLocation = useCallback(async () => {
-    if (!qrToken || !scanToken || item?.status === "recovered" || locationStatus === "requesting" || locationStatus === "saved") return
-    setLocationStatus("requesting")
-    setLocationMessage("기기의 현재 위치를 확인하고 있습니다.")
+  const handleQuickReport = async (message: string) => {
+    if (!qrToken || finderGate.readOnly || isReturned || identityLoading || identityError || isOwnerPreview || !reportLock.current.enter()) return
+    trackFinderEvent("chip_tap", { choice: message })
+    setReporting(true)
+    setReportError("")
+    try {
+      const token = await getOrStartFinderConversation(qrToken)
+      await sendFinderMessage(qrToken, token, message)
+      trackFinderEvent("report_sent", { source: "landing_chip" })
+      navigate("/scan/" + encodeURIComponent(qrToken) + "/chat")
+    } catch (error) {
+      setReportError(error instanceof Error ? error.message : t("제보를 전송하지 못했습니다. 다시 시도해 주세요."))
+    } finally {
+      reportLock.current.leave()
+      setReporting(false)
+    }
+  }
+
+  const handleLocationShare = async () => {
+    if (locationBusy || finderGate.readOnly || !qrToken || isReturned || identityLoading || identityError || isOwnerPreview) return
+    setLocationBusy(true)
+    setLocationError("")
     try {
       const location = await getFinderCurrentLocation()
-      await updateFinderScanLocation(qrToken, scanToken, location)
-      setLocationStatus("saved")
-      setLocationMessage("발견 위치를 물건 주인에게 안전하게 전달했습니다.")
+      trackFinderEvent("location_granted")
+      const token = await getOrStartFinderConversation(qrToken)
+      await updateFinderScanLocation(qrToken, token, location)
+      await sendFinderMessage(qrToken, token, "현재 위치를 공유했어요.")
+      setLocationSheetOpen(false)
+      navigate("/scan/" + encodeURIComponent(qrToken) + "/chat")
     } catch (error) {
-      const denied = (error as { code?: number })?.code === 1
-      setLocationStatus(denied ? "denied" : "error")
-      setLocationMessage(
-        denied
-          ? "위치 권한이 꺼져 있습니다. 기기 설정에서 허용하거나 발견 장소를 직접 입력해 주세요."
-          : error instanceof Error ? error.message : "현재 위치를 확인하지 못했습니다. 다시 시도해 주세요.",
-      )
-      void markFinderScanLocationUnavailable(qrToken, scanToken).catch(() => undefined)
+      trackFinderEvent("location_denied", { code: (error as { code?: number })?.code ?? 0 })
+      const code = (error as { code?: number })?.code
+      setLocationError(code === 1 ? t("위치 권한이 거부됐어요. 위치 없이 제보하거나 장소를 글로 적어 보낼 수 있어요.") : code === 3 ? t("위치 확인 시간이 초과됐어요. 장소를 글로 적어 보낼 수 있어요.") : code === 2 ? t("이 브라우저에서는 위치를 사용할 수 없어요. 장소를 글로 적어 보낼 수 있어요.") : error instanceof Error ? error.message : t("위치를 공유하지 못했습니다."))
+    } finally {
+      setLocationBusy(false)
     }
-  }, [qrToken, scanToken, locationStatus])
-
-  useEffect(() => {
-    if (!scanToken || item?.status === "recovered" || locationAttemptedForToken.current === scanToken) return
-    locationAttemptedForToken.current = scanToken
-    setLocationStatus("idle")
-    setLocationMessage("")
-  }, [scanToken])
-
-  if (!qrToken) {
-    return (
-      <MessageState
-        title="QR 정보를 확인할 수 없습니다."
-        description="물건의 QR 코드를 다시 스캔해 주세요."
-      />
-    )
   }
 
-  if (isLoading || stickerStatusLoading) return <LoadingState />
+  const shellProps = { language, onLanguageChange: (value: "ko" | "en") => { void setLanguage(value) }, helpLabel: t("도움말") }
+  if (!qrToken) return <MessageState title={t("QR 정보를 확인할 수 없습니다.")} description={t("QR 링크 전체를 붙여넣어 주세요.")} language={language} onLanguageChange={shellProps.onLanguageChange} t={t} />
+  if (isLoading || stickerStatusLoading) return <LoadingState language={language} onLanguageChange={shellProps.onLanguageChange} t={t} />
 
   if (!item && !isError && stickerStatus === "delivered") {
-    return (
-      <ScanShell>
-        <main className="mx-auto flex min-h-[calc(100svh-52px)] w-full max-w-md flex-col px-5 pb-8 pt-8">
-          <div className="flex flex-1 flex-col justify-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#3182F6]">
-              <Package className="h-7 w-7" />
-            </div>
-            <p className="mt-7 text-[13px] font-semibold tracking-[0.08em] text-[#596579]">SAFETAG QR</p>
-            <h1 className="mt-2 text-[24px] font-bold leading-[1.35] tracking-[-0.04em]">
-              아직 물건에 연결되지 않은 QR입니다.
-            </h1>
-            <p className="mt-3 text-[15px] leading-6 text-[#596579]">
-              QR을 물건에 등록하면 발견한 사람이 주인에게 연락할 수 있습니다.
-            </p>
-          </div>
-          {user ? (
-            <Link
-              href={`/register?qr=${encodeURIComponent(qrToken)}`}
-              className="flex min-h-[56px] w-full items-center justify-center rounded-[14px] bg-[#3182F6] px-5 text-[15px] font-semibold text-white"
-            >
-              이 QR을 내 물건에 등록하기
-            </Link>
-          ) : (
-            <Link
-              href={`/login?redirect=${encodeURIComponent("/register?qr=" + qrToken)}`}
-              className="flex min-h-[56px] w-full items-center justify-center rounded-[14px] bg-[#3182F6] px-5 text-[15px] font-semibold text-white"
-            >
-              로그인하고 QR 등록하기
-            </Link>
-          )}
-        </main>
-      </ScanShell>
-    )
+    return <ScanShell {...shellProps}><main className="mx-auto flex min-h-[calc(100svh-52px)] w-full max-w-md flex-col justify-center px-5 py-8"><div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#1769E8]"><Package className="h-7 w-7" /></div><h1 className="mt-6 text-[24px] font-bold leading-[1.35]">{t("아직 주인이 등록하지 않은 태그예요")}</h1><p className="mt-3 text-[15px] leading-6 text-[#475467]">{t("이 QR은 아직 물품에 연결되지 않았어요. 소유자가 등록하면 제보를 받을 수 있어요.")}</p><Link href={user ? "/items/claim" : "/login?redirect=%2Fitems%2Fclaim"} className="mt-6 flex min-h-12 items-center justify-center rounded-xl bg-[#1769E8] px-4 text-[15px] font-bold text-white">{t("내 스티커라면 등록하기")}</Link></main></ScanShell>
   }
+  if (!item && !isError && stickerStatus === null) return <MessageState title={t("잘못된 QR 코드예요")} description={t("QR 링크를 다시 확인하거나 전체 링크를 붙여넣어 주세요.")} language={language} onLanguageChange={shellProps.onLanguageChange} t={t} />
+  if (String(stickerStatus) === "retired" || (!item && stickerStatus === "registered")) return <MessageState title={t("사용할 수 없는 QR 태그예요")} description={t("QR 태그가 비활성화되었거나 만료됐어요. 담당자에게 확인해 주세요.")} language={language} onLanguageChange={shellProps.onLanguageChange} t={t} />
+  if (isError || !item) return <MessageState title={t("물품 정보를 불러오지 못했어요")} description={t("네트워크 연결을 확인한 뒤 다시 시도해 주세요.")} action={<Button type="button" onClick={() => void refetch()} className="h-12 w-full bg-[#1769E8] text-white hover:bg-[#1457C5]"><RefreshCw className="mr-2 h-4 w-4" />{t("다시 시도")}</Button>} language={language} onLanguageChange={shellProps.onLanguageChange} t={t} />
 
-  if (String(stickerStatus) === "retired" || (!item && stickerStatus === "registered")) {
-    return <MessageState title="등록 해제된 SafeTag QR 코드입니다" description="이 QR 코드는 현재 물건과 연결되어 있지 않습니다. 물건 주인에게 새 QR 코드를 요청해 주세요." />
-  }
-
-  if (isError || !item) {
-    return (
-      <MessageState
-        title="물건 정보를 불러오지 못했습니다."
-        description="네트워크를 확인한 뒤 다시 시도해 주세요."
-        action={
-          <Button
-            type="button"
-            onClick={() => void refetch()}
-            className="h-[56px] w-full rounded-[14px] bg-[#3182F6] px-5 text-[15px] font-semibold text-white hover:bg-[#1B6FE5]"
-          >
-            <RefreshCw className="mr-2 h-4 w-4" />
-            다시 불러오기
-          </Button>
-        }
-      />
-    )
-  }
-
-  const isLost = item.status === "lost"
-
-  return (
-    <ScanShell>
-      <main style={{ width: "100%", maxWidth: 448, margin: "0 auto", padding: "12px 20px 220px", boxSizing: "border-box", overflowX: "hidden" }}>
-        {isOwnerPreview && <div role="status" style={{marginBottom:14,padding:"12px 14px",borderRadius:12,backgroundColor:"#EFF6FF",color:"#245EA8",fontSize:13,fontWeight:650,lineHeight:1.5}}>내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
-        {isReturned && <div role="status" style={{marginBottom:10,padding:"12px 14px",borderRadius:12,backgroundColor:"#EFFAF3",border:"1px solid #B8E8C8",color:"#18794E",fontSize:13,fontWeight:700,lineHeight:1.55}}>반환 완료된 물품입니다. 습득자 메시지 및 위치 공유가 종료되었습니다.</div>}
-         {isLost && <div role="alert" style={{marginBottom:10,padding:"9px 12px",borderRadius:11,backgroundColor:"#FFF0F1",border:"1px solid #FFC9CE",color:"#E03131",fontSize:14,fontWeight:750,lineHeight:1.55}}>🚨 분실 신고된 물건입니다 · 발견 시 즉시 연락해 주세요</div>}
-        <section aria-label="분실물 정보">
-          {item.imageUrl && !imageFailed ? (
-            <div className="h-[220px] w-full overflow-hidden rounded-2xl border border-[#F2F4F6] bg-[#F8FAFC] p-4">
-              <img
-                src={item.imageUrl}
-                alt={item.name}
-                className="h-full w-full object-contain"
-                loading="eager"
-                decoding="async"
-                onError={() => setImageFailed(true)}
-              />
-            </div>
-          ) : (
-            <div aria-hidden="true" className="flex h-24 w-full items-center justify-center rounded-2xl bg-[#F2F4F6] text-[#98A2B3]"><Package className="h-10 w-10" /></div>
-          )}
-
-          <div className={item.imageUrl ? "mt-3" : "mt-2"}>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[13px] font-semibold text-[#596579]">{categoryLabel(item.category)}</span>
-              <span className={`inline-flex min-h-6 items-center rounded-full px-2.5 text-[13px] font-bold ${isLost ? "bg-[#FFF0F1] text-[#D93645]" : "bg-[#EAF7EF] text-[#16834A]"}`}>{isLost ? "분실 중" : "보호 중"}</span>
-            </div>
-            <h1 className="mt-1 break-words text-[26px] font-bold leading-[1.3] tracking-[-0.045em] text-[#191F28]">
-              {item.name}
-            </h1>
-          </div>
-
-          {item.description?.trim() && item.description.trim() !== item.name?.trim() && (
-            <section
-              style={isLost?{marginTop:12,borderRadius:16,border:"1px solid #FFC9CE",backgroundColor:"#FFF7F7",padding:16,boxSizing:"border-box"}:undefined}
-              className="mt-3 rounded-2xl border border-[#F2F4F6] bg-white px-4 py-3.5"
-              aria-label="주인의 메모"
-            >
-              <p className="text-[13px] font-semibold text-[#596579]">주인의 메모</p>
-              <p className="mt-1.5 whitespace-pre-line break-words text-[14px] leading-[1.6] text-[#4E5968]">
-                {item.description}
-              </p>
-            </section>
-          )}
-
-          <section
-            className="mt-3 rounded-2xl bg-[#F8FAFC] p-3.5"
-            aria-label="습득자 안내 요약"
-          >
-            <ul className="space-y-2">
-              <li className="flex items-start gap-2.5">
-                <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#3182F6]" strokeWidth={2.5} />
-                <span className="text-[13px] leading-[1.45] text-[#333D4B]">
-                  별도 앱 설치나 회원가입이 필요 없어요
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#3182F6]" strokeWidth={2.5} />
-                <span className="text-[14px] leading-[1.55] text-[#333D4B]">
-                  주인과 습득자 서로의 전화번호·개인정보는 절대 공개되지 않아요
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Check className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[#3182F6]" strokeWidth={2.5} />
-                <span className="text-[14px] leading-[1.55] text-[#333D4B]">
-                  메시지를 남기면 주인에게 즉시 알림이 전송돼요
-                </span>
-              </li>
-            </ul>
-          </section>
-
-        </section>
-
-        {locationStatus === "denied" && !isOwnerPreview && !isReturned && <section style={{marginTop:14,padding:14,borderRadius:14,backgroundColor:"#FFF7E8",border:"1px solid #F5D99B"}}><p style={{margin:0,fontSize:13,lineHeight:1.55,color:"#8A5A00"}}>위치 권한이 차단되어 있어요. 발견 장소를 직접 입력해 주시면 소유자에게 전달됩니다</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder="예: 서울역 2층 대합실 안내데스크" style={{width:"100%",marginTop:10,height:46,padding:"0 12px",border:"1px solid #E5C77A",borderRadius:10,boxSizing:"border-box",fontSize:16,color:"#191F28",backgroundColor:"#FFFFFF"}}/><Button type="button" disabled={!manualLocation.trim()||manualLocationSaving||!scanToken} onClick={()=>{if(!scanToken)return;setManualLocationSaving(true);void sendFinderMessage(qrToken,scanToken,"발견 장소: "+manualLocation.trim()).then(()=>{setLocationMessage("입력한 발견 장소를 소유자에게 전달했습니다.");setManualLocation("");setLocationStatus("saved")}).catch(()=>setLocationMessage("발견 장소를 전달하지 못했습니다. 메시지로 다시 시도해 주세요.")).finally(()=>setManualLocationSaving(false))}} className="mt-2 h-11 w-full rounded-xl bg-[#3182F6] text-white">{manualLocationSaving?"전달 중...":"발견 장소 전달하기"}</Button></section>}
-        {sessionError && (
-          <p className="mt-4 rounded-xl bg-[#FFF0F1] px-3 py-2.5 text-[13px] leading-5 text-[#D93645]" role="status">
-            연결을 준비하지 못했습니다. 메시지 화면에서 다시 연결할 수 있습니다.
-          </p>
-        )}
-      </main>
-
-      <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 40, borderTop: "1px solid #F2F4F6", backgroundColor: "rgba(255,255,255,.95)", padding: "12px 20px max(env(safe-area-inset-bottom), 12px)", backdropFilter: "blur(12px)", boxSizing: "border-box", width: "100%", maxWidth: "100%" }}>
-        <div style={{ width: "100%", maxWidth: 448, margin: "0 auto", boxSizing: "border-box" }}>
-          {!isOwnerPreview && !isReturned && <Button
-            type="button"
-            onClick={() => navigate(`/scan/${qrToken}/contact`)}
-            className="flex h-[56px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#3182F6] px-5 text-[15px] font-bold text-white shadow-[0_2px_5px_rgba(49,130,246,0.18)] transition-colors hover:bg-[#1B6FE5] active:bg-[#155FC4]"
-          >
-            <MessageCircle className="h-[19px] w-[19px]" />
-            주인에게 발견 알리고 메시지 보내기
-          </Button>}
-
-          {!isOwnerPreview && !isReturned && <LocationOnlyAction
-            disabled={!scanToken}
-            status={locationStatus}
-            message={locationMessage || (sessionError ? "연결이 준비되면 위치를 공유할 수 있습니다." : "")}
-            onShare={requestLocation}
-          />}
-          {!isOwnerPreview && !isReturned && <p style={{margin:"4px 0 0",textAlign:"center",fontSize:12,color:"#596579"}}>위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
-          <div style={{marginTop:12,textAlign:"center",fontSize:12,lineHeight:1.6,color:"#596579"}}><p style={{margin:0}}>SafeTag 공식 분실물 보호 태그 · 습득자의 개인정보는 수집하지 않습니다</p><Link href="/register" style={{display:"inline-block",marginTop:5,color:"#3182F6",fontWeight:700,textDecoration:"none"}}>내 소지품도 SafeTag로 무료로 보호해 보세요 &gt;</Link></div>
-        </div>
+  return <ScanShell {...shellProps}>
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-3 px-5 pb-5 pt-4">
+      <div>
+        <h1 className="text-[24px] font-bold leading-[1.3] tracking-[-0.04em]">{t("이 물건의 주인에게 알려주세요")}</h1>
+        <p className="mt-1 text-[14px] leading-5 text-[#475467]">{t("가입 없이 30초 · 연락처는 공개되지 않아요")}</p>
       </div>
-    </ScanShell>
-  )
+      {identityError && <p role="alert" className="rounded-lg bg-[#FEF3F2] px-3 py-2 text-[13px] text-[#B42318]">소유자 미리보기 여부를 확인하지 못했습니다. 네트워크를 확인한 뒤 다시 열어 주세요.</p>}
+       {isOwnerPreview && <p role="status" className="rounded-lg bg-[#EFF6FF] px-3 py-2 text-[13px] text-[#174EA6]">{t("내 소지품 미리보기입니다. 제보는 전송되지 않아요.")}</p>}
+      {isReturned && <p role="status" className="rounded-lg bg-[#ECFDF3] px-3 py-2 text-[13px] font-semibold text-[#067647]">{t("이미 주인에게 돌아갔어요. 고맙습니다.")}</p>}
+      <section aria-label={t("물품 정보")} className="flex items-center gap-3 rounded-2xl border border-[#EAECF0] bg-white p-3">
+        {item.imageUrl && !imageFailed ? <img src={item.imageUrl} alt="" loading="eager" decoding="async" className="h-14 w-14 shrink-0 rounded-xl bg-[#F2F4F7] object-cover" onError={() => setImageFailed(true)} /> : <div aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#F2F4F7] text-[#667085]"><Package className="h-6 w-6" /></div>}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[13px] font-medium text-[#475467]">{t(categoryLabel(item.category))}</p>
+          <h2 className="truncate text-[17px] font-bold text-[#191F28]">{item.name}</h2>
+          {isLost && <p className="mt-1 text-[13px] font-semibold text-[#B54708]">{t("주인이 지금 찾고 있어요")}</p>}
+        </div>
+      </section>
+      {showMemo && <section className="rounded-xl bg-[#F8FAFC] px-3 py-2.5" aria-label={t("주인의 메모")}><p className="text-[12px] font-semibold text-[#475467]">{t("주인의 메모")}</p><p className={`mt-1 whitespace-pre-line break-words text-[14px] leading-5 text-[#344054] ${memoExpanded ? "" : "line-clamp-3"}`}>{memo}</p>{memo.length > 120 && <button type="button" aria-expanded={memoExpanded} onClick={() => setMemoExpanded((value) => !value)} className="mt-1 min-h-8 text-[13px] font-semibold text-[#174EA6]">{memoExpanded ? t("접기") : t("더 보기")}</button>}</section>}
+      {finderGate.readOnly && <p role="status" className="rounded-xl bg-amber-50 px-3 py-3 text-[13px] leading-5 text-amber-900">{finderGate.message}</p>}
+      {!isOwnerPreview && !isReturned && <section className="mt-auto space-y-2" aria-label={t("빠른 제보")}>
+        {reportChoices.map((choice) => <FinderActionChip key={choice.value} disabled={finderGate.readOnly || reporting || identityLoading || identityError} onClick={() => void handleQuickReport(choice.message)}>{reporting ? <Loader2 className="h-5 w-5 animate-spin text-[#344054]" /> : t(choice.value)}</FinderActionChip>)}
+        <button type="button" disabled={finderGate.readOnly} onClick={() => navigate("/scan/" + encodeURIComponent(qrToken) + "/chat?start=1")} className="min-h-11 w-full text-[14px] font-semibold text-[#174EA6] disabled:opacity-50">{t("직접 쓰기")}</button>
+        <button type="button" onClick={() => { trackFinderEvent("location_prompted"); setLocationSheetOpen(true) }} disabled={finderGate.readOnly || identityLoading || identityError} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#98A2B3] bg-white text-[14px] font-semibold text-[#344054] disabled:opacity-50"><MapPin className="h-4 w-4" />{t("위치 공유")}</button>
+        {reportError && <p role="alert" className="rounded-lg bg-[#FEF3F2] px-3 py-2 text-[13px] text-[#B42318]">{reportError}</p>}
+      </section>}
+      <FinderFooter t={t} />
+    </main>
+    {locationSheetOpen && <Suspense fallback={null}><FinderLocationSheet
+      t={t}
+      locationError={locationError}
+      manualLocation={manualLocation}
+      onManualLocationChange={setManualLocation}
+      locationBusy={locationBusy}
+      onClose={() => setLocationSheetOpen(false)}
+      onShare={() => void handleLocationShare()}
+      onSendManual={() => void (async () => {
+        if (finderGate.readOnly || identityLoading || identityError || isOwnerPreview) return
+        setLocationBusy(true)
+        try {
+          const token = await getOrStartFinderConversation(qrToken)
+          await sendFinderLocationTextReport(qrToken, token, manualLocation.trim())
+          setLocationSheetOpen(false)
+          navigate("/scan/" + encodeURIComponent(qrToken) + "/chat")
+        } catch (sendError) {
+          setLocationError(sendError instanceof Error ? sendError.message : t("제보를 전송하지 못했습니다."))
+        } finally {
+          setLocationBusy(false)
+        }
+      })()}
+    /></Suspense>}
+  </ScanShell>
 }

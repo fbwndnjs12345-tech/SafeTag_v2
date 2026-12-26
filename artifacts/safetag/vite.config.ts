@@ -1,7 +1,7 @@
 import path from 'path';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type PluginOption } from 'vite';
 
 
 const seoStaticPages = [
@@ -92,8 +92,28 @@ const seoStaticHtmlPlugin = {
 };
 
 
+
+let analyzePlugin: PluginOption | undefined;
+if (process.env.ANALYZE === '1') {
+  try {
+    const optionalPackage = 'rollup-plugin-visualizer';
+    const visualizerModule = await import(/* @vite-ignore */ optionalPackage) as {
+      visualizer: (options: Record<string, unknown>) => PluginOption;
+    };
+    analyzePlugin = visualizerModule.visualizer({
+      filename: path.resolve(import.meta.dirname, 'bundle-analysis.html'),
+      open: false,
+      gzipSize: true,
+      brotliSize: true,
+      template: 'treemap',
+    });
+  } catch {
+    console.warn('[SafeTag] ANALYZE=1 was set, but rollup-plugin-visualizer is not installed. Skipping bundle visualization.');
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), seoStaticHtmlPlugin],
+  plugins: [react(), seoStaticHtmlPlugin, ...(analyzePlugin ? [analyzePlugin] : [])],
   base: '/',
   // Secrets are provided through the deployment environment.
   // The anon key is safe to ship to the browser; never expose the service_role key this way.
@@ -121,6 +141,7 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, 'dist/public'),
     emptyOutDir: true,
+    manifest: true,
   },
   server: {
     host: '0.0.0.0',

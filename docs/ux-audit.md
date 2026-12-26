@@ -209,3 +209,319 @@
 - 완료: 60개 페이지 파일 정적 스캔, 소유자·습득자·B2B·관리자 주요 경로 상세 확인, 관련 데이터 접근 코드와 migration 정적 추적, 결함 ID/심각도/수정 방안/로드맵 기록.
 - 미수행(의도적): 코드 수정, migration 추가, 운영 DB 변경, 빌드/테스트/Lighthouse/실기기 QA.
 - 다음 단계: 사용자가 **“다음 단계 진행”**이라고 승인하면 단계 2(디자인 시스템 기반 구축)를 시작한다.
+
+
+## 단계 2~4 사전 보안·호출 경로 확인 (소스/migration 정적 확인)
+
+### 조직 QR 공개 RPC
+- organization_scan_qr(uuid)는 JSONB를 반환한다. item QR 응답 필드는 최상위 organization_id, organization_name, organization_type, qr_type; item 객체의 id, title, category, description, color, status, created_at이다.
+- location QR 응답은 동일한 조직 필드와 qr_type; location 객체의 id, name, location_type, address, description이다. 이 응답에는 신고자 이름·연락처나 타 물품 목록이 포함되지 않는다.
+- organization_submit_found_item(...)와 organization_submit_return_request(...)는 JSONB가 아니라 UUID를 반환한다. 신고자/신청자 이름·연락처는 반환값에 포함되지 않고 DB row에 저장된다.
+- 공개 public.* wrapper는 SECURITY INVOKER이며 anon, authenticated EXECUTE 권한이 있다. wrapper가 private.* helper를 호출하고 helper는 SECURITY DEFINER로 실행된다. helper에도 anon EXECUTE가 부여되어 있는 것을 migration에서 확인했다. 따라서 anon 호출이 가능한 이유는 wrapper의 invoker 권한만으로 테이블을 직접 쓰기 때문이 아니라, 공개 wrapper → private definer helper 경로 때문이다.
+- 조직 위치 QR 습득 접수는 reporter_name, reporter_contact를 organization_lost_found_items에 저장한다. 물품 QR 반환 요청은 claimant_name, claimant_contact, claim_message를 organization_return_requests에 저장한다.
+- organization_submit_found_item 및 organization_submit_return_request에는 QR 토큰별 10분 윈도우 최대 12건 rate limit이 있다. organization_scan_qr 자체의 rate limit은 검토한 함수 본문에서 확인되지 않았다.
+
+### 일반 QR 대화 시작·알림 경로
+- scan.tsx에서 공개 물품 조회가 끝나고 유효한 item이며 owner preview/recovered 상태가 아니면 useFinderConversationToken이 활성화된다. 훅은 useEffect에서 localStorage 토큰을 확인하고, 없으면 getOrStartFinderConversation() → start_finder_conversation RPC를 호출한다. 즉 대화 시작 시점은 CTA/첫 메시지 탭이 아니라 **랜딩 페이지 진입 후 물품 조회 완료 시점**이다. scan-contact.tsx도 동일 훅을 사용하지만 기존 토큰을 재사용한다.
+- start_finder_conversation은 scans row를 INSERT한다. notify_item_owner_of_scan AFTER INSERT trigger가 owner notifications에 scan 알림을 생성한다. 스캔 알림은 대화 시작 시 생성되며, finder가 실제 메시지를 보내면 notify_item_owner_of_finder_message AFTER INSERT ON messages trigger가 메시지 알림을 별도로 생성한다.
+- start_finder_conversation은 물품별 최근 1분 스캔 수 60건에서 QR_SCAN_RATE_LIMITED로 거절한다. send_finder_message는 대화별 최근 1분 메시지 최대 10건, update_finder_scan_location은 좌표 변경 기준 10초 cooldown을 확인했다.
+- 알림은 DB trigger 생성까지 확인했다. 실제 푸시 전송 성공률·지연 및 운영 DB에 migration이 적용됐는지는 미확인(운영 DB 확인 필요).
+
+### 보안 검증 범위
+- 확인 근거: GitHub main의 SQL migration과 프런트 호출부. 운영 Supabase의 함수 정의·권한·RLS·스토리지 설정 및 실제 배포 migration 상태는 미확인(운영 DB 확인 필요).
+- 이번 배치에서 기존 RLS/RPC 권한을 약화하지 않는다. 공개 RPC의 보안 속성이나 rate limit을 바꾸는 변경은 별도 additive migration 제안으로만 관리한다.
+
+
+---
+
+## 단계 0 — 검증 체계 보강 (2026-12-20)
+
+| ID | 영역 | 심각도 | 결함 | 조치 | 상태 |
+|---|---|---|---|---|---|
+| ST-001 | 테스트 실행 | High | 기존 Vitest 실행 결과에서 nav-policy 테스트가 실행 목록에 나타나지 않아 테스트 누락 여부를 배포 로그로 확인할 수 없었다. | root test script에 필수 테스트 파일 경로를 명시하고 5개 파일·22개 테스트 실행을 확인했다. | 완료 |
+| ST-002 | 상태 파생 | High | 요구된 getItemState 우선순위와 스캔 단독 방문의 비제보 처리를 검증하는 순수 함수/테스트가 없다. | helper 및 우선순위 테스트 완료. 실물 스티커 데이터 미확인으로 feature flag OFF 및 additive proposal 추가. | 완료 |
+| ST-003 | 브랜드 대비 | Med | 브랜드 CTA의 흰색/어두운 글자 대비를 계산하고 WCAG AA 기준 미달 시 fallback을 판정하는 테스트가 없다. | HEX 색 대비 계산 helper 및 AA 통과/미달 테스트를 추가한다. | 완료 |
+| ST-004 | 문구 검사 | Med | copy lint가 기본 금지 표현만 검사하고 용어집 금칙어 및 문서 기반 예외 형식을 지원하지 않는다. | 실제 저장소 루트에서 142개 pages/components 파일, 6개 규칙 검사와 문서 예외 파서 통과 확인. | 완료 |
+
+| ST-005 | CI 인프라 | High | GitHub Actions job이 runner_id=0, steps=[]로 종료되어 Actions green 확인 불가. | workflow runner를 ubuntu-24.04로 변경 후 재시도했으나 동일. Vercel Preview에서 동일한 4개 게이트 READY 확인. GitHub runner 문제는 외부 인프라 차단으로 추적. | 진행 |
+
+
+## 파트 A 신규 결함 및 검증 — 2026-12-20
+
+| ID | 카드 | 상태 | 조치/확인 |
+|---|---|---|---|
+| FL-01 | A1 랜딩·링크 입력 | 진행 | UUID 직접 입력을 제거하고 전체 HTTP(S) QR 링크 붙여넣기 및 UUID 추출로 변경. 짧은 코드 기능 플래그 FINDER_SHORT_CODE_ENABLED=false, 기본 OFF. URL 유틸 단위 테스트 추가. |
+| FL-02 | A1 랜딩 비즈니스 흐름 | 진행 | 랜딩 렌더링에서는 대화 시작 RPC를 호출하지 않으며, 명시적 제보 탭에서만 getOrStartFinderConversation → sendFinderMessage 순서. 이미지 썸네일 56px 고정. |
+| FL-03 | A1 세션 복원 | 진행 | sessionStorage → localStorage 순서, QR별 키, 24시간 TTL, 복원 표시·삭제 액션 추가. Web Locks 우선, 미지원 시 BroadcastChannel 경쟁자 조정. 시크릿/저장소 차단 실제 브라우저 검증 미완료. |
+| FL-04 | A1 위치 대체 | 진행 | 권한 거부/타임아웃/미지원 분기와 텍스트 위치 제보 service 추가. RPC 정적 순서는 start_finder_conversation → update_finder_scan_location → send_finder_message; 위치 거부 시 send_finder_message만 호출. 자동 컴포넌트 테스트는 미구성, 서비스 단위 테스트 추가. |
+| FL-05 | A1 멱등성 | 진행 | 클라이언트 중복 탭 가드와 브라우저 탭 조정 추가. 서버 idempotency는 구현하지 않고 docs/security/finder-idempotency.md에 제안/검증/롤백 SQL 작성. |
+| FL-06 | A1 상태·카피 | 완료(코드 반영, 로컬 검증 대기) | 주인 메모의 사례/보답 키워드 추측 표시를 제거. 전용 reward 필드가 실제 API 계약에 포함되기 전까지 라벨을 렌더링하지 않음. |
+| FL-07 | A1 대비·성능·레이아웃 | 진행 | 대비표 아래 기록. Playwright 브라우저 실행/360×640 캡처는 로컬 GitHub DNS 해석 실패로 불가. CLS: 물품 썸네일 56×56 고정 영역 확인, CLS 수치 실측은 미확인. 전체 공통 청크 포함 첫 로딩 JS/CSS 합계 미측정. |
+| FL-08 | A1 분석·테스트 | 진행 | finder analytics no-op adapter와 land/chip/report/location/reply/exit 호출 seam 추가. 유틸·서비스 테스트를 test command에 등록. 이벤트 호출 지점 통합 테스트 및 랜딩 부작용 회귀 테스트 미완료. |
+| FC-01~04 | A2 채팅 | 진행 | 세션 복원/삭제, 위치 텍스트 fallback, visualViewport 키보드 감지, 헤더 도움말 메뉴, 메시지 시각 위치 개선 일부 반영. 전체 구조/안내 카드/시스템 pill/통합 QA 미완료. |
+
+### A1 WCAG 대비 계산표
+
+상대휘도 기반 WCAG 2.x contrast ratio를 스크립트로 계산했다. 목표는 4.5:1 이상이다.
+
+| 용도 | 전경 | 배경 | 대비 | 판정 |
+|---|---|---|---:|---|
+| 기본 CTA | #FFFFFF | #1769E8 | 4.97:1 | 통과 |
+| CTA pressed | #FFFFFF | #1457C5 | 6.56:1 | 통과 |
+| 칩 텍스트 | #344054 | #FFFFFF | 10.46:1 | 통과 |
+| 보조 텍스트 | #475467 | #FFFFFF | 7.69:1 | 통과 |
+| 푸터 텍스트 | #475467 | #FFFFFF | 7.69:1 | 통과 |
+| 보조 중립 텍스트 | #667085 | #FFFFFF | 4.97:1 | 통과 |
+| 기존 비활성 조합 | #FFFFFF | #A9C9F8 | 1.69:1 | 미달 — 사용 중단 |
+| 교체 비활성 조합 | #344054 | #D0D5DD | 7.10:1 | 통과 |
+
+계산식: (L 밝은색 + 0.05) / (L 어두운색 + 0.05), sRGB 상대휘도 선형화 적용. 색상 토큰 자체의 조합 계산이며, 반투명 opacity/실제 화면 합성 상태는 별도 브라우저 픽셀 측정이 필요하다.
+
+### A1 현장 QA 제한
+
+- 로컬 clone: 불가 — github.com DNS 해석 실패.
+- Playwright 360×640 screenshot: 불가. 브라우저 자동화 런타임과 저장된 local clone이 없어 실제 viewport를 렌더링하지 못했다. 따라서 세 제보 버튼이 640px 높이에서 스크롤 없이 보인다고 판정하지 않는다.
+- 첫 로딩 전체 JS/CSS gzip 합계: 미측정. 이전 Preview에서 scan 라우트 chunk는 13.21 kB(gzip 4.60 kB)로 기록됐으나, 이는 공통 청크 포함 첫 로딩 총량이 아니다.
+- 사례 데이터: 전용 reward 컬럼은 현재 코드 검색에서 발견하지 못했다. 기존 description 메모에 작성자가 사례/보답 문구를 선택·입력한 경우만 표시한다. 새로운 보상 데이터는 만들지 않았다.
+
+### A1 Vercel 최종 게이트 — 2026-12-20
+
+- 검증 커밋: d62c0eee8622ab9c95272212c6e69246a110c33c
+- Vercel Preview: READY — https://safe-tag-v2-safetag-dmkeprh8c-safe-tag1.vercel.app
+- TypeScript typecheck: 통과.
+- Vitest: 9개 파일, 34개 테스트 통과.
+- Copy lint: 142개 source files, 6 rules 통과.
+- Vite production build: 2,300 modules, 10.55s, 성공.
+- Manifest 기반 first-load 측정: entry HTML + /scan route static import graph의 고유 JS 15개 gzip 합계 238.94 kB, CSS 2개 gzip 합계 39.70 kB. 다른 route의 dynamic chunk는 제외하고 /scan 첫 화면의 공통 정적 import는 포함.
+- 개별 /scan route chunk: 15.17 kB raw / 5.22 kB gzip. 조직 QR route chunk: 7.21 kB raw / 2.69 kB gzip.
+- CLS: item thumbnail 56×56 fixed box로 이미지 로딩 시 카드 높이 변동을 방지하는 코드 확인. 실제 CLS 수치는 브라우저 측정 불가.
+- 360×640 CTA 계산: 헤더 52 + main top padding 16 + heading/subtitle 약 55 + item card 80 + 3-line memo 약 98 + 첫 3 CTA 160 = 약 461 CSS px. CTA 3개는 640px 안에 들어갈 것으로 계산되나, Playwright 스크린샷 실행 불가로 실측 판정은 보류.
+- Playwright screenshot: 불가 — 로컬 clone이 github.com DNS 해석 오류로 실패했고, 연결된 브라우저는 현재 탭 읽기 전용으로 새 viewport 설정/스크린샷 저장을 지원하지 않는다. /tmp 캡처 파일은 생성하지 않음.
+- A1은 코드·자동 테스트·Preview gate 통과. 실기기/360×640 시각 확인은 사용자 확인 필요로 남김.
+
+## A2 채팅 진행 및 검증 — 2026-12-20
+
+| ID | 상태 | 구현 |
+|---|---|---|
+| FC-01 | 진행 | 헤더 1개, 익명 칩, 신고·차단·도움말 메뉴, 메모 1줄 요약/더 보기, 중앙 시스템 pill, 날짜 구분선, 버블 아래 시각, 첫 습득자 메시지 뒤 답장 안내 카드. |
+| FC-02 | 진행 | 5개 맥락별 빠른 응답, 이미 전송된 동일 문구 숨김, 전송 힌트, 가로 스크롤 fade, 위치 라벨, 위치 실패 상태별 텍스트 입력, Web Share/clipboard fallback. |
+| FC-03 | 진행 | 소유자 메시지의 연락처/계좌 경고, 습득자 입력 중 패턴 경고, 전송 후 안내 문구, 신고·차단·도움말 링크, read receipt 생성 안 함. |
+| FC-04 | 진행 | visualViewport 기반 키보드 감지, 키보드 열릴 때 빠른 응답 접기, safe-area padding, aria-live log, 24h 세션 복원/삭제/저장소 차단 안내. |
+
+- A2 Preview commit 755e7a18654255b337ac312b9cb80fcd6adc0520 READY.
+- Typecheck 통과; Vitest 9 files / 36 tests 통과; copy lint 142 files / 6 rules 통과; Vite build 성공. Bundle report JS 239.01 kB gzip / 15 files, CSS 39.64 kB gzip / 2 files.
+- 미완료 검증: 실기기 360×640에서 대화영역 50% 확인, 시크릿/다른 탭/저장소 차단 수동 시나리오, 실제 Web Share fallback, 키보드 동작 캡처. Component-level testing-library test suite is not configured; current finder route contracts are utility/source tests.
+- reply_seen은 owner message가 public query에 로드된 시점에 emit한다. 실제 viewport 가시성 기반 노출 이벤트로 측정한 것은 아님.
+
+## A3 종료·완료·예외 상태 — 구현 진행, 빌드 미검증
+
+- 직접 /chat 진입은 기존 24h 세션이 있을 때만 복원한다. 새 대화가 없으면 "대화 시작" CTA를 표시하며, 랜딩의 "직접 쓰기"만 /chat?start=1로 이동해 명시적으로 시작한다.
+- 소유자 종료/반환 완료는 빨간 오류 배너 대신 감사 화면으로 전환한다. 기존 메시지는 접힌 read-only details에만 표시하며 입력·칩·footer를 숨긴다.
+- 제보 완료 시 감사 카드, 답장 안내 카드, "나도 내 소지품 지키기" 링크를 순서대로 표시한다.
+- invalid QR은 stickerStatus=null, network failure는 query error로 분리. unregistered/delivered, retired/registered, recovered, retryable error, loading skeleton 상태는 기존 흐름을 유지한다.
+- 분석 이벤트 interface는 no-op adapter 포함. reply_seen은 owner message query가 로드된 시점에 emit하며 viewport visibility 기반은 아니다.
+- A3 변경 후 Vercel 신규 build가 생성되지 않아 typecheck/test/build/copy lint 결과 미검증. GitHub Actions도 runner 단계 없이 실패.
+
+## A4 조직 QR — 구현 진행, RPC 제약 및 빌드 미검증
+
+- organization-scan.tsx를 선택 화면 + found/claim 폼 + 완료/오류 상태로 재구성. 공통 FinderLanguageToggle, FinderActionChip, FinderStatusCard, FinderFooter를 일반 QR과 공유한다.
+- organization_scan_qr 응답은 현재 organization_name, qr_type, item/location 필드만 반환한다. branding color는 반환되지 않으므로 기본 #1769E8을 사용하며 대비 함수로 텍스트색을 선택하고 실패 시 기본 행동색으로 대체한다.
+- QR 타입에 따라 지원하는 동작만 활성화한다. location QR은 습득 접수, item QR은 반환 요청.
+- 현재 공개 RPC는 reporter_name/reporter_contact를 필수로 검증한다. UI는 필수 표시를 유지해 실제 API와 불일치하지 않도록 했다. 선택 입력 요구와 충돌하므로 additive RPC 제안서에 기록.
+- organization_lost_found_items.image_paths 컬럼은 존재하지만 공개 습득 접수 RPC가 이미지 경로를 받지 않는다. 사진 첨부를 저장되는 기능처럼 제공하지 않고 UI에 미지원 안내를 표시했다.
+- 접수/반환 RPC의 UUID 결과를 접수 번호로 표시. 오류 코드는 원인과 다음 조치 문구로 매핑.
+- 미성년자 주의와 개인정보 검토 항목은 docs/legal-review.md에만 기록.
+- API 확장 제안: docs/security/organization-intake-optional-fields.md. 운영 DB/migration 적용 없음.
+- A4 테스트 파일 추가 후 실행 결과는 아직 없음. A3/A4 현재 코드의 Vercel/Actions 검증이 필요.
+
+## 현재 검증 차단 — 2026-12-20
+
+- 마지막 READY Preview는 commit 755e7a18654255b337ac312b9cb80fcd6adc0520이며, A3/A4 변경 전 스냅샷이다.
+- 최신 코드에 대한 Vercel create_deployment 요청은 402 payment_required, resource api-deployments-free-per-day, retryAfter 86400(24시간)으로 거절됨. 현재 계정/프로젝트의 하루 API deployment 한도(100 초과)에 도달했다. Vercel 설정/결제는 자동 변경하지 않았다.
+- 최신 GitHub Actions run 50570417662 및 50570417681은 실패. job steps=null, logs API BlobNotFound로 annotation/runner log를 읽을 수 없음. 러너 시작 실패 가능성, 사용자 확인 필요.
+
+### 최신 코드 검증 요청 결과
+
+- 최신 구현 대상 commit: 9d77593e605c48c4f35904d79371a189c583efa3.
+- Vercel POST /v13/deployments 응답: HTTP 402 payment_required, resource api-deployments-free-per-day, more than 100/day, retryAfter 86400 seconds. 이는 현재 연결된 Vercel 팀/프로젝트의 API deployment free quota 제한이다.
+- CLI fallback은 로컬 프로젝트 소스가 필요하지만 github.com DNS 실패로 clone하지 못해 실행할 수 없다. Vercel 결제/플랜/팀 제한은 사용자 조치가 필요하며 자동 변경하지 않는다.
+- 마지막 READY Preview(755e7a1...)는 A3/A4 구현 이전 스냅샷이다. 최신 A3/A4 코드를 READY로 검증했다고 표현하지 않는다.
+
+
+## 파트 A 2차 검수 — 2026-12-20
+
+### A1~A4 WCAG AA 색 대비 재계산
+
+sRGB 상대휘도 기반 WCAG 2.x 대비 공식으로 코드에 사용된 고정 색 조합을 다시 계산했다. 일반 텍스트 기준은 4.5:1이다.
+
+| 화면/용도 | 전경 | 배경 | 대비 | 판정 |
+|---|---|---|---:|---|
+| A1/A2/A3 기본 CTA | #FFFFFF | #1769E8 | 4.97:1 | 통과 |
+| CTA pressed | #FFFFFF | #1457C5 | 6.56:1 | 통과 |
+| 활성 칩 | #174EA6 | #EAF2FF | 6.96:1 | 통과 |
+| 기본 칩 텍스트 | #344054 | #FFFFFF | 10.46:1 | 통과 |
+| 보조 텍스트 | #475467 | #FFFFFF | 7.69:1 | 통과 |
+| 푸터 텍스트 | #475467 | #FFFFFF | 7.69:1 | 통과 |
+| 푸터/캡션 보조색 | #667085 | #FFFFFF | 4.97:1 | 통과 |
+| 비활성 버튼 | #344054 | #D0D5DD | 7.10:1 | 통과 |
+| 조직 기본 CTA | #FFFFFF | #1769E8 | 4.97:1 | 통과 |
+| 조직 브랜드 CTA — 밝은 색 대체 후보 | #111827 | 브랜드 배경 | 배경색에 따라 변동 | 동적 계산 |
+| 조직 브랜드 CTA — 어두운 색 대체 후보 | #FFFFFF | 브랜드 배경 | 배경색에 따라 변동 | 동적 계산 |
+| 조직 브랜드색 후보 모두 미달 시 | #FFFFFF | #1769E8 fallback | 4.97:1 | 통과 |
+
+조직 브랜드 CTA는 `getAccessibleForeground`가 흰색과 #111827을 각각 계산해 4.5:1 이상인 후보만 선택한다. 둘 다 통과하지 않으면 브랜드 배경색을 사용하지 않고 기본 #1769E8로 대체한다. 동적 브랜드색은 실제 RPC 응답에 없으므로 현재 화면은 기본 파란색을 사용한다. 색상 opacity/합성·다크 모드 렌더링은 브라우저 실측 전까지 미확인이다.
+
+### A3 상태 화면 테스트 존재 여부
+
+| 상태/화면 | 현재 테스트 | 테스트 유형 | 판정 |
+|---|---|---|---|
+| 잘못된/폐기 QR | finder-landing.test.ts의 예외 상태 소스 계약 검사 | 소스 계약 테스트 | 컴포넌트 테스트 없음 |
+| 미등록 태그 | finder-landing.test.ts의 예외 상태 소스 계약 검사 | 소스 계약 테스트 | 컴포넌트 테스트 없음 |
+| 비활성/등록 상태 불일치 | finder-landing.test.ts의 예외 상태 소스 계약 검사 | 소스 계약 테스트 | 컴포넌트 테스트 없음 |
+| 반환 완료 | finder-landing.test.ts의 read-only 완료 상태 검사 | 소스 계약 테스트 | 컴포넌트 테스트 없음 |
+| 네트워크/조회 실패 | finder-landing.test.ts의 예외 상태 소스 계약 검사 | 소스 계약 테스트 | 컴포넌트 테스트 없음 |
+| 소유자 대화 종료 | finder-landing.test.ts의 read-only 종료 상태 검사 | 소스 계약 테스트 | 컴포넌트 테스트 없음 |
+| 종료 감사 화면 | finder-landing.test.ts의 직접 진입/읽기 전용 상태 검사 | 소스 계약 테스트 | 컴포넌트 테스트 없음 |
+| 제보 완료 카드 | finder-landing.test.ts의 완료 카드 소스 검사 | 소스 계약 테스트 | 컴포넌트 테스트 없음 |
+
+테스트 파일은 실제 React 컴포넌트를 렌더링하지 않는다. 로컬 clone과 의존성 설치가 불가능하므로 Testing Library 기반 컴포넌트 테스트를 추가·실행하지 못했다. A3 화면의 컴포넌트 테스트는 미완료로 남긴다.
+
+### A4 서버 계약 정합성 수정
+
+- 주인 메모의 `사례`/`보답` 키워드 탐지와 “감사 사례 약속” 라벨을 제거했다. 전용 reward 필드 전까지 라벨은 표시하지 않는다.
+- 현재 RPC에서 이름·연락처는 필수다. UI 필수 표기를 유지하고 이름/연락처 각각의 수집 목적 안내를 추가했다. 보관 기간은 조직별 개인정보 처리 기준을 확인해야 한다는 초안으로 제한한다.
+- 서버가 수신하지 않는 사진 경로 업로드/안내 UI를 접수 폼에서 제거했다. 실제 업로드 컨트롤은 존재하지 않는다.
+- 새 RPC 이름을 사용하는 additive 제안서: `docs/security/organization-qr-v2.md`. 기존 RPC 유지, 선택 입력, 사진 경로 검증, 입력 검증, rate limit, 적용 전/후 쿼리, 롤백 SQL을 포함한다. 제안서이며 운영 DB에 적용하지 않았다.
+
+### 2차 검수 배포 규율
+
+- Vercel `ignoreCommand`: commit message에 `[deploy]`가 있을 때만 빌드를 진행하도록 설정했다. 기본 커밋은 빌드를 건너뛴다.
+- 사용자가 Preview 확인을 요청할 때만 해당 카드의 커밋 메시지에 `[deploy]`를 포함한다. 이 변경 이후 Vercel API 배포는 요청하지 않았다.
+- 분석 도구/모듈별 gzip 순위 및 A3/A4 최신 번들의 이전·이후 비교는 로컬 저장소/의존성 부재로 미측정이다. 기존 A1 238.94 kB gzip 값은 비교 기준일 뿐 최신 HEAD의 측정값이 아니다.
+- 360×640 Playwright screenshot: 불가. GitHub DNS 해석 실패로 clone할 수 없고 현재 실행 환경에 저장소와 Playwright 의존성이 없다. 이전 461px 레이아웃 산출은 추정 계산이며 실측으로 취급하지 않는다.
+
+
+## 파트 A 4차 앱 경계 회귀 검수 (2026-12-20)
+
+### 앱별 라우트 매핑
+
+| 라우트 | 소속 | 등록 화면/동작 | 비고 |
+|---|---|---|---|
+| `/`, `/landing` | OwnerApp | 랜딩 | 습득자 화면에서 이 링크로 이동하면 OwnerApp 청크가 필요하다. |
+| `/login`, `/signup`, `/email-signup`, `/verify-email`, `/forgot-password`, `/update-password`, `/auth/callback`, `/password-verify`, `/password-settings` | OwnerApp | 인증 | 인증 Provider 필요. |
+| `/terms`, `/privacy` | FinderApp | 공통 법적 문서 | LegalDocumentPage만 lazy-load; OwnerApp 미로드. |
+| `/support`, `/support/chat` | OwnerApp | 신고/고객센터 | `SupportPage`/`SupportChatPage`가 `useAuth`를 요구하므로 AuthProvider가 있는 OwnerApp 소속이 필요하다. |
+| `/scan`, `/scan/:qrToken` | FinderApp | QR 습득 랜딩 | OwnerApp 라우트 등록 제거. |
+| `/scan/:qrToken/chat`, `/scan/:qrToken/contact` | FinderApp | 익명 대화 | OwnerApp 라우트 등록 제거. |
+| `/organization-scan/:token` | FinderApp | 조직 QR 습득 접수 | OwnerApp 라우트 등록 제거. |
+| `/maintenance`, `/loading-preview`(DEV only) | OwnerApp | 점검/개발 프리뷰 | 점검 중 Finder는 FinderServiceGate 안내 화면을 표시. |
+| `/qr-order` | OwnerApp | QR 주문 안내 | 현재 OwnerApp 소속. Finder footer에는 직접 링크 없음. |
+| `/organizations`, `/organizations/:organizationId`, `/organizations/:organizationId/:section`, `/organizations/invite`, `/organizations/invite/:token` | OwnerApp | B2B 워크스페이스/초대 | 인증·조직 Provider 필요. |
+| `/home`, `/dashboard`, `/map`, `/items`, `/items/:id/qr`, `/items/:id/scans`, `/items/:id/scans/:scanId/edit`, `/items/claim`, `/register`, `/messages`, `/settings`, `/settings/profile`, `/activity`, `/transfers` | OwnerApp | 소유자 워크스페이스 | ProtectedRoute + AuthedShell. |
+| `/dashboard/*` | OwnerApp | 레거시 경로/redirect | 기존 레거시 redirect 및 fallback 유지. |
+| `/admin/*` | OwnerApp | 관리자 콘솔 | AdminAuthProvider + AdminPermissionProvider. |
+| 그 외 | OwnerApp | NotFound | OwnerApp의 404 fallback. |
+
+정적 라우트 선언을 기준으로 FinderApp에는 각 경로가 한 번씩만 등록된다. OwnerApp에서는 Finder의 scan, organization-scan, terms, privacy, support 라우트를 제거했다. 앱 선택은 wouter location 변경을 구독하므로 최초 URL뿐 아니라 클라이언트 내비게이션에도 반응한다. 실제 브라우저 라우팅·404는 **미검증**이다.
+
+### 링크 경로 / 번들 영향
+
+- 습득자 랜딩/대화 footer의 개인정보처리방침 `/privacy`, 이용약관 `/terms`: FinderApp 공통 문서 라우트. OwnerApp/Auth/Admin 번들을 불러오지 않는다.
+- 습득자 신고·차단·도움말 `/support`: OwnerApp의 lazy SupportPage. 현재 SupportPage/SupportChatPage가 `useAuth`를 직접 호출하므로 FinderApp에서 렌더하면 AuthProvider 누락으로 오류가 발생한다. OwnerApp 로드는 현재 구현상 필요한 의존성이다. 별도 신고·차단 Dialog 컴포넌트는 존재하지 않고 고객센터 링크만 존재하므로 새 기능을 만들지 않았다. `/help`, `/contact`도 OwnerApp에서 `/support`로 redirect한다.
+- 종료 감사 화면의 성장 링크: 로그인 상태면 `/items`, 비로그인 상태면 `/login?redirect=%2Fitems`. 둘 다 소유자 기능이므로 OwnerApp 로드가 의도된 동작이다.
+- 랜딩의 SafeTag 로고/소개 링크 `/landing`도 OwnerApp으로 이동한다.
+
+### 상태 유지와 내비게이션 정책
+
+- App.tsx가 Finder/Owner를 조건부 전환하되 OwnerApp이 한 번 활성화된 뒤에는 display:none 상태로 계속 마운트한다. 따라서 OwnerApp 내부 AuthProvider, QueryClientProvider, AuthedShell, DashboardLayout의 상태는 Finder 왕복 중 언마운트되지 않도록 설계했다.
+- Finder 진입 전에는 OwnerApp을 로드하지 않아 최초 QR 습득 경로에서 소유자 번들을 강제하지 않는다. Finder 경로와 Owner 경로는 각 앱의 Switch에서 분리했다.
+- getNavPolicy와 AuthedShell 코드는 변경하지 않았다. Finder 화면은 OwnerApp의 AuthedShell 밖에 있고, Owner 화면은 기존 ProtectedRoute → AuthedShell 경로를 유지한다. 정적 구조상 충돌 없음; 실제 하단 내비게이션 표시/세션 깜빡임은 **미검증**.
+
+### 점검 모드 및 서비스 기능 게이트
+
+- 기존 OwnerApp 전역 트리에서는 MaintenanceGate가 `get_maintenance_state`를 호출하고 ServiceFeatureGate가 `get_service_features_state`를 조회한다.
+- 이전 FinderApp에는 두 게이트가 없어 이를 우회할 수 있었다. FinderApp에 별도 FinderServiceGate를 추가해 maintenance 및 route별 기능 플래그(`qr_scan`, `messages`, `contact_report`)를 조회한다.
+- 운영 선택지는 ① 점검 중에도 습득자 제보를 허용해 반환 접수만 계속 받기 ② 점검 안내 화면을 표시해 습득자 기능을 일시 중단하기다.
+- 기본값은 ② 점검 안내 화면. `VITE_FINDER_ALLOW_REPORT_DURING_MAINTENANCE=true`일 때 ①로 전환한다. 해당 플래그는 빌드 환경 설정이며 기본은 false/미설정이다.
+- RPC 오류·네트워크 실패 시에는 사용자 화면을 막지 않고 기존 페이지를 표시하는 fail-open 처리다. 서버 권한/보안 게이트를 대체하지 않는다.
+
+### 서비스 워커 및 청크 오류
+
+- main.tsx는 Finder entry(`/scan*`, `/organization-scan/*`, `/terms`, `/privacy`)에서 기존 서비스 워커 정리와 Web Push 등록을 건너뛴다. `/support*`는 AuthProvider가 필요한 OwnerApp 경로이므로 OwnerApp의 기존 등록 정책을 따른다. `registerSafeTagServiceWorker`는 Notification.requestPermission/PushManager.subscribe를 호출하지 않으며, 권한 요청은 소유자 설정의 명시적 enable 흐름에서 수행된다.
+- 앱 경계의 AppChunkBoundary가 FinderApp/OwnerApp lazy import 렌더 실패를 오류 안내+수동 새로고침으로 처리한다. main.tsx의 `vite:preloadError`는 1회 reload 후 재실패 시 수동 새로고침 안내를 표시한다.
+- 최초 bootstrap과 실제 브라우저의 offline chunk 실패는 **미검증**.
+
+### 소유자 미리보기 회귀
+
+- Finder 화면은 기존과 같이 현재 세션의 사용자 ID와 본인 item ID를 확인해 `isOwnerPreview`를 파생한다. QR 랜딩의 미리보기 안내, 제보 액션 비활성 및 대화 화면의 소유자 전용 안내/입력 숨김 조건을 유지한다.
+- 4차에서 identity 조회 완료 전에는 report chip 및 대화 세션 자동 시작을 막도록 `identityLoading`을 추가했다. 이전 훅의 auth loading 경계를 대체하는 보호다.
+- owner preview 상태의 실제 세션/스캔 미생성 여부는 브라우저와 DB 없이 확인할 수 없어 **미검증**.
+
+### 언어 로딩 및 지연 UI
+
+- localStorage의 `safetag_lang`/legacy key에서 영어가 확인되면 language 모듈 평가 시 영어 사전 import를 시작한다. Provider는 사전 준비 전 한국어 문자열을 잠깐 노출하지 않고 짧은 로딩 상태를 표시한다. 한국어→영어 전환은 사전 await 후 language state를 변경한다.
+- 순수 함수 `language-preload.ts`와 테스트 `language-preload.test.ts`를 추가하고 root Vitest 명령에 등록했다. 실행 결과는 사용자 PC verify 대기.
+- 종료 감사 패널과 제보 완료 안내를 별도 lazy 모듈로 추출하고, 해당 상태가 나타나기 시작할 때 모듈을 prefetch한다. 오프라인 청크 실패 시 각 영역에 fallback 문구를 표시한다.
+- 신고·차단 Dialog는 현재 Finder 화면에 구현되어 있지 않다. 새 Dialog 기능을 만들지 않았으며, 현재 신고/차단 링크는 lazy SupportPage로 연결된다.
+
+
+## Finder 기능 게이트 정합성 — 2026-12-20
+
+| 경로/행동 | 기능 키 | ON | READ_ONLY | OFF |
+|---|---|---|---|---|
+| 일반 QR 랜딩 | `qr_scan` | 물품 표시 | 물품 표시, 제보 전송 비활성 | 점검 안내 |
+| 랜딩 제보 칩·직접 대화·위치 | `contact_report`, `messages` | 전송 가능 | 화면 표시, 전송 비활성 및 안내 | 점검 안내 |
+| 익명 채팅 | `qr_scan`, `contact_report`, `messages` | 대화/전송 가능 | 화면 표시, 전송 비활성 및 안내 | 점검 안내 |
+| 조직 QR 조회 | `qr_scan` | 접수 화면 | 접수 화면 | 점검 안내 |
+| 조직 QR 접수/반환 요청 | `contact_report` | 제출 가능 | 폼 표시, 제출 비활성 및 안내 | 점검 안내 |
+
+- 순수 함수 `getFinderGateDecision` 및 단위 테스트 `finder-feature-gate.test.ts` 추가.
+- Finder는 전체 `service-features.ts` 모듈 대신 필요한 기능 키만 `get_service_feature` RPC로 조회한다.
+- RPC 오류 시 fail-open UX 정책을 유지한다. 서버 권한 검사를 대체하지 않는다.
+- 실제 운영 RPC 응답과 브라우저 동작은 **미검증**.
+
+## 2026-12-24 — main SEO 변경과 FinderApp/OwnerApp 통합 점검
+
+- **라우트 스냅샷 생성:** Vite의 `safetag-static-seo-pages` 플러그인은 빌드된 `dist/public/index.html`을 기반으로 `/qr-order`, `/terms`, `/privacy` 정적 스냅샷을 생성한다. React 런타임 라우터와 독립적이므로 FinderApp/OwnerApp 분리와 충돌하지 않는다. `/scan/*`, `/organization-scan/*`, 채팅, 계정 및 지원 경로는 정적 생성 목록에 없다.
+- **메타 noindex:** `public/seo.js`는 `/scan/*`, `/organization-scan/*`, `/organizations/*`, `/admin/*`, 대시보드/계정 경로를 private route로 판정해 `noindex, nofollow`를 설정한다. 클라이언트 메타 처리에만 의존하지 않도록 응답 헤더도 병행한다.
+- **크롤러 응답 헤더:** `vercel.json`에 scanner, organization-scan, organizations, support 하위 경로, 인증·계정·대시보드·관리자 경로의 `X-Robots-Tag: noindex, nofollow`를 추가했다. 기존 `/scan` 단일 경로 규칙은 그대로 두고 `/scan/(.*)` 및 `/organization-scan/(.*)` 하위 경로 규칙을 보완했다.
+- **robots.txt / sitemap:** main의 robots 정책은 `/scan`, `/organization-scan`, `/organizations`, `/login`, `/support/chat` 등을 Disallow하고 sitemap은 공개 안내 페이지 중심이다. Disallow는 크롤링 차단이지 색인 제거 보장이 아니므로 X-Robots-Tag와 메타 noindex를 함께 둔다.
+- **중복 설정:** `index.html`은 홈 canonical/robots/OG 기본값, `seo.js`는 현재 경로별 메타, Vite 스냅샷 플러그인은 공개 정적 페이지 메타를 담당한다. 각 경로에서 기존 meta selector를 갱신하므로 동일 selector의 meta 태그가 중복 생성되지는 않는다. 메타 값은 HTML·스크립트·빌드 플러그인에 각각 기본값으로 존재해 변경 시 동기화가 필요하다. 루트 `vercel.json`은 SPA rewrite만, `artifacts/safetag/vercel.json`은 앱 응답 헤더와 rewrite를 담당한다. `/support/chat`의 개별 noindex 헤더는 `/support/(.*)`와 중복 매칭되므로 제거하고 wildcard 하나로 통일했다.
+- **FinderApp/OwnerApp 경계:** `App.tsx`의 public finder 분기 구조를 유지했다. 인증 timeout 및 세션 복구 UI는 `OwnerApp.tsx`의 인증 보호 경로에만 두며 FinderApp에는 인증 로딩/timeout UI를 추가하지 않았다.
+- **검증 한계:** 소스 정적 점검만 수행했다. 실제 생성 snapshot, Vercel route matching, 검색엔진 크롤러 응답 헤더는 사용자의 외부 `pnpm run build` 및 배포 전 HTTP 확인이 필요하다.
+
+
+## Part B 공통 셸 결함 — 복구 기준
+
+| ID | 영역 | 결함 | 상태 | 조치 |
+|---|---|---|---|---|
+| SH-001 | 하단 내비 | 설정 탭 라벨이 '마이'로 표시됨 | 완료 | '설정' 라벨 복구 및 활성 대비 강화 |
+| SH-002 | 물품 썸네일 | 투명 PNG·어두운 사진이 다크 배경에서 검게 보일 수 있음 | 진행 | ItemThumb 공통화 후 라이트/다크 배경 검증 |
+| SH-003 | 공통 UI | 헤더·빈 상태·오류·스켈레톤 패턴 분산 | 진행 | 공통 primitive 추가, 화면 적용 진행 |
+| SH-004 | 하단 내비 | 메시지 뱃지·터치·safe-area·시트 겹침 검증 필요 | 진행 | Preview 검증 대기 |
+
+
+## 2026-12-25 — B0 공통 셸 보강 상태
+
+| ID | 영역 | 상태 | 구현 / 남은 검증 |
+|---|---|---|---|
+| SH-001 | 하단 내비 | 코드 확인 완료 | 설정 라벨, 메시지 대화 unreadCount 단일 배지, 5열 터치 영역 및 safe-area 유지. Preview 겹침 확인 필요. |
+| SH-002 | ItemThumb | 코드 반영 완료 | 라이트/다크 semantic background, object-cover, 실제 카테고리 값 매핑 및 순수 함수 테스트 추가. 1220 실물 사진 재현·투명 PNG 실기기 검증은 미완료. |
+| SH-003 | 공통 UI | 부분 완료 | TabHeader(내 물건), DetailHeader(스캔 위치), SheetHeader(관리 시트), EmptyState/ErrorState/Skeleton(내 물건 목록) 적용. 다른 화면의 공통 상태 적용은 미완료. |
+| SH-004 | Preview QA | 미검증 | nav/sheet z-index, 44px 터치, safe-area, 다크 모드와 작은 화면 확인 필요. |
+
+- 카테고리 매핑: `bag → bag`, `electronics → electronics`, `wallet → wallet`, `keys → keys`, `bicycle/sports → sports`, `other/unknown → other`. 앱의 `ITEM_CATEGORIES` 실제 value를 사용한다.
+- `Skeleton`의 기본 width 제거로 copy lint false positive 수정. copy lint 정규식은 약화하지 않았다.
+
+
+## 2026-12-25 — Part B B1/B2/B3 구현 상태
+
+| 카드 | 상태 | 반영 사항 | 남은 사항 |
+|---|---|---|---|
+| B0 | 코드 보강 완료 / Preview 미검증 | ItemThumb semantic theme, 카테고리 pure mapping+tests, 3종 헤더 적용, 내 물건 목록 Empty/Error/Skeleton, Skeleton width lint false-positive 수정 | 1220 실사진, 투명 PNG, nav/sheet 겹침, 터치/safe-area |
+| B1 | 대부분 구현 / 부분 미완료 | 홈 재구성, notifications-only activity, 7일/5건/10분 대화 병합, 분실 스캔 수·최근 활동, 선택 시트, 체크리스트·오늘 할 일, UTM 스마트스토어 링크 | 브라우저 Notification.permission과 앱별 푸시 설정의 일치 여부 미확인. 스티커 연결 상태는 source 미확인이라 체크리스트에서 제외. |
+| B2 | 코드 구현 / 외부 검증 대기 | quota 표시/CTA, 검색·필터 칩과 카운트, 상태 우선순위 정렬, ItemState badge, 이름 validation+tests, free-quota 제안서 | 기존 사용자 item_limit 분포와 기존 행 유지/조정 결정은 사용자 제공 대기. |
+| B3 | 코드 구현 / 외부 검증 대기 | 관리/분실 확인 sheet, memo, 민감정보 경고, QR 비활성화 확인, action order, query invalidation | 공식 유실물 신고 URL은 검증 전이므로 TODO. |
+
+- 공식 유실물 신고 URL TODO: 주소 확인 후 별도 반영. 링크를 추정해 넣지 않는다.
+- 로컬 실행 검증은 하지 않았다. 컴포넌트 테스트 불가: 의존성 필요.
