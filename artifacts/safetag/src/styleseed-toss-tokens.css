@@ -1,0 +1,35 @@
+/* StyleSeed Toss semantic roles. Scoped names avoid changing the protected global stylesheet. */
+:root {
+  --st-brand: #3182F6;
+  --st-brand-hover: #1B6FE5;
+  --st-brand-tint: #E8F3FF;
+  --st-page: #FAFAFA;
+  --st-card: #FFFFFF;
+  --st-foreground: #3C3C3C;
+  --st-muted: #6A6A6A;
+  --st-border: rgba(0,0,0,.1);
+  --st-danger: #D4183D;
+  --st-danger-tint: color-mix(in srgb, var(--st-danger) 10%, var(--st-card));
+  --st-success: #6B9B7A;
+  --st-success-tint: color-mix(in srgb, var(--st-success) 12%, var(--st-card));
+  --st-warning: #D97706;
+  --st-warning-tint: color-mix(in srgb, var(--st-warning) 12%, var(--st-card));
+  --st-warning-border: color-mix(in srgb, var(--st-warning) 38%, var(--st-card));
+  --st-shadow-card: 0 1px 3px rgba(0,0,0,.04);
+  --st-radius-card: 16px;
+}
+.dark {
+  --st-brand: #4593FC;
+  --st-brand-hover: #64A5FF;
+  --st-brand-tint: rgba(49,130,246,.18);
+  --st-page: #121212;
+  --st-card: #1E1E1E;
+  --st-foreground: #E0E0E0;
+  --st-muted: #A0A0A0;
+  --st-border: rgba(255,255,255,.08);
+  --st-danger: #FF5C5C;
+  --st-success: #8FBF9A;
+  --st-warning: #FFB347;
+  --st-warning-border: rgba(255,179,71,.38);
+  --st-shadow-card: none;
+}
