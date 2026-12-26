@@ -43,7 +43,7 @@ const AlertDialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDiv
 AlertDialogHeader.displayName = "AlertDialogHeader"
 
 const AlertDialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className)} {...props} />
+  <div className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)} {...props} />
 )
 AlertDialogFooter.displayName = "AlertDialogFooter"
 
@@ -80,12 +80,7 @@ const AlertDialogCancel = React.forwardRef<
     className={cn(buttonVariants({ variant: "outline" }), "text-foreground mt-2 sm:mt-0", className)}
     {...props}
   >
-    <span
-      className="relative z-[1] inline-flex items-center justify-center !text-black !opacity-100 !visible"
-      style={{ color: "#000000", WebkitTextFillColor: "#000000", opacity: 1, visibility: "visible" }}
-    >
-      {children}
-    </span>
+    {children}
   </AlertDialogPrimitive.Cancel>
 ))
 AlertDialogCancel.displayName = AlertDialogPrimitive.Cancel.displayName

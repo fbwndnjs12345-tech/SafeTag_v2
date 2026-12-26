@@ -46,7 +46,7 @@ export function Sidebar() {
           return (
             <Link key={item.href} href={item.href} className={cn(
               "group flex min-h-10 items-center gap-3 rounded-[10px] px-3 py-2 text-left text-sm font-medium transition-colors",
-              active ? "bg-primary text-primary-foreground shadow-md shadow-primary/10" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+              active ? "bg-primary/10 text-primary font-semibold" : "text-muted-foreground hover:bg-accent hover:text-foreground",
               collapsed && "justify-center px-2"
             )} title={collapsed ? item.label : undefined}>
               <Icon className="h-[18px] w-[18px] shrink-0" />
