@@ -31,12 +31,29 @@ export function MobileNav() {
   const isMessageDetail = pathname === "/messages" && ["conversation", "conversationId", "conversation_id", "scan", "scanId"].some(key => searchParams.has(key))
   if (!rootTabPaths.has(pathname) || isItemDetail || isMessageDetail) return null
   return <>
-    <nav aria-label={language === "en" ? "Main navigation" : "주요 메뉴"} style={{ position: "fixed", bottom: "calc(12px + env(safe-area-inset-bottom))", left: 0, right: 0, zIndex: 50, display:"flex", justifyContent:"center", pointerEvents:"none", boxSizing:"border-box" }}>
-      <div style={{ position: "relative", maxWidth: 320, width: "85%", margin: "0 auto", height: 58, display: "grid", gridTemplateColumns: "repeat(5,minmax(0,1fr))", alignItems: "center", padding: "0 12px", boxSizing: "border-box", borderRadius:9999, backgroundColor:isDark?"rgba(30,30,38,.96)":"rgba(255,255,255,.95)", backdropFilter:"blur(16px)", border:"1px solid "+(isDark?"rgba(71,85,105,.55)":"rgba(226,232,240,.9)"), boxShadow:"0 8px 28px rgba(15,23,42,.12)", pointerEvents:"auto" }}>
-        {tabs.slice(0,2).map(({href,label,Icon}) => { const active=activeFor(href); return <Link key={href} href={href} aria-current={active?"page":undefined} aria-label={label} title={label} style={{height:44,minHeight:44,display:"flex",alignItems:"center",justifyContent:"center",minWidth:0,color:active?"var(--st-brand)":(isDark?"var(--st-muted)":"var(--st-muted)"),textDecoration:"none"}}><span style={{width:24,height:24,display:"block"}}><Icon size={22} strokeWidth={active?2.3:1.8}/></span></Link> })}
-        <button type="button" onClick={() => setAddSheetOpen(true)} aria-label={language === "en" ? "Add item" : "소지품 등록"} style={{justifySelf:"center",width:36,height:36,border:0,borderRadius:12,background:"var(--st-brand)",color:"#FFFFFF",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}><Plus size={21} strokeWidth={2.5}/></button>
-        {tabs.slice(2).map(({href,label,Icon}) => { const active=activeFor(href); return <Link key={href} href={href} aria-current={active?"page":undefined} aria-label={label} title={label} style={{height:44,minHeight:44,display:"flex",alignItems:"center",justifyContent:"center",minWidth:0,color:active?"var(--st-brand)":(isDark?"var(--st-muted)":"var(--st-muted)"),textDecoration:"none"}}><span style={{width:24,height:24,display:"block",position:"relative"}}><Icon size={22} strokeWidth={active?2.3:1.8}/>{href==="/messages"&&unreadCount>0&&<span style={{position:"absolute",top:-5,right:-9,minWidth:15,height:15,padding:"0 4px",borderRadius:9999,backgroundColor:"var(--st-danger)",color:"#FFFFFF",display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:700,boxSizing:"border-box"}}>{unreadCount>99?"99+":unreadCount}</span>}</span></Link> })}
-      </div>
+    <nav aria-label={language === "en" ? "Main navigation" : "주요 메뉴"} className="st-bottom-nav" style={{ position: "fixed", insetInline: 0, bottom: 0, zIndex: 50, height: "calc(60px + env(safe-area-inset-bottom))", paddingBottom: "env(safe-area-inset-bottom)", boxSizing: "border-box", display: "grid", gridTemplateColumns: "repeat(5,minmax(0,1fr))", alignItems: "center", background: isDark ? "rgba(30,30,38,.96)" : "rgba(255,255,255,.95)", backdropFilter: "blur(16px)", borderTop: "1px solid " + (isDark ? "var(--st-border)" : "#E5E8EB") }}>
+      {[
+        ...tabs.slice(0, 2),
+        { href: "/register", label: language === "en" ? "Add" : "등록", Icon: Plus },
+        ...tabs.slice(2),
+      ].map(({ href, label, Icon }) => {
+        const active = href === "/register" ? false : activeFor(href)
+        const isAdd = href === "/register"
+        return isAdd ? (
+          <button key={href} type="button" onClick={() => setAddSheetOpen(true)} aria-label={label} className="st-bottom-nav__item" style={{ minWidth: 0, minHeight: 44, height: 52, border: 0, background: "transparent", color: "var(--st-brand)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, cursor: "pointer", font: "inherit" }}>
+            <Icon size={22} strokeWidth={2.2} />
+            <span style={{ fontSize: 11, lineHeight: "14px", fontWeight: 700 }}>{label}</span>
+          </button>
+        ) : (
+          <Link key={href} href={href} aria-current={active ? "page" : undefined} aria-label={label} className="st-bottom-nav__item" style={{ minWidth: 0, minHeight: 44, height: 52, color: active ? "#191F28" : "#8B95A1", textDecoration: "none", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2 }}>
+            <span style={{ position: "relative", height: 24, display: "grid", placeItems: "center" }}>
+              <Icon size={22} strokeWidth={active ? 2.25 : 1.8} />
+              {href === "/messages" && unreadCount > 0 && <span aria-label={language === "en" ? `${unreadCount} unread messages` : `읽지 않은 메시지 ${unreadCount}건`} style={{ position: "absolute", top: -5, right: -11, minWidth: 15, height: 15, padding: "0 4px", borderRadius: 99, background: "var(--st-danger)", color: "#FFFFFF", display: "grid", placeItems: "center", fontSize: 10, fontWeight: 700 }}>{unreadCount > 99 ? "99+" : unreadCount}</span>}
+            </span>
+            <span style={{ fontSize: 11, lineHeight: "14px", fontWeight: active ? 700 : 500, whiteSpace: "nowrap" }}>{label}</span>
+          </Link>
+        )
+      })}
     </nav>
     {addSheetOpen && <div role="presentation" onClick={() => setAddSheetOpen(false)} style={{position:"fixed",inset:0,zIndex:100,background:"rgba(16,24,40,.48)",display:"flex",alignItems:"flex-end",justifyContent:"center"}}>
       <section role="dialog" aria-modal="true" aria-labelledby="safetag-add-title" onClick={event=>event.stopPropagation()} className="animate-in slide-in-from-bottom-4 duration-300 motion-reduce:animate-none motion-reduce:duration-0" style={{width:"100%",maxWidth:480,padding:"12px 20px calc(20px + env(safe-area-inset-bottom))",borderRadius:"24px 24px 0 0",background:isDark?"var(--st-card)":"#FFFFFF",color:isDark?"var(--st-foreground)":"var(--st-foreground)",boxSizing:"border-box"}}>

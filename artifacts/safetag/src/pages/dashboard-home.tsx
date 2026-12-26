@@ -54,7 +54,7 @@ export default function DashboardHomePage() {
   const border = isDark ? "1px solid var(--st-border)" : "1px solid var(--st-border)"
 
   return (
-    <div style={{ minHeight: "100dvh", width: "100%", background: pageBg, color: ink, paddingBottom: "calc(128px + env(safe-area-inset-bottom))", boxSizing: "border-box", fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased" }}>
+    <div className="st-home-page" style={{ minHeight: "100dvh", width: "100%", background: pageBg, color: ink, paddingBottom: "calc(128px + env(safe-area-inset-bottom))", boxSizing: "border-box", fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased" }}>
       <div style={{ width: "100%", maxWidth: 480, margin: "0 auto" }}>
         <header style={{ position: "sticky", top: 0, zIndex: 30, minHeight: 62, padding: "calc(10px + env(safe-area-inset-top)) 22px 8px", background: isDark ? "rgba(16,16,19,.92)" : "rgba(242,244,246,.94)", backdropFilter: "blur(16px)", display: "flex", alignItems: "center", justifyContent: "space-between", boxSizing: "border-box" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -103,7 +103,7 @@ export default function DashboardHomePage() {
             <ChevronRight size={19} color={C.red} />
           </Link>}
 
-          <section aria-label="빠른 실행" style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 12 }}>
+          <section className="st-home-actions" aria-label="빠른 실행" style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 12 }}>
             <Link href="/items/claim" style={{ ...card, minHeight: 142, padding: 17, border: border, textDecoration: "none", color: ink, display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "space-between" }}>
               <span style={{ width: 42, height: 42, borderRadius: 14, display: "grid", placeItems: "center", background: isDark ? "#203B5B" : "var(--st-brand-tint)", color: C.blue }}><QrCode size={22}/></span>
               <span style={{ display: "block", marginTop: 16 }}><strong style={{ display: "block", fontSize: 14, letterSpacing: "-.02em" }}>실물 QR 연결</strong><span style={{ display: "block", marginTop: 5, color: muted, fontSize: 11, lineHeight: 1.45 }}>스티커·키링 스캔 등록</span></span>

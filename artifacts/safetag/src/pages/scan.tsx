@@ -45,7 +45,7 @@ function ScanHeader() {
 
 function ScanShell({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: "#FFFFFF", color: "var(--st-foreground)", paddingTop: "env(safe-area-inset-top, 0px)" }}>
+    <div className="st-scan-shell" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: "#FFFFFF", color: "var(--st-foreground)", paddingTop: "env(safe-area-inset-top, 0px)" }}>
       <ScanHeader />
       {children}
     </div>
@@ -258,7 +258,7 @@ export default function ScanPage() {
 
   return (
     <ScanShell>
-      <main style={{ width: "100%", maxWidth: 448, margin: "0 auto", padding: "12px 20px 220px", boxSizing: "border-box", overflowX: "hidden" }}>
+      <main className="st-scan-content" style={{ width: "100%", maxWidth: 448, margin: "0 auto", padding: "12px 20px 220px", boxSizing: "border-box", overflowX: "hidden" }}>
         {isOwnerPreview && <div role="status" style={{marginBottom:14,padding:"12px 14px",borderRadius:12,backgroundColor:"var(--st-brand-tint)",color:"#245EA8",fontSize:13,fontWeight:650,lineHeight:1.5}}>내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
         {isReturned && <div role="status" style={{marginBottom:10,padding:"12px 14px",borderRadius:12,backgroundColor:"#EFFAF3",border:"1px solid #B8E8C8",color:"#18794E",fontSize:13,fontWeight:700,lineHeight:1.55}}>반환 완료된 물품입니다. 습득자 메시지 및 위치 공유가 종료되었습니다.</div>}
          {isLost && <div role="alert" style={{marginBottom:10,padding:"9px 12px",borderRadius:11,backgroundColor:"var(--st-danger-tint)",border:"1px solid #FFC9CE",color:"var(--st-danger)",fontSize:14,fontWeight:750,lineHeight:1.55}}>🚨 분실 신고된 물건입니다 · 발견 시 즉시 연락해 주세요</div>}

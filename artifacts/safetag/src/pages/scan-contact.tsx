@@ -64,7 +64,7 @@ function PageFrame({
   const { resolvedTheme } = useTheme()
   const isDark = resolvedTheme === "dark"
   return (
-    <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: isDark ? "var(--st-page)" : "#FFFFFF", color: isDark ? "var(--st-foreground)" : "var(--st-foreground)", paddingTop: "env(safe-area-inset-top, 0px)" }}>
+    <div className="st-scan-contact" style={{ display: "flex", flexDirection: "column", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: isDark ? "var(--st-page)" : "#FFFFFF", color: isDark ? "var(--st-foreground)" : "var(--st-foreground)", paddingTop: "env(safe-area-inset-top, 0px)" }}>
       <header style={{ height: 56, flexShrink: 0, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottom: `1px solid ${isDark ? "var(--st-border)" : "var(--st-page)"}`, backgroundColor: isDark ? "var(--st-page)" : "#FFFFFF", padding: "0 16px", boxSizing: "border-box", maxWidth: "100%" }}>
         <div className="flex min-w-0 items-center gap-2.5">
           {qrToken ? (
