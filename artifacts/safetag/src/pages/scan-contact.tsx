@@ -44,7 +44,7 @@ function FinderMessageBubble({ message }: { message: Message }) {
   return (
     <div className={`flex w-full ${isOwner ? "justify-start" : "justify-end"}`}>
       <div className={`flex max-w-[78%] flex-row items-end gap-2 ${isOwner ? "flex-row" : "flex-row-reverse"}`}>
-        <p style={{maxWidth:"100%",margin:0,borderRadius:isOwner?"18px 18px 18px 4px":"18px 18px 4px 4px",backgroundColor:isOwner?(isDark?"#E5E8EB":"#FFFFFF"):"#3182F6",color:isOwner?(isDark?"#191F28":"#191F28"):"#FFFFFF",padding:"11px 15px",fontSize:14.5,lineHeight:1.5,textAlign:"left",whiteSpace:"pre-wrap",overflowWrap:"anywhere",boxShadow:isOwner?"0 1px 2px rgba(15,23,42,.06)":"none"}}>{message.message}</p>
+        <p  className="text-sm">{message.message}</p>
         <span className="shrink-0 pb-0.5 text-[11px] text-[#6B7684]">{formatMessageDate(message.createdAt)}</span>
       </div>
     </div>
@@ -63,8 +63,8 @@ function PageFrame({
   const { resolvedTheme } = useTheme()
   const isDark = resolvedTheme === "dark"
   return (
-    <div  style={{ display: "flex", flexDirection: "column", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: isDark ? "#F2F4F6" : "#FFFFFF", color: isDark ? "#191F28" : "#191F28", paddingTop: "env(safe-area-inset-top, 0px)" }}>
-      <header style={{ height: 56, flexShrink: 0, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottom: `1px solid ${isDark ? "#E5E8EB" : "#F2F4F6"}`, backgroundColor: isDark ? "#F2F4F6" : "#FFFFFF", padding: "0 16px", boxSizing: "border-box", maxWidth: "100%" }}>
+    <div   className="flex flex-col w-full min-h-dvh box-border">
+      <header  className="flex flex-row items-center justify-between shrink-0 box-border">
         <div className="flex min-w-0 items-center gap-2.5">
           {qrToken ? (
             <Link
@@ -299,22 +299,22 @@ export default function ScanContactPage() {
 
   return (
     <PageFrame itemName={item.name} qrToken={qrToken}>
-      <section style={{flexShrink:0,display:"flex",alignItems:"center",gap:10,padding:"8px 16px",backgroundColor:isDark?"#FFFFFF":"#FFFFFF",borderBottom:"1px solid "+(isDark?"#E5E8EB":"#E5E8EB")}}><div style={{width:34,height:34,borderRadius:11,backgroundColor:isDark?"#203B5B":"#E8F3FF",color:"#3182F6",display:"grid",placeItems:"center",flexShrink:0}}><ShieldCheck size={18}/></div><div style={{minWidth:0,flex:1}}><div style={{fontSize:13.5,fontWeight:650,color:isDark?"#191F28":"#191F28",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{item.name}</div><div style={{fontSize:11.5,color:isDark?"#6B7684":"#6B7684"}}>{item.status==="lost"?"분실 중":item.status==="recovered"?"반환 완료됨":"보호 중"}</div></div></section>
-      {item.description?.trim() && <section style={{flexShrink:0,backgroundColor:isDark?"#172A40":"#F3F8FF",borderBottom:"1px solid "+(isDark?"#E5E8EB":"#DCE8F8")}}>
-        <button type="button" aria-expanded={noticeExpanded} onClick={()=>setNoticeExpanded(value=>!value)} style={{width:"100%",minHeight:44,padding:"8px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,border:0,background:"transparent",color:isDark?"#C8DFFF":"#245EA8",fontSize:13,fontWeight:750,textAlign:"left"}}>
-          <span style={{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>주인의 메모 · {item.description.trim().slice(0,48)}{item.description.trim().length>48?"…":""}</span><span>{noticeExpanded?"접기 −":"보기 +"}</span>
+      <section  className="flex items-center shrink-0"><div  className="text-[$1] shrink-0"><ShieldCheck size={18}/></div><div ><div  className="text-[13px] whitespace-nowrap overflow-hidden">{item.name}</div><div >{item.status==="lost"?"분실 중":item.status==="recovered"?"반환 완료됨":"보호 중"}</div></div></section>
+      {item.description?.trim() && <section  className="shrink-0">
+        <button type="button" aria-expanded={noticeExpanded} onClick={()=>setNoticeExpanded(value=>!value)}  className="flex items-center justify-between w-full gap-3 text-[13px] font-bold">
+          <span  className="whitespace-nowrap overflow-hidden">주인의 메모 · {item.description.trim().slice(0,48)}{item.description.trim().length>48?"…":""}</span><span>{noticeExpanded?"접기 −":"보기 +"}</span>
         </button>
-        {noticeExpanded && <p style={{margin:0,padding:"0 16px 12px",fontSize:13,lineHeight:1.55,color:isDark?"#191F28":"#6B7684",whiteSpace:"pre-line"}}>{item.description}</p>}
+        {noticeExpanded && <p  className="text-[13px]">{item.description}</p>}
       </section>}
-      {isOwnerPreview && <div role="status" style={{margin:"12px 16px 0",padding:"12px 14px",borderRadius:12,backgroundColor:"#E8F3FF",color:"#245EA8",fontSize:13,fontWeight:650,lineHeight:1.5}}>내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
-      {conversationLocked && <div role="status" style={{margin:"12px 16px 0",padding:"13px 15px",borderRadius:14,backgroundColor:isDark?"#302126":"#FFEBEE",border:"1px solid "+(isDark?"#60323A":"#FFC9CE"),color:isDark?"#FFC4CB":"#F04452",fontSize:13.5,fontWeight:750,lineHeight:1.55}}>{isReturned ? "반환 완료된 물품입니다. 추가 메시지와 위치 공유가 잠겨 있습니다." : "소유자에 의해 대화가 종료되었습니다"}</div>}
-      {item.status === "lost" && <div role="alert" style={{margin:"8px 16px 0",padding:"8px 12px",borderRadius:10,backgroundColor:"#FFEBEE",border:"1px solid #FFC9CE",color:"#F04452",fontSize:14,fontWeight:750,lineHeight:1.55}}>🚨 분실 신고된 물건입니다 · 발견 시 즉시 연락해 주세요</div>}
-      <main ref={messageListRef} onScroll={handleMessageScroll} style={{ width: "100%", maxWidth: 448, minWidth: 0, margin: "0 auto", flex: "1 1 auto", display: "flex", flexDirection: "column", gap: 16, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", padding: "12px 20px 16px", boxSizing: "border-box", touchAction: "pan-y" }}> 
-        {!isOwnerPreview && <section style={{alignSelf:"center",maxWidth:"100%",display:"flex",alignItems:"center",gap:8,padding:"8px 11px",borderRadius:12,backgroundColor:isDark?"#FFFFFF":"#F8FAFC",color:isDark?"#6B7684":"#6B7684",fontSize:12,lineHeight:1.45}}>
-          <ShieldCheck size={15} style={{flexShrink:0,color:"#3182F6"}}/><span>익명 대화 · 전화번호와 프로필은 비공개예요. 대화 링크를 저장해 다시 이어갈 수 있어요.</span>
-          <button type="button" onClick={()=>{void navigator.clipboard.writeText(window.location.origin+"/scan/"+encodeURIComponent(qrToken)+"/chat").then(()=>setLinkCopied(true)).catch(()=>setLinkCopied(false))}} style={{border:0,borderRadius:8,padding:"6px 8px",backgroundColor:isDark?"#24456A":"#E8F3FF",color:isDark?"#A9CEFF":"#1B64DA",fontSize:12,fontWeight:750,whiteSpace:"nowrap"}}>{linkCopied?"복사됨":"링크 복사"}</button>
+      {isOwnerPreview && <div role="status"  className="bg-[$1] text-[$1] text-[13px]">내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
+      {conversationLocked && <div role="status"  className="text-[13px] font-bold">{isReturned ? "반환 완료된 물품입니다. 추가 메시지와 위치 공유가 잠겨 있습니다." : "소유자에 의해 대화가 종료되었습니다"}</div>}
+      {item.status === "lost" && <div role="alert"  className="bg-[$1] text-[$1] text-sm font-bold">🚨 분실 신고된 물건입니다 · 발견 시 즉시 연락해 주세요</div>}
+      <main ref={messageListRef} onScroll={handleMessageScroll}  className="flex flex-col w-full box-border"> 
+        {!isOwnerPreview && <section  className="flex items-center gap-2">
+          <ShieldCheck size={15}  className="text-[$1] shrink-0"/><span>익명 대화 · 전화번호와 프로필은 비공개예요. 대화 링크를 저장해 다시 이어갈 수 있어요.</span>
+          <button type="button" onClick={()=>{void navigator.clipboard.writeText(window.location.origin+"/scan/"+encodeURIComponent(qrToken)+"/chat").then(()=>setLinkCopied(true)).catch(()=>setLinkCopied(false))}}  className="font-bold whitespace-nowrap">{linkCopied?"복사됨":"링크 복사"}</button>
         </section>}
-        {isOwnerPreview ? <section style={{padding:16,borderRadius:14,backgroundColor:isDark?"#FFFFFF":"#F8FAFC",color:isDark?"#191F28":"#6B7684",fontSize:13,lineHeight:1.6}}>소유자 미리보기에서는 습득자 대화가 시작되거나 스캔 기록이 생성되지 않습니다.</section> : conversation.isStarting || messagesLoading ? (
+        {isOwnerPreview ? <section  className="text-[13px]">소유자 미리보기에서는 습득자 대화가 시작되거나 스캔 기록이 생성되지 않습니다.</section> : conversation.isStarting || messagesLoading ? (
           <div className="space-y-3">
             <div className="h-24 animate-pulse rounded-2xl bg-[#F8FAFC]" />
             <div className="h-14 w-3/4 animate-pulse rounded-[18px] bg-[#F2F4F6]" />
@@ -344,24 +344,24 @@ export default function ScanContactPage() {
             {messages.map((message) => (
               <FinderMessageBubble key={message.id} message={message} />
             ))}
-            {sharedLocation && <div style={{alignSelf:"flex-end",width:260,maxWidth:"88%",borderRadius:16,border:"1px solid "+(isDark?"#E5E8EB":"#DCE8F8"),backgroundColor:isDark?"#FFFFFF":"#F4F8FF",padding:14,boxSizing:"border-box"}}>
-              <div style={{display:"flex",alignItems:"center",gap:9}}>
-                <div style={{width:38,height:38,flexShrink:0,borderRadius:12,display:"grid",placeItems:"center",backgroundColor:isDark?"#203B5B":"#E8F3FF",color:"#3182F6"}}><MapPin size={19}/></div>
-                <div style={{minWidth:0}}>
-                  <div style={{fontSize:14,fontWeight:750,color:isDark?"#191F28":"#191F28"}}>발견 위치를 공유했어요</div>
-                  <div style={{marginTop:3,fontSize:12,color:isDark?"#6B7684":"#6B7684"}}>현재 좌표 · 정확도 약 {sharedLocation.accuracy!==null?Math.round(sharedLocation.accuracy)+"m":"확인 불가"}</div>
+            {sharedLocation && <div  className="rounded-[16px] box-border">
+              <div  className="flex items-center">
+                <div  className="text-[$1] shrink-0"><MapPin size={19}/></div>
+                <div >
+                  <div  className="text-sm font-bold">발견 위치를 공유했어요</div>
+                  <div >현재 좌표 · 정확도 약 {sharedLocation.accuracy!==null?Math.round(sharedLocation.accuracy)+"m":"확인 불가"}</div>
                 </div>
               </div>
-              <div style={{marginTop:10,fontSize:12,color:isDark?"#6B7684":"#6B7684",fontVariantNumeric:"tabular-nums"}}>{sharedLocation.latitude.toFixed(5)}, {sharedLocation.longitude.toFixed(5)}</div>
-              <a href={"https://www.google.com/maps?q="+sharedLocation.latitude+","+sharedLocation.longitude} target="_blank" rel="noopener noreferrer" style={{display:"flex",alignItems:"center",justifyContent:"center",minHeight:40,marginTop:10,borderRadius:10,backgroundColor:"#3182F6",fontSize:13,fontWeight:750,color:"#FFFFFF",textDecoration:"none"}}>실제 지도에서 위치 열기</a>
+              <div >{sharedLocation.latitude.toFixed(5)}, {sharedLocation.longitude.toFixed(5)}</div>
+              <a href={"https://www.google.com/maps?q="+sharedLocation.latitude+","+sharedLocation.longitude} target="_blank" rel="noopener noreferrer"  className="flex items-center justify-center bg-[$1] text-[$1] text-[13px] font-bold">실제 지도에서 위치 열기</a>
             </div>}
           </>
         )}
       </main>
 
-      <footer style={{ position: "sticky", bottom: 0, zIndex: 20, flexShrink: 0, borderTop: "1px solid #F2F4F6", backgroundColor: isDark ? "#F2F4F6" : "#FFFFFF", borderTopColor: isDark ? "#E5E8EB" : "#F2F4F6", padding: "12px 16px max(env(safe-area-inset-bottom), 12px)", boxSizing: "border-box", width: "100%", maxWidth: "100%" }}>
-        <div style={{ width: "100%", maxWidth: 448, margin: "0 auto", boxSizing: "border-box" }}>
-          <div style={{display:isOwnerPreview?"none":undefined}} className="mb-2 flex flex-nowrap gap-2 overflow-x-auto whitespace-nowrap pr-2 [scrollbar-width:none]">
+      <footer  className="w-full shrink-0 box-border">
+        <div  className="w-full box-border">
+          <div  className="mb-2 flex flex-nowrap gap-2 overflow-x-auto whitespace-nowrap pr-2 [scrollbar-width:none]">
             {QUICK_MESSAGES.map((message) => (
               <button
                 key={message}
@@ -375,7 +375,7 @@ export default function ScanContactPage() {
             ))}
           </div>
 
-          <div style={{display:isOwnerPreview?"none":undefined}} className="flex items-end gap-2">
+          <div  className="flex items-end gap-2">
             <button
               type="button"
               onClick={shareLocation}
@@ -412,8 +412,8 @@ export default function ScanContactPage() {
                 aria-label="주인에게 보낼 메시지"
                 disabled={conversationLocked || sendMutation.isPending || sendCooldown}
                 rows={1}
-                style={{ width: "100%", maxWidth: "100%", minWidth: 0, minHeight: 30, maxHeight: 120, resize: "none", border: 0, background: "transparent", padding: "6px 0", fontSize: 16, lineHeight: "22px", color: isDark ? "#191F28" : "#191F28", outline: "none", boxSizing: "border-box" }}
-              />
+                
+               className="w-full text-base box-border"/>
             </div>
 
             <button
@@ -432,7 +432,7 @@ export default function ScanContactPage() {
               {locationMessage}
             </p>
           )}
-          {!conversationLocked && !isOwnerPreview && locationState === "denied" && <div style={{marginTop:10,padding:12,borderRadius:14,backgroundColor:isDark?"#302819":"#FFF7E6",border:"1px solid #F5D48B"}}><p style={{margin:0,fontSize:13,lineHeight:1.55,color:isDark?"#B7791F":"#B7791F"}}>위치 권한이 차단되어 있어요. 발견 장소를 직접 입력해 주시면 소유자에게 전달됩니다</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder="예: 서울역 2층 대합실 안내데스크" style={{width:"100%",height:44,marginTop:9,padding:"0 12px",border:"1px solid #D9C58D",borderRadius:10,boxSizing:"border-box",fontSize:16,color:isDark?"#191F28":"#191F28",backgroundColor:isDark?"#FFFFFF":"#FFFFFF"}}/><button type="button" disabled={conversationLocked || !manualLocation.trim()||manualLocationSending} onClick={()=>{const place=manualLocation.trim();if(!place)return;setManualLocationSending(true);void handleSend("발견 장소: "+place).then(sentMessage=>{if(sentMessage)setManualLocation("")}).finally(()=>setManualLocationSending(false))}} style={{width:"100%",height:42,marginTop:8,border:0,borderRadius:10,backgroundColor:"#3182F6",color:"#FFFFFF",fontSize:13,fontWeight:700,opacity:!manualLocation.trim()||manualLocationSending ? 0.55 : 1}}>{manualLocationSending?"전달 중...":"발견 장소 전달하기"}</button></div>}
+          {!conversationLocked && !isOwnerPreview && locationState === "denied" && <div ><p  className="text-[13px]">위치 권한이 차단되어 있어요. 발견 장소를 직접 입력해 주시면 소유자에게 전달됩니다</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder="예: 서울역 2층 대합실 안내데스크"  className="w-full text-base box-border"/><button type="button" disabled={conversationLocked || !manualLocation.trim()||manualLocationSending} onClick={()=>{const place=manualLocation.trim();if(!place)return;setManualLocationSending(true);void handleSend("발견 장소: "+place).then(sentMessage=>{if(sentMessage)setManualLocation("")}).finally(()=>setManualLocationSending(false))}}  className="w-full bg-[$1] text-[$1] text-[13px] font-bold">{manualLocationSending?"전달 중...":"발견 장소 전달하기"}</button></div>}
 
           {sendMutation.isError && (
             <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-[#FFEBEE] px-3 py-2.5" role="alert">
@@ -457,7 +457,7 @@ export default function ScanContactPage() {
             </div>
           )}
           {draft.length >= 800 && <p className="mt-1 px-1 text-right text-[13px] tabular-nums text-[#6B7684]">{draft.length}/{MAX_MESSAGE_LENGTH}</p>}
-          {!isOwnerPreview && <p style={{marginTop:8,textAlign:"center",fontSize:12,color:isDark?"#6B7684":"#6B7684"}}>위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
+          {!isOwnerPreview && <p  className="text-center">위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
           
         </div>
       </footer>

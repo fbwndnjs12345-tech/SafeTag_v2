@@ -29,12 +29,12 @@ type LocationStatus = "idle" | "requesting" | "saved" | "denied" | "error"
 
 function ScanHeader() {
   return (
-    <header style={{ height: 52, flexShrink: 0, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #F2F4F6", padding: "0 20px", boxSizing: "border-box", maxWidth: "100%" }}>
-      <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0 }}>
+    <header  className="flex flex-row items-center justify-between shrink-0 box-border">
+      <div  className="flex flex-row items-center gap-2">
         <SafeTagLogo className="h-6 w-6" />
         <span className="text-[16px] font-bold tracking-[-0.04em] text-[#191F28]">SafeTag</span>
       </div>
-      <div style={{ display: "inline-flex", height: 28, alignItems: "center", gap: 6, borderRadius: 9999, backgroundColor: "#E8F3FF", padding: "0 10px", color: "#3182F6", fontSize: 12, fontWeight: 600, flexShrink: 0 }}>
+      <div  className="inline-flex items-center bg-[$1] text-[$1] font-semibold shrink-0">
         <ShieldCheck className="h-3.5 w-3.5" />
         보안 연결됨
       </div>
@@ -44,7 +44,7 @@ function ScanHeader() {
 
 function ScanShell({ children }: { children: React.ReactNode }) {
   return (
-    <div  style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: "100dvh", width: "100%", maxWidth: "100%", overflowX: "hidden", boxSizing: "border-box", backgroundColor: "#FFFFFF", color: "#191F28", paddingTop: "env(safe-area-inset-top, 0px)" }}>
+    <div   className="flex flex-col justify-between w-full min-h-dvh bg-[$1] text-[$1] box-border">
       <ScanHeader />
       {children}
     </div>
@@ -54,15 +54,15 @@ function ScanShell({ children }: { children: React.ReactNode }) {
 function LoadingState() {
   return (
     <ScanShell>
-      <main aria-label="물건 정보 불러오는 중" style={{ width: "100%", maxWidth: 448, margin: "0 auto", padding: "20px 20px 192px", boxSizing: "border-box" }}>
+      <main aria-label="물건 정보 불러오는 중"  className="w-full box-border">
         <div className="h-[220px] animate-pulse rounded-2xl bg-[#F2F4F6]" />
         <div className="mt-6 h-4 w-24 animate-pulse rounded bg-[#F2F4F6]" />
         <div className="mt-3 h-8 w-2/3 animate-pulse rounded bg-[#F2F4F6]" />
         <div className="mt-8 h-16 animate-pulse rounded-xl bg-[#F2F4F6]" />
       </main>
-      <div className="fixed inset-x-0 bottom-0 border-t border-[#F2F4F6] bg-white/95 px-5 pt-4 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 bg-white/95 px-5 pt-4 backdrop-blur">
         <div className="mx-auto h-14 max-w-md animate-pulse rounded-[14px] bg-[#F2F4F6]" />
-        <div style={{ height: "max(env(safe-area-inset-bottom), 12px)" }} />
+        <div  />
       </div>
     </ScanShell>
   )
@@ -257,13 +257,13 @@ export default function ScanPage() {
 
   return (
     <ScanShell>
-      <main  style={{ width: "100%", maxWidth: 448, margin: "0 auto", padding: "12px 20px 220px", boxSizing: "border-box", overflowX: "hidden" }}>
-        {isOwnerPreview && <div role="status" style={{marginBottom:14,padding:"12px 14px",borderRadius:12,backgroundColor:"#E8F3FF",color:"#245EA8",fontSize:13,fontWeight:650,lineHeight:1.5}}>내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
-        {isReturned && <div role="status" style={{marginBottom:10,padding:"12px 14px",borderRadius:12,backgroundColor:"#EFFAF3",border:"1px solid #B8E8C8",color:"#18794E",fontSize:13,fontWeight:700,lineHeight:1.55}}>반환 완료된 물품입니다. 습득자 메시지 및 위치 공유가 종료되었습니다.</div>}
-         {isLost && <div role="alert" style={{marginBottom:10,padding:"9px 12px",borderRadius:11,backgroundColor:"#FFEBEE",border:"1px solid #FFC9CE",color:"#F04452",fontSize:14,fontWeight:750,lineHeight:1.55}}>🚨 분실 신고된 물건입니다 · 발견 시 즉시 연락해 주세요</div>}
+      <main   className="w-full box-border">
+        {isOwnerPreview && <div role="status"  className="bg-[$1] text-[$1] text-[13px]">내 소지품 미리보기 화면입니다 (스캔 기록이 남지 않습니다)</div>}
+        {isReturned && <div role="status"  className="bg-[$1] text-[$1] text-[13px] font-bold">반환 완료된 물품입니다. 습득자 메시지 및 위치 공유가 종료되었습니다.</div>}
+         {isLost && <div role="alert"  className="bg-[$1] text-[$1] text-sm font-bold">🚨 분실 신고된 물건입니다 · 발견 시 즉시 연락해 주세요</div>}
         <section aria-label="분실물 정보">
           {item.imageUrl && !imageFailed ? (
-            <div className="h-[220px] w-full overflow-hidden rounded-2xl border border-[#F2F4F6] bg-[#F8FAFC] p-4">
+            <div className="h-[220px] w-full overflow-hidden rounded-2xl bg-[#F8FAFC] p-4">
               <img
                 src={item.imageUrl}
                 alt={item.name}
@@ -289,8 +289,8 @@ export default function ScanPage() {
 
           {item.description?.trim() && item.description.trim() !== item.name?.trim() && (
             <section
-              style={isLost?{marginTop:12,borderRadius:16,border:"1px solid #FFC9CE",backgroundColor:"#FFF7F7",padding:16,boxSizing:"border-box"}:undefined}
-              className="mt-3 rounded-2xl border border-[#F2F4F6] bg-white px-4 py-3.5"
+              
+              className="mt-3 rounded-2xl bg-white px-4 py-3.5 bg-[$1] rounded-[16px] box-border"
               aria-label="주인의 메모"
             >
               <p className="text-[13px] font-semibold text-[#6B7684]">주인의 메모</p>
@@ -328,7 +328,7 @@ export default function ScanPage() {
 
         </section>
 
-        {locationStatus === "denied" && !isOwnerPreview && !isReturned && <section style={{marginTop:14,padding:14,borderRadius:14,backgroundColor:"#FFF7E6",border:"1px solid #F5D99B"}}><p style={{margin:0,fontSize:13,lineHeight:1.55,color:"#B7791F"}}>위치 권한이 차단되어 있어요. 발견 장소를 직접 입력해 주시면 소유자에게 전달됩니다</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder="예: 서울역 2층 대합실 안내데스크" style={{width:"100%",marginTop:10,height:46,padding:"0 12px",border:"1px solid #E5C77A",borderRadius:10,boxSizing:"border-box",fontSize:16,color:"#191F28",backgroundColor:"#FFFFFF"}}/><Button type="button" disabled={!manualLocation.trim()||manualLocationSaving||!scanToken} onClick={()=>{if(!scanToken)return;setManualLocationSaving(true);void sendFinderMessage(qrToken,scanToken,"발견 장소: "+manualLocation.trim()).then(()=>{setLocationMessage("입력한 발견 장소를 소유자에게 전달했습니다.");setManualLocation("");setLocationStatus("saved")}).catch(()=>setLocationMessage("발견 장소를 전달하지 못했습니다. 메시지로 다시 시도해 주세요.")).finally(()=>setManualLocationSaving(false))}} className="mt-2 h-11 w-full rounded-xl bg-[#3182F6] text-white">{manualLocationSaving?"전달 중...":"발견 장소 전달하기"}</Button></section>}
+        {locationStatus === "denied" && !isOwnerPreview && !isReturned && <section  className="bg-[$1]"><p  className="text-[$1] text-[13px]">위치 권한이 차단되어 있어요. 발견 장소를 직접 입력해 주시면 소유자에게 전달됩니다</p><input value={manualLocation} onChange={event=>setManualLocation(event.target.value.slice(0,200))} maxLength={200} placeholder="예: 서울역 2층 대합실 안내데스크"  className="w-full bg-[$1] text-[$1] text-base box-border"/><Button type="button" disabled={!manualLocation.trim()||manualLocationSaving||!scanToken} onClick={()=>{if(!scanToken)return;setManualLocationSaving(true);void sendFinderMessage(qrToken,scanToken,"발견 장소: "+manualLocation.trim()).then(()=>{setLocationMessage("입력한 발견 장소를 소유자에게 전달했습니다.");setManualLocation("");setLocationStatus("saved")}).catch(()=>setLocationMessage("발견 장소를 전달하지 못했습니다. 메시지로 다시 시도해 주세요.")).finally(()=>setManualLocationSaving(false))}} className="mt-2 h-11 w-full rounded-xl bg-[#3182F6] text-white">{manualLocationSaving?"전달 중...":"발견 장소 전달하기"}</Button></section>}
         {sessionError && (
           <p className="mt-4 rounded-xl bg-[#FFEBEE] px-3 py-2.5 text-[13px] leading-5 text-[#F04452]" role="status">
             연결을 준비하지 못했습니다. 메시지 화면에서 다시 연결할 수 있습니다.
@@ -336,12 +336,12 @@ export default function ScanPage() {
         )}
       </main>
 
-      <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 40, borderTop: "1px solid #F2F4F6", backgroundColor: "rgba(255,255,255,.95)", padding: "12px 20px max(env(safe-area-inset-bottom), 12px)", backdropFilter: "blur(12px)", boxSizing: "border-box", width: "100%", maxWidth: "100%" }}>
-        <div style={{ width: "100%", maxWidth: 448, margin: "0 auto", boxSizing: "border-box" }}>
+      <div  className="w-full box-border">
+        <div  className="w-full box-border">
           {!isOwnerPreview && !isReturned && <Button
             type="button"
             onClick={() => navigate(`/scan/${qrToken}/contact`)}
-            className="flex h-[56px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#3182F6] px-5 text-[15px] font-bold text-white shadow-[0_2px_5px_rgba(49,130,246,0.18)] transition-colors hover:bg-[#1B64DA] active:bg-[#1B64DA]"
+            className="flex h-[56px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#3182F6] px-5 text-[15px] font-bold text-white transition-colors hover:bg-[#1B64DA] active:bg-[#1B64DA]"
           >
             <MessageCircle className="h-[19px] w-[19px]" />
             주인에게 발견 알리고 메시지 보내기
@@ -353,8 +353,8 @@ export default function ScanPage() {
             message={locationMessage || (sessionError ? "연결이 준비되면 위치를 공유할 수 있습니다." : "")}
             onShare={requestLocation}
           />}
-          {!isOwnerPreview && !isReturned && <p style={{margin:"4px 0 0",textAlign:"center",fontSize:12,color:"#6B7684"}}>위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
-          <div style={{marginTop:12,textAlign:"center",fontSize:12,lineHeight:1.6,color:"#6B7684"}}><p style={{margin:0}}>SafeTag 공식 분실물 보호 태그 · 습득자의 개인정보는 수집하지 않습니다</p><Link href="/register" style={{display:"inline-block",marginTop:5,color:"#3182F6",fontWeight:700,textDecoration:"none"}}>내 소지품도 SafeTag로 무료로 보호해 보세요 &gt;</Link></div>
+          {!isOwnerPreview && !isReturned && <p  className="text-[$1] text-center">위치 정보는 분실물 회수 목적으로만 소유자에게 전달됩니다</p>}
+          <div  className="text-[$1] text-center"><p >SafeTag 공식 분실물 보호 태그 · 습득자의 개인정보는 수집하지 않습니다</p><Link href="/register"  className="text-[$1] font-bold">내 소지품도 SafeTag로 무료로 보호해 보세요 &gt;</Link></div>
         </div>
       </div>
     </ScanShell>
