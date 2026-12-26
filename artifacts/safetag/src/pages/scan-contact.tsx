@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { useTheme } from "next-themes"
 import { useQueryClient } from "@tanstack/react-query"
 import {
   ArrowLeft,
@@ -38,8 +37,6 @@ function formatMessageDate(dateString: string) {
 
 function FinderMessageBubble({ message }: { message: Message }) {
   const isOwner = message.senderType === "owner"
-  const { resolvedTheme } = useTheme()
-  const isDark = resolvedTheme === "dark"
 
   return (
     <div className={`flex w-full ${isOwner ? "justify-start" : "justify-end"}`}>
@@ -60,8 +57,6 @@ function PageFrame({
   itemName?: string
   qrToken?: string
 }) {
-  const { resolvedTheme } = useTheme()
-  const isDark = resolvedTheme === "dark"
   return (
     <div   className="flex flex-col w-full min-h-dvh box-border">
       <header  className="flex flex-row items-center justify-between shrink-0 box-border">
@@ -116,8 +111,6 @@ function InvalidQrState() {
 export default function ScanContactPage() {
   const { qrToken } = useParams<{ qrToken: string }>()
   const queryClient = useQueryClient()
-  const { resolvedTheme } = useTheme()
-  const isDark = resolvedTheme === "dark"
   const { data: item, isLoading: itemLoading, isError: itemError } = usePublicItem(qrToken)
   const { data: stickerStatus } = useQrStickerStatus(qrToken)
   const { user } = useAuth()
@@ -368,7 +361,7 @@ export default function ScanContactPage() {
                 type="button"
                 onClick={() => void handleSend(message)}
                 disabled={conversationLocked || sendMutation.isPending || sendCooldown || !conversation.conversationToken}
-                className="flex min-h-9 shrink-0 items-center rounded-full border border-[#E5E8EB] bg-white px-3.5 py-1.5 text-[13px] font-medium leading-4 text-[#191F28] transition-colors hover:bg-[#F8FAFC] disabled:opacity-50"
+                className="flex min-h-9 shrink-0 items-center rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium leading-4 text-[#191F28] transition-colors hover:bg-[#F8FAFC] disabled:opacity-50"
               >
                 {message}
               </button>
@@ -392,7 +385,7 @@ export default function ScanContactPage() {
               )}
             </button>
 
-            <div className="flex min-h-11 min-w-0 flex-1 items-end rounded-full border border-[#E5E8EB] bg-[#F1F5F9] px-4 py-1.5 transition-colors focus-within:border-[#3182F6]">
+            <div className="flex min-h-11 min-w-0 flex-1 items-end rounded-full bg-[#F1F5F9] px-4 py-1.5 transition-colors focus-within:border-[#3182F6]">
               <textarea
                 onFocus={event=>event.currentTarget.scrollIntoView({block:"center",behavior:"smooth"})} ref={textareaRef}
                 value={draft}

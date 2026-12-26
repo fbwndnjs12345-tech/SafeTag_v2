@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { useTheme } from "next-themes"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import {
   ArrowLeft, BriefcaseBusiness, CheckCheck, MoreVertical, Flag, Ban, ChevronRight,
@@ -14,13 +13,6 @@ import { ErrorDiagnosticView } from "@/components/error-diagnostic-view"
 import { formatRelativeTime } from "@/lib/format-utils"
 import type { Item, Message, MessageConversation } from "@/types"
 
-const C = { page: "var(--background)", ink: "var(--foreground)", muted: "var(--muted-foreground)", subtle: "var(--muted-foreground)", blue: "#3182F6", red: "#F04452", green: "#12B76A", line: "var(--border)", white: "var(--card)" }
-const S = {
-  page: { minHeight: "100dvh", width: "100%", backgroundColor: C.page, color: C.ink, paddingBottom: "calc(76px + env(safe-area-inset-bottom))", boxSizing: "border-box" as const, fontFamily: "Pretendard Variable, Pretendard, Inter, sans-serif", WebkitFontSmoothing: "antialiased" as const },
-  frame: { maxWidth: 480, margin: "0 auto", width: "100%", boxSizing: "border-box" as const },
-  row: { display: "flex", flexDirection: "row" as const, alignItems: "center" },
-  reset: { border: "none", font: "inherit", cursor: "pointer" },
-}
 type Filter = "all" | "unread" | "trash"
 const TRASH_STORAGE_KEY = "safetag_trashed_conversations_v2"
 const LEGACY_TRASH_STORAGE_KEY = "safetag_trashed_conversations"
@@ -52,7 +44,7 @@ function ItemImage({ item, size = 48, round = false }: { item?: Item; size?: num
     {item?.imageUrl && !failed ? <img src={item.imageUrl} alt="" onError={() => setFailed(true)} loading="lazy"   className="block w-full"/> : <CategoryIcon category={item?.category ?? "other"} size={round ? 17 : 21} />}
   </span>
 }
-function Segmented({ value, onChange, options, isDark }: { value: string; onChange: (value: any) => void; options: Array<[string,string]>; isDark: boolean }) {
+function Segmented({ value, onChange, options }: { value: string; onChange: (value: any) => void; options: Array<[string,string]>; isDark: boolean }) {
   return <div role="group"  className="inline-flex flex-row items-center box-border">
     {options.map(([key,label]) => <button key={key} type="button" aria-pressed={value===key} onClick={() => onChange(key)}  className="font-bold">{label}</button>)}
   </div>
@@ -61,7 +53,7 @@ function UnreadBadge({ count }: { count: number }) {
   if (count <= 0) return null
   return <span  className="flex items-center justify-center font-bold shrink-0 box-border">{count > 99 ? "99+" : count}</span>
 }
-function ConversationRow({ conversation, item, isLast, hasLocation, onClick, editMode, selected, onSelect, isDark }: { conversation: MessageConversation; item?: Item; isLast: boolean; hasLocation: boolean; onClick: () => void; editMode:boolean; selected:boolean; onSelect:()=>void; isDark:boolean }) {
+function ConversationRow({ conversation, item, isLast, hasLocation, onClick, editMode, selected, onSelect }: { conversation: MessageConversation; item?: Item; isLast: boolean; hasLocation: boolean; onClick: () => void; editMode:boolean; selected:boolean; onSelect:()=>void; isDark:boolean }) {
   const unread = conversation.unreadCount > 0
   return <div  className="flex flex-row items-center w-full p-4 gap-3.5 box-border">
     {editMode && <input type="checkbox" aria-label="대화 선택" checked={selected} onChange={onSelect}  className="shrink-0"/>}
@@ -122,7 +114,7 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
   </div>
 }
 
-function TrashGroupedCard({ group, item, onOpen, onRestore, onDelete, isDark }: { group: MessageConversation[]; item?: Item; onOpen:(id:string)=>void; onRestore:(id:string)=>void; onDelete:(id:string)=>void; isDark:boolean }) {
+function TrashGroupedCard({ group, item, onOpen, onRestore, onDelete }: { group: MessageConversation[]; item?: Item; onOpen:(id:string)=>void; onRestore:(id:string)=>void; onDelete:(id:string)=>void; isDark:boolean }) {
   const latest = group[0]
   return <div  className="rounded-[22px] overflow-hidden">
     <div  className="flex flex-row items-center gap-3">
@@ -145,7 +137,7 @@ function TrashGroupedCard({ group, item, onOpen, onRestore, onDelete, isDark }: 
   </div>
 }
 
-function LocationEventGroup({ events, isDark }: { events: LocationScanEvent[]; isDark: boolean }) {
+function LocationEventGroup({ events }: { events: LocationScanEvent[]; isDark: boolean }) {
   const [expanded, setExpanded] = useState(false)
   const latest = events[events.length - 1]
   return <section  className="rounded-[16px] overflow-hidden">
@@ -156,7 +148,7 @@ function LocationEventGroup({ events, isDark }: { events: LocationScanEvent[]; i
     {expanded && <div >{events.slice().reverse().map(event => <div key={event.id} ><div >{event.location?.trim() || "위치 주소를 확인할 수 없어요"}</div><div  className="text-[$1]">{timeLabel(event.createdAt)}</div><a href={"https://www.google.com/maps?q=" + event.latitude + "," + event.longitude} target="_blank" rel="noopener noreferrer"  className="text-[$1] font-bold">지도에서 보기</a></div>)}</div>}
   </section>
 }
-function MessageBubble({ message, previousMessage, isDark }: { message: TimelineEntry; previousMessage?: TimelineEntry; isDark:boolean }) {
+function MessageBubble({ message, previousMessage }: { message: TimelineEntry; previousMessage?: TimelineEntry; isDark:boolean }) {
   if(isLocationEvent(message)) return <div  className="overflow-hidden box-border">
     <div  className="overflow-hidden relative">
       <div  className="bg-[$1] text-[$1]"><MapPin /></div>
@@ -180,7 +172,7 @@ function MessageBubble({ message, previousMessage, isDark }: { message: Timeline
     </div>
   </div>
 }
-function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, isDark }: { conversation: MessageConversation; item?: Item; onBack: () => void; onReturned: () => void; onBlocked: () => void; isDark: boolean }) {
+function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked }: { conversation: MessageConversation; item?: Item; onBack: () => void; onReturned: () => void; onBlocked: () => void; isDark: boolean }) {
   const { toast } = useToast()
   const { data: messages = [], isLoading, isError, error: messagesError } = useOwnerMessages(conversation.conversationId)
   const send = useSendOwnerMessage(conversation.conversationId)
@@ -297,7 +289,7 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
       {isLoading ? <div aria-label="대화 내용 불러오는 중"  className="flex flex-col gap-3.5"><style>{`@keyframes safetagMessageShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}@media(prefers-reduced-motion:reduce){.safetag-message-shimmer{animation:none!important}}`}</style>{["72%","66%","55%"].map((width,index)=><span key={width} className="safetag-message-shimmer rounded-[20px]"  />)}</div>
       : isError && timeline.length === 0 ? <ErrorDiagnosticView error={messagesError} onRetry={() => window.location.reload()} />
       : timeline.length === 0 ? <div  className="flex flex-col items-center justify-center gap-2 text-center"><MessageCircle  /><strong  className="text-sm">아직 메시지가 없습니다.</strong><span >습득자에게 첫 메시지를 보내보세요.</span></div>
-      : <div  className="flex flex-col">{groupedTimeline.map((entry,index) => Array.isArray(entry) ? <LocationEventGroup key={entry[0].id} events={entry} isDark={isDark}/> : <div key={entry.id}><MessageBubble message={entry} previousMessage={index>0 && !Array.isArray(groupedTimeline[index-1]) ? groupedTimeline[index-1] as TimelineEntry : undefined} isDark={isDark}/></div>)}</div>}
+      : <div  className="flex flex-col">{groupedTimeline.map((entry,index) => Array.isArray(entry) ? <LocationEventGroup key={entry[0].id} events={entry} /> : <div key={entry.id}><MessageBubble message={entry} previousMessage={index>0 && !Array.isArray(groupedTimeline[index-1]) ? groupedTimeline[index-1] as TimelineEntry : undefined} /></div>)}</div>}
     </main>
     <div  className="shrink-0">
       {item?.status === "recovered" ? <div role="status"  className="p-4 text-[13px] text-center">반환 완료된 대화입니다. 메시지 전송이 잠겨 있습니다.</div> : <>
@@ -342,8 +334,6 @@ function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked, 
 }
 
 export default function DashboardMessagesPage() {
-  const { resolvedTheme, theme } = useTheme()
-  const isDark = (resolvedTheme ?? theme) === "dark"
   const { data: conversations = [], isLoading, isError, error: conversationsError, refetch } = useOwnerMessageConversations()
   const [showSkeleton, setShowSkeleton] = useState(false)
   useEffect(() => { if (!isLoading) { setShowSkeleton(false); return }; const timer = window.setTimeout(() => setShowSkeleton(true), 150); return () => window.clearTimeout(timer) }, [isLoading])
@@ -483,7 +473,7 @@ export default function DashboardMessagesPage() {
     return Array.from(map.entries()).sort((a,b)=>new Date(b[1][0].latestMessageAt).getTime()-new Date(a[1][0].latestMessageAt).getTime())
   }, [visible])
 
-  if (selected) return <OwnerConversation conversation={selected} item={selectedItem} onBack={() => setSelectedConversationId(null)} onReturned={() => setSelectedConversationId(null)} onBlocked={() => { setBlockedConversationIds(current => [...new Set([...current, selected.conversationId])]); setTrashedRecords(current => current.some(record => record.id === selected.conversationId) ? current : [...current, {id:selected.conversationId, trashedAt:Date.now()}]); setSelectedConversationId(null) }} isDark={isDark} />
+  if (selected) return <OwnerConversation conversation={selected} item={selectedItem} onBack={() => setSelectedConversationId(null)} onReturned={() => setSelectedConversationId(null)} onBlocked={() => { setBlockedConversationIds(current => [...new Set([...current, selected.conversationId])]); setTrashedRecords(current => current.some(record => record.id === selected.conversationId) ? current : [...current, {id:selected.conversationId, trashedAt:Date.now()}]); setSelectedConversationId(null) }}  />
 
   return <div   className="min-h-dvh w-full bg-[#F2F4F6] text-[#191F28] pb-24">
     <div  className="mx-auto w-full max-w-[480px]">
@@ -523,10 +513,10 @@ export default function DashboardMessagesPage() {
         </div> : filter==="trash" ? (() => {
           const map = new Map<string,MessageConversation[]>()
           trashed.forEach(conversation => { const key=conversation.itemId || conversation.itemName; map.set(key,[...(map.get(key) ?? []),conversation]) })
-          return Array.from(map.entries()).map(([key,group])=><TrashGroupedCard key={key} group={group} item={itemById.get(group[0].itemId)} onOpen={setSelectedConversationId} onRestore={restoreConversation} onDelete={id=>void permanentlyDeleteConversation(id)} isDark={isDark}/>)
-        })() : viewMode==="grouped" ? grouped.map(([key,group])=><GroupedItemCard key={key} group={group} item={itemById.get(group[0].itemId)} expanded={expandedGroups[key] ?? false} hasLocation={id=>locationIds.has(id)} onToggle={()=>setExpandedGroups(current=>({...current,[key]:!(current[key] ?? false)}))} onOpen={setSelectedConversationId} isDark={isDark} editMode={editMode} selectedIds={bulkSelectedIds} onSelect={id=>setBulkSelectedIds(current=>current.includes(id)?current.filter(value=>value!==id):[...current,id])}/>)
+          return Array.from(map.entries()).map(([key,group])=><TrashGroupedCard key={key} group={group} item={itemById.get(group[0].itemId)} onOpen={setSelectedConversationId} onRestore={restoreConversation} onDelete={id=>void permanentlyDeleteConversation(id)} />)
+        })() : viewMode==="grouped" ? grouped.map(([key,group])=><GroupedItemCard key={key} group={group} item={itemById.get(group[0].itemId)} expanded={expandedGroups[key] ?? false} hasLocation={id=>locationIds.has(id)} onToggle={()=>setExpandedGroups(current=>({...current,[key]:!(current[key] ?? false)}))} onOpen={setSelectedConversationId}  editMode={editMode} selectedIds={bulkSelectedIds} onSelect={id=>setBulkSelectedIds(current=>current.includes(id)?current.filter(value=>value!==id):[...current,id])}/>)
         : <div  className="rounded-[22px] overflow-hidden">
-          {visible.map((conversation,index)=><ConversationRow key={conversation.conversationId} conversation={conversation} item={itemById.get(conversation.itemId)} isLast={index===visible.length-1} hasLocation={locationIds.has(conversation.conversationId)} onClick={()=>setSelectedConversationId(conversation.conversationId)} editMode={editMode} selected={bulkSelectedIds.includes(conversation.conversationId)} onSelect={()=>setBulkSelectedIds(current=>current.includes(conversation.conversationId)?current.filter(value=>value!==conversation.conversationId):[...current,conversation.conversationId])} isDark={isDark}/>)}
+          {visible.map((conversation,index)=><ConversationRow key={conversation.conversationId} conversation={conversation} item={itemById.get(conversation.itemId)} isLast={index===visible.length-1} hasLocation={locationIds.has(conversation.conversationId)} onClick={()=>setSelectedConversationId(conversation.conversationId)} editMode={editMode} selected={bulkSelectedIds.includes(conversation.conversationId)} onSelect={()=>setBulkSelectedIds(current=>current.includes(conversation.conversationId)?current.filter(value=>value!==conversation.conversationId):[...current,conversation.conversationId])} />)}
         </div>}
       </section>
     </div>

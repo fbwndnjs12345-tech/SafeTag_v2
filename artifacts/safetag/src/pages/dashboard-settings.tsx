@@ -35,9 +35,8 @@ function writeThemePreference(value: "system" | "light" | "dark") {
 
 const DELETE_PHRASE = "탈퇴하겠습니다";
 const DELETE_ACKNOWLEDGEMENT = "이 내용을 충분히 숙지하였습니다";
-const C = { page: "#F2F4F6", white: "#FFFFFF", ink: "#191F28", muted: "#6B7684", subtle: "#6B7684", blue: "#3182F6", green: "#12B76A", red: "#F04452", line: "#F2F4F6" };
 
-function SettingLink({ href, title, description, last = false, isDark = false }: { href: string; title: string; description?: string; last?: boolean; isDark?: boolean }) {
+function SettingLink({ href, title, description, last = false }: { href: string; title: string; description?: string; last?: boolean }) {
   return <Link href={href} >
     <span  className="flex flex-col">
       <span  className="text-sm">{title}</span>
@@ -52,8 +51,7 @@ export default function SettingsPage() {
   const { user, signOut } = useAuth();
   const [, navigate] = useLocation();
   const { language, setLanguage } = useLanguage();
-  const { resolvedTheme, theme, setTheme } = useTheme();
-  const isDark = (resolvedTheme ?? theme) === "dark";
+  const { setTheme } = useTheme();
   const authName = getUserDisplayName(user);
   const authAvatarUrl = user?.user_metadata?.avatar_url as string | undefined;
   const linkedProviders = Array.from(new Set((user?.identities ?? []).map((i) => i.provider).filter((p): p is string => p in providerLabels)));
@@ -211,9 +209,9 @@ export default function SettingsPage() {
         <section aria-label="고객지원 및 약관" >
           <h2 >고객지원 및 약관</h2>
           <div >
-            <SettingLink href="/support" title="1:1 고객센터" description="자주 묻는 질문, 1:1 채팅 문의" isDark={isDark} />
-            <SettingLink href="/terms" title="이용약관" isDark={isDark} />
-            <SettingLink href="/privacy" title="개인정보처리방침" last isDark={isDark} />
+            <SettingLink href="/support" title="1:1 고객센터" description="자주 묻는 질문, 1:1 채팅 문의"  />
+            <SettingLink href="/terms" title="이용약관"  />
+            <SettingLink href="/privacy" title="개인정보처리방침" last  />
           </div>
         </section>
 
