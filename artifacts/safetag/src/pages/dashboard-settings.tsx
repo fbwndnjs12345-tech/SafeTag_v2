@@ -163,7 +163,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div style={{ minHeight: "100dvh", width: "100%", backgroundColor: C.page, boxSizing: "border-box" }}>
+    <div className="st-settings-page" style={{ minHeight: "100dvh", width: "100%", backgroundColor: C.page, boxSizing: "border-box" }}>
       <div style={contentStyle}>
         <header style={{ display:"flex", flexDirection:"row", alignItems:"center", justifyContent:"space-between", height:"56px", padding:"12px 20px 0", width:"100%", boxSizing:"border-box" }}>
           <h1 style={{ fontSize:"24px", fontWeight:800, color:isDark?"var(--st-foreground)":"var(--st-foreground)", letterSpacing:"-0.02em", lineHeight:1.2, margin:0 }}>설정</h1>
