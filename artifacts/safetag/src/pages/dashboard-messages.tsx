@@ -44,7 +44,7 @@ function ItemImage({ item, size = 48, round = false }: { item?: Item; size?: num
     {item?.imageUrl && !failed ? <img src={item.imageUrl} alt="" onError={() => setFailed(true)} loading="lazy"   className="block w-full"/> : <CategoryIcon category={item?.category ?? "other"} size={round ? 17 : 21} />}
   </span>
 }
-function Segmented({ value, onChange, options }: { value: string; onChange: (value: any) => void; options: Array<[string,string]>; isDark: boolean }) {
+function Segmented({ value, onChange, options }: { value: string; onChange: (value: any) => void; options: Array<[string,string]> }) {
   return <div role="group"  className="inline-flex flex-row items-center box-border">
     {options.map(([key,label]) => <button key={key} type="button" aria-pressed={value===key} onClick={() => onChange(key)}  className="font-bold">{label}</button>)}
   </div>
@@ -53,7 +53,7 @@ function UnreadBadge({ count }: { count: number }) {
   if (count <= 0) return null
   return <span  className="flex items-center justify-center font-bold shrink-0 box-border">{count > 99 ? "99+" : count}</span>
 }
-function ConversationRow({ conversation, item, isLast, hasLocation, onClick, editMode, selected, onSelect }: { conversation: MessageConversation; item?: Item; isLast: boolean; hasLocation: boolean; onClick: () => void; editMode:boolean; selected:boolean; onSelect:()=>void; isDark:boolean }) {
+function ConversationRow({ conversation, item, isLast, hasLocation, onClick, editMode, selected, onSelect }: { conversation: MessageConversation; item?: Item; isLast: boolean; hasLocation: boolean; onClick: () => void; editMode:boolean; selected:boolean; onSelect:()=>void }) {
   const unread = conversation.unreadCount > 0
   return <div  className="flex flex-row items-center w-full p-4 gap-3.5 box-border">
     {editMode && <input type="checkbox" aria-label="대화 선택" checked={selected} onChange={onSelect}  className="shrink-0"/>}
@@ -74,7 +74,7 @@ function ConversationRow({ conversation, item, isLast, hasLocation, onClick, edi
   </div>
 }
 function formatFinderDate(value: string) { const date = new Date(value); const pad = (part: number) => String(part).padStart(2, "0"); return `${date.getFullYear()}.${pad(date.getMonth()+1)}.${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}` }
-function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen, isDark, editMode, selectedIds, onSelect }: { group: MessageConversation[]; item?: Item; expanded: boolean; hasLocation: (id:string)=>boolean; onToggle:()=>void; onOpen:(id:string)=>void; isDark:boolean; editMode:boolean; selectedIds:string[]; onSelect:(id:string)=>void }) {
+function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen, editMode, selectedIds, onSelect }: { group: MessageConversation[]; item?: Item; expanded: boolean; hasLocation: (id:string)=>boolean; onToggle:()=>void; onOpen:(id:string)=>void; editMode:boolean; selectedIds:string[]; onSelect:(id:string)=>void }) {
   const [showAllReports,setShowAllReports] = useState(false)
   const visibleGroup = showAllReports ? group : group.slice(0,4)
   const unreadSum = group.reduce((sum,c)=>sum+c.unreadCount,0)
@@ -114,7 +114,7 @@ function GroupedItemCard({ group, item, expanded, hasLocation, onToggle, onOpen,
   </div>
 }
 
-function TrashGroupedCard({ group, item, onOpen, onRestore, onDelete }: { group: MessageConversation[]; item?: Item; onOpen:(id:string)=>void; onRestore:(id:string)=>void; onDelete:(id:string)=>void; isDark:boolean }) {
+function TrashGroupedCard({ group, item, onOpen, onRestore, onDelete }: { group: MessageConversation[]; item?: Item; onOpen:(id:string)=>void; onRestore:(id:string)=>void; onDelete:(id:string)=>void }) {
   const latest = group[0]
   return <div  className="rounded-[22px] overflow-hidden">
     <div  className="flex flex-row items-center gap-3">
@@ -137,7 +137,7 @@ function TrashGroupedCard({ group, item, onOpen, onRestore, onDelete }: { group:
   </div>
 }
 
-function LocationEventGroup({ events }: { events: LocationScanEvent[]; isDark: boolean }) {
+function LocationEventGroup({ events }: { events: LocationScanEvent[] }) {
   const [expanded, setExpanded] = useState(false)
   const latest = events[events.length - 1]
   return <section  className="rounded-[16px] overflow-hidden">
@@ -148,7 +148,7 @@ function LocationEventGroup({ events }: { events: LocationScanEvent[]; isDark: b
     {expanded && <div >{events.slice().reverse().map(event => <div key={event.id} ><div >{event.location?.trim() || "위치 주소를 확인할 수 없어요"}</div><div  className="text-[$1]">{timeLabel(event.createdAt)}</div><a href={"https://www.google.com/maps?q=" + event.latitude + "," + event.longitude} target="_blank" rel="noopener noreferrer"  className="text-[$1] font-bold">지도에서 보기</a></div>)}</div>}
   </section>
 }
-function MessageBubble({ message, previousMessage }: { message: TimelineEntry; previousMessage?: TimelineEntry; isDark:boolean }) {
+function MessageBubble({ message, previousMessage }: { message: TimelineEntry; previousMessage?: TimelineEntry }) {
   if(isLocationEvent(message)) return <div  className="overflow-hidden box-border">
     <div  className="overflow-hidden relative">
       <div  className="bg-[$1] text-[$1]"><MapPin /></div>
@@ -172,7 +172,7 @@ function MessageBubble({ message, previousMessage }: { message: TimelineEntry; p
     </div>
   </div>
 }
-function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked }: { conversation: MessageConversation; item?: Item; onBack: () => void; onReturned: () => void; onBlocked: () => void; isDark: boolean }) {
+function OwnerConversation({ conversation, item, onBack, onReturned, onBlocked }: { conversation: MessageConversation; item?: Item; onBack: () => void; onReturned: () => void; onBlocked: () => void }) {
   const { toast } = useToast()
   const { data: messages = [], isLoading, isError, error: messagesError } = useOwnerMessages(conversation.conversationId)
   const send = useSendOwnerMessage(conversation.conversationId)
